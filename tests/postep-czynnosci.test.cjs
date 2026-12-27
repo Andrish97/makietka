@@ -55,7 +55,9 @@ test('eksport PDF: postęp „strona i z n” w oknie, Anuluj przerywa bez pliku
   await strona.evaluate(async () => {
     const P = await import('./js/projekt.js');
     const p = window.seriodruk.stan.projekt;
-    for (let i = 2; i <= 30; i += 1) {
+    // 100 stron (poniżej progu PDF na serwerze, 150): przy 30 szybki komputer kończył eksport, zanim karta postępu
+    // zdążyła się pokazać (300 ms) – test padał losowo, częściej przy kilku testach naraz.
+    for (let i = 2; i <= 100; i += 1) {
       const s = P.nowaStrona(`S${i}`, p.sekcje[0].id);
       s.obiekty.push({ type: 'textbox', left: 20, top: 20, width: 100, text: `Strona ${i} `.repeat(40), fontSize: 9, fontFamily: 'Inter', fill: '#000', id: `t${i}` });
       p.strony.push(s);

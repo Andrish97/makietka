@@ -303,9 +303,28 @@ export class Instrukcja {
     this.dalej.textContent = r && i === ROZDZIALY.length - 1 ? tt('instrukcja.spisTresci') : tt('instrukcja.nastepny');
     if (sekcja) {
       const el = this.tresc.querySelector(`#${idSekcji(sekcja)}`);
-      if (el) { this.tresc.scrollTop += el.getBoundingClientRect().top - this.tresc.getBoundingClientRect().top - 8; el.classList.add('wskazany'); setTimeout(() => el.classList.remove('wskazany'), 1600); }
+      if (el) { this.przewinDo(el); el.classList.add('wskazany'); setTimeout(() => el.classList.remove('wskazany'), 1600); }
     } else this.tresc.scrollTop = przewin ? 0 : gora;
     this.przewinSpis(this.spis.querySelector(`li[data-i="${i}"]`));
+  }
+
+  // Podrozdział u góry treści. Zrzuty nad nim doczytują się leniwie i bez zapisanych wymiarów, więc po doczytaniu
+  // przesuwały go w dół – na wolniejszym komputerze lądował w połowie ekranu albo niżej. Zrzuty nad celem ładujemy
+  // od razu i po każdym doczytaniu wracamy do podrozdziału, dopóki czytelnik sam nie przewinie (najwyżej 5 s).
+  przewinDo(el) {
+    const t = this.tresc;
+    const doCelu = () => { t.scrollTop += el.getBoundingClientRect().top - t.getBoundingClientRect().top - 8; };
+    doCelu();
+    const nad = [...t.querySelectorAll('img')].filter((img) => !img.complete && (el.compareDocumentPosition(img) & window.Node.DOCUMENT_POSITION_PRECEDING));
+    if (!nad.length) return;
+    const ctrl = new AbortController();
+    const koniec = () => ctrl.abort();
+    for (const zdarzenie of ['wheel', 'touchstart', 'keydown', 'pointerdown']) t.addEventListener(zdarzenie, koniec, { once: true, signal: ctrl.signal });
+    setTimeout(koniec, 5000);
+    for (const img of nad) {
+      img.loading = 'eager';
+      img.addEventListener('load', () => { if (el.isConnected) doCelu(); }, { once: true, signal: ctrl.signal });
+    }
   }
 
   // Przewija tylko spis (scrollIntoView przesunąłby też okno, gdy spis jest schowaną zasłonką).
