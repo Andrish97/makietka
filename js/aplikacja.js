@@ -14,6 +14,7 @@ import { $, powiadom, zamknijMenu, przelaczMenu } from './ui.js';
 import { otworzMenuMotywu, odswiezPrzyciskiMotywu } from './motyw.js';
 import { wlaczWlasneKontrolki } from './kontrolki.js';
 import { wlaczDymki } from './dymki.js';
+import { wlaczStraznikaOkna } from './straznik-okna.js';
 import { wlaczZaslonki } from './zaslonki.js';
 import { wlaczPodpowiedzi } from './podpowiedzi.js';
 import { wlaczPalete } from './paleta-polecen.js';
@@ -386,6 +387,8 @@ wlaczZaslonki();
 wlaczPodpowiedzi();
 wlaczPalete();
 wlaczInstalacje();
+// Za małe okno dla edytora: plansza z prośbą o obrót albo większe okno (js/straznik-okna.js).
+wlaczStraznikaOkna();
 
 // Koniec uruchamiania (#170): ekran startowy znika dopiero, gdy pierwszy ekran jest gotowy (lista projektów
 // albo otwarta i narysowana strona) – dwie klatki później, żeby przeglądarka zdążyła go pokazać.

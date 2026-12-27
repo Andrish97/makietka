@@ -1074,11 +1074,12 @@
     </nav>
   </div>
 
-  <!-- Telefon trzymany poziomo albo zbyt niskie okno: edytor prosi o obrót albo więcej miejsca (css: .blokada-ekranu). -->
+  <!-- Za małe okno dla ekranu, który potrzebuje miejsca (dziś: edytor): plansza z prośbą o obrót albo większe okno.
+       Pokazuje ją i podmienia teksty js/straznik-okna.js (body[data-blokada]); css: .blokada-ekranu. -->
   <div class="blokada-ekranu" id="blokada-ekranu" role="alert">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9a9 9 0 0 1 3-4"/><path d="m3 5 0 4 4 0"/><path d="M21 15a9 9 0 0 1-3 4"/><path d="m21 19 0-4-4 0"/></svg>
     <h2 data-i18n="blokadaEkranu.zaMaloMiejscaNa">Za mało miejsca na wysokość</h2>
-    <p data-i18n="blokadaEkranu.naTelefonieTrzymajGo">Na telefonie trzymaj go pionowo – edytor jest ułożony do pionu. Na komputerze powiększ okno przeglądarki.</p>
+    <p data-i18n="blokadaEkranu.zaMaloMiejscaOpis">Powiększ okno przeglądarki albo wyjdź z widoku podzielonego ekranu.</p>
     <button class="przycisk" data-akcja="do-projektow" data-i18n="blokadaEkranu.wrocDoProjektow">Wróć do projektów</button>
   </div>
 
