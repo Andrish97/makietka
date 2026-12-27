@@ -80,7 +80,7 @@ flowchart LR
   edytor -->|"Podgląd (Shift+W) · #/p/id/podglad"| podglad
   podglad -->|"Esc, Wróć · #/p/id"| edytor
   edytor -->|"Projekty (zapis przed wyjściem) · #/projekty"| projekty
-  edytor -->|"menu konta → Ustawienia · #/konto"| konto
+  edytor -->|"menu ⋯ → Ustawienia · #/konto"| konto
   logowanie -->|"Ustawienia (bez konta: Wygląd i język, adres bez zmian)"| konto
   podglad -->|"Ustawienia w podglądzie z linku (bez konta, adres bez zmian)"| konto
   konto -->|"Wróć (otwarte z listy projektów)"| projekty

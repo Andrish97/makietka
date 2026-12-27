@@ -148,6 +148,7 @@ li.otwarty > .podrozdzialy-spisu, .szukanie li.trafiony > .podrozdzialy-spisu { 
 .karta-czesci a { display: flex; gap: 6px; padding: 4px 0; color: var(--tusz-2); text-decoration: none; font-size: 14px; }
 .karta-czesci a small { min-width: 22px; }
 /* Stopka i zamykanie. */
+.instrukcja-stopka[hidden] { display: none; }
 .instrukcja-stopka { grid-area: stopka; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; border-top: 1px solid var(--linia); }
 
 /* Wąskie okno (telefon, tablet w pionie): spis jako zasłonka otwierana przyciskiem z nazwą rozdziału. */

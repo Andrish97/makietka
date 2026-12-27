@@ -70,7 +70,7 @@ export const PRZEJSCIA = [
   { z: 'edytor', do: 'podglad', przez: 'Podgląd (Shift+W)', adres: 'projektPodglad' },
   { z: 'podglad', do: 'edytor', przez: 'Esc, Wróć', adres: 'projekt' },
   { z: 'edytor', do: 'projekty', przez: 'Projekty (zapis przed wyjściem)', adres: 'projekty' },
-  { z: 'edytor', do: 'konto', przez: 'menu konta → Ustawienia', adres: 'konto' },
+  { z: 'edytor', do: 'konto', przez: 'menu ⋯ → Ustawienia', adres: 'konto' },
   { z: 'logowanie', do: 'konto', przez: 'Ustawienia (bez konta: Wygląd i język, adres bez zmian)' },
   { z: 'podglad', do: 'konto', przez: 'Ustawienia w podglądzie z linku (bez konta, adres bez zmian)' },
   { z: 'konto', do: 'projekty', przez: 'Wróć (otwarte z listy projektów)' },

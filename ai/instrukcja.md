@@ -2905,7 +2905,7 @@ Kliknij kółko z inicjałem w prawym górnym rogu listy projektów i wybierz **
 
 ### 27.4 Motyw
 
-Motyw wybierasz w **Ustawienia** → **Wygląd i język**: **Jak w systemie**, **Jasny** albo **Ciemny**. Ustawienia otwiera przycisk z suwakami na górze ekranu (na liście projektów, na ekranie logowania, w podglądzie z linku) albo menu **⋯** edytora → **Ustawienia**; **Wróć** prowadzi z powrotem tam, skąd otwarto ustawienia. Bez konta widać tylko **Wygląd i język**. Motyw zmienia tylko wygląd aplikacji — strony publikacji zawsze są na białym papierze.
+Motyw wybierasz w **Ustawienia** → **Wygląd i język**: **Jak w systemie**, **Jasny** albo **Ciemny**. Ustawienia (te same co ustawienia konta) otwiera menu konta na liście projektów → **Ustawienia**, menu **⋯** edytora → **Ustawienia**, a bez konta przycisk z suwakami na ekranie logowania i w podglądzie z linku; **Wróć** prowadzi z powrotem tam, skąd otwarto ustawienia. Bez konta widać tylko **Wygląd i język**. Motyw zmienia tylko wygląd aplikacji — strony publikacji zawsze są na białym papierze.
 
 ![Ciemny motyw](https://makietka.app/img/instrukcja/motyw.png)
 

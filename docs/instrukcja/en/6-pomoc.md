@@ -57,8 +57,8 @@ on someone else's computer.
 ## 27.4 Theme
 
 You choose the theme in [Settings] → **Appearance and language**: **System**, **Light** or **Dark**.
-Settings open from the sliders button at the top of the screen (in the project list, on the sign-in screen, in a preview
-opened from a link) or from the editor's [⋯] menu → **Settings**; [Back] takes you where you came from. Without an account
+Settings (the same as account settings) open from the account menu in the project list → **Settings**, the editor's [⋯]
+menu → **Settings**, and without an account from the sliders button on the sign-in screen and in a preview opened from a link; [Back] takes you where you came from. Without an account
 only **Appearance and language** is shown. The theme only changes how the app looks — publication pages are always on white paper.
 
 ![Dark theme](motyw.png)

@@ -298,7 +298,9 @@ export class Instrukcja {
     if (podpis) podpis.textContent = r ? r.czesc : tt('instrukcja.instrukcja');
     this.numer.textContent = r ? tt('instrukcja.numerZ', { nr: i + 1, razem: ROZDZIALY.length }) : '';
     this.wstecz.disabled = i < 0;
-    this.dalej.textContent = r ? (i === ROZDZIALY.length - 1 ? tt('instrukcja.spisTresci') : tt('instrukcja.nastepny')) : tt('instrukcja.zacznijCzytac');
+    // Strona główna instrukcji (spis) – bez stopki: „Zacznij czytać” był zbędny (27.12), rozdziały są w spisie.
+    this.dalej.closest('.instrukcja-stopka').hidden = !r;
+    this.dalej.textContent = r && i === ROZDZIALY.length - 1 ? tt('instrukcja.spisTresci') : tt('instrukcja.nastepny');
     if (sekcja) {
       const el = this.tresc.querySelector(`#${idSekcji(sekcja)}`);
       if (el) { this.tresc.scrollTop += el.getBoundingClientRect().top - this.tresc.getBoundingClientRect().top - 8; el.classList.add('wskazany'); setTimeout(() => el.classList.remove('wskazany'), 1600); }
