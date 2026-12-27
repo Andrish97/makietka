@@ -14,6 +14,15 @@ contextBridge.exposeInMainWorld('makietkaDesktop', Object.freeze({
   otworzOkno(nazwa, adres) { ipcRenderer.send('okno:otworz', String(nazwa), adres == null ? undefined : String(adres)); },
   /** Zamyka okienko, w którym działa strona (w oknie głównym nic nie robi). */
   zamknijOkno() { ipcRenderer.send('okno:zamknij'); },
+  /** Menu programu na macOS: stan pozycji z rejestru akcji (js/menu-programu.js). */
+  ustawMenu(stan) { ipcRenderer.send('menu:stan', stan); },
+  /** Kliknięta pozycja menu programu: słuchacz dostaje id akcji. */
+  onAkcjaMenu(sluchacz) {
+    if (typeof sluchacz !== 'function') return () => {};
+    const obsluga = (_e, id) => sluchacz(String(id));
+    ipcRenderer.on('menu:akcja', obsluga);
+    return () => ipcRenderer.removeListener('menu:akcja', obsluga);
+  },
   /** Pliki projektu otwarte z systemu. Słuchacz dostaje {nazwa, dane: Uint8Array}; najpierw te, które czekały. */
   onOtworzPlik(sluchacz) {
     if (typeof sluchacz !== 'function') return () => {};

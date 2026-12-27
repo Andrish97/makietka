@@ -36,6 +36,7 @@ import {
 } from './app/wspolpraca.js';
 import { t } from './jezyk.js';
 import { TYP_MIME as TYP_MIME_PROJEKTU } from './marka.js';
+import { wlaczMenuProgramu } from './menu-programu.js';
 import { OKNO, wOsobnymOknie, zamknijOkno, pilnujZamknieciaOkna } from './okno-osobne.js';
 
 window.addEventListener('popstate', () => przejdzDoTrasy());
@@ -412,6 +413,8 @@ zarejestrujAkcjeWiele({
 });
 wlaczMenuKontekstowe();
 wlaczInstalacje();
+// Aplikacja na komputer, macOS: pełne menu programu z rejestru akcji (js/menu-programu.js, desktop/src/menu.cjs).
+if (!OKNO) wlaczMenuProgramu({ obsluga: akcje, zalogowany: () => Boolean(stan.uzytkownik) });
 
 // Koniec uruchamiania (#170): ekran startowy znika dopiero, gdy pierwszy ekran jest gotowy (lista projektów
 // albo otwarta i narysowana strona) – dwie klatki później, żeby przeglądarka zdążyła go pokazać.

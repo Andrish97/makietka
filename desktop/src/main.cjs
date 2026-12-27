@@ -190,6 +190,30 @@ ipcMain.on('okno:zamknij', (e) => {
   if (okno && oknaPomocnicze.has(okno) && adresAplikacji(e.senderFrame?.url)) okno.close();
 });
 
+// ---------- Menu programu (macOS) ----------
+
+/** Stan pozycji z aplikacji okna głównego (js/menu-programu.js); przed pierwszym – samo menu systemowe. */
+let stanMenu = {};
+let zbudowaneMenu = null;
+function odswiezMenu() {
+  const szablon = szablonMenu({
+    nazwa: kanal.nazwa, mac: process.platform === 'darwin', testowy: kanal.kanal === 'test', stan: stanMenu,
+    otworzPlik: () => void otworzZMenu(),
+    okno: (nazwa) => otworzOkienko(nazwa),
+    akcja: (id) => { if (glowne) { glowne.webContents.send('menu:akcja', id); glowne.focus(); } },
+  });
+  const opis = szablon && JSON.stringify(szablon);
+  if (opis === zbudowaneMenu && opis !== null) return;
+  zbudowaneMenu = opis;
+  Menu.setApplicationMenu(szablon ? Menu.buildFromTemplate(szablon) : null);
+}
+ipcMain.on('menu:stan', (e, stan) => {
+  if (!glowne || e.sender !== glowne.webContents || !adresAplikacji(e.senderFrame?.url)) return;
+  if (process.platform !== 'darwin' || !stan || typeof stan !== 'object') return;
+  stanMenu = stan;
+  odswiezMenu();
+});
+
 // ---------- Błąd startu ----------
 
 let stronaBleduStartu = null;
@@ -291,8 +315,7 @@ function start() {
 
 void app.whenReady().then(() => {
   zabezpieczSesje(session.defaultSession);
-  const szablon = szablonMenu({ nazwa: kanal.nazwa, mac: process.platform === 'darwin', otworzPlik: () => void otworzZMenu(), testowy: kanal.kanal === 'test' });
-  Menu.setApplicationMenu(szablon ? Menu.buildFromTemplate(szablon) : null);
+  odswiezMenu();
   app.setAboutPanelOptions?.({ applicationName: kanal.nazwa, applicationVersion: wersja, copyright: 'Makietka' });
   start();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) start(); });

@@ -80,7 +80,15 @@ zamykaniem (`src/okna.cjs`, po jednym oknie na okienko). Okno ładuje tę samą 
 się kończy (zamknięta instrukcja, wysłany formularz, wylogowanie, adres spoza okienka), zamyka okno. Zamknięcie okna
 głównego zamyka też okienka. W przeglądarce nic się nie zmienia.
 
+## Menu macOS
+
+Pełne menu systemu (`src/menu.cjs`: Plik, Edycja, Wstaw, Obiekt, Tekst, Widok, Okno, Pomoc) z rejestru akcji
+aplikacji (`js/akcje.js`). Aplikacja (`js/menu-programu.js`) wysyła stan pozycji: nazwę w bieżącym języku, skrót z
+tabeli skrótów, dostępność i znaczek przełącznika; kliknięcie wykonuje tę samą czynność co przycisk. Skróty z rejestru
+menu tylko pokazuje, obsługuje je aplikacja. Menu bez czynności (np. Wstaw poza edytorem) znika. Nowa czynność
+w rejestrze trafia do menu po dopisaniu jej id do układu w `src/menu.cjs`.
+
 ## Jeszcze nie ma
 
 Aktualizacje (manifest podpisany Ed25519, klucze `UPDATE_SIGNING_KEY_TEST` i `UPDATE_SIGNING_KEY`), workflow wydania,
-minimalna wersja z `version.json`, projekty lokalne, pełne menu macOS z listy poleceń.
+minimalna wersja z `version.json`, projekty lokalne.

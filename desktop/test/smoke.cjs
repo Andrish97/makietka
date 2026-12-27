@@ -177,3 +177,22 @@ test('okienka w osobnych oknach: Ustawienia konta, Instrukcja, Kontakt, Polityka
   assert.match(pryw.url(), /^app:\/\/makietka\/prywatnosc\.html$/);
   assert.deepEqual(bledy, []);
 });
+
+test('menu programu z rejestru akcji (na macOS menu systemu)', async (t) => {
+  const { aplikacja, okno, baza, bledy } = await uruchom(t);
+  await zaloguj(okno, baza);
+  const s = await okno.evaluate(async () => (await import('./js/menu-programu.js')).stanMenu({ zalogowany: true }));
+  assert.equal(s.akcje['nowy-projekt'].wylaczone, false, 'na liście projektów można zacząć projekt');
+  assert.equal(s.akcje['do-projektow'].wylaczone, true);
+  assert.equal(s.akcje.paleta.klawisze, 'Ctrl+K');
+  assert.ok(s.akcje.instrukcja.tekst);
+  if (process.platform !== 'darwin') return;
+  // macOS: menu zbudowane ze stanu aplikacji, kliknięcie wykonuje czynność w oknie.
+  const menu = async () => aplikacja.evaluate(({ Menu }) => Menu.getApplicationMenu().items.map((m) => ({ menu: m.label, pozycje: m.submenu.items.map((p) => ({ tekst: p.label, wl: p.enabled })) })));
+  let m = [];
+  for (let i = 0; i < 40 && !m.some((x) => x.pozycje.some((p) => p.tekst === s.akcje['nowy-projekt'].tekst && p.wl)); i++) { m = await menu(); await okno.waitForTimeout(100); }
+  assert.ok(m.some((x) => x.menu === 'Plik' && x.pozycje.some((p) => p.tekst === s.akcje['nowy-projekt'].tekst && p.wl)), JSON.stringify(m));
+  await aplikacja.evaluate(({ Menu }, tekst) => Menu.getApplicationMenu().items.find((x) => x.label === 'Plik').submenu.items.find((p) => p.label === tekst).click(), s.akcje['nowy-projekt'].tekst);
+  await okno.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].length > 0, null, { timeout: 10000 });
+  assert.deepEqual(bledy, []);
+});
