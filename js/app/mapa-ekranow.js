@@ -29,7 +29,6 @@ export const EKRANY = {
   edytor: { element: 'ekran-edytora', nazwa: 'Edytor', opis: 'Strona albo wzorzec projektu, lista stron, właściwości i warstwy' },
   podglad: { element: 'ekran-podgladu', nazwa: 'Podgląd', opis: 'Cały projekt bez edycji, prezentacja; też podgląd z linku' },
   konto: { element: 'ekran-konta', nazwa: 'Ustawienia', opis: 'Lista sekcji ustawień i jedna sekcja; bez konta sam „Wygląd i język” (bez zmiany adresu)' },
-  admin: { element: 'ekran-admin', nazwa: 'Panel administratora', opis: 'Tylko dla kont administratora (plan: osobny adres z logowaniem przez Cloudflare Access)' },
 };
 
 const PROJEKT = { strona: null, wzorzec: null, podglad: false, obrazy: false, asystent: false, komentarz: null, eksport: null };
@@ -46,8 +45,6 @@ export const ADRESY = {
   projektEksport: { wzor: ['p', ':id', 'eksport', ':eksport'], ekran: 'projekt', flagi: PROJEKT, pokazuje: 'edytor', dostep: 'konto', opis: 'Eksport PDF/PNG zlecony przez AI, gdy aplikacja była zamknięta (plik robi się w tle)' },
   konto: { wzor: ['konto'], ekran: 'konto', flagi: { sekcja: null }, pokazuje: 'konto', dostep: 'konto', opis: 'Ustawienia konta – lista sekcji' },
   kontoSekcja: { wzor: ['konto', ':sekcja'], ekran: 'konto', pokazuje: 'konto', dostep: 'konto', opis: 'Ustawienia konta – jedna sekcja' },
-  admin: { wzor: ['admin'], ekran: 'admin', flagi: { zakladka: 'skrzynka' }, pokazuje: 'admin', dostep: 'administrator', opis: 'Panel administratora, zakładka „skrzynka”' },
-  adminZakladka: { wzor: ['admin', ':zakladka'], ekran: 'admin', pokazuje: 'admin', dostep: 'administrator', opis: 'Panel administratora, wybrana zakładka' },
   instrukcja: { wzor: ['instrukcja'], aliasy: ['docs'], ekran: 'instrukcja', flagi: { cel: null }, okno: 'Instrukcja', dostep: 'publiczny', opis: 'Instrukcja nad bieżącym ekranem (bez konta nad logowaniem)' },
   instrukcjaRozdzial: { wzor: ['instrukcja', ':cel'], aliasy: ['docs'], ekran: 'instrukcja', okno: 'Instrukcja', dostep: 'publiczny', opis: 'Instrukcja otwarta od razu na rozdziale' },
   kontakt: { wzor: ['kontakt'], aliasy: ['contact'], ekran: 'kontakt', okno: 'Kontakt', dostep: 'publiczny', opis: 'Formularz kontaktowy nad bieżącym ekranem' },
@@ -66,7 +63,6 @@ export const PRZEJSCIA = [
   { z: 'logowanie', do: 'projekty', przez: 'zalogowano (albo adres z paska)' },
   { z: 'projekty', do: 'edytor', przez: 'karta projektu', adres: 'projekt' },
   { z: 'projekty', do: 'konto', przez: 'menu konta → Ustawienia', adres: 'konto' },
-  { z: 'projekty', do: 'admin', przez: 'menu konta → Panel administratora', adres: 'admin' },
   { z: 'edytor', do: 'podglad', przez: 'Podgląd (Shift+W)', adres: 'projektPodglad' },
   { z: 'podglad', do: 'edytor', przez: 'Esc, Wróć', adres: 'projekt' },
   { z: 'edytor', do: 'projekty', przez: 'Projekty (zapis przed wyjściem)', adres: 'projekty' },
@@ -77,7 +73,6 @@ export const PRZEJSCIA = [
   { z: 'konto', do: 'edytor', przez: 'Wróć (otwarte z projektu)' },
   { z: 'konto', do: 'logowanie', przez: 'Wróć (bez konta, z logowania)' },
   { z: 'konto', do: 'podglad', przez: 'Wróć (bez konta, z podglądu z linku)' },
-  { z: 'admin', do: 'projekty', przez: 'Wstecz' },
   { z: '*', do: 'logowanie', przez: 'Wyloguj, koniec sesji' },
 ];
 

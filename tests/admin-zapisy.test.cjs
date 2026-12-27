@@ -31,7 +31,7 @@ test('panel administratora: dziennik zapisów z AI i urządzenia, filtr projektu
   });
   await strona.reload();
   await strona.waitForFunction(() => document.body.dataset.ekran === 'projekty');
-  await strona.evaluate(() => { location.hash = '#/admin/zapisy'; });
+  await strona.goto(new URL('admin.html#/zapisy', strona.url()).href);
   await strona.waitForSelector('#admin-zapisy table');
   const tekst = await strona.textContent('#admin-zapisy');
   assert.match(tekst, /Urządzenie/);

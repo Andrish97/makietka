@@ -6,10 +6,9 @@
 
 import { supabase, komunikatBledu, r2, zuzycieSerwera } from '../chmura.js';
 import { $, $$, powiadom, kiedy } from '../ui.js';
-import { stan, trasa } from './kontekst.js';
+import { stan } from './kontekst.js';
 import { rysujSkrzynke, sledzSkrzynke, przestanSledzic, przebiegKolejki } from './skrzynka.js';
 import { t } from '../jezyk.js';
-import { NA_ADMINIE } from '../marka.js';
 
 // Kolejka i ustawienia poczty to jedna zakładka „Poczta” (#207); dawne adresy #/admin/kolejka i
 // #/admin/ustawienia prowadzą do niej, przewinięte do swojej części.
@@ -33,8 +32,14 @@ export function wylogowano() {
   przestanSledzic().catch(() => {});
 }
 
+// Osobna strona panelu (admin.html): dostęp sprawdził już Cloudflare Access, baza widzi rolę serwisową.
+export function trybSamodzielny() {
+  czyAdmin = { konto: 'serwer', tak: true };
+  sledzSkrzynke().catch(() => {});
+}
+
 export async function czyAdministrator() {
-  if (NA_ADMINIE) { if (czyAdmin === null) { czyAdmin = { konto: 'serwer', tak: true }; sledzSkrzynke().catch(() => {}); } return true; }
+  if (czyAdmin?.konto === 'serwer') return true;
   if (!stan.uzytkownik) return false;
   if (czyAdmin?.konto === stan.uzytkownik.id) return czyAdmin.tak;
   let tak = false;
@@ -307,7 +312,7 @@ async function rysujStatystyki() {
 for (const a of $$('[data-admin]')) {
   a.addEventListener('click', (e) => {
     e.preventDefault();
-    trasa.idz('adminZakladka', { zakladka: a.dataset.admin }, { zastap: true });
+    history.replaceState(null, '', `#/${a.dataset.admin}`);
     pokazPanel(a.dataset.admin);
   });
 }
