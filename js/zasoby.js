@@ -234,7 +234,10 @@ export function stanPliku(projekt, id) {
 // Obrazy projektu bez pliku: { utracone: [id], niepobrane: [id] }.
 export function brakiPlikow(projekt) {
   const wynik = { utracone: [], niepobrane: [] };
-  for (const id of Object.keys(projekt?.zasoby || {})) {
+  // Tylko obrazy: czcionki i przypięte pliki danych (rodzaj 'dane', js/zrodla-danych.js) nie mają kart w oknie obrazów.
+  const pomin = czcionki(projekt);
+  for (const [id, z] of Object.entries(projekt?.zasoby || {})) {
+    if (!z || pomin.has(id) || z.rodzaj === 'dane') continue;
     const s = stanPliku(projekt, id);
     if (s === 'utracony') wynik.utracone.push(id); else if (s === 'niepobrany') wynik.niepobrane.push(id);
   }
