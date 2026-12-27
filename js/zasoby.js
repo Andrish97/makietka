@@ -23,6 +23,10 @@ const MAGAZYN = 'pliki';
 const KOPIA = 'kopia:'; // przedrostek klucza kopii roboczej dużego zdjęcia
 
 const adresy = new Map(); // klucz pliku → adres „blob:” oryginału w magazynie
+// Obrazy bez pliku (klucz pliku → stan). 'utracony': pliku nie ma ani tutaj, ani na koncie (konto odpowiedziało, że
+// go nie ma, albo oddało inny plik) – trzeba wgrać go ponownie. 'niepobrany': plik jest na koncie, ale nie udało się
+// go teraz pobrać (brak sieci, wylogowanie, chwilowy błąd serwera) – to nie utrata, pobierze się przy kolejnej próbie.
+const stanyPlikow = new Map();
 const podlaczone = new WeakMap(); // opis zasobu (obiekt z projektu) → klucz pliku
 
 const klucz = (projekt, id) => `${projekt.id}/${id}`;
@@ -58,6 +62,7 @@ export const naDataUrl = (blob) => new Promise((ok, blad) => {
 
 function zarejestruj(k, blob, zasob) {
   if (blob) {
+    stanyPlikow.delete(k);
     const stary = adresy.get(k);
     if (stary) URL.revokeObjectURL(stary);
     adresy.set(k, URL.createObjectURL(blob));
@@ -108,7 +113,7 @@ async function wlozPlik(projekt, id, blob, zasob) {
 // albo odpowiedź, która nie jest obrazem) nie trafia do magazynu jako oryginał – obraz liczy się jako brakujący
 // i pobierze się przy następnym otwarciu. Bez typu w odpowiedzi plik dostaje typ z opisu.
 function sprawdzPobrany(blob, z) {
-  if (!blob || (z.rozmiar && blob.size !== z.rozmiar)) throw new Error(t('kod.zasoby.niepelny', { nazwa: z.nazwa || '' }));
+  if (!blob || (z.rozmiar && blob.size !== z.rozmiar)) throw Object.assign(new Error(t('kod.zasoby.niepelny', { nazwa: z.nazwa || '' })), { utracony: true });
   return z.typ && !blob.type ? new Blob([blob], { type: z.typ }) : blob;
 }
 
@@ -168,6 +173,15 @@ export async function podlaczZasoby(projekt, pobierz = null, postep = null) {
     if (adresy.has(k)) podlaczone.set(z, k); else wpisy.push([id, z, k]);
   }
   if (!wpisy.length) return [];
+  try {
+    return await podlaczWpisy(projekt, wpisy, pobierz, postep);
+  } finally {
+    // Otwarte okno obrazów i panel obrazu pokazują od razu, które pliki się znalazły, a których brakuje.
+    globalThis.document?.dispatchEvent(new CustomEvent('seriodruk:zasoby'));
+  }
+}
+
+async function podlaczWpisy(projekt, wpisy, pobierz, postep) {
   const db = await otworz();
   const pliki = await new Promise((ok, blad) => {
     const tx = db.transaction(MAGAZYN, 'readonly');
@@ -184,7 +198,7 @@ export async function podlaczZasoby(projekt, pobierz = null, postep = null) {
     // nie może podmienić adresu, bo unieważniłoby adres, z którego płótno właśnie wczytuje obraz – obraz znikał (#137).
     if (pliki.has(k)) { if (adresy.has(k)) podlaczone.set(z, k); else zarejestruj(k, pliki.get(k), z); }
     else if (z.sciezka && pobierz) doPobrania.push([id, z]);
-    else brak.push(z.nazwa || id);
+    else { brak.push(z.nazwa || id); stanyPlikow.set(k, z.sciezka ? 'niepobrany' : 'utracony'); }
   }
   // Pobieranie z konta: po kilka naraz, żeby projekt z setką zdjęć nie czekał na każde osobno.
   const razem = doPobrania.length;
@@ -193,12 +207,38 @@ export async function podlaczZasoby(projekt, pobierz = null, postep = null) {
   await Promise.all(Array.from({ length: Math.min(4, doPobrania.length) }, async () => {
     for (let w = doPobrania.shift(); w; w = doPobrania.shift()) {
       const [id, z] = w;
-      try { Object.assign(z, await wlozPobrany(projekt, id, sprawdzPobrany(await pobierz(z.sciezka), z), z)); } catch { brak.push(z.nazwa || id); }
+      try {
+        Object.assign(z, await wlozPobrany(projekt, id, sprawdzPobrany(await pobierz(z.sciezka), z), z));
+      } catch (e) {
+        brak.push(z.nazwa || id);
+        stanyPlikow.set(klucz(projekt, id), czyUtracony(e) ? 'utracony' : 'niepobrany');
+      }
       gotowe += 1;
       postep?.(gotowe, razem);
     }
   }));
   return brak;
+}
+
+// Konto odpowiedziało, że pliku nie ma (404, obraz od AI, którego już nie ma) albo oddało plik niezgodny z opisem.
+// Brak sieci, brak uprawnień i błędy serwera to nie utrata – obraz pobierze się później.
+const czyUtracony = (e) => Boolean(e?.utracony) || e?.status === 404 || /^Nie ma takiego obrazu/.test(e?.message || '');
+
+// Stan pliku obrazu: null (plik jest albo dopiero się wczytuje), 'utracony' albo 'niepobrany' (patrz stanyPlikow).
+export function stanPliku(projekt, id) {
+  const z = projekt?.zasoby?.[id];
+  if (!z || z.dataUrl) return null;
+  return stanyPlikow.get(klucz(projekt, id)) || null;
+}
+
+// Obrazy projektu bez pliku: { utracone: [id], niepobrane: [id] }.
+export function brakiPlikow(projekt) {
+  const wynik = { utracone: [], niepobrane: [] };
+  for (const id of Object.keys(projekt?.zasoby || {})) {
+    const s = stanPliku(projekt, id);
+    if (s === 'utracony') wynik.utracone.push(id); else if (s === 'niepobrany') wynik.niepobrane.push(id);
+  }
+  return wynik;
 }
 
 // Oryginał zasobu jako Blob – z projektu (świeżo dodany, czcionka) albo z magazynu. null, gdy go nie ma.
@@ -254,6 +294,7 @@ export async function spisPlikow() {
 export async function usunPlikZasobu(projekt, id) {
   const k = klucz(projekt, id);
   await transakcja('readwrite', (m) => { m.delete(k); m.delete(KOPIA + k); });
+  stanyPlikow.delete(k);
   const adres = adresy.get(k);
   if (adres) { URL.revokeObjectURL(adres); adresy.delete(k); }
 }

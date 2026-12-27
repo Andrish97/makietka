@@ -43,10 +43,17 @@ import { przygotujObrazyKsztaltow } from './obraz-w-ksztalcie.js';
 import './tekst-ramka.js'; // ramka o stałej wysokości i autodopasowanie – także przy składaniu
 import { ulozElementyDanych } from './elementy-danych.js';
 
-const ZASTEPCZY_OBRAZ = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150">'
-  + '<rect width="200" height="150" fill="#eee" stroke="#c00" stroke-width="4"/>'
-  + '<path d="M0 0L200 150M200 0L0 150" stroke="#c00" stroke-width="2"/></svg>');
+// Znak w miejscu obrazu bez pliku: jasnoczerwony prostokąt z krzyżykiem. Ma wymiary dawnego pliku (gdy je znamy), żeby
+// wypełnił całą ramkę elementu – kadr elementu liczony jest w pikselach pliku.
+export function zastepczyObraz(zasob = null) {
+  const w = zasob?.szer > 0 ? Math.round(zasob.szer) : 200;
+  const h = zasob?.wys > 0 ? Math.round(zasob.wys) : 150;
+  const linia = Math.max(2, Math.round(Math.min(w, h) / 75));
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`
+    + `<rect width="${w}" height="${h}" fill="#fde8e8" stroke="#d92d20" stroke-width="${linia * 2}"/>`
+    + `<path d="M0 0L${w} ${h}M${w} 0L0 ${h}" stroke="#f04438" stroke-opacity=".55" stroke-width="${linia}"/></svg>`);
+}
 
 // Rekurencyjnie podmienia src obrazów:
 //  - mapa == null: dataUrl -> "zasob:<id>" (do zapisu),
@@ -69,7 +76,7 @@ export function podmienZasoby(obiekty, mapa) {
 // eksporcie (oryginaly = true) zawsze pełny oryginał.
 // `oryginaly` to wtedy mapa id → treść oryginału (patrz oryginalyObrazow); wystarczy też `true` –
 // obraz wczyta się wprost z pliku w magazynie przeglądarki.
-export const zrodloObrazu = (zasoby, oryginaly = false) => (id) => (oryginaly && oryginaly.get?.(id)) || (!oryginaly && kopiaRobocza(zasoby?.[id])) || adresZasobu(zasoby?.[id]) || ZASTEPCZY_OBRAZ;
+export const zrodloObrazu = (zasoby, oryginaly = false) => (id) => (oryginaly && oryginaly.get?.(id)) || (!oryginaly && kopiaRobocza(zasoby?.[id])) || adresZasobu(zasoby?.[id]) || zastepczyObraz(zasoby?.[id]);
 
 // Do eksportu w pełnej jakości: oryginały obrazów użytych w podanych obiektach jako tekst „data:”
 // (PDF rozpoznaje po nim rodzaj pliku i osadza zdjęcie bez ponownej kompresji). Tylko te obrazy
