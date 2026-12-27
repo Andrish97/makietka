@@ -253,6 +253,9 @@ test('moje czcionki na koncie: plik i spis w prywatnym folderze, drugie urządze
 test('zestaw czcionek: pliki pobierają się dopiero przy użyciu; pogrubienie i kursywa wyszarzone, gdy czcionka ich nie ma', async (t) => {
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Zestaw');
+  // Spis pobranych plików ma domyślnie miejsce na 250 wpisów, a aplikacja ma ich już tyle – bez powiększenia
+  // pliki czcionki pobrane później w nim by się nie znalazły.
+  await strona.evaluate(() => performance.setResourceTimingBufferSize(5000));
   await strona.click('[data-akcja="dodaj-tekst"]');
   const pobrane = () => strona.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name.split('/').pop()).filter((n) => n.endsWith('.woff2')));
   const przyciski = () => strona.evaluate(() => ['Pogrubienie', 'Kursywa'].map((n) => { const b = [...document.querySelectorAll('.wlasciwosci .segmenty button')].find((x) => x.getAttribute('aria-label') === n); return [b.disabled, b.title || b.dataset.dymek || '']; })); // podpowiedź po najechaniu myszą siedzi w data-dymek (js/dymki.js)

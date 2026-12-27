@@ -17,7 +17,9 @@ import { wlaczDymki } from './dymki.js';
 import { wlaczStraznikaOkna } from './straznik-okna.js';
 import { wlaczZaslonki } from './zaslonki.js';
 import { wlaczPodpowiedzi } from './podpowiedzi.js';
-import { wlaczPalete } from './paleta-polecen.js';
+import { wlaczPalete, otworzPalete } from './paleta-polecen.js';
+import { wlaczMenuKontekstowe } from './menu-kontekstowe.js';
+import { zarejestrujAkcjeWiele } from './akcje.js';
 import { wlaczInstalacje, zainstaluj, odlozInstalacje, iOS, zainstalowana } from './instalacja.js';
 import { zaladujCzcionki } from './czcionki.js';
 import { stan, trasa, ustawPanel, pokazEkran, edytor } from './app/kontekst.js';
@@ -95,9 +97,9 @@ const akcje = {
   'marka-zamknij': () => document.getElementById('dlg-marka')?.close(),
   'zamknij-instrukcje': () => instrukcja.zamknij(),
   wyloguj: () => wyloguj(false),
-  'ustawienia-konta': () => { zamknijMenu(); trasa.ustaw('konto'); przejdzDoTrasy(); },
+  'ustawienia-konta': () => { zamknijMenu(); trasa.idz('konto'); przejdzDoTrasy(); },
   // Panel administratora i formularz kontaktowy (decyzja #95).
-  'panel-admina': () => { zamknijMenu(); trasa.ustaw('admin'); przejdzDoTrasy(); },
+  'panel-admina': () => { zamknijMenu(); trasa.idz('admin'); przejdzDoTrasy(); },
   kontakt: () => { zamknijMenu(); import('./app/kontakt.js').then((m) => m.otworzKontakt()); },
   'kontakt-zamknij': () => $('#dlg-kontakt').close(),
   'admin-odswiez': () => import('./app/admin.js').then((m) => m.odswiez()),
@@ -386,6 +388,19 @@ wlaczDymki();
 wlaczZaslonki();
 wlaczPodpowiedzi();
 wlaczPalete();
+// Rejestr akcji (js/akcje.js): czynności wspólne dla wszystkich ekranów – w menu pod prawym przyciskiem
+// (js/menu-kontekstowe.js), w palecie poleceń i w podpowiedziach przycisków z tym samym data-akcja.
+zarejestrujAkcjeWiele({
+  paleta: { nazwa: () => t('menuKontekstowe.szukajPolecenia'), ikona: 'szukaj', skrot: 'Ctrl+K', wykonaj: () => otworzPalete() },
+  instrukcja: { nazwa: () => t('menuKontekstowe.instrukcja'), ikona: 'ksiazka', wykonaj: () => akcje.instrukcja() },
+  'pelny-ekran': {
+    nazwa: () => (document.fullscreenElement ? t('aplikacja.zamknijPelnyEkran') : t('aplikacja.pelnyEkran')),
+    ikona: () => (document.fullscreenElement ? 'zwin-ekran' : 'pelny-ekran'),
+    widoczna: () => document.fullscreenEnabled && !iOS() && (!zainstalowana() || Boolean(document.fullscreenElement)),
+    wykonaj: () => przelaczPelnyEkran(),
+  },
+});
+wlaczMenuKontekstowe();
 wlaczInstalacje();
 // Za małe okno dla edytora: plansza z prośbą o obrót albo większe okno (js/straznik-okna.js).
 wlaczStraznikaOkna();

@@ -9,25 +9,27 @@ import { t } from './jezyk.js';
 const mm = (pt) => (pt * 25.4) / 72;
 
 // k – kontekst przekazany z aplikacji: { edytor, widok, strony, podglad, … }.
+// id – nazwa czynności w rejestrze akcji (js/akcje.js), taka sama jak data-akcja przycisku: z niej podpowiedź
+// przycisku i pozycja menu pod prawym przyciskiem biorą skrót, więc skrót jest zapisany tylko tutaj.
 export const SKROTY = [
   // ---------- Edycja ----------
-  { grupa: 'Edycja', klawisze: ['Ctrl+KeyZ'], opis: t('skroty.cofnijZmianyNaStronach'), akcja: (k) => k.cofnij() },
-  { grupa: 'Edycja', klawisze: ['Ctrl+Shift+KeyZ', 'Ctrl+KeyY'], opis: t('skroty.ponow'), akcja: (k) => k.ponow() },
-  { grupa: 'Edycja', klawisze: ['Ctrl+KeyC'], opis: t('skroty.kopiuj'), zaznaczenie: true, akcja: (k) => k.edytor.kopiuj() },
-  { grupa: 'Edycja', klawisze: ['Ctrl+KeyX'], opis: t('skroty.wytnij'), zaznaczenie: true, akcja: (k) => k.edytor.wytnij() },
+  { id: 'cofnij', grupa: 'Edycja', klawisze: ['Ctrl+KeyZ'], opis: t('skroty.cofnijZmianyNaStronach'), akcja: (k) => k.cofnij() },
+  { id: 'ponow', grupa: 'Edycja', klawisze: ['Ctrl+Shift+KeyZ', 'Ctrl+KeyY'], opis: t('skroty.ponow'), akcja: (k) => k.ponow() },
+  { id: 'kopiuj', grupa: 'Edycja', klawisze: ['Ctrl+KeyC'], opis: t('skroty.kopiuj'), zaznaczenie: true, akcja: (k) => k.edytor.kopiuj() },
+  { id: 'wytnij', grupa: 'Edycja', klawisze: ['Ctrl+KeyX'], opis: t('skroty.wytnij'), zaznaczenie: true, akcja: (k) => k.edytor.wytnij() },
   // Wklejanie obsługuje zdarzenie „paste” przeglądarki (aplikacja.js) – tylko ono widzi schowek systemu.
-  { grupa: 'Edycja', klawisze: ['Ctrl+KeyV'], opis: t('skroty.wklejElementSkopiowanyW'), systemowe: true },
-  { grupa: 'Edycja', klawisze: ['Ctrl+KeyD'], opis: t('skroty.duplikuj'), zaznaczenie: true, akcja: (k) => k.edytor.duplikuj() },
-  { grupa: 'Edycja', klawisze: ['Delete', 'Backspace'], opis: t('skroty.usun'), zaznaczenie: true, akcja: (k) => k.edytor.usun() },
-  { grupa: 'Edycja', klawisze: ['Ctrl+KeyF'], opis: t('skroty.znajdzWTekstachProjektu'), zawsze: true, akcja: (k) => k.znajdz(false) },
-  { grupa: 'Edycja', klawisze: ['Ctrl+KeyH'], opis: t('skroty.znajdzIZamien'), zawsze: true, akcja: (k) => k.znajdz(true) },
-  { grupa: 'Edycja', klawisze: ['Ctrl+Alt+KeyC'], pokaz: 'Ctrl+Alt+C', opis: t('skroty.kopiujWygladZaznaczonegoElementu'), zaznaczenie: true, akcja: (k) => k.malarzKopiuj() },
-  { grupa: 'Edycja', klawisze: ['Ctrl+Alt+KeyV'], pokaz: 'Ctrl+Alt+V', opis: t('skroty.nalozSkopiowanyWygladNa'), zaznaczenie: true, akcja: (k) => k.malarzNaloz() },
-  { grupa: 'Edycja', klawisze: ['Ctrl+KeyS'], opis: t('skroty.zapiszOdRazuZapis'), zawsze: true, akcja: (k) => k.zapisz() },
+  { id: 'wklej', grupa: 'Edycja', klawisze: ['Ctrl+KeyV'], opis: t('skroty.wklejElementSkopiowanyW'), systemowe: true },
+  { id: 'duplikuj', grupa: 'Edycja', klawisze: ['Ctrl+KeyD'], opis: t('skroty.duplikuj'), zaznaczenie: true, akcja: (k) => k.edytor.duplikuj() },
+  { id: 'usun', grupa: 'Edycja', klawisze: ['Delete', 'Backspace'], opis: t('skroty.usun'), zaznaczenie: true, akcja: (k) => k.edytor.usun() },
+  { id: 'znajdz', grupa: 'Edycja', klawisze: ['Ctrl+KeyF'], opis: t('skroty.znajdzWTekstachProjektu'), zawsze: true, akcja: (k) => k.znajdz(false) },
+  { id: 'zamien', grupa: 'Edycja', klawisze: ['Ctrl+KeyH'], opis: t('skroty.znajdzIZamien'), zawsze: true, akcja: (k) => k.znajdz(true) },
+  { id: 'malarz', grupa: 'Edycja', klawisze: ['Ctrl+Alt+KeyC'], pokaz: 'Ctrl+Alt+C', opis: t('skroty.kopiujWygladZaznaczonegoElementu'), zaznaczenie: true, akcja: (k) => k.malarzKopiuj() },
+  { id: 'malarz-naloz', grupa: 'Edycja', klawisze: ['Ctrl+Alt+KeyV'], pokaz: 'Ctrl+Alt+V', opis: t('skroty.nalozSkopiowanyWygladNa'), zaznaczenie: true, akcja: (k) => k.malarzNaloz() },
+  { id: 'zapisz', grupa: 'Edycja', klawisze: ['Ctrl+KeyS'], opis: t('skroty.zapiszOdRazuZapis'), zawsze: true, akcja: (k) => k.zapisz() },
 
   // ---------- Zaznaczanie ----------
-  { grupa: 'Zaznaczanie', klawisze: ['Ctrl+KeyA'], opis: t('skroty.zaznaczWszystkoNaStronie'), akcja: (k) => k.edytor.zaznaczWszystko() },
-  { grupa: 'Zaznaczanie', klawisze: ['Escape'], opis: t('skroty.odznaczWOtwartejGrupie'), akcja: (k) => k.edytor.odznacz() },
+  { id: 'zaznacz-wszystko', grupa: 'Zaznaczanie', klawisze: ['Ctrl+KeyA'], opis: t('skroty.zaznaczWszystkoNaStronie'), akcja: (k) => k.edytor.zaznaczWszystko() },
+  { id: 'odznacz', grupa: 'Zaznaczanie', klawisze: ['Escape'], opis: t('skroty.odznaczWOtwartejGrupie'), akcja: (k) => k.edytor.odznacz() },
   { grupa: 'Zaznaczanie', klawisze: ['Tab'], opis: t('skroty.nastepnyElement'), akcja: (k) => k.edytor.zaznaczSasiedni(1) },
   { grupa: 'Zaznaczanie', klawisze: ['Shift+Tab'], opis: t('skroty.poprzedniElement'), akcja: (k) => k.edytor.zaznaczSasiedni(-1) },
   { grupa: 'Zaznaczanie', klawisze: ['Enter'], opis: t('skroty.edytujZaznaczonyTekst'), kiedy: (k) => k.edytor.aktywny?.type === 'textbox', akcja: (k) => k.edytor.edytujTekst() },
@@ -42,18 +44,18 @@ export const SKROTY = [
   { grupa: 'Przesuwanie', pokaz: 'Alt (przytrzymany)', opis: t('skroty.pokazOdleglosciZaznaczonegoElementu') },
 
   // ---------- Układ ----------
-  { grupa: 'Układ', klawisze: ['Ctrl+KeyG'], opis: t('skroty.grupuj'), zaznaczenie: true, akcja: (k) => k.edytor.grupuj() },
-  { grupa: 'Układ', klawisze: ['Ctrl+Shift+KeyG'], opis: t('skroty.rozgrupuj'), zaznaczenie: true, akcja: (k) => k.edytor.rozgrupuj() },
-  { grupa: 'Układ', klawisze: ['Ctrl+BracketRight'], pokaz: 'Ctrl+]', opis: t('skroty.warstwaWyzej'), zaznaczenie: true, akcja: (k) => k.edytor.warstwa('wyzej') },
-  { grupa: 'Układ', klawisze: ['Ctrl+BracketLeft'], pokaz: 'Ctrl+[', opis: t('skroty.warstwaNizej'), zaznaczenie: true, akcja: (k) => k.edytor.warstwa('nizej') },
-  { grupa: 'Układ', klawisze: ['Ctrl+Shift+BracketRight'], pokaz: 'Ctrl+Shift+]', opis: t('skroty.naWierzch'), zaznaczenie: true, akcja: (k) => k.edytor.warstwa('wierzch') },
-  { grupa: 'Układ', klawisze: ['Ctrl+Shift+BracketLeft'], pokaz: 'Ctrl+Shift+[', opis: t('skroty.naSpod'), zaznaczenie: true, akcja: (k) => k.edytor.warstwa('spod') },
-  { grupa: 'Układ', klawisze: ['Ctrl+KeyL'], opis: t('skroty.zablokujAlboOdblokuj'), zaznaczenie: true, akcja: (k) => k.edytor.przelaczBlokade() },
+  { id: 'grupuj', grupa: 'Układ', klawisze: ['Ctrl+KeyG'], opis: t('skroty.grupuj'), zaznaczenie: true, akcja: (k) => k.edytor.grupuj() },
+  { id: 'rozgrupuj', grupa: 'Układ', klawisze: ['Ctrl+Shift+KeyG'], opis: t('skroty.rozgrupuj'), zaznaczenie: true, akcja: (k) => k.edytor.rozgrupuj() },
+  { id: 'warstwa-wyzej', grupa: 'Układ', klawisze: ['Ctrl+BracketRight'], pokaz: 'Ctrl+]', opis: t('skroty.warstwaWyzej'), zaznaczenie: true, akcja: (k) => k.edytor.warstwa('wyzej') },
+  { id: 'warstwa-nizej', grupa: 'Układ', klawisze: ['Ctrl+BracketLeft'], pokaz: 'Ctrl+[', opis: t('skroty.warstwaNizej'), zaznaczenie: true, akcja: (k) => k.edytor.warstwa('nizej') },
+  { id: 'na-wierzch', grupa: 'Układ', klawisze: ['Ctrl+Shift+BracketRight'], pokaz: 'Ctrl+Shift+]', opis: t('skroty.naWierzch'), zaznaczenie: true, akcja: (k) => k.edytor.warstwa('wierzch') },
+  { id: 'na-spod', grupa: 'Układ', klawisze: ['Ctrl+Shift+BracketLeft'], pokaz: 'Ctrl+Shift+[', opis: t('skroty.naSpod'), zaznaczenie: true, akcja: (k) => k.edytor.warstwa('spod') },
+  { id: 'zablokuj', grupa: 'Układ', klawisze: ['Ctrl+KeyL'], opis: t('skroty.zablokujAlboOdblokuj'), zaznaczenie: true, akcja: (k) => k.edytor.przelaczBlokade() },
 
   // ---------- Tekst (działa też w trakcie pisania, na zaznaczonym fragmencie) ----------
-  { grupa: 'Tekst', klawisze: ['Ctrl+KeyB'], opis: t('skroty.pogrubienie'), tekst: true, akcja: (k) => k.edytor.formatujTekst((c) => ({ fontWeight: c('fontWeight') === 'bold' ? 'normal' : 'bold' })) },
-  { grupa: 'Tekst', klawisze: ['Ctrl+KeyI'], opis: t('skroty.kursywa'), tekst: true, akcja: (k) => k.edytor.formatujTekst((c) => ({ fontStyle: c('fontStyle') === 'italic' ? 'normal' : 'italic' })) },
-  { grupa: 'Tekst', klawisze: ['Ctrl+KeyU'], opis: t('skroty.podkreslenie'), tekst: true, akcja: (k) => k.edytor.formatujTekst((c) => ({ underline: !c('underline') })) },
+  { id: 'pogrubienie', grupa: 'Tekst', klawisze: ['Ctrl+KeyB'], opis: t('skroty.pogrubienie'), tekst: true, akcja: (k) => k.edytor.formatujTekst((c) => ({ fontWeight: c('fontWeight') === 'bold' ? 'normal' : 'bold' })) },
+  { id: 'kursywa', grupa: 'Tekst', klawisze: ['Ctrl+KeyI'], opis: t('skroty.kursywa'), tekst: true, akcja: (k) => k.edytor.formatujTekst((c) => ({ fontStyle: c('fontStyle') === 'italic' ? 'normal' : 'italic' })) },
+  { id: 'podkreslenie', grupa: 'Tekst', klawisze: ['Ctrl+KeyU'], opis: t('skroty.podkreslenie'), tekst: true, akcja: (k) => k.edytor.formatujTekst((c) => ({ underline: !c('underline') })) },
   { grupa: 'Tekst', klawisze: ['Ctrl+Shift+KeyL'], opis: t('skroty.wyrownajDoLewej'), tekst: true, akcja: (k) => k.edytor.formatujTekst(() => ({ textAlign: 'left' }), true) },
   { grupa: 'Tekst', klawisze: ['Ctrl+Shift+KeyE'], opis: t('skroty.wysrodkuj'), tekst: true, akcja: (k) => k.edytor.formatujTekst(() => ({ textAlign: 'center' }), true) },
   { grupa: 'Tekst', klawisze: ['Ctrl+Shift+KeyR'], opis: t('skroty.wyrownajDoPrawej'), tekst: true, akcja: (k) => k.edytor.formatujTekst(() => ({ textAlign: 'right' }), true) },
@@ -64,35 +66,35 @@ export const SKROTY = [
   { grupa: 'Tekst', klawisze: ['Ctrl+Shift+Digit7'], pokaz: 'Ctrl+Shift+7', opis: t('skroty.listaNumerowanaWlaczWylacz'), tekst: true, akcja: (k) => k.edytor.formatujTekst((c) => ({ lista: c('lista') === 'numery' ? undefined : 'numery' }), true) },
 
   // ---------- Wstawianie ----------
-  { grupa: 'Wstawianie', klawisze: ['KeyT'], opis: t('skroty.tekst'), akcja: (k) => k.edytor.dodajTekst() },
-  { grupa: 'Wstawianie', klawisze: ['KeyR'], opis: t('skroty.prostokat'), akcja: (k) => k.edytor.dodajProstokat() },
-  { grupa: 'Wstawianie', klawisze: ['KeyE'], opis: t('skroty.elipsa'), akcja: (k) => k.edytor.dodajElipse() },
-  { grupa: 'Wstawianie', klawisze: ['KeyL'], opis: t('skroty.linia'), akcja: (k) => k.edytor.dodajLinie() },
-  { grupa: 'Wstawianie', klawisze: ['KeyB'], opis: t('skroty.rysowanieOdreczneWlaczWylacz'), akcja: (k) => k.edytor.ustawRysowanie(!k.edytor.rysuje) },
-  { grupa: 'Wstawianie', klawisze: ['KeyN'], opis: t('skroty.pioroKsztaltZPunktow'), akcja: (k) => k.edytor.ustawPioro(!k.edytor.pioro) },
-  { grupa: 'Wstawianie', klawisze: ['KeyP'], opis: t('skroty.wielokat'), akcja: (k) => k.edytor.dodajWielokat() },
-  { grupa: 'Wstawianie', klawisze: ['KeyI'], opis: t('skroty.obrazZDysku'), akcja: (k) => k.wstawObraz() },
+  { id: 'dodaj-tekst', grupa: 'Wstawianie', klawisze: ['KeyT'], opis: t('skroty.tekst'), akcja: (k) => k.edytor.dodajTekst() },
+  { id: 'dodaj-prostokat', grupa: 'Wstawianie', klawisze: ['KeyR'], opis: t('skroty.prostokat'), akcja: (k) => k.edytor.dodajProstokat() },
+  { id: 'dodaj-elipse', grupa: 'Wstawianie', klawisze: ['KeyE'], opis: t('skroty.elipsa'), akcja: (k) => k.edytor.dodajElipse() },
+  { id: 'dodaj-linie', grupa: 'Wstawianie', klawisze: ['KeyL'], opis: t('skroty.linia'), akcja: (k) => k.edytor.dodajLinie() },
+  { id: 'rysuj', grupa: 'Wstawianie', klawisze: ['KeyB'], opis: t('skroty.rysowanieOdreczneWlaczWylacz'), akcja: (k) => k.edytor.ustawRysowanie(!k.edytor.rysuje) },
+  { id: 'pioro', grupa: 'Wstawianie', klawisze: ['KeyN'], opis: t('skroty.pioroKsztaltZPunktow'), akcja: (k) => k.edytor.ustawPioro(!k.edytor.pioro) },
+  { id: 'dodaj-wielokat', grupa: 'Wstawianie', klawisze: ['KeyP'], opis: t('skroty.wielokat'), akcja: (k) => k.edytor.dodajWielokat() },
+  { id: 'wstaw-obraz', grupa: 'Wstawianie', klawisze: ['KeyI'], opis: t('skroty.obrazZDysku'), akcja: (k) => k.wstawObraz() },
 
   // ---------- Widok ----------
-  { grupa: 'Widok', klawisze: ['Ctrl+Equal', 'Ctrl+NumpadAdd'], pokaz: 'Ctrl++', opis: t('skroty.powieksz'), akcja: (k) => k.edytor.ustawZoom(k.edytor.zoom * 1.25) },
-  { grupa: 'Widok', klawisze: ['Ctrl+Minus', 'Ctrl+NumpadSubtract'], pokaz: 'Ctrl+−', opis: t('skroty.pomniejsz'), akcja: (k) => k.edytor.ustawZoom(k.edytor.zoom / 1.25) },
-  { grupa: 'Widok', klawisze: ['Ctrl+Digit0', 'Ctrl+Numpad0'], pokaz: 'Ctrl+0', opis: t('skroty.dopasujDoOkna'), akcja: (k) => k.edytor.dopasujDoOkna() },
-  { grupa: 'Widok', klawisze: ['Ctrl+Digit1', 'Ctrl+Numpad1'], pokaz: 'Ctrl+1', opis: t('skroty.powiekszenie100'), akcja: (k) => k.edytor.ustawZoom(1) },
+  { id: 'powieksz', grupa: 'Widok', klawisze: ['Ctrl+Equal', 'Ctrl+NumpadAdd'], pokaz: 'Ctrl++', opis: t('skroty.powieksz'), akcja: (k) => k.edytor.ustawZoom(k.edytor.zoom * 1.25) },
+  { id: 'pomniejsz', grupa: 'Widok', klawisze: ['Ctrl+Minus', 'Ctrl+NumpadSubtract'], pokaz: 'Ctrl+−', opis: t('skroty.pomniejsz'), akcja: (k) => k.edytor.ustawZoom(k.edytor.zoom / 1.25) },
+  { id: 'dopasuj', grupa: 'Widok', klawisze: ['Ctrl+Digit0', 'Ctrl+Numpad0'], pokaz: 'Ctrl+0', opis: t('skroty.dopasujDoOkna'), akcja: (k) => k.edytor.dopasujDoOkna() },
+  { id: 'zoom-100', grupa: 'Widok', klawisze: ['Ctrl+Digit1', 'Ctrl+Numpad1'], pokaz: 'Ctrl+1', opis: t('skroty.powiekszenie100'), akcja: (k) => k.edytor.ustawZoom(1) },
   { grupa: 'Widok', pokaz: 'Ctrl+kółko myszy', opis: t('skroty.powiekszanieWMiejscuKursora') },
   { grupa: 'Widok', pokaz: 'Spacja+przeciąganie', opis: t('skroty.przesuwanieWidokuRaczka') },
-  { grupa: 'Widok', klawisze: ['KeyW', 'Ctrl+Semicolon'], pokaz: 'W', opis: t('skroty.pokazAlboUkryjLinie'), akcja: (k) => k.przelaczProwadnice() },
-  { grupa: 'Widok', klawisze: ['Ctrl+Quote'], pokaz: 'Ctrl+\'', opis: t('skroty.pokazAlboUkryjSiatke'), akcja: (k) => k.widok.przelacz('siatka') },
-  { grupa: 'Widok', klawisze: ['Ctrl+Shift+Quote'], pokaz: 'Ctrl+Shift+\'', opis: t('skroty.przyciaganieDoSiatki'), akcja: (k) => k.widok.przelacz('do_siatki') },
-  { grupa: 'Widok', klawisze: ['Shift+KeyR'], opis: t('skroty.pokazAlboUkryjLinijki'), akcja: (k) => k.widok.przelacz('linijki') },
-  { grupa: 'Widok', klawisze: ['Shift+KeyW'], opis: t('skroty.podgladBezEdycji'), akcja: (k) => k.podglad() },
-  { grupa: 'Widok', klawisze: ['F7'], opis: t('skroty.wlasciwosciAlboWarstwyW'), zawsze: true, akcja: (k) => k.przelaczPanelPrawy() },
-  { grupa: 'Widok', klawisze: ['F8'], opis: t('skroty.okienkoOstrzezen'), zawsze: true, akcja: (k) => k.ostrzezenia() },
+  { id: 'prowadnice', grupa: 'Widok', klawisze: ['KeyW', 'Ctrl+Semicolon'], pokaz: 'W', opis: t('skroty.pokazAlboUkryjLinie'), akcja: (k) => k.przelaczProwadnice() },
+  { id: 'siatka', grupa: 'Widok', klawisze: ['Ctrl+Quote'], pokaz: 'Ctrl+\'', opis: t('skroty.pokazAlboUkryjSiatke'), akcja: (k) => k.widok.przelacz('siatka') },
+  { id: 'do-siatki', grupa: 'Widok', klawisze: ['Ctrl+Shift+Quote'], pokaz: 'Ctrl+Shift+\'', opis: t('skroty.przyciaganieDoSiatki'), akcja: (k) => k.widok.przelacz('do_siatki') },
+  { id: 'linijki', grupa: 'Widok', klawisze: ['Shift+KeyR'], opis: t('skroty.pokazAlboUkryjLinijki'), akcja: (k) => k.widok.przelacz('linijki') },
+  { id: 'podglad', grupa: 'Widok', klawisze: ['Shift+KeyW'], opis: t('skroty.podgladBezEdycji'), akcja: (k) => k.podglad() },
+  { id: 'panel-prawy', grupa: 'Widok', klawisze: ['F7'], opis: t('skroty.wlasciwosciAlboWarstwyW'), zawsze: true, akcja: (k) => k.przelaczPanelPrawy() },
+  { id: 'ostrzezenia', grupa: 'Widok', klawisze: ['F8'], opis: t('skroty.okienkoOstrzezen'), zawsze: true, akcja: (k) => k.ostrzezenia() },
 
   // ---------- Strony ----------
-  { grupa: 'Strony', klawisze: ['PageUp'], opis: t('skroty.poprzedniaStrona'), akcja: (k) => k.strona(-1) },
-  { grupa: 'Strony', klawisze: ['PageDown'], opis: t('skroty.nastepnaStrona'), akcja: (k) => k.strona(1) },
-  { grupa: 'Strony', klawisze: ['Ctrl+Shift+KeyP'], opis: t('skroty.nowaStronaZaBiezaca'), akcja: (k) => k.nowaStrona() },
-  { grupa: 'Strony', klawisze: ['Shift+Slash', 'F1'], pokaz: '?', opis: t('skroty.taListaSkrotow'), zawsze: true, akcja: (k) => k.pomoc() },
+  { id: 'strona-poprzednia', grupa: 'Strony', klawisze: ['PageUp'], opis: t('skroty.poprzedniaStrona'), akcja: (k) => k.strona(-1) },
+  { id: 'strona-nastepna', grupa: 'Strony', klawisze: ['PageDown'], opis: t('skroty.nastepnaStrona'), akcja: (k) => k.strona(1) },
+  { id: 'nowa-strona', grupa: 'Strony', klawisze: ['Ctrl+Shift+KeyP'], opis: t('skroty.nowaStronaZaBiezaca'), akcja: (k) => k.nowaStrona() },
+  { id: 'skroty', grupa: 'Strony', klawisze: ['Shift+Slash', 'F1'], pokaz: '?', opis: t('skroty.taListaSkrotow'), zawsze: true, akcja: (k) => k.pomoc() },
 ];
 
 function kierunek(e, krok) {
@@ -110,6 +112,19 @@ export function opisKlawiszy(skrot) {
   return skrot.klawisze[0]
     .replace(/Key([A-Z])$/, '$1').replace(/Digit(\d)$/, '$1')
     .replace('Delete', 'Delete').replace('Escape', 'Esc');
+}
+
+// Skrót czynności z rejestru (data-akcja przycisku): „Ctrl+Z”, na Macu „⌘Z”. Pusty, gdy czynność nie ma skrótu.
+export function skrotCzynnosci(id) {
+  const s = SKROTY.find((x) => x.id === id && x.klawisze);
+  return s ? skrotDlaCzlowieka(opisKlawiszy(s)) : '';
+}
+
+const naMacu = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+// Zapis skrótu tak, jak go widać na klawiaturze: na Macu Ctrl to ⌘, Alt to ⌥, Shift to ⇧ (bez plusów).
+export function skrotDlaCzlowieka(tekst) {
+  if (!tekst || !naMacu()) return tekst || '';
+  return tekst.replace(/Ctrl\+/g, '⌘').replace(/Alt\+/g, '⌥').replace(/Shift\+/g, '⇧');
 }
 
 const MAPA = new Map();

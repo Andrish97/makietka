@@ -38,7 +38,7 @@ function okno() {
 }
 
 export async function pokazZgode(id) {
-  trasa.ustaw('projekty', { zastap: true });
+  trasa.idz('projekty', {}, { zastap: true });
   let info;
   try { info = await chmura.oauthZadanie(id); } catch (e) { powiadom(chmura.komunikatBledu(e), true); return; }
   if (!info) { powiadom(t('polaczAi.taProsbaOPolaczenie'), true); return; }

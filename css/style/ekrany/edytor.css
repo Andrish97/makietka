@@ -225,6 +225,7 @@
 .wlasciwosci .segmenty button.aktywny { background: var(--powierzchnia); color: var(--tusz); box-shadow: var(--cien-1); }
 .wlasciwosci .wskazowka { font-size: 12.5px; color: var(--cichy); grid-column: 1 / -1; line-height: 1.5; }
 .wlasciwosci .wskazowka.uwaga { color: var(--uwaga); }
+.wlasciwosci .wskazowka.obraz-utracony { color: var(--blad); background: var(--blad-tlo); border: 1px solid var(--blad-linia); border-radius: var(--r-s); padding: 8px 10px; margin: 0 0 6px; }
 .wlasciwosci .rzad-przyciskow { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
 .wlasciwosci .rzad-przyciskow .przycisk { min-height: 34px; padding: 0 10px; font-size: 13px; }
 /* Długa etykieta zawija się w przycisku zamiast wychodzić poza panel (#171). */
@@ -1035,6 +1036,22 @@ details > summary:focus-visible { outline: 2px solid var(--akcent); outline-offs
 .obrazy-porzadek { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 12px; margin: 0 0 8px; border-radius: 8px; background: var(--uwaga-tlo); }
 .obrazy-porzadek[hidden] { display: none; }
 .obrazy-porzadek span { flex: 1 1 16rem; }
+
+/* Obrazy bez pliku: utracone świecą lekko na czerwono i mają „Wgraj ponownie”; niepobrane (brak sieci) – tylko cicha
+   informacja, bo to nie utrata. */
+.obrazy-utracone { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 8px 12px; margin: 0 0 8px; border-radius: 8px; background: var(--blad-tlo); border: 1px solid var(--blad-linia); }
+.obrazy-utracone.tylko-niepobrane { background: var(--wypelnienie); border-color: var(--linia); }
+.obrazy-utracone[hidden] { display: none; }
+.obrazy-utracone span { flex: 1 1 16rem; font-size: 13px; }
+.siatka-obrazow li.utracony { border-color: var(--blad-linia); background: color-mix(in srgb, var(--blad-tlo) 70%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--blad) 35%, transparent), 0 0 10px color-mix(in srgb, var(--blad) 22%, transparent); }
+.siatka-obrazow li.utracony.zaznaczony { border-color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent), 0 0 10px color-mix(in srgb, var(--blad) 22%, transparent); }
+.siatka-obrazow li.utracony .obraz-miniatura { position: relative; }
+.siatka-obrazow li.utracony .obraz-miniatura::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--blad) 18%, transparent); pointer-events: none; }
+.siatka-obrazow li.utracony .obraz-miniatura img { filter: grayscale(0.6); opacity: 0.7; }
+.siatka-obrazow .obraz-stan { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--blad); }
+.siatka-obrazow li.niepobrany .obraz-stan { color: var(--cichy); font-weight: 400; }
+.siatka-obrazow .obraz-przywroc { align-self: stretch; justify-content: center; }
+.dialog-obrazy.tryb-wyboru .obraz-przywroc { display: none; }
 
 /* ---------- Okładka liczona sama (#119): schemat stref i wynik w oknie sekcji ---------- */
 .schemat-okladki {
