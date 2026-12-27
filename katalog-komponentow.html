@@ -116,6 +116,39 @@
       </dialog>
       <code>dialog</code> <code>.naglowek-dialogu</code> <code>.przyciski-dialogu</code>
     </section>
+
+    <section class="katalog-sekcja" id="k-lista-szczegoly">
+      <h2>Lista i szczegóły</h2>
+      <p class="ciche">Okna, w których wybiera się jedną pozycję z listy, edytuje ją albo dodaje nową (linki podglądu, klucze,
+        osoby). Lista po lewej, szczegóły wybranej po prawej; nagłówek mówi, czy to istniejąca pozycja, czy nowa;
+        „Nowy …” to osobny przycisk pod listą. Na wąskim ekranie jedna kolumna pod drugą.</p>
+      <div class="lista-szczegoly z-lista">
+        <div class="ls-kolumna-listy">
+          <h3 class="ls-tytul-listy">Linki projektu</h3>
+          <ul class="ls-lista lista-linkow">
+            <li><button type="button" class="link-wybor"><strong>Klient</strong><span class="ciche">makietka.app/ma7a2t</span><span class="ciche">bez hasła</span></button></li>
+            <li><button type="button" class="link-wybor" aria-current="true"><strong>Drukarnia</strong><span class="ciche">makietka.app/wbk893</span><span class="ciche">z hasłem</span></button></li>
+            <li class="nowy"><button type="button" class="link-wybor ls-dodaj" data-ikona="plus"><span>Nowy link</span></button></li>
+          </ul>
+        </div>
+        <section class="ls-szczegoly">
+          <header class="ls-naglowek"><span class="ls-rodzaj">Ustawienia linku</span><h3 class="ls-tytul">Drukarnia</h3></header>
+          <label class="pole"><span>Nazwa linku</span><input type="text" value="Drukarnia"></label>
+          <div class="przyciski-dialogu ls-przyciski"><button type="button" class="przycisk niebezpieczny">Unieważnij link</button><span class="odstep"></span><button type="button" class="przycisk glowny">Zapisz</button></div>
+        </section>
+      </div>
+      <code>.lista-szczegoly.z-lista</code> <code>.ls-kolumna-listy</code> <code>.ls-lista</code> <code>[aria-current="true"]</code> <code>.ls-dodaj</code> <code>.ls-szczegoly</code> <code>.ls-naglowek</code>
+    </section>
+
+    <section class="katalog-sekcja" id="k-plakietki">
+      <h2>Plakietki stanu na karcie</h2>
+      <p class="ciche">Mała etykieta w linii z nazwą (nie na okładce): sama ikona z nazwą w dymku albo ikona z imieniem.</p>
+      <div class="rzad-przyciskow">
+        <button type="button" class="plakietka-linku" title="Projekt ma link do podglądu" data-ikona="link"><span>Udostępniony</span></button>
+        <button type="button" class="plakietka-linku plakietka-wspolpracy" title="Projekt udostępniony Ci przez" data-ikona="uzytkownik"><span>od Ola</span></button>
+      </div>
+      <code>.plakietka-linku</code> <code>.plakietka-wspolpracy</code>
+    </section>
   </main>
   <script type="module">
     import { wstawIkony } from './js/ikony.js';

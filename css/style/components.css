@@ -139,6 +139,36 @@ dialog .formularz { padding: 22px 24px 20px; }
 dialog .formularz > :where(*) { flex-shrink: 0; }
 dialog h2 { font-size: 19px; }
 .dialog-szeroki { width: min(620px, calc(100vw - 24px)); }
+
+/* ---------- Lista i szczegóły ----------
+   Okna, w których wybiera się jedną pozycję z listy, edytuje ją albo dodaje nową (linki podglądu, klucze, osoby…).
+   Lista (.ls-kolumna-listy) i szczegóły wybranej pozycji (.ls-szczegoly) są wyraźnie oddzielone; nagłówek szczegółów
+   mówi, czy edytujesz istniejącą pozycję („Ustawienia linku” + nazwa), czy tworzysz nową. „Dodaj” (.ls-dodaj) jest
+   osobnym przyciskiem pod listą, nie kolejną pozycją. Bez pozycji na liście (.lista-szczegoly bez .z-lista) zostają
+   same szczegóły nowej pozycji. Na szerokim ekranie dwie kolumny, na wąskim jedna pod drugą. */
+.dialog-lista-szczegoly:has(.lista-szczegoly.z-lista) { width: min(880px, calc(100vw - 24px)); }
+.lista-szczegoly { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ls-kolumna-listy { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia-2); }
+.ls-tytul-listy, .ls-rodzaj { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--cichy); }
+.ls-tytul-listy { padding: 0 2px; }
+.ls-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ls-lista > li { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; border: 1px solid var(--linia); border-radius: var(--r-s); background: var(--powierzchnia); transition: border-color var(--czas), background var(--czas); }
+.ls-lista > li:has(> [aria-current="true"]:not(.ls-dodaj)) { border-color: var(--akcent); background: var(--akcent-tlo); box-shadow: inset 3px 0 0 var(--akcent); }
+@media (hover: hover) { .ls-lista > li:not(:has(> [aria-current="true"])):hover { border-color: var(--linia-mocna); } }
+.ls-lista > li:has(> .ls-dodaj) { border: 0; background: none; margin-top: 2px; }
+.ls-dodaj { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: var(--dotyk); padding: 6px 12px; border: 1px dashed var(--linia-mocna); border-radius: var(--r-s); background: none; color: var(--akcent); font: inherit; font-weight: 600; cursor: pointer; }
+@media (hover: hover) { .ls-dodaj:hover { border-color: var(--akcent); background: var(--akcent-tlo); } }
+.ls-dodaj[aria-current="true"] { border-style: solid; border-color: var(--akcent); background: var(--akcent-tlo); }
+.ls-szczegoly { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ls-naglowek { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-bottom: 12px; border-bottom: 1px solid var(--linia); }
+.ls-tytul { margin: 0; font-size: 17px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lista-szczegoly.z-lista .ls-szczegoly { padding: 14px 16px 16px; border: 1px solid var(--linia); border-radius: var(--r-m); }
+.ls-przyciski { margin-top: 2px; }
+@media (min-width: 820px) {
+  .lista-szczegoly.z-lista { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0; border: 1px solid var(--linia); border-radius: var(--r-m); overflow: clip; }
+  .lista-szczegoly.z-lista .ls-kolumna-listy { border: 0; border-right: 1px solid var(--linia); border-radius: 0; }
+  .lista-szczegoly.z-lista .ls-szczegoly { border: 0; border-radius: 0; padding: 16px 18px 18px; }
+}
 .naglowek-dialogu { display: flex; align-items: center; justify-content: space-between; margin: -6px -10px 0 0; }
 .przyciski-dialogu { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 
