@@ -137,7 +137,7 @@ test('udostępnianie podglądu linkiem: publikacja, widok bez logowania, aktuali
   };
   await strona.check('#udostepnij-termin-wl');
   await wybierzDzien(1);
-  await strona.click('#udostepnij-ochrona-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => document.querySelector('#udostepnij-komunikat.sukces'), null, { timeout: 30000 });
   assert.equal(baza.chronione.size, 1, 'link chroniony datą');
   const pierwszyTermin = [...baza.chronione.values()][0].wazny_do;
@@ -146,7 +146,7 @@ test('udostępnianie podglądu linkiem: publikacja, widok bez logowania, aktuali
   await zListy();
   assert.ok(await strona.isChecked('#udostepnij-termin-wl'));
   await wybierzDzien(2);
-  await strona.click('#udostepnij-ochrona-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => document.querySelector('#udostepnij-komunikat.sukces'), null, { timeout: 30000 });
   assert.equal(await strona.evaluate(() => document.body.dataset.ekran), 'projekty', 'sama data – projekt się nie otwiera');
   assert.notEqual([...baza.chronione.values()][0].wazny_do, pierwszyTermin, 'nowa data ważności');
@@ -154,7 +154,7 @@ test('udostępnianie podglądu linkiem: publikacja, widok bez logowania, aktuali
   await zListy();
   await strona.check('#udostepnij-haslo-wl');
   await strona.fill('#udostepnij-haslo', 'z-listy');
-  await strona.click('#udostepnij-ochrona-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => document.querySelector('#udostepnij-komunikat.sukces'), null, { timeout: 30000 });
   assert.equal(await strona.evaluate(() => document.body.dataset.ekran), 'projekty');
   const kluczChr = [...baza.chronione.keys()][0];
@@ -283,7 +283,7 @@ test('link z hasłem i datą ważności: obrazy w folderze z sekretem, pole has�
   // Zmiana hasła: nowy sekret – strony idą do nowego folderu, stary znika (stare adresy już nie działają).
   const staryFolder = `podglady/${klucz}.${u.sekret}/`;
   await strona.fill('#udostepnij-haslo', 'nowe-haslo');
-  await strona.click('#udostepnij-ochrona-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => document.querySelector('#udostepnij-komunikat.sukces') && !document.querySelector('#udostepnij-teraz').disabled && !document.querySelector('#udostepnij-utworz').disabled, null, { timeout: 20000 });
   assert.notEqual(`podglady/${klucz}.${baza.chronione.get(klucz).sekret}/`, staryFolder);
   assert.equal([...baza.pliki.keys()].filter((k) => k.startsWith(staryFolder)).length, 0, 'stary folder usunięty');
@@ -310,7 +310,7 @@ test('link z hasłem i datą ważności: obrazy w folderze z sekretem, pole has�
   assert.equal(await strona.locator('.kalendarz-okienko').count(), 0);
   assert.equal(await strona.inputValue('#udostepnij-termin'), jutro);
   assert.match(await strona.textContent('#udostepnij-termin-pole .wybor-tekst'), /^\d+ \S+ \d{4}$/);
-  await strona.click('#udostepnij-ochrona-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => document.querySelector('#udostepnij-komunikat.sukces') && !document.querySelector('#udostepnij-teraz').disabled && !document.querySelector('#udostepnij-utworz').disabled, null, { timeout: 20000 });
   assert.match(await strona.textContent('#udostepnij-komunikat'), /^Zapisano\. Link ważny do \d+ \S+ \d{4}\.$/);
   assert.equal(baza.chronione.get(klucz).haslo, null);
@@ -327,7 +327,7 @@ test('link z hasłem i datą ważności: obrazy w folderze z sekretem, pole has�
   // Bez ochrony: strony wracają do publicznego folderu, tabela pusta; ten sam adres działa jak dawniej.
   baza.chronione.get(klucz).wazny_do = new Date(Date.now() + 86400000).toISOString();
   await strona.uncheck('#udostepnij-termin-wl');
-  await strona.click('#udostepnij-ochrona-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => document.querySelector('#udostepnij-komunikat.sukces') && !document.querySelector('#udostepnij-teraz').disabled && !document.querySelector('#udostepnij-utworz').disabled, null, { timeout: 20000 });
   assert.equal(baza.chronione.size, 0);
   assert.equal([...baza.pliki.keys()].filter((k) => k.startsWith('podglady/') && /\.(webp|jpg)$/.test(k) && !/\/makieta-[^/]*$/.test(k)).length, 2);
@@ -338,7 +338,7 @@ test('link z hasłem i datą ważności: obrazy w folderze z sekretem, pole has�
   // I z powrotem z hasłem: publiczne pliki znikają; unieważnienie czyści tabelę.
   await strona.check('#udostepnij-haslo-wl');
   await strona.fill('#udostepnij-haslo', 'drugie');
-  await strona.click('#udostepnij-ochrona-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => document.querySelector('#udostepnij-komunikat.sukces') && !document.querySelector('#udostepnij-teraz').disabled && !document.querySelector('#udostepnij-utworz').disabled, null, { timeout: 20000 });
   assert.equal(plikiZwykle(baza).length, 0, 'publiczne pliki usunięte');
   assert.equal(plikiChronione(baza, klucz).length, 3);
@@ -389,7 +389,7 @@ test('udostępnianie z listy projektów: menu ⋯, link z hasłem bez otwierania
   assert.equal(await strona.inputValue('#udostepnij-link'), link);
   assert.ok(await strona.isChecked('#udostepnij-haslo-wl'));
   await strona.fill('#udostepnij-haslo', 'z-listy-2');
-  await strona.click('#udostepnij-ochrona-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => /^Zapisano\./.test(document.querySelector('#udostepnij-komunikat').textContent), null, { timeout: 30000 });
   assert.equal(baza.chronione.get(klucz).haslo, 'z-listy-2');
   assert.equal(await strona.evaluate(() => document.body.dataset.ekran), 'projekty');
@@ -561,7 +561,7 @@ test('link: zmiana makiety 3D bez wysyłania stron, opis od razu, odciski w trak
   // Wyłączenie makiety w linku: opis zmienia się, obrazy stron zostają nietknięte.
   await strona.waitForSelector('#udostepnij-makieta:not([hidden])');
   await strona.uncheck('#udostepnij-makieta-wl');
-  await strona.click('#udostepnij-makieta-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => document.querySelector('#udostepnij-komunikat.sukces'), null, { timeout: 30000 });
   assert.equal(manifest().m.uklad.makieta ?? null, null, 'w opisie linku nie ma już makiety');
   assert.equal(obrazy(), przed, 'żaden obraz strony nie został wysłany od nowa');

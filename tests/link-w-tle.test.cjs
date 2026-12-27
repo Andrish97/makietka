@@ -28,7 +28,7 @@ test('znak wodny: zapis od razu, strony linku w tle z paskiem postępu po zamkni
   });
   await strona.check('#udostepnij-znak-wl');
   await strona.fill('#udostepnij-znak-tekst', 'WZÓR');
-  await strona.click('#udostepnij-znak-zapisz');
+  await strona.click('#udostepnij-zapisz');
   // Zapisane od razu – w projekcie i na koncie, choć strony linku jeszcze się nie wysłały.
   await strona.waitForFunction(() => /Zapisano\. Strony linku/.test(document.querySelector('#udostepnij-komunikat').textContent), null, { timeout: 15000 });
   const naKoncie = () => baza.projekty.find((p) => p.nazwa === 'W tle' || p.dane?.nazwa === 'W tle')?.dane?.udostepnienia?.[0]?.znak_wodny; // #426: znak wodny należy do linku
