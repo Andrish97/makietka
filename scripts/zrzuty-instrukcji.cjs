@@ -273,8 +273,9 @@ if (require.main === module) (async () => {
     await kadr(k, 'k-kontakt.png', { obszar: '#form-kontakt', zaznacz: '.kontakt-zalaczniki label', margines: 8 });
     await k.evaluate(() => document.querySelector('#dlg-kontakt').close());
 
-    // Udostępnianie podglądu linkiem
-    await k.click('[data-akcja="do-projektow"]:visible');
+    // Udostępnianie podglądu linkiem. Ustawienia mają „Wróć” (do ekranu, z którego weszliśmy: listy projektów).
+    await k.click('[data-akcja="ustawienia-wroc"]:visible');
+    await k.waitForFunction(() => document.body.dataset.ekran === 'projekty');
     await k.click('[data-akcja="nowy-projekt"]:visible');
     await k.fill('#form-nowy input[name=nazwa]', 'Kalendarz 2027');
     await k.click('#form-nowy button[value=ok]');
