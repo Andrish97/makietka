@@ -28,3 +28,16 @@ Zasady pilnuje tests/straznik-stylow.test.cjs (elementy w wyglądzie przeglądar
 i cursor, kolory tylko z tokenów, bez stylów w HTML i kolorów-literałów w JS). Każdą zmianę wyglądu bez zamiaru
 zmiany sprawdza `node scripts/porownaj-style.cjs HEAD` – wynik ma być pusty. Nowe elementy interfejsu – z katalogu
 komponentów (katalog-komponentow.html).
+
+## Menu pod prawym przyciskiem, podpowiedzi i rejestr akcji (27.12.2026)
+
+- Rejestr akcji (`js/akcje.js`): jedna czynność = jedno id (to samo co `data-akcja` przycisku i `id` w tabeli
+  skrótów `js/skroty.js`). Z niego biorą nazwę, ikonę i skrót: menu pod prawym przyciskiem, paleta poleceń
+  i podpowiedzi przycisków. Nową czynność edytora dopisuje się w tabeli skrótów (z `id`) albo `zarejestrujAkcje`.
+- Menu pod prawym przyciskiem (`js/menu-kontekstowe.js`) w całej aplikacji zamiast menu przeglądarki: prawy
+  przycisk, klawisz Menu, Shift+F10, przytrzymanie palca; na telefonie zasłonka od dołu. Shift + prawy przycisk
+  daje menu przeglądarki. Treść według miejsca: strona w edytorze (`js/app/menu-plotna.js`), pole tekstowe,
+  link, element listy z przyciskiem ⋯ (to samo menu w miejscu wskaźnika), reszta okna.
+- Podpowiedzi (`js/dymki.js`) w trzech odmianach w jednym wyglądzie: sama nazwa, nazwa ze skrótem, nazwa
+  z opisem (albo z powodem, dla którego czynność teraz nie działa). Przykłady w katalogu komponentów.
+- Mapa ekranów, adresów i przekierowań: `docs/MAPA-EKRANOW.md` (pilnuje jej `tests/mapa-ekranow.test.cjs`).

@@ -8,6 +8,7 @@ import { NAZWA } from './marka.js';
 import { ustawMotyw, wybranyMotyw } from './motyw.js';
 import { podpowiedzNazwy, poprawnaNazwa, ustawNazwe, ZASADY_NAZWY } from './nazwa-uzytkownika.js';
 import { t as tt, jezykDat } from './jezyk.js';
+import { adresEkranu } from './app/mapa-ekranow.js';
 
 // Te same wymagania co w ustawieniach Supabase
 // (password_requirements = lower_upper_letters_digits_symbols, min. 8 znaków).
@@ -512,7 +513,7 @@ export class Konto {
       if (tak) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
     if (historia) {
-      const adres = `#/konto${znana ? `/${znana}` : ''}`;
+      const adres = `#/${znana ? adresEkranu('kontoSekcja', { sekcja: znana }) : adresEkranu('konto')}`;
       if (location.hash !== adres) history.pushState({ sekcjaKonta: Boolean(znana) }, '', adres);
     }
     $('.konto-tresc').scrollTop = 0;

@@ -103,6 +103,21 @@
       <code>.komunikat</code> (błąd) <code>.komunikat.sukces</code> <code>.ciche</code>
     </section>
 
+    <section class="katalog-sekcja" id="k-menu">
+      <h2>Menu pod prawym przyciskiem i podpowiedzi</h2>
+      <p class="ciche">Prawy przycisk, klawisz Menu, Shift+F10 albo przytrzymanie palca. Pozycje biorą nazwę, ikonę i skrót z rejestru akcji (js/akcje.js) – tak samo jak przyciski i paleta poleceń.</p>
+      <div class="katalog-rzad">
+        <button class="przycisk" type="button" id="katalog-ppm">Kliknij prawym przyciskiem</button>
+        <label class="pole"><span>Pole tekstowe (wytnij, kopiuj, wklej)</span><input type="text" value="Tekst do zaznaczenia"></label>
+      </div>
+      <div class="katalog-rzad">
+        <button class="przycisk" type="button" title="Sama nazwa">Sama nazwa</button>
+        <button class="przycisk-ikona" type="button" data-ikona="cofnij" aria-label="Cofnij" title="Cofnij (Ctrl+Z)"></button>
+        <button class="przycisk" type="button" aria-label="Podgląd" title="Podgląd całego projektu bez edycji (Shift+W)" data-ikona="oko">Nazwa z opisem</button>
+      </div>
+      <code>js/menu-kontekstowe.js</code> <code>.menu-kontekstowe</code> <code>js/dymki.js</code> <code>.dymek</code> <code>.dymek-z-opisem</code>
+    </section>
+
     <section class="katalog-sekcja" id="k-okno">
       <h2>Okno</h2>
       <button class="przycisk" type="button" id="otworz-okno">Otwórz przykładowe okno</button>
@@ -116,12 +131,60 @@
       </dialog>
       <code>dialog</code> <code>.naglowek-dialogu</code> <code>.przyciski-dialogu</code>
     </section>
+
+    <section class="katalog-sekcja" id="k-lista-szczegoly">
+      <h2>Lista i szczegóły</h2>
+      <p class="ciche">Okna, w których wybiera się jedną pozycję z listy, edytuje ją albo dodaje nową (linki podglądu, klucze,
+        osoby). Lista po lewej, szczegóły wybranej po prawej; nagłówek mówi, czy to istniejąca pozycja, czy nowa;
+        „Nowy …” to osobny przycisk pod listą. Na wąskim ekranie jedna kolumna pod drugą.</p>
+      <div class="lista-szczegoly z-lista">
+        <div class="ls-kolumna-listy">
+          <h3 class="ls-tytul-listy">Linki projektu</h3>
+          <ul class="ls-lista lista-linkow">
+            <li><button type="button" class="link-wybor"><strong>Klient</strong><span class="ciche">makietka.app/ma7a2t</span><span class="ciche">bez hasła</span></button></li>
+            <li><button type="button" class="link-wybor" aria-current="true"><strong>Drukarnia</strong><span class="ciche">makietka.app/wbk893</span><span class="ciche">z hasłem</span></button></li>
+            <li class="nowy"><button type="button" class="link-wybor ls-dodaj" data-ikona="plus"><span>Nowy link</span></button></li>
+          </ul>
+        </div>
+        <section class="ls-szczegoly">
+          <header class="ls-naglowek"><span class="ls-rodzaj">Ustawienia linku</span><h3 class="ls-tytul">Drukarnia</h3></header>
+          <label class="pole"><span>Nazwa linku</span><input type="text" value="Drukarnia"></label>
+          <div class="przyciski-dialogu ls-przyciski"><button type="button" class="przycisk niebezpieczny">Unieważnij link</button><span class="odstep"></span><button type="button" class="przycisk glowny">Zapisz</button></div>
+        </section>
+      </div>
+      <code>.lista-szczegoly.z-lista</code> <code>.ls-kolumna-listy</code> <code>.ls-lista</code> <code>[aria-current="true"]</code> <code>.ls-dodaj</code> <code>.ls-szczegoly</code> <code>.ls-naglowek</code>
+    </section>
+
+    <section class="katalog-sekcja" id="k-plakietki">
+      <h2>Plakietki stanu na karcie</h2>
+      <p class="ciche">Mała etykieta w linii z nazwą (nie na okładce): sama ikona z nazwą w dymku albo ikona z imieniem.</p>
+      <div class="rzad-przyciskow">
+        <button type="button" class="plakietka-linku" title="Projekt ma link do podglądu" data-ikona="link"><span>Udostępniony</span></button>
+        <button type="button" class="plakietka-linku plakietka-wspolpracy" title="Projekt udostępniony Ci przez" data-ikona="uzytkownik"><span>od Ola</span></button>
+      </div>
+      <code>.plakietka-linku</code> <code>.plakietka-wspolpracy</code>
+    </section>
   </main>
   <script type="module">
     import { wstawIkony } from './js/ikony.js';
     import { wlaczWlasneKontrolki } from './js/kontrolki.js';
+    import { wlaczDymki } from './js/dymki.js';
+    import { wlaczMenuKontekstowe, dodajMenuKontekstowe } from './js/menu-kontekstowe.js';
     wstawIkony();
     wlaczWlasneKontrolki();
+    wlaczDymki();
+    wlaczMenuKontekstowe();
+    // Przykład menu: zwykłe pozycje ze skrótem, wyłączona z powodem, przełącznik i niebezpieczna.
+    let siatka = true;
+    dodajMenuKontekstowe('#katalog-ppm', () => [
+      { ikona: 'olowek', tekst: 'Edytuj', skrot: 'F2', wykonaj: () => {} },
+      { ikona: 'plus', tekst: 'Duplikuj', skrot: 'Ctrl+D', wykonaj: () => {} },
+      { ikona: 'wklej', tekst: 'Wklej', skrot: 'Ctrl+V', wylaczone: true, powod: 'Schowek jest pusty – najpierw skopiuj element' },
+      '-',
+      { ikona: 'siatka', tekst: 'Siatka', zaznaczona: siatka, wykonaj: () => { siatka = !siatka; } },
+      '-',
+      { ikona: 'kosz', tekst: 'Usuń', skrot: 'Delete', niebezpieczna: true, wykonaj: () => {} },
+    ]);
     // Próbki kolorów: każdy token koloru z :root (nazwa i wartość w bieżącym motywie).
     const nazwy = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
       .filter((r) => r.selectorText === ':root').flatMap((r) => [...r.style]).filter((n) => n.startsWith('--'));

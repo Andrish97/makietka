@@ -39,6 +39,7 @@ import { OknoKontroli } from '../okno-kontroli.js';
 import { otworzKoloryDruku, zamienKoloryNaDozwolone } from './kolory-druku-okno.js';
 import { stanUszlachetnien, ustawPokazUszlachetnien } from '../kolory-druku.js';
 import { obsluzKlawisz } from '../skroty.js';
+import { zarejestrujAkcjeEdytora, podlaczMenuPlotna } from './menu-plotna.js'; // menu pod prawym przyciskiem na stronie
 import { ikona } from '../ikony.js';
 import { $, powiadom, pobierz, bezpiecznaNazwa, zamknijMenu, przelaczMenu } from '../ui.js';
 import { zPostepem } from '../postep.js';
@@ -54,7 +55,7 @@ import {
 } from './zapis.js';
 import {
   pokazPodglad, otworzUdostepnianie, opublikujUdostepnienie, wylaczUdostepnienie,
-  kopiujLinkUdostepnienia, zamknijPodglad, zapiszOchroneLinku, zapiszZnakWodny, zapiszMakieteLinku, zapiszNazweLinku,
+  kopiujLinkUdostepnienia, zamknijPodglad, zapiszOchroneLinku, zapiszZnakWodny, zapiszMakieteLinku, zapiszNazweLinku, doListyLinkow,
 } from './podglad-ekran.js';
 import { NAZWY_POL_DOKUMENTU, tabeleStrony, stronaBezPary } from './panel-strony.js';
 import { polePoTabelach } from '../serie.js';
@@ -370,6 +371,7 @@ export const akcje = {
   'udostepnij-znak': zapiszZnakWodny,
   'udostepnij-makieta': zapiszMakieteLinku,
   'udostepnij-nazwa': zapiszNazweLinku,
+  'udostepnij-do-listy': doListyLinkow,
   'podglad-zamknij': zamknijPodglad,
   'podglad-plus': () => podglad.powieksz(1.25),
   'podglad-minus': () => podglad.powieksz(0.8),
@@ -969,6 +971,9 @@ const kontekstSkrotow = {
   nowaStrona: () => dodajStrone(),
   pomoc: () => instrukcja.otworzRozdzial('Skróty klawiszowe'),
 };
+// Te same czynności w rejestrze akcji: menu pod prawym przyciskiem, paleta poleceń, podpowiedzi przycisków.
+zarejestrujAkcjeEdytora(kontekstSkrotow, { wklej: () => wklejElementy(), maDoWklejenia: () => maElementyDoWklejenia() });
+podlaczMenuPlotna();
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') zamknijMenu();

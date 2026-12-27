@@ -18,6 +18,7 @@ import { uwagiKomiksu } from './komiks-kontrola.js';
 import { typSekcji } from './typ-sekcji.js';
 import { uwagiElementow } from './kontrola-elementow.js';
 import { t as tt } from './jezyk.js';
+import { stanPliku } from './zasoby.js';
 
 const DOKUMENTU = WSZYSTKIE_POLA_DOKUMENTU;
 
@@ -364,6 +365,21 @@ export function sprawdzProjekt(projekt, ciag = rozwin(projekt)) {
   const uzycia = new Map(); // tabela → kolumna → wartość → strony
   const czcionki = new Set((projekt.czcionki || []).map((c) => c.id));
   const niejednoznaczne = new Map(); // "kolumna\nplik" → strony
+  const utracone = new Map(); // id obrazu bez pliku (js/zasoby.js: stanPliku) → strony
+  const dodajUtracony = (id, nr) => {
+    if (stanPliku(projekt, id) !== 'utracony' || utracone.get(id)?.includes(nr)) return;
+    utracone.set(id, [...(utracone.get(id) || []), nr]);
+  };
+  const obrazyWObiektach = (obiekty, wynik = new Set()) => {
+    for (const o of obiekty || []) { if (o?.zasob) wynik.add(o.zasob); if (Array.isArray(o?.objects)) obrazyWObiektach(o.objects, wynik); }
+    return wynik;
+  };
+  for (const egz of ciag.egzemplarze) {
+    if (egz.pusta || !egz.strona) continue;
+    const ids = new Set();
+    for (const obiekty of [egz.strona.obiekty, ...wzorceStrony(projekt, egz.strona).map((w) => w.obiekty)]) obrazyWObiektach(obiekty, ids);
+    for (const id of ids) dodajUtracony(id, egz.indeks + 1);
+  }
 
   for (const egz of ciag.egzemplarze) {
     const { pola, obrazy } = polaStrony(projekt, egz.strona, pamiec);
@@ -384,6 +400,7 @@ export function sprawdzProjekt(projekt, ciag = rozwin(projekt)) {
         const klucz = `${nazwa}\n${v}`;
         if (!obraz) brakObrazu.set(klucz, [...(brakObrazu.get(klucz) || []), nr]);
         else if (obraz.niejednoznaczne) niejednoznaczne.set(klucz, [...(niejednoznaczne.get(klucz) || []), nr]);
+        else dodajUtracony(obraz.id, nr);
       }
       // Pilnowane kolumny: z której tabeli (głównej albo dodatkowej) i z którego wiersza przyszła wartość.
       const zrodlo = tabele.length ? polePoTabelach(nazwa, tabele) : null;
@@ -414,6 +431,10 @@ export function sprawdzProjekt(projekt, ciag = rozwin(projekt)) {
   for (const [klucz, strony] of brakObrazu) {
     const [kolumna, plik] = klucz.split('\n');
     uwagi.push({ rodzaj: 'brak_obrazu', strony, opis: tt('kontrola.nieMaWProjekcie', { plik, kolumna, size: new Set(strony).size, lista: lista(strony) }) });
+  }
+  // Obraz, którego plik przepadł: na stronie zastępczy znak – plik trzeba wgrać ponownie.
+  for (const [id, strony] of utracone) {
+    uwagi.push({ rodzaj: 'obraz_utracony', idZasobu: id, strony, opis: tt('kontrola.plikObrazuUtracony', { nazwa: projekt.zasoby[id]?.nazwa || id, size: new Set(strony).size, lista: lista(strony) }) });
   }
   for (const [klucz, strony] of niejednoznaczne) {
     const [kolumna, plik] = klucz.split('\n');
