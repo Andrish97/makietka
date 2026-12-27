@@ -24,6 +24,18 @@ Na później (uwagi z 27.12, tylko zapisane – bez realizacji):
 | Przejrzeć menu i paski, żeby były prostsze i bardziej zrozumiałe | ⏳ |
 | Eksporty nie są do końca klarowne: zrobić bardziej zaawansowany silnik eksportów i podpiąć pod niego wszystkie eksporty | ⏳ |
 
+Aplikacja na komputer – uwagi ze zrzutów z 27.12, przy nowym silniku (Tauri i nowy interfejs), tylko zapisane:
+
+| Uwaga | Stan |
+|---|---|
+| Wszystkie okna (np. „Nowy projekt”, „Kontakt”) mają mieć natywne zamykanie systemu zamiast własnego ✕, a główne przyciski na dole w stopce, pod linią oddzielającą | ⏳ przy nowym silniku |
+| Ekran logowania też ma mieć pasek okna (jak pozostałe ekrany) | ⏳ przy nowym silniku |
+| Logo i tytuł na pasku okna mają stać w jednej linii z przyciskami okna (na Macu są niżej niż kółka zamykania) | ⏳ przy nowym silniku |
+| Instrukcja na Macu: przyciski okna zasłaniają „Wróć” w lewym górnym rogu | ⏳ przy nowym silniku |
+| Ikona programu na Macu jest za duża (w Docku i Launchpadzie większa niż ikony innych programów) – dodać standardowy margines ikony macOS | ⏳ przy nowym silniku |
+| „Nowy projekt”: miniatury formatów mają złe proporcje (np. A4 i B5 wyglądają prawie jak kwadrat) – mają odpowiadać wymiarom i orientacji | ⏳ przy nowym silniku |
+| Panel administratora: własne listy wyboru zamiast natywnych (jak w reszcie aplikacji) | ⏳ przy nowym silniku |
+
 | Uwaga | Stan |
 |---|---|
 | 161 (reszta, #185 – makieta już o tym ostrzega z przyciskiem „Ustaw typ sekcji…”): projekt użytkownika do czasu ustawienia typów wyklejek (sekcje wyklejek → typ „Wyklejka przednia / tylna”) pokaże je jako zwykłe rozkładówki | 👤 |
