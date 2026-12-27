@@ -22,13 +22,8 @@ async function jakoAdmin(strona, baza) {
 
 test('panel administratora: tylko dla administratora; skrzynka – rozmowy, odpowiedź przez kolejkę z cytatem i nagłówkami, archiwum; kolejka; ustawienia z podpisem; statystyki bez kont testowych', async (t) => {
   const { strona, baza, bledy } = await otworz(t);
-  // Zwykłe konto: bez pozycji w menu, adres #/admin wraca do projektów.
-  await strona.click('#awatar');
-  assert.equal(await strona.isVisible('#pozycja-admin'), false);
-  await strona.keyboard.press('Escape');
-  await strona.evaluate(() => { location.hash = '#/admin'; });
-  await strona.waitForFunction(() => location.hash === '#/projekty');
-  assert.equal(await strona.evaluate(() => document.body.dataset.ekran), 'projekty');
+  // Aplikacja nie ma już panelu: ani pozycji w menu, ani ekranu (panel to osobna strona admin.html, admin.makietka.app).
+  assert.equal(await strona.locator('#pozycja-admin, #ekran-admin').count(), 0);
 
   baza.adminPoczta.przyjmij({ od_email: 'jan@przyklad.pl', od_nazwa: 'Jan', temat: 'Faktura', tekst: 'Proszę o fakturę za druk.' });
   // Druga – na noreply@ (Email Routing → Worker), z załącznikiem zapisanym w R2.
@@ -40,13 +35,10 @@ test('panel administratora: tylko dla administratora; skrzynka – rozmowy, odpo
   // Konto testowe (example.com) – nie liczy się do statystyk.
   baza.konta.push({ id: '55555555-5555-4555-8555-555555555555', email: 'seriodruk-test-8fcc174b40@example.com', haslo: 'x', potwierdzone: true, nazwa: 'test' });
   await jakoAdmin(strona, baza);
-  await strona.click('#awatar');
-  // Licznik dochodzi z bazy po chwili (pod obciążeniem dłużej) – czekamy na niego, zamiast czytać od razu (#137).
-  await strona.waitForFunction(() => document.querySelector('#admin-licznik-menu')?.textContent === '2', null, { timeout: 15000 }).catch(() => {});
-  assert.equal(await strona.textContent('#admin-licznik-menu'), '2', 'licznik nieprzeczytanych przy pozycji menu');
-  await strona.click('#pozycja-admin');
+  await strona.goto(new URL('admin.html#/', strona.url()).href);
   await naEkranie(strona, 'admin');
-  assert.equal(await strona.evaluate(() => location.hash), '#/admin');
+  assert.equal(await strona.locator('[data-akcja="do-projektow"], #ekran-logowania').count(), 0, 'osobna strona: bez powrotu do projektów i bez logowania');
+  assert.equal(await strona.getAttribute('#admin-wyloguj', 'href'), '/cdn-cgi/access/logout');
   await strona.waitForFunction(() => document.querySelectorAll('#admin-watki li').length === 2);
   await strona.waitForFunction(() => document.querySelector('#admin-nieprzeczytane')?.textContent === '2', null, { timeout: 15000 }).catch(() => {});
   assert.equal(await strona.textContent('#admin-nieprzeczytane'), '2');
@@ -138,7 +130,7 @@ test('panel administratora: tylko dla administratora; skrzynka – rozmowy, odpo
   }
   await strona.waitForFunction(() => /domenie makietka\.app/.test(document.querySelector('#admin-ustawienia-komunikat').textContent));
   assert.equal(await strona.locator('#ekran-admin [id*="klucz"], #ekran-admin input[readonly]').count(), 0, 'w panelu nie ma kluczy do kopiowania');
-  assert.equal(await strona.inputValue('#admin-test-adres'), baza.konta[0].email);
+  await strona.fill('#admin-test-adres', baza.konta[0].email); // osobna strona: bez konta, adres testu wpisuje się samemu
   await strona.click('#admin-form-test [type="submit"]');
   await strona.waitForFunction(() => /Wysłano mail testowy/.test(document.querySelector('#admin-test-komunikat').textContent));
 
@@ -154,7 +146,7 @@ test('panel administratora: tylko dla administratora; skrzynka – rozmowy, odpo
   assert.match(await strona.textContent('#admin-kafelki'), /Pliki \(R2\).*puli.*Baza.*12\.0 MB.*z 500 MB/s);
   assert.equal(await strona.locator('#admin-tabele tbody tr').count(), 2);
   assert.match(await strona.textContent('#admin-tabele'), /public\.strony.*6\.0 MB/s);
-  assert.equal(await strona.evaluate(() => location.hash), '#/admin/statystyki');
+  assert.equal(await strona.evaluate(() => location.hash), '#/statystyki');
   assert.deepEqual(bledy, []);
 });
 
@@ -165,7 +157,7 @@ test('skrzynka: nowa wiadomość z Do/DW/UDW, podpowiedziami i załącznikiem; k
     do_lista: ['kontakt@makietka.app', 'piotr@przyklad.pl'], dw: ['ania@przyklad.pl'],
   });
   await jakoAdmin(strona, baza);
-  await strona.evaluate(() => { location.hash = '#/admin/skrzynka'; });
+  await strona.goto(new URL('admin.html#/skrzynka', strona.url()).href);
   await naEkranie(strona, 'admin');
   await strona.waitForSelector('#admin-watki li');
 
@@ -276,7 +268,7 @@ test('skrzynka: zaznaczanie i operacje zbiorcze (przeczytane, gwiazdka, archiwum
   baza.poczta.sekretWorkera = true;
   baza.adminPoczta.kontakt({ email: 'klient@przyklad.pl', temat: 'Druk A5', tresc: 'Czy drukujecie w formacie A5?' }, null);
   await jakoAdmin(strona, baza);
-  await strona.evaluate(() => { location.hash = '#/admin/skrzynka'; });
+  await strona.goto(new URL('admin.html#/skrzynka', strona.url()).href);
   await naEkranie(strona, 'admin');
   await strona.waitForFunction(() => document.querySelectorAll('#admin-watki li').length === 4);
 
@@ -430,7 +422,7 @@ test('skrzynka na telefonie: foldery i lista, potem rozmowa, potem pisanie – k
   const { strona, baza, bledy } = await otworz(t, { telefon: true });
   baza.adminPoczta.przyjmij({ od_email: 'jan@przyklad.pl', temat: 'Pytanie o druk w formacie A5 z twardą okładką', tekst: 'Dzień dobry, czy da się wydrukować kalendarz A5?' });
   await jakoAdmin(strona, baza);
-  await strona.evaluate(() => { location.hash = '#/admin/skrzynka'; });
+  await strona.goto(new URL('admin.html#/skrzynka', strona.url()).href);
   await naEkranie(strona, 'admin');
   await strona.waitForSelector('#admin-watki li');
   const pozaEkranem = () => strona.evaluate(() => [...document.querySelectorAll('#ekran-admin button:not(.lista-folderow button):not(.skrzynka-filtry button), #ekran-admin input:not([type="checkbox"]):not([type="file"]), #ekran-admin .edytor-wiadomosci-tresc')]

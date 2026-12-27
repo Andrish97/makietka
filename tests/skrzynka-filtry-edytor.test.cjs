@@ -29,7 +29,7 @@ test('skrzynka: filtry listy i własny edytor wiadomości (#183)', async (t) => 
   baza.administratorzy.add(baza.konta[0].id);
   await strona.reload();
   await naEkranie(strona, 'projekty');
-  await strona.evaluate(() => { location.hash = '#/admin'; });
+  await strona.goto(new URL('admin.html#/', strona.url()).href);
   await naEkranie(strona, 'admin');
   await ileNaLiscie(strona, 3);
 

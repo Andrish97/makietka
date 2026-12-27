@@ -1,6 +1,5 @@
 // Adresy podstron (część adresu po znaku #): który ekran i który projekt pokazać dla bieżącego adresu.
 
-import { NA_ADMINIE } from '../marka.js';
 import { postep } from '../postep.js';
 import { powiadom } from '../ui.js';
 import { trasa, stan, pokazEkran } from './kontekst.js';
@@ -50,14 +49,6 @@ let obslugaTrasy = Promise.resolve();
 export function przejdzDoTrasy() {
   obslugaTrasy = obslugaTrasy.then(async () => {
     const t = trasa.odczytaj();
-    // admin.makietka.app: tylko panel administratora (dostęp sprawdza Cloudflare Access na serwerze).
-    if (NA_ADMINIE) {
-      const admin = await import('./admin.js');
-      await admin.czyAdministrator();
-      pokazEkran('admin');
-      await admin.pokazPanel(t.ekran === 'admin' ? t.zakladka : undefined);
-      return;
-    }
     // Aplikacja na komputer (js/okno-osobne.js): okno okienka pokazuje tylko swoje okienko – adres prowadzący
     // gdzie indziej (np. „Projekty”) zamyka okno; w oknie głównym adres okienka otwiera jego osobne okno.
     if (OKNO && okienkoEkranu(t.ekran) !== OKNO) { zamknijOkno(); return; }
@@ -80,7 +71,7 @@ export function przejdzDoTrasy() {
       return;
     }
     // Bez konta (program na komputerze): tylko lista projektów i projekty lokalne.
-    if (!stan.uzytkownik && (!stan.bezKonta || ['konto', 'admin', 'zaproszenie', 'polacz-ai'].includes(t.ekran))) return;
+    if (!stan.uzytkownik && (!stan.bezKonta || ['konto', 'zaproszenie', 'polacz-ai'].includes(t.ekran))) return;
     // #/zaproszenie/<kod> – zaproszenie do projektu (współpraca): pytanie, czy je przyjąć.
     if (t.ekran === 'zaproszenie') {
       if (stan.projekt) await doProjektow();
@@ -99,15 +90,6 @@ export function przejdzDoTrasy() {
       if (stan.projekt) { await zapiszTeraz(); stan.projekt = null; }
       pokazEkran('konto');
       konto.pokazUstawienia(t.sekcja);
-      return;
-    }
-    // #/admin – panel administratora (decyzja #95); dla innych kont – lista projektów.
-    if (t.ekran === 'admin') {
-      if (stan.projekt) { await zapiszTeraz(); stan.projekt = null; }
-      const admin = await import('./admin.js');
-      if (await admin.czyAdministrator()) { pokazEkran('admin'); await admin.pokazPanel(t.zakladka); return; }
-      trasa.idz('projekty', {}, { zastap: true });
-      await pokazProjekty();
       return;
     }
     if (t.ekran === 'projekty' || t.ekran === 'konto') {

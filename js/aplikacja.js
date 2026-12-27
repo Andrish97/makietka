@@ -35,7 +35,7 @@ import {
   otworzWspolprace, zamknijWspolprace, kopiujLinkZaproszenia, opuscProjekt, otworzZaproszenia,
 } from './app/wspolpraca.js';
 import { t } from './jezyk.js';
-import { TYP_MIME as TYP_MIME_PROJEKTU, NA_ADMINIE } from './marka.js';
+import { TYP_MIME as TYP_MIME_PROJEKTU } from './marka.js';
 import { wlaczMenuProgramu } from './menu-programu.js';
 import { OKNO, wOsobnymOknie, zamknijOkno, pilnujZamknieciaOkna } from './okno-osobne.js';
 
@@ -104,11 +104,9 @@ const akcje = {
   // Ustawienia (motyw i język także bez konta) – z paska i z menu ⋯; „Wróć” prowadzi tam, skąd się przyszło.
   ustawienia: () => otworzUstawienia(),
   'ustawienia-wroc': () => wrocZUstawien(),
-  // Panel administratora i formularz kontaktowy (decyzja #95).
-  'panel-admina': () => { zamknijMenu(); trasa.idz('admin'); przejdzDoTrasy(); },
+  // Formularz kontaktowy (decyzja #95); panel administratora jest osobną stroną (admin.makietka.app).
   kontakt: () => { zamknijMenu(); if (!wOsobnymOknie('kontakt')) import('./app/kontakt.js').then((m) => m.otworzKontakt()); },
   'kontakt-zamknij': () => $('#dlg-kontakt').close(),
-  'admin-odswiez': () => import('./app/admin.js').then((m) => m.odswiez()),
   'importuj-projekt': () => { zamknijMenu(); $('#plik-projekt').click(); },
   'do-projektow': doProjektow,
   'pelny-ekran': () => przelaczPelnyEkran(),
@@ -238,7 +236,6 @@ async function start() {
   if (/[?&]code=/.test(location.search)) import('./app/czat-ai-logowanie.js').then((m) => m.dokonczLogowanieOpenRouter()).catch(() => {});
   stan.czcionki = zaladujCzcionki();
 
-  if (NA_ADMINIE) { await przejdzDoTrasy(); return; }
   if (!chmura.chmuraSkonfigurowana()) {
     pokazEkran('logowanie');
     return;
