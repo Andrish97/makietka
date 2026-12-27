@@ -29,9 +29,8 @@ jobs:
           node-version: 22
 
       - name: Zależności
-        run: |
-          npm install --no-audit --no-fund
-          npm install --no-audit --no-fund --prefix desktop
+        # Tylko zależności desktopu: pakiet z katalogu głównego nie może trafić do instalatora.
+        run: npm install --no-audit --no-fund --prefix desktop
 
       - name: Testy jednostkowe
         run: npm test --prefix desktop
@@ -50,6 +49,16 @@ jobs:
           pliki=(*.exe *.dmg *.zip *.AppImage *.deb)
           if command -v sha256sum >/dev/null; then sha256sum "${pliki[@]}"; else shasum -a 256 "${pliki[@]}"; fi > SHA256SUMS-${{ runner.os }}.txt
           cat SHA256SUMS-${{ runner.os }}.txt
+
+      - name: Rozmiar instalatorów (do 300 MB na plik)
+        working-directory: desktop/release
+        run: |
+          shopt -s nullglob
+          ls -la
+          for f in *.exe *.dmg *.zip *.AppImage *.deb; do
+            r=$(wc -c < "$f")
+            if [ "$r" -gt 314572800 ]; then echo "::error::$f ma $r bajtów, w paczce jest coś zbędnego"; exit 1; fi
+          done
 
       - uses: actions/upload-artifact@v4
         with:

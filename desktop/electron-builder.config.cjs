@@ -13,7 +13,10 @@ module.exports = {
   artifactName: `Makietka${stabilny ? '' : '-Test'}-\${version}-\${os}-\${arch}.\${ext}`,
   copyright: 'Makietka',
   directories: { output: 'release', buildResources: 'build' },
-  files: ['src/**', 'web/**', 'kanal.json', 'package.json'],
+  // Aplikacja nie ma zależności uruchomieniowych. Bez wykluczenia npm na Windows zbierał do paczki
+  // pakiet z katalogu nadrzędnego razem z desktop/release (instalator 2,4 GB).
+  files: ['src/**', 'web/**', 'kanal.json', 'package.json', '!node_modules/**'],
+  npmRebuild: false,
   asar: true,
   electronLanguages: ['pl', 'en-US', 'uk'],
   publish: null,
