@@ -503,6 +503,7 @@ export default {
   },
   // Poczta przychodząca na kontakt@, noreply@ i no-reply@makietka.app (Email Routing → „Send to a Worker”).
   async email(wiadomosc, env, ctx) {
+    env = zMagazynem(env);
     await obsluzEmail(wiadomosc, env, ctx);
   },
   // Co minutę: przebieg kolejki maili i kolejki powiadomień push (wrangler.jsonc → triggers.crons).
