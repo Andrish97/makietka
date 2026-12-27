@@ -102,6 +102,22 @@ na konto razem z obrazami i liczą się do limitu; projekt z konta można zostaw
   że każdy plik jest na dysku, potem usuwa projekt z konta).
 - W projekcie lokalnym nie ma linków podglądu, współpracy ani komentarzy (wymagają konta).
 
+## Dalsze kroki
+
+Plan: https://claude.ai/artifact/HFq8SodGKcVxjnGDj8BwhK (zatwierdzony 2026-12-27). Kolejność:
+
+1. **Instalatory testowe na Maca** – workflow `desktop-instalatory.yml` (macOS bez płatnego podpisu: przy pierwszym
+   uruchomieniu prawy przycisk → Otwórz).
+2. **Aktualizacje i wydanie** – manifest podpisany Ed25519 (`UPDATE_SIGNING_KEY_TEST` w repo serwera,
+   `UPDATE_SIGNING_KEY` w środowisku z zatwierdzeniem), manifesty na R2 `pobierz.makietka.app`, instalatory w szkicu
+   GitHub Release, minimalna wersja programu w `version.json`. Pierwsze publiczne wydanie – po zapowiedzi Andrzejowi.
+3. **Projekty lokalne jako pliki** – folder na dysku zamiast danych programu, „Pokaż w Finderze/Eksploratorze”,
+   zapis wprost do pliku `.makietka`.
+4. **Dodatki programu** – czcionki systemu, folder obrazów, powiadomienia systemowe, okna plików przy imporcie
+   i eksporcie, zadania AI w tle (najmniej pilne; zwykły czat AI już działa).
+5. **Płatne podpisy** Apple i Windows – później, jeśli Andrzej zdecyduje.
+6. Menu macOS uzupełniać przy każdej nowej czynności w rejestrze akcji (id do układu w `src/menu.cjs`).
+
 ## Jeszcze nie ma
 
 Aktualizacje (manifest podpisany Ed25519, klucze `UPDATE_SIGNING_KEY_TEST` i `UPDATE_SIGNING_KEY`), workflow wydania,
