@@ -21,7 +21,7 @@ Ekran to element `#ekran-…` w `index.html`; naraz widać jeden (`body[data-ekr
 | Edytor | `#ekran-edytora` | `edytor` | Strona albo wzorzec projektu, lista stron, właściwości i warstwy |
 | Podgląd | `#ekran-podgladu` | `podglad` | Cały projekt bez edycji, prezentacja; też podgląd z linku |
 | Ustawienia konta | `#ekran-konta` | `konto` | Lista sekcji ustawień i jedna sekcja |
-| Panel administratora | `#ekran-admin` | `admin` | Tylko dla kont administratora |
+| Panel administratora | `#ekran-admin` | `admin` | Tylko dla kont administratora (plan: osobny adres z logowaniem przez Cloudflare Access) |
 
 ## Adresy
 
