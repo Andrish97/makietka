@@ -25,6 +25,7 @@ import { generujMiniatury, ramkaNaNastepnejStronie, przejdzDoRamki, dokladajStro
 import { edytujWzorzec } from './wzorce.js';
 import { wybierzZrodloObrazu } from './zrodlo-obrazu.js';
 import { t as tt } from '../jezyk.js';
+import { stanPliku } from '../zasoby.js';
 import { panelUjecia } from './komiks-panel-ujecia.js';
 import { wygladDymka, postacDymka } from '../dymki-wyglad.js';
 
@@ -62,6 +63,9 @@ export const panel = new PanelWlasciwosci($('#wlasciwosci'), $('#tytul-wlasciwos
   pola: () => polaDoWstawienia(),
   kolumnyObrazu: () => (stan.tryb === 'strona' ? tabelaStrony(biezacaStrona())?.kolumny : stan.projekt.tabele.flatMap((t) => t.kolumny)) || [],
   obrazyProjektu: async () => (await import('./obrazy-okno.js')).otworzObrazy(),
+  // Obraz, którego plik przepadł (js/zasoby.js): ostrzeżenie w panelu i „Wgraj ponownie” – kadr i miejsce zostają.
+  stanPlikuObrazu: (obj) => (obj?.zasob ? stanPliku(stan.projekt, obj.zasob) : null),
+  wgrajPonownieObraz: async (obj) => (await import('./obrazy-okno.js')).wgrajPonownie(obj.zasob),
   // „Podmień zdjęcie”: plik wybrany w oknie systemu trafia w ramkę tego obrazu (js/app/edytor-start.js).
   // „Podmień zdjęcie”: nowe z urządzenia albo jeden z obrazów projektu.
   podmienObraz: (obj) => wybierzZrodloObrazu({

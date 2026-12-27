@@ -15,7 +15,7 @@ import { postep } from '../postep.js';
 import { zaplanujAktualizacjeLinku, odswiezPodglad, OPOZNIENIE_LINKU_Z_KONTA_MS, uzupelnijKrotkiLink } from './podglad-ekran.js';
 import { zarejestrujCzcionkiProjektu, zapewnijRodziny } from '../czcionki.js';
 import { ramkiZInnychStron } from '../watki.js';
-import { podlaczZasoby, kopiujPliki } from '../zasoby.js';
+import { podlaczZasoby, kopiujPliki, brakiPlikow } from '../zasoby.js';
 import { uzupelnijWymiary } from '../obrazy-projektu.js';
 import { polaczProjekty, zastosujPolaczenie, postacDoPorownan, podstawaProjektu, tenSamStan, noweNagrobki, kanon } from '../laczenie.js';
 import { toTabela, miejsceKomorki } from '../tabela-obiekt.js';
@@ -209,6 +209,42 @@ function odmrozObraz(z) {
   }));
 }
 
+// Obrazy, których plik przepadł (nie ma go ani tutaj, ani na koncie): komunikat po otwarciu projektu z drogą
+// do okna „Obrazy projektu”, gdzie świecą na czerwono i mają „Wgraj ponownie”. Chwilowy brak sieci nie ostrzega.
+function ostrzezOBrakach(p) {
+  const { utracone } = brakiPlikow(p);
+  if (!utracone.length || stan.projekt !== p) return;
+  powiadom(t('zapis.obrazyUtracone', { n: utracone.length }), true, {
+    etykieta: t('zapis.pokazObrazy'),
+    fn: async () => (await import('./obrazy-okno.js')).otworzObrazy(),
+  });
+}
+
+// Obrazy, których nie udało się pobrać z konta (brak sieci, chwilowy błąd): jeszcze jedna próba, a płótno
+// i miniatury pokazują to, co doszło. Zwraca to, czego dalej brakuje ({ utracone, niepobrane }).
+export async function ponowPobieranieObrazow() {
+  const p = stan.projekt;
+  if (!p) return { utracone: [], niepobrane: [] };
+  const przed = brakiPlikow(p).niepobrane.length;
+  try { await podlaczZasoby(p, stan.uzytkownik ? chmura.pobierzZasob : null); } catch { /* zostają jako niepobrane */ }
+  const braki = brakiPlikow(p);
+  if (stan.projekt === p && braki.niepobrane.length < przed) {
+    if (!plotnoOdlozone) {
+      const zaznaczony = edytor.aktywny?.id;
+      zapiszBiezacyCel();
+      naPlotnie = null;
+      await zaladujCel();
+      if (zaznaczony) edytor.zaznacz(zaznaczony);
+      panel.zbuduj();
+    }
+    stan.miniatury.clear();
+    generujMiniatury();
+  }
+  return braki;
+}
+// Sieć wróciła: obrazy, których wtedy nie udało się pobrać, pobierają się same.
+window.addEventListener('online', () => { if (stan.projekt && brakiPlikow(stan.projekt).niepobrane.length) ponowPobieranieObrazow().catch(() => {}); });
+
 // Trwające wczytanie strony na płótno (#160). Czynności na stronach (usuń, duplikuj, przenieś…) zapisują krok
 // cofania dopiero po wczytaniu – „Cofnij” w tym czasie cofało poprzednią czynność, a bieżąca zostawała.
 // Cofanie czeka więc, aż wczytanie się skończy (i czynność zapisze swój krok), dopiero potem cofa.
@@ -396,6 +432,7 @@ export async function otworzProjekt(p, cel = {}) {
     wczytajLokalnie(otwarty.id).then((r) => { if (r?.doSynchronizacji && stan.projekt === otwarty && rozni()) zaplanujChmure(); }).catch(() => {});
   }
   obrazyOdAi(stan.projekt);
+  ostrzezOBrakach(stan.projekt);
   // Link nieaktualny względem projektu (np. sprzed makiety 3D w linku, #189) aktualizuje się sam po otwarciu –
   // z opóźnieniem jak przy zmianach z konta, żeby dwa otwarte urządzenia nie rysowały go naraz.
   if (stan.uzytkownik) zaplanujAktualizacjeLinku(OPOZNIENIE_LINKU_Z_KONTA_MS);

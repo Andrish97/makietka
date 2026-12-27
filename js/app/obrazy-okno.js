@@ -10,7 +10,7 @@ import {
 } from '../ui.js';
 import { wstawIkony } from '../ikony.js';
 import { oznaczObsluzone } from '../menu-kontekstowe.js';
-import { adresZasobu } from '../zasoby.js';
+import { adresZasobu, stanPliku, brakiPlikow } from '../zasoby.js';
 import { kopiaRobocza } from '../obrazy.js';
 import { wczytajMiniature, zapiszMiniature } from '../miniatury-obrazow.js';
 import { postep } from '../postep.js';
@@ -18,13 +18,13 @@ import { rozpakujZip } from '../obrazy-wspolne.js';
 import * as chmura from '../chmura.js';
 import {
   obrazyProjektu, skrotPliku, takiSam, poNazwie, wolnaNazwa, dodajPlik, uzycia, uzyciaWszystkich, opisUzycia, wHistorii,
-  przepnij, komorkiObrazu, przepiszDane, usunObraz, nowaWersja, rozmiarZasobu, powtorzenia,
+  przepnij, komorkiObrazu, przepiszDane, usunObraz, nowaWersja, rozmiarZasobu, powtorzenia, utraconyTakiSam, dopasujDoWymiarow,
 } from '../obrazy-projektu.js';
 import {
   stan, edytor, historia, ustawPanel,
 } from './kontekst.js';
 import {
-  zapiszBiezacyCel, zaladujCel, zaplanujZapis, odlaczPlotno,
+  zapiszBiezacyCel, zaladujCel, zaplanujZapis, odlaczPlotno, ponowPobieranieObrazow,
 } from './zapis.js';
 import { generujMiniatury, przejdzDoStrony } from './lista-stron.js';
 import { edytujWzorzec } from './wzorce.js';
@@ -36,6 +36,7 @@ const lista = $('#obrazy-lista');
 const plikWgraj = $('#pliki-zasoby');
 const plikPodmien = $('#plik-podmiana-okno');
 let podmieniany = null; // id obrazu, którego plik podmieniamy
+let przywracany = false; // podmiana przywraca plik obrazu, który przepadł (inny komunikat)
 let wybor = null; // tryb wyboru: { etykieta, fn(id) }
 const zaznaczone = new Set();
 let kotwica = null; // ostatnio kliknięty obraz (zakres z Shift)
@@ -78,6 +79,11 @@ function rysuj() {
     li.setAttribute('role', 'option');
     li.tabIndex = 0;
     li.classList.toggle('nieuzywany', !u.uzyty);
+    // Obraz bez pliku: zostaje na liście i na stronach (elementy, kadr, dane), ale świeci na czerwono
+    // i ma pod ręką „Wgraj ponownie”. Chwilowy brak sieci to nie utrata – tylko cicha informacja.
+    const sp = stanPliku(p, id);
+    li.classList.toggle('utracony', sp === 'utracony');
+    li.classList.toggle('niepobrany', sp === 'niepobrany');
     li.innerHTML = `
       <label class="obraz-zaznacz"><input type="checkbox" aria-label="${tt('obrazyOkno.zaznaczObraz')}"></label>
       <div class="obraz-miniatura"><img alt="" decoding="async"></div>
@@ -85,7 +91,10 @@ function rysuj() {
         <button type="button" class="obraz-nazwa" data-rola="nazwa" title="${tt('obrazyOkno.zmienNazwe')}"></button>
         <span class="obraz-wymiary"></span>
         <span class="obraz-uzycie"></span>
+        ${sp ? `<span class="obraz-stan" data-rozmiar="14" data-ikona="${sp === 'utracony' ? 'uwaga' : 'chmuraOff'}"></span>` : ''}
       </div>
+      ${sp === 'utracony' ? `<button type="button" class="przycisk maly obraz-przywroc" data-rola="przywroc" data-ikona="wyslij">${tt('obrazyOkno.wgrajPonownie')}</button>` : ''}
+      ${sp === 'niepobrany' ? `<button type="button" class="przycisk maly obraz-przywroc" data-rola="ponow" data-ikona="odswiez">${tt('obrazyOkno.sprobujPobrac')}</button>` : ''}
       <div class="obraz-akcje">
         <button type="button" class="przycisk-ikona" data-rola="kopiuj" data-ikona="kopiuj" title="${tt('obrazyOkno.kopiujNazwe')}" aria-label="${tt('obrazyOkno.kopiujNazwe')}"></button>
         ${u.pierwsze ? `<button type="button" class="przycisk-ikona" data-rola="pokaz" data-ikona="oko" title="${tt('obrazyOkno.pokazNaStronie')}" aria-label="${tt('obrazyOkno.pokazNaStronie')}"></button>` : ''}
@@ -93,6 +102,7 @@ function rysuj() {
       </div>`;
     wpiszNazwe(li.querySelector('.obraz-nazwa'), z.nazwa);
     li.querySelector('.obraz-uzycie').textContent = opisUzycia(u);
+    if (sp) li.querySelector('.obraz-stan').append(sp === 'utracony' ? tt('obrazyOkno.plikUtracony') : tt('obrazyOkno.plikNiepobrany'));
     li.querySelector('img').alt = z.nazwa;
     const r = rozmiarZasobu(z);
     li.querySelector('.obraz-wymiary').textContent = r ? mb(r) : '';
@@ -108,6 +118,22 @@ function rysuj() {
   odswiezZaznaczenie();
   nastepnaMiniatura(); // także pusta lista: postęp poprzednich miniatur się zamyka
   sprawdzPowtorzenia();
+  pokazBraki();
+}
+
+// Pasek nad listą: ile obrazów straciło plik. „Wgraj brakujące…” bierze kilka plików naraz i dopasowuje je
+// po nazwie (albo po treści) do utraconych obrazów.
+function pokazBraki() {
+  const { utracone, niepobrane } = brakiPlikow(stan.projekt);
+  const pasek = $('#obrazy-utracone');
+  pasek.hidden = Boolean(wybor) || (!utracone.length && !niepobrane.length);
+  const czesci = [];
+  if (utracone.length) czesci.push(tt('obrazyOkno.utraconeOpis', { n: utracone.length }));
+  if (niepobrane.length) czesci.push(tt('obrazyOkno.niepobraneOpis', { n: niepobrane.length }));
+  $('#obrazy-utracone-opis').textContent = czesci.join(' ');
+  pasek.classList.toggle('tylko-niepobrane', !utracone.length);
+  $('#obrazy-wgraj-brakujace').hidden = !utracone.length;
+  $('#obrazy-ponow-pobieranie').hidden = !niepobrane.length;
 }
 
 // Starsze projekty: kopie tego samego pliku i obrazy o tej samej nazwie (sprzed tego okna).
@@ -250,7 +276,7 @@ async function zrobMiniature(li, id, z, rozmiar) {
   const img = li.querySelector('img');
   const wymiary = li.querySelector('.obraz-wymiary');
   const m = await miniaturaZasobu(z);
-  if (!m) { wymiary.textContent = tt('obrazyOkno.brakPlikuNaTym'); li.classList.add('brak'); return; }
+  if (!m) { if (!li.classList.contains('utracony') && !li.classList.contains('niepobrany')) wymiary.textContent = tt('obrazyOkno.brakPlikuNaTym'); li.classList.add('brak'); return; }
   const gotowa = new Promise((ok) => { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', ok, { once: true }); });
   img.src = m.url;
   await gotowa;
@@ -357,6 +383,34 @@ async function podmienNa(id, plik) {
   return noweId;
 }
 
+// Ponowne wgranie pliku obrazu, który przepadł: nazwa zostaje (dane dalej pasują), elementy na stronach
+// zostają na miejscach z tym samym kadrem – także gdy nowy plik ma inną rozdzielczość w tych samych proporcjach.
+export async function przywrocPlik(id, plik) {
+  const p = stan.projekt;
+  const z = p.zasoby[id];
+  const stare = { szer: z.szer, wys: z.wys };
+  const noweId = await nowaWersja(p, id, { blob: new File([plik], z.nazwa, { type: plik.type }), nazwa: z.nazwa });
+  const nowe = { szer: p.zasoby[noweId].szer, wys: p.zasoby[noweId].wys };
+  await zmienWszedzie((s) => { przepnij(s, id, noweId); dopasujDoWymiarow(s, noweId, stare, nowe); }, (pp) => usunObraz(pp, id, usunZKonta));
+  if (zaznaczone.delete(id)) zaznaczone.add(noweId);
+  return noweId;
+}
+
+// Kilka plików naraz do utraconych obrazów: po treści (ten sam plik), potem po nazwie. Zwraca niedopasowane.
+async function przywrocPliki(pliki) {
+  const p = stan.projekt;
+  const przywrocone = [];
+  const reszta = [];
+  for (const plik of pliki) {
+    const id = utraconyTakiSam(p, await skrotPliku(plik)) || ((x) => (x && stanPliku(p, x) === 'utracony' ? x : null))(poNazwie(p, plik.name));
+    if (!id) { reszta.push(plik); continue; }
+    const nazwa = p.zasoby[id].nazwa;
+    await przywrocPlik(id, plik);
+    przywrocone.push(nazwa);
+  }
+  return { przywrocone, reszta };
+}
+
 // Menu ⋯ karty obrazu (#103, #182): rzadsze działania – zmiana nazwy, podmiana pliku, usunięcie. Na karcie zostają
 // „Kopiuj nazwę” (do tabeli danych) i „Pokaż na stronie”. Jedno menu w oknie (okno jest modalne – menu w body
 // byłoby pod nim), ustawiane przy przycisku.
@@ -372,7 +426,7 @@ function otworzMenuObrazu(przycisk, id) {
     menu.setAttribute('role', 'menu');
     menu.hidden = true;
     menu.innerHTML = `<button type="button" role="menuitem" data-op="nazwa"><span data-ikona="olowek"></span>${tt('obrazyOkno.zmienNazwe')}</button>
-      <button type="button" role="menuitem" data-op="podmien"><span data-ikona="wyslij"></span>Podmień plik…</button>
+      <button type="button" role="menuitem" data-op="podmien"><span data-ikona="wyslij"></span><span></span></button>
       <button type="button" role="menuitem" data-op="kopiuj"><span data-ikona="kopiuj"></span>${tt('obrazyOkno.kopiujNazwe')}</button>
       <hr>
       <button type="button" role="menuitem" data-op="usun"><span data-ikona="kosz"></span>Usuń obraz…</button>`;
@@ -384,13 +438,15 @@ function otworzMenuObrazu(przycisk, id) {
       zamknijMenu();
       if (!stan.projekt.zasoby[cel]) return;
       if (b.dataset.op === 'nazwa') zmienNazwe(cel);
-      else if (b.dataset.op === 'podmien') { podmieniany = cel; plikPodmien.click(); }
+      else if (b.dataset.op === 'podmien') wybierzPodmiane(cel);
       else if (b.dataset.op === 'kopiuj') kopiujNazwy([cel]);
       else if (b.dataset.op === 'usun') usun([cel]);
     });
     $('#dlg-obrazy').append(menu);
   }
   menu.dataset.id = id;
+  const podmien = menu.querySelector('[data-op="podmien"]');
+  podmien.lastChild.textContent = stanPliku(stan.projekt, id) === 'utracony' ? tt('obrazyOkno.wgrajPonownie') : tt('obrazyOkno.podmienPlik');
   menu.hidden = false;
   const r = przycisk.getBoundingClientRect();
   const mr = menu.getBoundingClientRect();
@@ -468,6 +524,7 @@ function usunNieuzywane() {
 
 function zatwierdzWybor(id = [...zaznaczone][0]) {
   if (!wybor || !id || !stan.projekt.zasoby[id]) return;
+  if (stanPliku(stan.projekt, id) === 'utracony') { powiadom(tt('obrazyOkno.najpierwWgrajPonownie'), true); return; }
   const { fn } = wybor;
   okno.close();
   fn(id);
@@ -526,13 +583,16 @@ export async function wgrajObrazy(wybrane) {
 async function wgrajObrazyZPostepem(p, wybrane, pasek) {
   const pliki = await rozpakujArchiwa(wybrane);
   const obrazy = pliki.filter((f) => f.type.startsWith('image/'));
-  const wynik = { dodane: [], zastapione: [], takieSame: [], pominiete: [] };
+  const wynik = { dodane: [], zastapione: [], takieSame: [], pominiete: [], przywrocone: [] };
   let dlaWszystkich = null;
   pasek.opis(tt('obrazyOkno.wgrywanieObrazow'));
   pasek.razem(obrazy.length);
   for (const [n, plik] of obrazy.entries()) {
     pasek.krok(n);
     const skrot = await skrotPliku(plik);
+    // Plik obrazu, który przepadł (ta sama treść albo nazwa) – wraca na swoje miejsce bez pytania.
+    const utracony = utraconyTakiSam(p, skrot) || ((x) => (x && stanPliku(p, x) === 'utracony' ? x : null))(poNazwie(p, plik.name));
+    if (utracony) { wynik.przywrocone.push(p.zasoby[utracony].nazwa); await przywrocPlik(utracony, plik); continue; }
     const ten = await takiSam(p, plik, skrot);
     if (ten) { wynik.takieSame.push([plik.name, p.zasoby[ten].nazwa, ten]); continue; }
     const kolizja = poNazwie(p, plik.name);
@@ -556,6 +616,7 @@ async function wgrajObrazyZPostepem(p, wybrane, pasek) {
   }
   const czesci = [];
   if (wynik.dodane.length) czesci.push(tt('obrazyOkno.wgrano', { dodaneIle: wynik.dodane.length, x: wynik.dodane.length === 1 ? ` („${wynik.dodane[0][0]}”)` : '' }));
+  if (wynik.przywrocone.length) czesci.push(tt('obrazyOkno.przywrocono', { n: wynik.przywrocone.length, x: wynik.przywrocone.length === 1 ? ` („${wynik.przywrocone[0]}”)` : '' }));
   if (wynik.zastapione.length) czesci.push(tt('obrazyOkno.zastapiono', { zastapioneIle: wynik.zastapione.length }));
   if (wynik.takieSame.length === 1) czesci.push(tt('obrazyOkno.tenObrazJuzJest', { x: wynik.takieSame[0][1] }));
   else if (wynik.takieSame.length) czesci.push(tt('obrazyOkno.wProjekcieNieDodano', { takieSameIle: wynik.takieSame.length }));
@@ -580,6 +641,8 @@ $('#obrazy-wybierz').addEventListener('click', () => zatwierdzWybor());
 $('#obrazy-wgraj').addEventListener('click', () => plikWgraj.click());
 $('#obrazy-usun-nieuzywane').addEventListener('click', () => usunNieuzywane());
 $('#obrazy-uporzadkuj').addEventListener('click', () => uporzadkuj());
+$('#obrazy-wgraj-brakujace').addEventListener('click', () => plikBrakujace.click());
+$('#obrazy-ponow-pobieranie').addEventListener('click', () => ponow());
 $('#obrazy-kopiuj-nazwy').addEventListener('click', () => kopiujNazwy(kolejnosc().filter((id) => zaznaczone.has(id))));
 $('#obrazy-usun-zaznaczone').addEventListener('click', () => usun(kolejnosc().filter((id) => zaznaczone.has(id))));
 $('#obrazy-odznacz').addEventListener('click', () => { zaznaczone.clear(); trybZaznaczania = false; odswiezZaznaczenie(); });
@@ -603,7 +666,8 @@ lista.addEventListener('click', (e) => {
     else if (b.dataset.rola === 'pokaz') pokaz(id);
     else if (b.dataset.rola === 'nazwa') zmienNazwe(id);
     else if (b.dataset.rola === 'kopiuj') kopiujNazwy([id]);
-    else if (b.dataset.rola === 'podmien') { podmieniany = id; plikPodmien.click(); }
+    else if (b.dataset.rola === 'podmien' || b.dataset.rola === 'przywroc') wybierzPodmiane(id);
+    else if (b.dataset.rola === 'ponow') ponow();
     return;
   }
   if (Date.now() - przytrzymano < 400) return; // po przytrzymaniu (telefon) kliknięcie już nic nie robi
@@ -640,17 +704,76 @@ for (const z of ['pointerup', 'pointercancel', 'pointerleave']) lista.addEventLi
 lista.addEventListener('contextmenu', (e) => { if (e.target.closest('li[data-id]') && Date.now() - przytrzymano < 1500) { e.preventDefault(); oznaczObsluzone(e); } });
 lista.dataset.wlasnePrzytrzymanie = ''; // przytrzymanie palca zaznacza obrazy – bez menu pod prawym przyciskiem
 
+// Panel obrazu: „Wgraj ponownie” przy obrazie, którego plik przepadł.
+export function wgrajPonownie(id) {
+  if (stan.projekt?.zasoby[id]) wybierzPodmiane(id);
+}
+
+function wybierzPodmiane(id) {
+  podmieniany = id;
+  przywracany = stanPliku(stan.projekt, id) === 'utracony';
+  plikPodmien.click();
+}
+
+// Obraz, którego nie udało się pobrać z konta (brak sieci): jeszcze jedna próba dla wszystkich takich.
+async function ponow() {
+  const pasek = postep(tt('obrazyOkno.pobieranieObrazow'));
+  try {
+    const { niepobrane, utracone } = await ponowPobieranieObrazow();
+    if (niepobrane.length) powiadom(tt('obrazyOkno.dalejNiepobrane', { n: niepobrane.length }), true);
+    else if (utracone.length) powiadom(tt('obrazyOkno.utraconeOpis', { n: utracone.length }), true);
+    else powiadom(tt('obrazyOkno.pobranoWszystkie'));
+  } finally {
+    pasek.koniec();
+  }
+  if (okno.open) rysuj();
+}
+
+// Wybór kilku plików do utraconych obrazów (pasek „Wgraj brakujące…”).
+const plikBrakujace = document.createElement('input');
+plikBrakujace.type = 'file';
+plikBrakujace.accept = 'image/*';
+plikBrakujace.multiple = true;
+plikBrakujace.hidden = true;
+plikBrakujace.id = 'pliki-brakujace';
+okno.append(plikBrakujace);
+plikBrakujace.addEventListener('change', async (e) => {
+  const pliki = [...e.target.files].filter((f) => f.type.startsWith('image/'));
+  e.target.value = '';
+  if (!pliki.length) return;
+  const pasek = postep(tt('obrazyOkno.wgrywanieObrazow'));
+  try {
+    const { przywrocone, reszta } = await przywrocPliki(pliki);
+    const czesci = [];
+    if (przywrocone.length) czesci.push(tt('obrazyOkno.przywrocono', { n: przywrocone.length, x: przywrocone.length === 1 ? ` („${przywrocone[0]}”)` : '' }));
+    if (reszta.length) czesci.push(tt('obrazyOkno.niePasujaDoUtraconych', { n: reszta.length }));
+    powiadom(czesci.join(' '), !przywrocone.length);
+  } catch (err) {
+    powiadom(err.message, true);
+  } finally {
+    pasek.koniec();
+  }
+  rysuj();
+});
+
 plikPodmien.addEventListener('change', async (e) => {
   const plik = e.target.files[0];
   const id = podmieniany;
+  const przywroc = przywracany;
   podmieniany = null;
+  przywracany = false;
   if (!plik || !id || !stan.projekt.zasoby[id]) { e.target.value = ''; return; }
   if (!plik.type.startsWith('image/')) { e.target.value = ''; powiadom(tt('obrazyOkno.toNieJestPlik'), true); return; }
   const stara = stan.projekt.zasoby[id].nazwa;
   // Nazwa zostaje (dane dalej pasują) – także gdy nowy plik jest innego rodzaju (np. PNG zamiast JPG).
   try {
-    await podmienNa(id, new File([plik], stara, { type: plik.type }));
-    powiadom(tt('obrazyOkno.podmienionoPlikObrazu', { stara }));
+    if (przywroc) {
+      await przywrocPlik(id, plik);
+      powiadom(tt('obrazyOkno.przywrocono', { n: 1, x: ` („${stara}”)` }));
+    } else {
+      await podmienNa(id, new File([plik], stara, { type: plik.type }));
+      powiadom(tt('obrazyOkno.podmienionoPlikObrazu', { stara }));
+    }
   } catch (err) {
     powiadom(err.message, true);
   }
