@@ -305,7 +305,7 @@ async function rysujStatystyki() {
 for (const a of $$('[data-admin]')) {
   a.addEventListener('click', (e) => {
     e.preventDefault();
-    trasa.ustaw(`admin/${a.dataset.admin}`, { zastap: true });
+    trasa.idz('adminZakladka', { zakladka: a.dataset.admin }, { zastap: true });
     pokazPanel(a.dataset.admin);
   });
 }

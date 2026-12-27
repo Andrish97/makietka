@@ -15,6 +15,7 @@ import { SUPABASE_URL } from '../konfiguracja.js';
 import { ADRES_API, ADRES_LACZNIKA } from '../marka.js';
 import { polecenieZAdresem, ADRES_ZASTEPCZY } from '../polecenia-ai.js';
 import { stan } from './kontekst.js';
+import { adresEkranu } from './mapa-ekranow.js';
 import { edytorGotowy } from './doczytaj.js';
 import { DOSTAWCY, modeleDostawcy, nazwaZMozliwosciami, zalecaneModele } from '../ai-dostawcy.js';
 import { wydatki, ustawLimit, opisKosztu } from '../ai-koszty.js';
@@ -656,7 +657,7 @@ export function otworzZAsystentemKopiuj() {
   const id = $('#ai-kopiuj-projekt').value;
   if (!id) { powiadom(tt('dostepAi.najpierwUtworzProjektAsystent'), true); return; }
   if ($('#dlg-dostep-ai').open) zamknijDostepAi();
-  location.hash = `#/p/${encodeURIComponent(id)}/asystent`;
+  location.hash = `#/${adresEkranu('projektAsystent', { id })}`;
 }
 
 // Przełącznik na górze (#250, #254): jedna z czterech sekcji naraz.

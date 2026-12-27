@@ -10,7 +10,7 @@
 // Usunięty identyfikator trafia do `projekt.zasoby_usuniete` – łączenie z kontem nie przywraca go z powrotem.
 
 import { uid } from './projekt.js';
-import { blobZasobu, naDataUrl, dataUrlZasobu, usunPlikZasobu } from './zasoby.js';
+import { blobZasobu, naDataUrl, dataUrlZasobu, usunPlikZasobu, stanPliku } from './zasoby.js';
 import { pelnaNazwa, obrazZNazwy } from './nazwy-obrazow.js';
 import { wymiaryObrazu, wolnaNazwaWsrod, grupujPowtorzenia, LIMIT_OBRAZOW_W_PROJEKCIE } from './obrazy-wspolne.js';
 import { t as tt } from './jezyk.js';
@@ -40,8 +40,11 @@ export const rozmiarZasobu = (z) => (Number.isFinite(z?.rozmiar) ? z.rozmiar : (
 
 // Obraz projektu o dokładnie tej samej treści albo null. Starsze obrazy nie mają zapisanego skrótu –
 // liczymy go tylko dla tych o tym samym rozmiarze pliku i zapamiętujemy w opisie.
+// Obraz bez pliku (utracony) się nie liczy: nowy element pokazałby znak zastępczy – takim plikiem obraz się
+// przywraca (utraconyTakiSam, okno „Obrazy projektu”).
 export async function takiSam(p, blob, skrot) {
   for (const [id, z] of obrazyProjektu(p)) {
+    if (stanPliku(p, id) === 'utracony') continue;
     if (z.skrot) { if (z.skrot === skrot) return id; continue; }
     const r = rozmiarZasobu(z);
     if (r !== null && r !== blob.size) continue;
@@ -52,6 +55,9 @@ export async function takiSam(p, blob, skrot) {
   }
   return null;
 }
+
+// Utracony obraz (plik przepadł), którego plikiem był dokładnie ten plik (ten sam skrót).
+export const utraconyTakiSam = (p, skrot) => obrazyProjektu(p).find(([id, z]) => z.skrot && z.skrot === skrot && stanPliku(p, id) === 'utracony')?.[0] || null;
 
 // Obraz o tej samej nazwie (pełnej, z rozszerzeniem; bez względu na wielkość liter – tak dane szukają obrazów).
 export function poNazwie(p, nazwa, bezId = null) {
@@ -185,6 +191,25 @@ export function przepnij(p, stare, nowe) {
       o.zasob = nowe;
       if (typeof o.src === 'string' && o.src.startsWith('zasob:')) o.src = `zasob:${nowe}`; // zapis bez treści pliku (js/zlozenie.js)
       if (nazwa && o.type === 'image') o.nazwa = nazwa;
+      ile += 1;
+    }
+  }
+  return ile;
+}
+
+// Plik obrazu wgrany ponownie w innej rozdzielczości (te same proporcje): elementy z obrazem `id` liczą kadr
+// w pikselach pliku, więc przeliczamy kadr i skalę – na stronie zostaje ten sam wycinek w tym samym rozmiarze.
+// Inne proporcje (albo nieznane wymiary dawnego pliku) zostawiają elementy bez zmian. Zwraca liczbę elementów.
+export function dopasujDoWymiarow(p, id, stare, nowe) {
+  if (!(stare?.szer > 0 && stare?.wys > 0 && nowe?.szer > 0 && nowe?.wys > 0)) return 0;
+  const r = nowe.szer / stare.szer;
+  if (Math.abs(r - 1) < 1e-9 || Math.abs(nowe.wys / stare.wys - r) > 0.02 * r) return 0;
+  let ile = 0;
+  for (const c of [...(p.strony || []), ...(p.wzorce || [])]) {
+    for (const o of elementy(c.obiekty)) {
+      if (o.zasob !== id || o.type !== 'image') continue;
+      for (const k of ['width', 'height', 'cropX', 'cropY']) if (typeof o[k] === 'number') o[k] *= r;
+      for (const k of ['scaleX', 'scaleY']) o[k] = (typeof o[k] === 'number' ? o[k] : 1) / r;
       ile += 1;
     }
   }

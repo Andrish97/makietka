@@ -8,6 +8,7 @@ const POWAZNE = new Set([
   'nie_miesci_sie', // tekst ucięty w ramce
   'tabela_poza_strona', // tabela po wypełnieniu wychodzi poza kartkę
   'brak_obrazu', // nazwa pliku z tabeli bez wgranego obrazu – na stronie znak „brak obrazu”
+  'obraz_utracony', // plik obrazu przepadł (nie ma go ani na urządzeniu, ani na koncie) – na stronie znak zastępczy
   'brak_czcionki', // czcionki nie ma – w PDF zastąpi ją inna
   'nieznane_pole', // pole bez wartości – na stronie zostaje puste miejsce albo nazwa pola
   'brak_danych', // tabeli zabrakło wierszy – dalsze strony bez danych
