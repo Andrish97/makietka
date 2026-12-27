@@ -35,7 +35,7 @@ async function uruchom(t, { argumenty = [], atrapa = true } = {}) {
   const baza = atrapa ? await podlaczAtrape(aplikacja.context()) : null;
   const okno = await aplikacja.firstWindow();
   const bledy = [];
-  okno.on('pageerror', (e) => bledy.push(e.message));
+  okno.on('pageerror', (e) => { bledy.push(e.message); if (process.env.MAKIETKA_STOS) console.error(e.stack); });
   await okno.waitForSelector('#form-logowania input[name=email]', { state: 'visible', timeout: 30000 });
   return { aplikacja, okno, baza, dane, bledy };
 }
