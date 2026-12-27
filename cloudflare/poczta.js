@@ -1,3 +1,4 @@
+import { doBazy } from './baza.js';
 // Poczta w Workerze api.makietka.app (decyzja #95), wzorem Familiady (cloudflare/maintenance-worker/src/lib/email):
 //  • email()  – poczta przychodząca na kontakt@ (i noreply@, no-reply@ – z plakietką w panelu) (Cloudflare Email Routing → „Send to a Worker”):
 //               rozbiór MIME, prosta ochrona przed spamem, zapis do skrzynki w bazie (poczta_przyjmij),
@@ -144,7 +145,7 @@ export function wygladaNaSpam(naglowki) {
 const naglowkiSerwisowe = (k) => (String(k).startsWith('sb_') ? { apikey: k } : { apikey: k, authorization: `Bearer ${k}` });
 
 async function rpc(env, nazwa, parametry) {
-  const odp = await fetch(`${adresBazy(env)}/rest/v1/rpc/${nazwa}`, {
+  const odp = await doBazy(env, `${adresBazy(env)}/rest/v1/rpc/${nazwa}`, {
     method: 'POST',
     headers: { ...naglowkiSerwisowe(env.SUPABASE_SERVICE_ROLE_KEY), 'content-type': 'application/json' },
     body: JSON.stringify(parametry),
@@ -156,7 +157,7 @@ async function rpc(env, nazwa, parametry) {
 
 // Zalogowany nadawca formularza: id konta z tokenu sesji (sprawdza Supabase Auth); zły token – jak gość.
 async function uzytkownikZTokenu(env, autoryzacja) {
-  const odp = await fetch(`${adresBazy(env)}/auth/v1/user`, { headers: { apikey: KLUCZ_PUBLICZNY, authorization: autoryzacja } }).catch(() => null);
+  const odp = await doBazy(env, `${adresBazy(env)}/auth/v1/user`, { headers: { apikey: KLUCZ_PUBLICZNY, authorization: autoryzacja } }).catch(() => null);
   if (!odp?.ok) return null;
   return (await odp.json().catch(() => null))?.id || null;
 }
@@ -165,14 +166,14 @@ async function uzytkownikZTokenu(env, autoryzacja) {
 // Co minutę (Cron Workera): kolejka powiadomień push (decyzja #113) – zdarzenia, których aplikacja nie
 // zleciła sama (np. zmiana przez łącznik AI albo przerwane połączenie).
 export async function przebiegPowiadomien(env) {
-  const odp = await fetch(`${adresBazy(env)}/functions/v1/powiadomienia`, {
+  const odp = await doBazy(env, `${adresBazy(env)}/functions/v1/powiadomienia`, {
     method: 'POST', headers: { apikey: KLUCZ_PUBLICZNY, 'content-type': 'application/json' }, body: JSON.stringify({ kolejka: true }),
   });
   return odp.json().catch(() => null);
 }
 
 export async function przebiegKolejki(env) {
-  const odp = await fetch(`${adresBazy(env)}/functions/v1/poczta`, {
+  const odp = await doBazy(env, `${adresBazy(env)}/functions/v1/poczta`, {
     method: 'POST', headers: { apikey: KLUCZ_PUBLICZNY, 'content-type': 'application/json' }, body: JSON.stringify({ kolejka: true }),
   });
   return odp.json().catch(() => null);
