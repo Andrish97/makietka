@@ -552,6 +552,41 @@ input.z-bledem:focus, textarea.z-bledem:focus { outline: none; }
   font: 500 12.5px/1.35 Inter, system-ui, sans-serif; letter-spacing: 0; text-align: left; white-space: normal;
   pointer-events: none; animation: dymek-wejscie 120ms ease-out;
 }
+/* Trzy odmiany dymku (js/dymki.js): sama nazwa, nazwa ze skrótem, nazwa z opisem (albo z powodem wyłączenia). */
+.dymek-glowa { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dymek-z-opisem { padding: 7px 10px 8px; }
+.dymek-z-opisem .dymek-nazwa { font-weight: 650; }
+.dymek-opis { display: block; margin-top: 2px; font-weight: 400; color: color-mix(in srgb, var(--papier) 78%, transparent); }
+.dymek kbd {
+  flex: none; padding: 1px 5px; border: 1px solid color-mix(in srgb, var(--papier) 35%, transparent); border-radius: 4px;
+  font: 600 11px/1.3 Inter, system-ui, sans-serif; color: color-mix(in srgb, var(--papier) 88%, transparent); white-space: nowrap;
+}
+
+/* ---------- Menu pod prawym przyciskiem (js/menu-kontekstowe.js) ---------- */
+/* Na wierzchu (popover) – także nad otwartym oknem; reszta wyglądu jak każde menu aplikacji (.menu). */
+.menu-kontekstowe { position: fixed; inset: auto; right: auto; margin: 0; z-index: 2100; min-width: 220px; max-width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; color: var(--tusz); }
+.menu-kontekstowe button { gap: 10px; min-height: 34px; font-size: 14px; color: var(--tusz); }
+.menu-kontekstowe button:focus-visible { outline: none; background: var(--wypelnienie); }
+.menu-kontekstowe .pozycja-tekst { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-kontekstowe .ikona-pusta { flex: none; width: 18px; }
+.menu-kontekstowe kbd { margin-left: 16px; font: 500 12px/1 Inter, system-ui, sans-serif; color: var(--cichy); }
+.menu-kontekstowe button.niebezpieczna, .menu-kontekstowe button.niebezpieczna .ikona { color: var(--blad); }
+.menu-kontekstowe button[aria-disabled="true"] { opacity: .45; cursor: default; }
+@media (hover: hover) { .menu-kontekstowe button[aria-disabled="true"]:hover { background: none; } }
+.menu-kontekstowe button[aria-checked="true"] .ikona { color: var(--akcent); }
+.menu-kontekstowe button[aria-checked="false"] .ikona { opacity: .35; }
+/* Telefon: zasłonka od dołu na całą szerokość, z uchwytem; większe pozycje pod palec. */
+:root:root .menu-kontekstowe-zaslonka {
+  inset: auto 0 0 0; width: 100%; max-width: none; border-radius: 16px 16px 0 0; border-bottom: 0;
+  padding: 6px calc(8px + var(--bezp-prawo)) calc(10px + var(--bezp-dol)) calc(8px + var(--bezp-lewo));
+  animation: okienkoZaslonka .18s ease-out;
+}
+.menu-kontekstowe-zaslonka button { min-height: 48px; font-size: 15px; }
+.uchwyt-menu { align-self: center; width: 40px; height: 4px; margin: 4px 0 8px; border-radius: 2px; background: var(--linia-mocna); }
+/* Przytrzymanie palca otwiera nasze menu – bez systemowego dymku iOS (poza polami tekstowymi). */
+:root[data-dotyk] body { -webkit-touch-callout: none; }
+:root[data-dotyk] :is(input, textarea, [contenteditable]) { -webkit-touch-callout: default; }
+
 @keyframes dymek-wejscie { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
 
 /* Obrazy w czasie ładowania (#193, js/obrazy-ladowanie.js): migoczące tło zamiast pustego miejsca, napisu alt

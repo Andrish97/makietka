@@ -39,6 +39,7 @@ import { OknoKontroli } from '../okno-kontroli.js';
 import { otworzKoloryDruku, zamienKoloryNaDozwolone } from './kolory-druku-okno.js';
 import { stanUszlachetnien, ustawPokazUszlachetnien } from '../kolory-druku.js';
 import { obsluzKlawisz } from '../skroty.js';
+import { zarejestrujAkcjeEdytora, podlaczMenuPlotna } from './menu-plotna.js'; // menu pod prawym przyciskiem na stronie
 import { ikona } from '../ikony.js';
 import { $, powiadom, pobierz, bezpiecznaNazwa, zamknijMenu, przelaczMenu } from '../ui.js';
 import { zPostepem } from '../postep.js';
@@ -970,6 +971,9 @@ const kontekstSkrotow = {
   nowaStrona: () => dodajStrone(),
   pomoc: () => instrukcja.otworzRozdzial('Skróty klawiszowe'),
 };
+// Te same czynności w rejestrze akcji: menu pod prawym przyciskiem, paleta poleceń, podpowiedzi przycisków.
+zarejestrujAkcjeEdytora(kontekstSkrotow, { wklej: () => wklejElementy(), maDoWklejenia: () => maElementyDoWklejenia() });
+podlaczMenuPlotna();
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') zamknijMenu();

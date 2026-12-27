@@ -2067,6 +2067,12 @@ export class PanelWlasciwosci {
   // Najczęstsze działania na zdjęciu – na samej górze, zaraz pod nagłówkiem (na telefonie bez przewijania).
   zbudujAkcjeObrazu(obj) {
     const definicje = [];
+    if (this.opcje.stanPlikuObrazu?.(obj) === 'utracony') {
+      const uwaga = this.wskazowka(tt('wlasciwosci.plikObrazuUtracony'), true);
+      uwaga.classList.add('obraz-utracony');
+      this.el.append(uwaga);
+      if (this.opcje.wgrajPonownieObraz) definicje.push(['wyslij', tt('wlasciwosci.wgrajPonownie'), () => this.opcje.wgrajPonownieObraz(obj)]);
+    }
     if (this.opcje.podmienObraz) definicje.push(['obraz', 'Podmień zdjęcie', () => this.opcje.podmienObraz(obj)]);
     if (this.opcje.obrazyProjektu) definicje.push(['warstwy', 'Obrazy projektu…', () => this.opcje.obrazyProjektu()]);
     if (!definicje.length) return;

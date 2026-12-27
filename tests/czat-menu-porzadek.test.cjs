@@ -15,7 +15,7 @@ test('menu ⋯: inne formaty i import w jednym podmenu', async (t) => {
   await strona.click('#menu-wiecej [data-akcja="pliki-menu"]');
   await strona.waitForSelector('.menu-przycisku [data-wartosc="idml"]');
   assert.deepEqual(await strona.$$eval('.menu-przycisku [data-wartosc]', (b) => b.map((x) => x.dataset.wartosc)),
-    ['png', 'tekst-docx', 'tekst-epub', 'docx-uklad', 'idml', 'scribus', 'svg-strony', 'ploter-svg', 'seria-programy', 'specyfikacja', 'wstaw-tekst-z-pliku']);
+    ['png', 'obrazy-stron', 'tekst-docx', 'tekst-epub', 'docx-uklad', 'idml', 'scribus', 'svg-strony', 'ploter-svg', 'seria-programy', 'specyfikacja', 'wstaw-tekst-z-pliku']);
   assert.deepEqual(bledy, []);
 });
 

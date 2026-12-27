@@ -1,8 +1,11 @@
 import { wpiszNazwe, t as tt } from './jezyk.js';
+import { wszystkieAkcje, pozycjaAkcji, skrotAkcji } from './akcje.js';
 // Paleta poleceń (Ctrl+K / ⌘K, decyzja #103): wyszukiwarka działań aplikacji dla samodzielnej pracy – zamiast
 // szukać przycisku w menu wpisujesz kilka liter („pdf”, „dane”, „wzorce”, „obraz”) i Enter.
 // Lista powstaje z przycisków z data-akcja widocznych na bieżącym ekranie (także z menu ⋯ i menu konta),
 // więc obejmuje to samo, co da się kliknąć, i nic nie trzeba dopisywać przy nowych przyciskach.
+// Do tego czynności z rejestru akcji (js/akcje.js), które nie mają teraz przycisku na ekranie (np. „Na wierzch”,
+// „Grupuj”) – ze skrótem, jak w menu pod prawym przyciskiem.
 
 const normalizuj = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
 
@@ -31,14 +34,22 @@ export function polecenia() {
   const wynik = [];
   for (const p of dodatkowe) if (!p.dostepne || p.dostepne()) wynik.push({ nazwa: p.nazwa, opis: p.opis || '', wykonaj: p.wykonaj });
   const byly = new Set();
+  const akcjeNaEkranie = new Set();
   for (const el of document.querySelectorAll('button[data-akcja], [role="menuitem"][data-akcja]')) {
     if (!widoczny(el)) continue;
     const nazwa = etykieta(el);
     if (!nazwa || nazwa.length < 2) continue;
+    akcjeNaEkranie.add(el.dataset.akcja);
     const klucz = `${el.dataset.akcja}|${normalizuj(nazwa)}`;
     if (byly.has(klucz)) continue;
     byly.add(klucz);
-    wynik.push({ nazwa, opis: el.title && el.title !== nazwa ? el.title : '', el });
+    wynik.push({ nazwa, opis: el.title && el.title !== nazwa ? el.title : '', el, skrot: skrotAkcji(el.dataset.akcja) });
+  }
+  for (const a of wszystkieAkcje()) {
+    if (a.id === 'paleta' || akcjeNaEkranie.has(a.id)) continue;
+    const p = pozycjaAkcji(a.id);
+    if (!p || p.wylaczone) continue;
+    wynik.push({ nazwa: p.tekst, opis: p.opis && p.opis !== p.tekst ? p.opis : '', skrot: p.skrot, wykonaj: p.wykonaj });
   }
   return wynik;
 }
@@ -82,6 +93,11 @@ function zbuduj() {
       const n = document.createElement('span');
       wpiszNazwe(n, p.nazwa);
       li.append(n);
+      if (p.skrot) {
+        const k = document.createElement('kbd');
+        k.textContent = p.skrot;
+        n.append(k);
+      }
       if (p.opis) {
         const o = document.createElement('span');
         o.className = 'ciche';

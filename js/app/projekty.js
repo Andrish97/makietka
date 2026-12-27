@@ -108,7 +108,7 @@ export async function pokazProjekty({ cicho = false } = {}) {
   const siatka = $('#siatka-projektow');
   if (!cicho) {
     pokazEkran('projekty');
-    trasa.ustaw('projekty');
+    trasa.idz('projekty');
     siatka.innerHTML = '<li class="karta-projektu szkielet"><div class="okladka"></div><div class="opis"><strong>&nbsp;</strong><small>&nbsp;</small></div></li>'.repeat(3);
     $('#pusto-projekty').hidden = true;
     // Przyciski nagłówka pokazują się dopiero po wczytaniu listy – przy pustej liście „Nowy projekt”
@@ -194,7 +194,7 @@ export async function pokazProjekty({ cicho = false } = {}) {
       const op = e.target.closest('[data-op]')?.dataset.op;
       if (!op) return;
       zamknijMenu();
-      if (op === 'podglad') { trasa.ustaw(`p/${w.id}/podglad`); await przejdzDoTrasy(); }
+      if (op === 'podglad') { trasa.idz('projektPodglad', { id: w.id }); await przejdzDoTrasy(); }
       if (op === 'nazwa') await zmienNazweProjektu(w);
       if (op === 'duplikuj') await duplikujProjekt(w);
       if (op === 'eksport') await eksportujProjekt(w);
@@ -477,7 +477,7 @@ export async function projektUsunietyNaKoncie(id) {
     document.dispatchEvent(new CustomEvent('seriodruk:projekt', { detail: null }));
     document.title = NAZWA;
     await usunKopieLokalna(id).catch(() => {});
-    trasa.ustaw('projekty');
+    trasa.idz('projekty');
     await pokazProjekty();
     powiadom(t('projekty.projektZostalUsunietyZ', { nazwa }), true);
     return;
@@ -509,7 +509,7 @@ async function usunKopieLokalna(id) {
 }
 
 async function otworzProjektPoId(id) {
-  trasa.ustaw(`p/${id}`);
+  trasa.idz('projekt', { id });
   await przejdzDoTrasy();
 }
 

@@ -21,9 +21,9 @@ export async function doEdycji(idStrony) {
   if (plotnoOdlozone && i >= 0) { stan.tryb = 'strona'; stan.indeks = i; }
   await pokazEdytor();
   if (stan.tryb === 'strona' && i === stan.indeks) {
-    trasa.ustaw(`p/${stan.projekt.id}/s/${idStrony}`);
+    trasa.idz('projektStrona', { id: stan.projekt.id, strona: idStrony });
   } else {
-    trasa.ustaw(`p/${stan.projekt.id}`);
+    trasa.idz('projekt', { id: stan.projekt.id });
     await przejdzDoStrony(i);
     edytor.canvas.calcOffset();
   }
@@ -37,7 +37,7 @@ export async function pokazPodglad(opcje = null) {
   await zapiszTeraz();
   const biezaca = stan.tryb === 'strona' ? biezacaStrona().id : null;
   pokazEkran('podglad');
-  trasa.ustaw(`p/${stan.projekt.id}/podglad`);
+  trasa.idz('projektPodglad', { id: stan.projekt.id });
   document.title = t('podgladEkran.podglad', { nazwa: stan.projekt.nazwa, NAZWA });
   podglad.pokazProjekt(stan.projekt, biezaca, nrStrony, odciskPodgladu);
   $('#podglad-tresc').focus({ preventScroll: true });
