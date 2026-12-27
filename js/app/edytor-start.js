@@ -398,6 +398,7 @@ export const akcje = {
   'makieta-przod': async () => (await import('./makieta-okno.js')).widokZPrzodu(),
   'makieta-pobierz': async () => (await import('./makieta-okno.js')).pobierzObrazMakiety(),
   png: () => { zamknijMenu(); pobierzPng(); },
+  'obrazy-stron': async () => { zamknijMenu(); (await import('./obrazy-stron-okno.js')).oknoObrazowStron(); }, // #483
   pdf: () => { zamknijMenu(); otworzOknoPdf(); },
   // Tekst dla innych programów (#216): Word i EPUB – treść stron w kolejności czytania, z nagłówkami.
   // Plik dla plotera (#218): linie wykrojnika bieżącej strony jako SVG w milimetrach.
@@ -478,6 +479,7 @@ export const akcje = {
     const p = (ikona, klucz, a) => ({ ikona, tekst: t(klucz), wartosc: a, wykonaj: akcja(a) });
     menuPrzy(przycisk, [
       p('pobierz', 'menuWiecej.pobierzBiezacaStroneJako', 'png'),
+      p('pobierz', 'menuWiecej.wszystkieStronyJakoObrazy', 'obrazy-stron'), // #483: archiwum PNG/JPG
       p('pobierz', 'menuWiecej.zapiszTekstJakoWord', 'tekst-docx'),
       p('pobierz', 'menuWiecej.zapiszJakoEBook', 'tekst-epub'),
       p('pobierz', 'menuWiecej.zapiszDlaWordaZ', 'docx-uklad'),

@@ -1571,13 +1571,13 @@
         <select name="zakres">
           <option value="wszystko" selected data-i18n="formDruk.wszystkie">Wszystkie</option>
           <option value="sekcje">Wybrane sekcje</option>
-          <option value="strony">Wybrane strony</option>
+          <option value="strony" data-i18n="formDruk.wybraneStrony">Wybrane strony</option>
           <option value="biezaca" data-i18n="formDruk.tylkoBiezacaStrona">Tylko bieżąca strona</option>
         </select>
       </label>
       <fieldset class="lista-sekcji-eksportu" id="druk-pole-sekcje" hidden><legend>Sekcje</legend><div id="druk-lista-sekcji"></div></fieldset>
       <label class="pole" id="druk-pole-strony" hidden><span>Numery stron</span>
-        <input name="strony" type="text" inputmode="text" autocomplete="off" placeholder="np. 1-5, 8, 11-">
+        <input name="strony" type="text" inputmode="text" autocomplete="off" placeholder="np. 1-5, 8, 11-" data-i18n-placeholder="drukPoleStrony.np158">
         <small class="ciche">Numery i przedziały po przecinku, jak w Wordzie: 1-5, 8, 11- (od 11 do końca).</small>
       </label>
       <label class="przelacznik"><input name="szarosc" type="checkbox"><span data-i18n="formDruk.wOdcieniachSzarosci">W odcieniach szarości</span></label>
@@ -1631,12 +1631,12 @@
         <select name="zakres">
           <option value="wszystko" data-i18n="formPdf.calyProjekt">Cały projekt</option>
           <option value="sekcje">Wybrane sekcje</option>
-          <option value="strony">Wybrane strony</option>
+          <option value="strony" data-i18n="formPdf.wybraneStrony">Wybrane strony</option>
         </select>
       </label>
       <fieldset class="lista-sekcji-eksportu" id="pdf-pole-sekcje" hidden><legend>Sekcje</legend><div id="pdf-lista-sekcji"></div></fieldset>
       <label class="pole" id="pdf-pole-strony" hidden><span data-i18n="pdfPoleStrony.strony">Strony</span>
-        <input name="strony" type="text" inputmode="text" autocomplete="off" placeholder="np. 1-5, 8, 11-">
+        <input name="strony" type="text" inputmode="text" autocomplete="off" placeholder="np. 1-5, 8, 11-" data-i18n-placeholder="pdfPoleStrony.np158">
         <small class="ciche">Numery i przedziały po przecinku, jak w Wordzie: 1-5, 8, 11- (od 11 do końca). Numery w całym wydruku, z powieleniami serii.</small>
       </label>
       <label class="pole"><span data-i18n="formPdf.przeznaczenie">Przeznaczenie</span>

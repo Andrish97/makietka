@@ -2262,6 +2262,15 @@ Element z cieniem, element przycięty maską i rysunek SVG z filtrem trafiają d
 
 **⋯** → **Inne formaty i import…** → **Pobierz bieżącą stronę jako PNG** zapisuje obraz otwartej strony w 300 dpi, ze spadem — np. do pokazania komuś w wiadomości.
 
+**Wszystkie strony jako obrazy.** **⋯** → **Inne formaty i import…** → **Wszystkie strony jako obrazy (ZIP: PNG albo JPG)…** pobiera archiwum ZIP z obrazem każdej strony wydruku (z powieleniami serii, w kolejności wydruku). W oknie wybierasz:
+
+- **Format** — PNG (bez strat, większe pliki) albo JPG (mniejsze pliki, dobre do zdjęć i na ekran),
+- **Rozdzielczość** — 96 dpi (podgląd, e-mail), 150 dpi (ekran, internet) albo 300 dpi (druk),
+- **Zakres** — wszystkie strony albo wybrane, jak w Wordzie: 1-5, 8, 11-,
+- **Ze spadem** — obraz razem z pasem do obcięcia.
+
+Pliki nazywają się strona-01.png, strona-02.png… (przy kilku sekcjach z nazwą sekcji). Długie przygotowanie przerwiesz przyciskiem **Anuluj** na pasku postępu.
+
 ### 21.6 Broszura i kilka stron na arkuszu
 
 **Układ arkuszy** w oknie eksportu kładzie strony na arkuszach — do druku na zwykłej drukarce albo w małej drukarni:

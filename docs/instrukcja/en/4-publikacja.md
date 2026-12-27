@@ -274,6 +274,15 @@ goes into the file as outlines. After export the app tells you if this has happe
 [⋯] → [Other formats and import…] → [Download current page as PNG] saves an image of the open page at 300 dpi, with bleed —
 e.g. to show someone in a message.
 
+**All pages as images.** [⋯] → [Other formats and import…] → [All pages as images (ZIP: PNG or JPG)…] downloads a ZIP archive with an image of every printed page (with series copies, in print order). In the window you choose:
+
+- **Format** — PNG (lossless, larger files) or JPG (smaller files, good for photos and screens),
+- **Resolution** — 96 dpi (preview, e-mail), 150 dpi (screen, web) or 300 dpi (print),
+- **Range** — all pages or chosen ones, as in Word: 1-5, 8, 11-,
+- **With bleed** — the image including the trim strip.
+
+The files are named strona-01.png, strona-02.png… (with the section name when there are several sections). You can stop a long run with [Cancel] on the progress bar.
+
 ## 21.6 Booklet and several pages per sheet
 
 **Sheet layout** in the export window places pages on sheets — for printing on an ordinary printer or at a small print shop:

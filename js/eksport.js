@@ -53,6 +53,30 @@ export function pngCelu(projekt, cel, dpi = 300) {
   return renderujCel(projekt, cel, { szerokoscPx: pikseli(wydruk.szerokosc_mm + 2 * wydruk.spad_mm, dpi), oryginaly: true });
 }
 
+// Wszystkie strony jako obrazy w archiwum ZIP (#483): PNG albo JPG w wybranej rozdzielczości, z powieleniami serii,
+// w kolejności wydruku; spad – obraz razem z pasem spadu. numery – wybrane numery stron wydruku (1…n), inaczej
+// wszystkie. Pliki: strona-001.png… (nazwa sekcji przy wielu sekcjach). Zwraca { blob, stron }.
+export async function obrazyStron(projekt, JSZip, { format = 'png', dpi = 150, spad = false, numery = null, ciag = rozwin(projekt), postep, przerwij } = {}) {
+  const zip = new JSZip();
+  const egz = ciag.egzemplarze.filter((_, i) => !numery || numery.includes(i + 1));
+  const cyfry = String(ciag.egzemplarze.length).length;
+  const wieleSekcji = new Set(egz.map((e) => e.sekcja?.id)).size > 1;
+  const jpg = format === 'jpg';
+  for (let n = 0; n < egz.length; n += 1) {
+    if (przerwij?.()) throw new Error(t('obrazyStron.przerwano'));
+    postep?.(n, egz.length);
+    const e = egz[n];
+    const w = e.sekcja.wydruk;
+    const szerokoscPx = pikseli(w.szerokosc_mm + (spad ? 2 * (w.spad_mm || 0) : 0), dpi);
+    const url = await renderujCel(projekt, e, { szerokoscPx, spad, ciag, format: jpg ? 'jpeg' : 'png', jakosc: 0.92, oryginaly: true });
+    const nr = String(ciag.egzemplarze.indexOf(e) + 1).padStart(cyfry, '0');
+    const sekcja = wieleSekcji ? ` – ${bezpiecznaNazwa(e.sekcja.nazwa || '')}` : '';
+    zip.file(`strona-${nr}${sekcja}.${jpg ? 'jpg' : 'png'}`, url.slice(url.indexOf(',') + 1), { base64: true });
+  }
+  postep?.(egz.length, egz.length);
+  return { blob: await zip.generateAsync({ type: 'blob' }), stron: egz.length };
+}
+
 // Zakres stron jak w Wordzie (zgłoszenie 19.11): „1-5, 8, 11-” – pojedyncze numery i przedziały oddzielone
 // przecinkiem albo średnikiem; „11-” – od 11 do końca, „-3” – od początku do 3; myślnik zwykły albo półpauza.
 // n – liczba stron. Zwraca { numery: [1…n, rosnąco, bez powtórzeń], bledy: [tekst kawałka, którego nie da się
