@@ -1,5 +1,6 @@
 // Adresy podstron (część adresu po znaku #): który ekran i który projekt pokazać dla bieżącego adresu.
 
+import { NA_ADMINIE } from '../marka.js';
 import { postep } from '../postep.js';
 import { powiadom } from '../ui.js';
 import { trasa, stan, pokazEkran } from './kontekst.js';
@@ -49,6 +50,14 @@ let obslugaTrasy = Promise.resolve();
 export function przejdzDoTrasy() {
   obslugaTrasy = obslugaTrasy.then(async () => {
     const t = trasa.odczytaj();
+    // admin.makietka.app: tylko panel administratora (dostęp sprawdza Cloudflare Access na serwerze).
+    if (NA_ADMINIE) {
+      const admin = await import('./admin.js');
+      await admin.czyAdministrator();
+      pokazEkran('admin');
+      await admin.pokazPanel(t.ekran === 'admin' ? t.zakladka : undefined);
+      return;
+    }
     // Aplikacja na komputer (js/okno-osobne.js): okno okienka pokazuje tylko swoje okienko – adres prowadzący
     // gdzie indziej (np. „Projekty”) zamyka okno; w oknie głównym adres okienka otwiera jego osobne okno.
     if (OKNO && okienkoEkranu(t.ekran) !== OKNO) { zamknijOkno(); return; }
