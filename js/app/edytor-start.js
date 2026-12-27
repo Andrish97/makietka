@@ -55,7 +55,7 @@ import {
 } from './zapis.js';
 import {
   pokazPodglad, otworzUdostepnianie, opublikujUdostepnienie, wylaczUdostepnienie,
-  kopiujLinkUdostepnienia, zamknijPodglad, zapiszOchroneLinku, zapiszZnakWodny, zapiszMakieteLinku, zapiszNazweLinku, doListyLinkow,
+  kopiujLinkUdostepnienia, zamknijPodglad, zapiszOchroneLinku, zapiszZnakWodny, zapiszMakieteLinku, zapiszNazweLinku, doListyLinkow, zapiszZmianyLinku, zamknijUdostepnianie,
 } from './podglad-ekran.js';
 import { NAZWY_POL_DOKUMENTU, tabeleStrony, stronaBezPary } from './panel-strony.js';
 import { polePoTabelach } from '../serie.js';
@@ -363,7 +363,8 @@ const przezMenu = (zrodlo, fn) => { const f = (v) => fn(v); f.zrodlo = zrodlo; r
 export const akcje = {
   podglad: () => pokazPodglad(),
   udostepnij: otworzUdostepnianie,
-  'udostepnij-zamknij': () => $('#dlg-udostepnij').close(),
+  'udostepnij-zamknij': zamknijUdostepnianie,
+  'udostepnij-zapisz': zapiszZmianyLinku,
   'udostepnij-utworz': opublikujUdostepnienie,
   'udostepnij-wylacz': wylaczUdostepnienie,
   'udostepnij-kopiuj': kopiujLinkUdostepnienia,
