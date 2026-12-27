@@ -1,0 +1,202 @@
+// Proces główny aplikacji Makietka na komputer.
+// Okno wczytuje tę samą aplikację co strona, z plików w paczce (app://makietka/), więc działa bez sieci
+// i startuje bez pobierania kodu. Bezpieczeństwo: izolacja kontekstu, sandbox, brak Node w oknie, blokada
+// nawigacji poza aplikację i uprawnień, wąski most w preload.cjs.
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, protocol, session, shell } = require('electron');
+const fs = require('node:fs');
+const { join } = require('node:path');
+const { konfiguracjaKanalu } = require('./kanal.cjs');
+const { ZRODLO, sciezkaPliku, typPliku, adresAplikacji } = require('./protokol.cjs');
+const { plikiZArgumentow, wczytajPlikProjektu } = require('./pliki.cjs');
+const { szablonMenu } = require('./menu.cjs');
+const { jezykStartu, stronaBledu } = require('./blad-startu.cjs');
+
+const PAKIET = join(__dirname, '..');
+const KATALOG_APLIKACJI = join(PAKIET, 'web');
+const zPaczki = (() => { try { return JSON.parse(fs.readFileSync(join(PAKIET, 'kanal.json'), 'utf8')); } catch { return {}; } })();
+const kanal = konfiguracjaKanalu((!app.isPackaged && process.env.MAKIETKA_KANAL) || zPaczki.kanal || 'test');
+const wersja = `${app.getVersion()}${zPaczki.kod ? ` (${zPaczki.kod})` : ''}`;
+
+// Testy automatyczne: własny katalog danych i podmienione pliki aplikacji (np. js/konfiguracja.js z atrapą bazy).
+// Nigdy w kanale stabilnym spakowanego programu.
+const testyDozwolone = !app.isPackaged || kanal.kanal === 'test';
+const katalogPodmian = testyDozwolone ? process.env.MAKIETKA_TEST_PODMIANY || null : null;
+
+app.setName(kanal.nazwa);
+app.setPath('userData', (testyDozwolone && process.env.MAKIETKA_DANE) || join(app.getPath('appData'), kanal.nazwa));
+if (process.platform === 'win32') app.setAppUserModelId(kanal.appId);
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: false, stream: true, codeCache: true } },
+]);
+
+if (!app.requestSingleInstanceLock()) app.quit();
+
+// ---------- Pliki projektu otwierane z systemu ----------
+
+const czekajace = plikiZArgumentow(process.argv.slice(1));
+let gotowe = null; // webContents okna, które słucha plików
+
+async function przekazPliki() {
+  if (!gotowe || gotowe.isDestroyed()) return;
+  while (czekajace.length) {
+    const sciezka = czekajace.shift();
+    try { gotowe.send('plik:otworz', await wczytajPlikProjektu(sciezka)); } catch (e) { console.warn('Plik projektu:', sciezka, e.message); }
+  }
+}
+
+function dodajPliki(sciezki) {
+  if (!sciezki.length) return;
+  czekajace.push(...sciezki);
+  pokazOkno();
+  void przekazPliki();
+}
+
+app.on('open-file', (e, sciezka) => { e.preventDefault(); dodajPliki([sciezka]); }); // macOS
+app.on('second-instance', (_e, argv, katalogRoboczy) => {
+  pokazOkno();
+  dodajPliki(plikiZArgumentow(argv.slice(1), katalogRoboczy));
+});
+
+ipcMain.on('plik:gotowe', (e) => {
+  if (!glowne || e.sender !== glowne.webContents || !adresAplikacji(e.senderFrame?.url)) return;
+  gotowe = e.sender;
+  void przekazPliki();
+});
+
+async function otworzZMenu() {
+  const w = await dialog.showOpenDialog(glowne ?? undefined, {
+    title: 'Otwórz plik projektu',
+    properties: ['openFile', 'multiSelections'],
+    filters: [{ name: 'Projekt Makietki', extensions: ['makietka'] }],
+  });
+  if (!w.canceled) dodajPliki(w.filePaths);
+}
+
+// ---------- Okno ----------
+
+const kolorTla = () => (nativeTheme.shouldUseDarkColors ? '#1b1b1a' : '#f4f3ef');
+const ustawieniaStrony = () => ({
+  preload: join(__dirname, 'preload.cjs'),
+  contextIsolation: true,
+  sandbox: true,
+  nodeIntegration: false,
+  webSecurity: true,
+  webviewTag: false,
+  spellcheck: true,
+  additionalArguments: [`--makietka-kanal=${kanal.kanal}`, `--makietka-wersja=${wersja}`],
+});
+
+/** @type {BrowserWindow | null} */
+let glowne = null;
+
+function utworzOkno() {
+  const okno = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 1000,
+    minHeight: 640,
+    title: kanal.nazwa,
+    backgroundColor: kolorTla(),
+    show: false,
+    autoHideMenuBar: true,
+    webPreferences: ustawieniaStrony(),
+  });
+  glowne = okno;
+  okno.on('closed', () => { if (glowne === okno) { glowne = null; gotowe = null; } });
+  okno.once('ready-to-show', () => okno.show());
+  okno.webContents.on('did-start-navigation', (_e, _adres, wStronie, glownaRamka) => {
+    if (glownaRamka && !wStronie && gotowe === okno.webContents) gotowe = null; // przeładowanie: czeka na nowe „gotowe”
+  });
+  void okno.loadURL(`${ZRODLO}/index.html`);
+  return okno;
+}
+
+function pokazOkno() {
+  if (!app.isReady()) return;
+  if (!glowne) { utworzOkno(); return; }
+  if (glowne.isMinimized()) glowne.restore();
+  glowne.focus();
+}
+
+// ---------- Błąd startu ----------
+
+let stronaBleduStartu = null;
+const ADRES_BLEDU = `${ZRODLO}/__blad-startu`;
+
+function pokazBladStartu(szczegol) {
+  stronaBleduStartu = stronaBledu(jezykStartu(app.getLocale()), szczegol);
+  const okno = new BrowserWindow({ width: 480, height: 300, resizable: false, title: kanal.nazwa, backgroundColor: kolorTla(), autoHideMenuBar: true, webPreferences: { ...ustawieniaStrony(), preload: undefined } });
+  // Przyciski to odnośniki #ponow i #zamknij – przejście w obrębie strony.
+  okno.webContents.on('did-navigate-in-page', (_e, adres) => {
+    const wybor = adres.split('#')[1];
+    if (wybor === 'zamknij') app.quit();
+    if (wybor === 'ponow') { okno.destroy(); start(); }
+  });
+  okno.on('closed', () => { if (!glowne) app.quit(); });
+  void okno.loadURL(ADRES_BLEDU);
+}
+
+// ---------- Ochrona okien ----------
+
+app.on('web-contents-created', (_e, contents) => {
+  contents.on('will-navigate', (e, adres) => {
+    if (adresAplikacji(adres)) return;
+    e.preventDefault();
+    if (/^https:\/\//.test(adres)) void shell.openExternal(adres);
+  });
+  contents.on('will-attach-webview', (e) => e.preventDefault());
+  contents.setWindowOpenHandler(({ url }) => {
+    // Okna aplikacji (np. plik do druku z blob:) zostają w programie, z tymi samymi zabezpieczeniami.
+    if (adresAplikacji(url)) return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, backgroundColor: kolorTla(), webPreferences: ustawieniaStrony() } };
+    if (/^(https|mailto):/.test(url)) void shell.openExternal(url);
+    return { action: 'deny' };
+  });
+});
+
+const UPRAWNIENIA = new Set(['clipboard-read', 'clipboard-sanitized-write', 'fullscreen', 'notifications']);
+const zAplikacji = (adres) => typeof adres === 'string' && (adres === ZRODLO || adres.startsWith(`${ZRODLO}/`));
+
+function zabezpieczSesje(s) {
+  s.setPermissionRequestHandler((wc, uprawnienie, odpowiedz, szczegoly) => odpowiedz(UPRAWNIENIA.has(uprawnienie) && zAplikacji(szczegoly.requestingUrl || wc.getURL())));
+  s.setPermissionCheckHandler((_wc, uprawnienie, zrodlo) => UPRAWNIENIA.has(uprawnienie) && zAplikacji(zrodlo));
+  s.protocol.handle('app', async (zapytanie) => {
+    if (stronaBleduStartu && zapytanie.url.split('#')[0] === ADRES_BLEDU) {
+      return new Response(stronaBleduStartu, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    }
+    const plik = sciezkaPliku(KATALOG_APLIKACJI, zapytanie.url);
+    if (!plik) return new Response('Nie znaleziono', { status: 404 });
+    let zrodlo = plik;
+    if (katalogPodmian) {
+      const podmiana = sciezkaPliku(katalogPodmian, zapytanie.url);
+      if (podmiana && fs.existsSync(podmiana)) zrodlo = podmiana;
+    }
+    try {
+      const dane = await fs.promises.readFile(zrodlo);
+      return new Response(dane, { headers: { 'content-type': typPliku(plik), 'x-content-type-options': 'nosniff', 'cache-control': 'no-cache' } });
+    } catch {
+      return new Response('Nie znaleziono', { status: 404 });
+    }
+  });
+}
+
+// ---------- Start ----------
+
+function start() {
+  if (!fs.existsSync(join(KATALOG_APLIKACJI, 'index.html'))) {
+    pokazBladStartu(`Brak plików aplikacji: ${KATALOG_APLIKACJI}`);
+    return;
+  }
+  utworzOkno();
+}
+
+void app.whenReady().then(() => {
+  zabezpieczSesje(session.defaultSession);
+  const szablon = szablonMenu({ nazwa: kanal.nazwa, mac: process.platform === 'darwin', otworzPlik: () => void otworzZMenu(), testowy: kanal.kanal === 'test' });
+  Menu.setApplicationMenu(szablon ? Menu.buildFromTemplate(szablon) : null);
+  app.setAboutPanelOptions?.({ applicationName: kanal.nazwa, applicationVersion: wersja, copyright: 'Makietka' });
+  start();
+  app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) start(); });
+});
+
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

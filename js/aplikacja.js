@@ -33,6 +33,7 @@ import {
   otworzWspolprace, zamknijWspolprace, kopiujLinkZaproszenia, opuscProjekt, otworzZaproszenia,
 } from './app/wspolpraca.js';
 import { t } from './jezyk.js';
+import { TYP_MIME as TYP_MIME_PROJEKTU } from './marka.js';
 
 window.addEventListener('popstate', () => przejdzDoTrasy());
 
@@ -358,6 +359,12 @@ async function pokazWersje() {
     if (w) el.textContent = t('aplikacja.wersjaAplikacji', { x: w === 'rozwoj' ? 'robocza' : w.slice(0, 7) });
   } catch { /* bez pamięci – bez numeru */ }
 }
+
+// Aplikacja na komputer (desktop/): pliki .makietka otwarte z systemu przychodzą przez most.
+window.makietkaDesktop?.onOtworzPlik?.((p) => {
+  plikiDoOtwarcia.push(new File([p.dane], p.nazwa, { type: TYP_MIME_PROJEKTU }));
+  if (stan.uzytkownik) otworzOczekujacePliki();
+});
 
 if ('launchQueue' in window) {
   window.launchQueue.setConsumer(async (params) => {

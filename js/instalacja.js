@@ -18,7 +18,8 @@ const pisz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else 
 
 /** Otwarta jako zainstalowana aplikacja (ekran początkowy). */
 export function zainstalowana() {
-  return Boolean(window.navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches
+  // Aplikacja na komputer (desktop/) to już zainstalowany program.
+  return Boolean(window.makietkaDesktop || window.navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches
     || window.matchMedia?.('(display-mode: fullscreen)').matches || window.matchMedia?.('(display-mode: minimal-ui)').matches);
 }
 

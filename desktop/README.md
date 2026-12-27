@@ -1,0 +1,59 @@
+# Makietka na komputer
+
+Aplikacja Makietki na Windows, macOS i Linux (Electron). W środku ta sama aplikacja co na stronie, z plików w paczce
+programu (`app://makietka/`): działa bez sieci, startuje bez pobierania kodu, nie używa service workera.
+Plan: [Makietka · aplikacja desktopowa i wydawanie](https://claude.ai/artifact/HFq8SodGKcVxjnGDj8BwhK).
+
+## Polecenia (w katalogu `desktop/`)
+
+| Polecenie | Co robi |
+|---|---|
+| `npm install` | Electron i electron-builder. Smoke potrzebuje też `npm install` w katalogu głównym (Playwright, atrapa bazy) |
+| `npm run przygotuj [-- stabilny]` | Kopiuje pliki strony (lista z `scripts/buduj-strone.sh`) do `web/` i zapisuje kanał w `kanal.json` |
+| `npm start` | Przygotowuje paczkę i uruchamia program z kodu (kanał test) |
+| `npm test` | Testy jednostkowe: protokół, kanały, instalatory, pliki projektu, okno błędu startu |
+| `npm run smoke` | Smoke Electrona (Playwright) na atrapie bazy z `tests/pomoc.cjs`. Na Linuksie bez ekranu: `xvfb-run -a npm run smoke` |
+| `npm run paczka -- --dir` | Spakowany program bez instalatora w `release/`. `node scripts/sciezka-paczki.cjs` podaje ścieżkę, a `MAKIETKA_SCIEZKA_PACZKI=<ścieżka> npm run smoke` sprawdza go tym samym smoke |
+| `npm run paczka` | Instalatory bieżącego systemu: NSIS (Windows x64, arm64), DMG i ZIP (macOS x64, arm64), AppImage i deb (Linux x64) |
+
+CI: workflow „Aplikacja na komputer” (`.github/workflows/desktop.yml`) na Ubuntu, Windows i macOS przy zmianach
+w `desktop/` i plikach, z których korzysta most. Niczego nie publikuje.
+
+## Kanały
+
+| | Test | Stabilny |
+|---|---|---|
+| Nazwa | Makietka Test | Makietka |
+| Identyfikator | `app.makietka.desktop.test` | `app.makietka.desktop` |
+| Serwer | `test.makietka.app`, `api-test.makietka.app` | `makietka.app`, `api.makietka.app` |
+
+Kanał wybiera `MAKIETKA_KANAL` przy `przygotuj` i `paczka` (domyślnie `test`). Program podaje go aplikacji w moście
+(`window.makietkaDesktop.kanal`), a `js/marka.js` wybiera po nim adres API i adres strony dla linków
+(`adresStrony()`, `zrodloStrony()`: zaproszenia, podgląd, powrót z e-maila prowadzą do strony kanału, nie do `app://`).
+Kanały instalują się obok siebie i mają osobne katalogi danych.
+
+## Bezpieczeństwo okna
+
+`contextIsolation`, `sandbox`, bez `nodeIntegration` i `<webview>`. Nawigacja tylko w `app://makietka/`; adresy
+`https:` i `mailto:` otwiera przeglądarka systemowa. Nowe okna tylko dla adresów aplikacji (np. plik do druku z `blob:`).
+Uprawnienia: schowek, pełny ekran i powiadomienia, tylko dla aplikacji. Protokół odrzuca wyjście poza katalog
+aplikacji, ukośnik wsteczny i znak NUL.
+
+Most (`src/preload.cjs`, `window.makietkaDesktop`, zamrożony): `kanal`, `wersja`, `platforma`, `onOtworzPlik(słuchacz)`.
+
+## Pliki projektu z systemu
+
+Skojarzenie `.makietka` w instalatorach. Plik otwarty podwójnym kliknięciem, z argumentów (Windows, Linux, drugie
+uruchomienie) albo `open-file` (macOS) proces główny czyta i przekazuje oknu, gdy to zgłosi gotowość. Aplikacja
+dokłada go do `plikiDoOtwarcia` (jak `launchQueue` w zainstalowanej stronie) i wczytuje po zalogowaniu.
+
+## Testy w izolacji
+
+Tylko poza kanałem stabilnym spakowanego programu: `MAKIETKA_DANE` (katalog danych) i `MAKIETKA_TEST_PODMIANY`
+(katalog plików, które zastępują pliki aplikacji, np. `js/konfiguracja.js` z atrapą bazy).
+
+## Jeszcze nie ma
+
+Aktualizacje (manifest podpisany Ed25519, klucze `UPDATE_SIGNING_KEY_TEST` i `UPDATE_SIGNING_KEY`), workflow wydania,
+minimalna wersja z `version.json`, projekty lokalne, własny pasek tytułu okna. Logowanie do dostawcy AI przez
+przekierowanie (`js/app/czat-ai-logowanie.js`) wraca na stronę, nie do programu – do poprawy przed wydaniem.

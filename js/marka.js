@@ -17,7 +17,16 @@ export const NADAWCA = 'no-reply@makietka.app';
 // a okno „Dostęp dla AI” pokazuje krótki adres łącznika …/mcp/<klucz>. Przy false – wprost do Supabase.
 export const PRZEZ_WORKER = true;
 export const ADRES_SUPABASE = 'https://pganajmivwtstapnwsgv.supabase.co';
-export const ADRES_API = PRZEZ_WORKER ? 'https://api.makietka.app' : ADRES_SUPABASE;
+// Aplikacja na komputer (desktop/) podaje swój kanał w moście: „test” łączy się ze stagingiem, „stabilny” – z produkcją.
+export const KANAL_DESKTOP = (typeof window !== 'undefined' && window.makietkaDesktop?.kanal) || null;
+// Staging (test.makietka.app i kanał Test aplikacji na komputer) łączy się z osobnym przekaźnikiem i bazą testową na serwerze.
+export const NA_STAGINGU = (typeof location !== 'undefined' && location.hostname === 'test.makietka.app') || KANAL_DESKTOP === 'test';
+export const ADRES_API = PRZEZ_WORKER ? (NA_STAGINGU ? 'https://api-test.makietka.app' : 'https://api.makietka.app') : ADRES_SUPABASE;
+// Adres strony dla linków, które ktoś otworzy w przeglądarce (zaproszenia, podgląd, powrót z e-maila). W przeglądarce
+// to bieżąca strona; w aplikacji na komputer (adres app://makietka/) – strona kanału.
+export const ADRES_STRONY = NA_STAGINGU ? 'https://test.makietka.app/' : ADRES_APLIKACJI;
+export const zrodloStrony = () => (KANAL_DESKTOP ? ADRES_STRONY.replace(/\/$/, '') : location.origin);
+export const adresStrony = () => (KANAL_DESKTOP ? ADRES_STRONY : `${location.origin}${location.pathname}`);
 // Adres zdalnego łącznika MCP (bez klucza): Worker skraca /functions/v1/mcp do /mcp.
 export const ADRES_LACZNIKA = PRZEZ_WORKER ? `${ADRES_API}/mcp` : `${ADRES_API}/functions/v1/mcp`;
 

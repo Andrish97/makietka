@@ -1,0 +1,94 @@
+// Smoke aplikacji na komputer (Playwright + Electron): okno, izolacja, most, blokada nawigacji, logowanie na
+// atrapie bazy z tests/pomoc.cjs, plik .makietka otwarty z systemu, osobny katalog danych.
+// Uruchamia kod z desktop/ (po npm run przygotuj) albo spakowany program: MAKIETKA_SCIEZKA_PACZKI=<plik wykonywalny>.
+// Na Linuksie bez ekranu: xvfb-run -a npm run smoke
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { _electron: electron } = require('playwright');
+const { podlaczAtrape, zaloguj } = require('../../tests/pomoc.cjs');
+
+const DESKTOP = path.join(__dirname, '..');
+const KORZEN = path.join(DESKTOP, '..');
+const Z_ATRAPA = "export const SUPABASE_URL = 'https://atrapa.supabase.co';\nexport const SUPABASE_ANON_KEY = 'sb_publishable_test';\n";
+
+async function uruchom(t, { argumenty = [], atrapa = true } = {}) {
+  const dane = fs.mkdtempSync(path.join(os.tmpdir(), 'makietka-dane-'));
+  const podmiany = fs.mkdtempSync(path.join(os.tmpdir(), 'makietka-podmiany-'));
+  if (atrapa) {
+    fs.mkdirSync(path.join(podmiany, 'js'));
+    fs.writeFileSync(path.join(podmiany, 'js', 'konfiguracja.js'), Z_ATRAPA);
+  }
+  const paczka = process.env.MAKIETKA_SCIEZKA_PACZKI;
+  const bezSandboxa = process.platform === 'linux' ? ['--no-sandbox'] : [];
+  const aplikacja = await electron.launch({
+    ...(paczka ? { executablePath: paczka, args: [...bezSandboxa, ...argumenty] } : { executablePath: require('electron'), args: [...bezSandboxa, DESKTOP, ...argumenty] }),
+    env: { ...process.env, MAKIETKA_DANE: dane, MAKIETKA_TEST_PODMIANY: podmiany, MAKIETKA_KANAL: 'test' },
+  });
+  t.after(async () => {
+    await aplikacja.close().catch(() => {});
+    fs.rmSync(dane, { recursive: true, force: true });
+    fs.rmSync(podmiany, { recursive: true, force: true });
+  });
+  const baza = atrapa ? await podlaczAtrape(aplikacja.context()) : null;
+  const okno = await aplikacja.firstWindow();
+  const bledy = [];
+  okno.on('pageerror', (e) => bledy.push(e.message));
+  await okno.waitForSelector('#form-logowania input[name=email]', { state: 'visible', timeout: 30000 });
+  return { aplikacja, okno, baza, dane, bledy };
+}
+
+test('okno: aplikacja z paczki, izolacja i most', async (t) => {
+  const { aplikacja, okno, dane, bledy } = await uruchom(t);
+  assert.match(okno.url(), /^app:\/\/makietka\/index\.html/);
+  assert.equal(await okno.title(), 'Makietka');
+  const w = await okno.evaluate(() => ({
+    kanal: window.makietkaDesktop?.kanal,
+    wersja: window.makietkaDesktop?.wersja,
+    zamrozony: Object.isFrozen(window.makietkaDesktop),
+    require: typeof window.require,
+    process: typeof window.process,
+    sw: Boolean(navigator.serviceWorker?.controller),
+    zainstalowana: !document.querySelector('[data-akcja="zainstaluj"]:not([hidden])')?.offsetParent,
+  }));
+  assert.equal(w.kanal, 'test');
+  assert.match(w.wersja, /^\d+\.\d+\.\d+/);
+  assert.ok(w.zamrozony);
+  assert.equal(w.require, 'undefined');
+  assert.equal(w.process, 'undefined');
+  assert.equal(w.sw, false, 'bez service workera: kod aktualizuje się z programem');
+  const ustawienia = await aplikacja.evaluate(({ BrowserWindow, app }) => {
+    const p = BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences();
+    return { izolacja: p.contextIsolation, sandbox: p.sandbox, node: p.nodeIntegration, dane: app.getPath('userData') };
+  });
+  assert.deepEqual({ ...ustawienia, dane: undefined }, { izolacja: true, sandbox: true, node: false, dane: undefined });
+  assert.equal(fs.realpathSync(ustawienia.dane), fs.realpathSync(dane), 'osobny katalog danych z MAKIETKA_DANE');
+  assert.deepEqual(bledy, []);
+});
+
+test('blokada nawigacji, nowych okien i plików spoza aplikacji', async (t) => {
+  const { aplikacja, okno } = await uruchom(t);
+  const otwarte = await okno.evaluate(() => window.open('https://example.com/') === null);
+  assert.ok(otwarte, 'adres zewnętrzny nie otwiera okna w programie');
+  await okno.evaluate(() => { location.href = 'https://example.com/'; });
+  await okno.waitForTimeout(500);
+  assert.match(okno.url(), /^app:\/\/makietka\//);
+  assert.equal(aplikacja.windows().length, 1);
+  const poza = await okno.evaluate(async () => (await fetch('app://makietka/..%5c..%5cpackage.json')).status);
+  assert.equal(poza, 404);
+});
+
+test('logowanie na atrapie bazy i plik .makietka otwarty z systemu', async (t) => {
+  const plik = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'makietka-plik-')), 'Przykład.makietka');
+  fs.copyFileSync(path.join(KORZEN, 'ai', 'przyklady', 'minimalny.json'), plik);
+  const { okno, baza, bledy } = await uruchom(t, { argumenty: [plik] });
+  await zaloguj(okno, baza);
+  // Plik czekał na zalogowanie i trafił na konto jak import.
+  await okno.waitForFunction(() => document.body.innerText.includes('Przykład minimalny'), null, { timeout: 30000 });
+  const naKoncie = () => baza.projekty.some((p) => JSON.stringify(p).includes('Przykład minimalny'));
+  for (let i = 0; i < 60 && !naKoncie(); i++) await okno.waitForTimeout(250);
+  assert.ok(naKoncie(), 'projekt zapisany na koncie');
+  assert.deepEqual(bledy, []);
+});
