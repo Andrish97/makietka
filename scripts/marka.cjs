@@ -20,7 +20,7 @@ const KORZEN = path.join(__dirname, '..');
 
 // Pliki i katalogi, których skrypt nie rusza.
 const POMIN = [
-  /^\.git\//, /^\.claude\//, /^node_modules\//, /^js\/zewnetrzne\//, /^zrzuty-robocze\//, /^_site\//,
+  /^\.git\//, /^\.claude\//, /^node_modules\//, /^js\/zewnetrzne\//, /^zrzuty-robocze\//, /^_site\//, /^desktop\/(web|node_modules|release)\//,
   /^supabase\/migrations\//, // wdrożone migracje się nie zmieniają
   /^docs\/DECYZJE\.md$/, // dziennik – historia, cytaty zostają
   /^js\/marka\.js$/, /^scripts\/marka\.cjs$/, /^tests\/marka\.test\.cjs$/,

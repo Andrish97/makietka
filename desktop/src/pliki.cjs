@@ -3,7 +3,7 @@
 const { readFile, stat } = require('node:fs/promises');
 const { basename, extname, resolve } = require('node:path');
 
-const ROZSZERZENIA = new Set(['.makietka', '.seriodruk']);
+const ROZSZERZENIA = new Set(['.makietka']);
 // Plik projektu z oryginałami zdjęć bywa duży, ale nie wczytujemy do pamięci czegoś, co projektem być nie może.
 const NAJWIEKSZY = 2 * 1024 ** 3;
 

@@ -8,8 +8,8 @@ const { jezykStartu, stronaBledu } = require('../src/blad-startu.cjs');
 
 test('pliki projektu z argumentów uruchomienia', () => {
   const k = path.resolve('/dom');
-  assert.deepEqual(plikiZArgumentow(['--flaga', 'kalendarz.makietka', 'stary.SERIODRUK', 'notatka.txt', '/abs/a.makietka'], k), [
-    path.join(k, 'kalendarz.makietka'), path.join(k, 'stary.SERIODRUK'), path.resolve('/abs/a.makietka'),
+  assert.deepEqual(plikiZArgumentow(['--flaga', 'kalendarz.makietka', 'DUZE.MAKIETKA', 'notatka.txt', '/abs/a.makietka'], k), [
+    path.join(k, 'kalendarz.makietka'), path.join(k, 'DUZE.MAKIETKA'), path.resolve('/abs/a.makietka'),
   ]);
   assert.deepEqual(plikiZArgumentow(['--makietka-kanal=test.makietka']), []);
 });
