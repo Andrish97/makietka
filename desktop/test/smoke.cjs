@@ -128,3 +128,52 @@ test('logowanie do dostawcy AI w osobnym oknie bez mostu, kod wraca do aplikacji
   assert.equal(ok.okien, 1, 'okno logowania zamknięte');
   assert.match(okno.url(), /^app:\/\/makietka\//);
 });
+
+test('okienka w osobnych oknach: Ustawienia konta, Instrukcja, Kontakt, Polityka prywatności', async (t) => {
+  const { aplikacja, okno, baza, bledy } = await uruchom(t);
+  await zaloguj(okno, baza);
+  const noweOkno = async (dzialanie) => {
+    const [o] = await Promise.all([aplikacja.waitForEvent('window', { timeout: 15000 }), dzialanie()]);
+    await o.waitForLoadState('domcontentloaded');
+    return o;
+  };
+  const zamkniete = (o) => new Promise((r) => { if (o.isClosed()) r(); else o.once('close', r); });
+
+  // Ustawienia konta: adres #/konto w oknie głównym otwiera osobne okno, a okno główne zostaje na liście.
+  const konto = await noweOkno(() => okno.evaluate(() => { location.hash = '#/konto'; }));
+  assert.match(konto.url(), /\?okno=konto#\/konto$/);
+  await konto.waitForFunction(() => document.body.dataset.ekran === 'konto', null, { timeout: 30000 });
+  const k = await konto.evaluate(() => ({
+    okno: document.documentElement.dataset.okno,
+    wstecz: Boolean(document.querySelector('#ekran-konta [data-akcja="do-projektow"]')?.offsetParent),
+    przeciaganie: getComputedStyle(document.querySelector('#ekran-konta .pasek-aplikacji')).getPropertyValue('-webkit-app-region'),
+  }));
+  assert.deepEqual(k, { okno: 'konto', wstecz: false, przeciaganie: 'drag' });
+  assert.equal(await okno.evaluate(() => [document.body.dataset.ekran, location.hash].join(' ')), 'projekty #/projekty');
+  // Drugie otwarcie nie mnoży okien.
+  await okno.evaluate(() => window.makietkaDesktop.otworzOkno('konto'));
+  await okno.waitForTimeout(300);
+  assert.equal(aplikacja.windows().length, 2);
+  // Adres spoza okienka zamyka jego okno.
+  await konto.evaluate(() => { location.hash = '#/projekty'; });
+  await zamkniete(konto);
+
+  // Instrukcja z menu: dialog na całe okno, zamknięcie dialogu zamyka okno.
+  const instr = await noweOkno(() => okno.evaluate(() => [...document.querySelectorAll('[data-akcja="instrukcja"]')].find((e) => e.offsetParent).click()));
+  await instr.waitForFunction(() => document.getElementById('dlg-instrukcja')?.open, null, { timeout: 30000 });
+  assert.equal(await instr.evaluate(() => Boolean(document.querySelector('.instrukcja-zamknij')?.offsetParent)), false, 'bez własnego „Zamknij”');
+  assert.equal(await okno.evaluate(() => document.getElementById('dlg-instrukcja').open), false, 'okno główne bez instrukcji');
+  await instr.evaluate(() => document.getElementById('dlg-instrukcja').close());
+  await zamkniete(instr);
+
+  // Kontakt: adres #/kontakt.
+  const kontakt = await noweOkno(() => okno.evaluate(() => { location.hash = '#/kontakt'; }));
+  await kontakt.waitForFunction(() => document.getElementById('dlg-kontakt')?.open, null, { timeout: 30000 });
+  assert.equal(await kontakt.evaluate(() => document.getElementById('kontakt-email').value), baza.konta[0].email, 'adres z sesji okna głównego');
+  await kontakt.close();
+
+  // Polityka prywatności z odnośnika (target="_blank").
+  const pryw = await noweOkno(() => okno.evaluate(() => window.open('/prywatnosc', '_blank')));
+  assert.match(pryw.url(), /^app:\/\/makietka\/prywatnosc\.html$/);
+  assert.deepEqual(bledy, []);
+});

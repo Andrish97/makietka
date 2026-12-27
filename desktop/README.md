@@ -72,7 +72,15 @@ i wczytuje w głównym oknie `app://makietka/index.html?code=…` – dalej jak 
 Tylko poza kanałem stabilnym spakowanego programu: `MAKIETKA_DANE` (katalog danych) i `MAKIETKA_TEST_PODMIANY`
 (katalog plików, które zastępują pliki aplikacji, np. `js/konfiguracja.js` z atrapą bazy).
 
+## Osobne okna
+
+Ustawienia konta, Instrukcja, Kontakt i Polityka prywatności otwierają się w osobnych oknach systemu z natywnym
+zamykaniem (`src/okna.cjs`, po jednym oknie na okienko). Okno ładuje tę samą aplikację z `?okno=<nazwa>`; strona
+(`js/okno-osobne.js`) pokazuje wtedy tylko to okienko, bez własnych przycisków „Zamknij” i „Projekty”, a gdy okienko
+się kończy (zamknięta instrukcja, wysłany formularz, wylogowanie, adres spoza okienka), zamyka okno. Zamknięcie okna
+głównego zamyka też okienka. W przeglądarce nic się nie zmienia.
+
 ## Jeszcze nie ma
 
 Aktualizacje (manifest podpisany Ed25519, klucze `UPDATE_SIGNING_KEY_TEST` i `UPDATE_SIGNING_KEY`), workflow wydania,
-minimalna wersja z `version.json`, projekty lokalne, osobne okna (Ustawienia konta, Instrukcja, Kontakt), pełne menu macOS z listy poleceń.
+minimalna wersja z `version.json`, projekty lokalne, pełne menu macOS z listy poleceń.

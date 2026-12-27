@@ -8,6 +8,7 @@ const { join } = require('node:path');
 const { konfiguracjaKanalu } = require('./kanal.cjs');
 const { ZRODLO, sciezkaPliku, typPliku, adresAplikacji } = require('./protokol.cjs');
 const { plikiZArgumentow, wczytajPlikProjektu } = require('./pliki.cjs');
+const { OKNA, adresOkna, oknoZOdnosnika } = require('./okna.cjs');
 const { szablonMenu } = require('./menu.cjs');
 const { jezykStartu, stronaBledu } = require('./blad-startu.cjs');
 const { adresLogowaniaAi, powrotDoAplikacji } = require('./logowanie-ai.cjs');
@@ -99,7 +100,7 @@ ipcMain.on('okno:motyw', (e, ciemny) => {
   motyw = ciemny === true ? 'ciemny' : 'jasny';
   for (const okno of BrowserWindow.getAllWindows()) {
     okno.setBackgroundColor(kolorTla());
-    if (process.platform !== 'darwin' && okno === glowne) okno.setTitleBarOverlay({ color: barwy().pasek, symbolColor: barwy().znaki, height: WYSOKOSC_PASKA });
+    if (process.platform !== 'darwin' && (okno === glowne || oknaPomocnicze.has(okno))) okno.setTitleBarOverlay({ color: barwy().pasek, symbolColor: barwy().znaki, height: WYSOKOSC_PASKA });
   }
 });
 const ustawieniaStrony = () => ({
@@ -130,7 +131,11 @@ function utworzOkno() {
     webPreferences: ustawieniaStrony(),
   });
   glowne = okno;
-  okno.on('closed', () => { if (glowne === okno) { glowne = null; gotowe = null; } });
+  okno.on('closed', () => {
+    if (glowne === okno) { glowne = null; gotowe = null; }
+    // Okienka należą do okna głównego: zamknięcie programu (okna głównego) zamyka też je.
+    for (const o of oknaPomocnicze) if (!o.isDestroyed()) o.close();
+  });
   okno.once('ready-to-show', () => okno.show());
   okno.webContents.on('did-start-navigation', (_e, _adres, wStronie, glownaRamka) => {
     if (glownaRamka && !wStronie && gotowe === okno.webContents) gotowe = null; // przeładowanie: czeka na nowe „gotowe”
@@ -145,6 +150,45 @@ function pokazOkno() {
   if (glowne.isMinimized()) glowne.restore();
   glowne.focus();
 }
+
+// ---------- Okienka w osobnych oknach ----------
+
+/** @type {Map<string, BrowserWindow>} po jednym oknie na okienko */
+const okienka = new Map();
+const oknaPomocnicze = new Set();
+
+function otworzOkienko(nazwa, adres) {
+  const url = adresOkna(ZRODLO, nazwa, adres);
+  if (!url) return;
+  const istniejace = okienka.get(nazwa);
+  if (istniejace && !istniejace.isDestroyed()) {
+    if (adres && istniejace.webContents.getURL() !== url) void istniejace.loadURL(url);
+    if (istniejace.isMinimized()) istniejace.restore();
+    istniejace.focus();
+    return;
+  }
+  const o = OKNA[nazwa];
+  const okno = new BrowserWindow({
+    width: o.szerokosc, height: o.wysokosc, minWidth: o.minSzerokosc, minHeight: o.minWysokosc,
+    title: kanal.nazwa, backgroundColor: kolorTla(), ...pasekOkna(), show: false, autoHideMenuBar: true,
+    webPreferences: ustawieniaStrony(),
+  });
+  okienka.set(nazwa, okno);
+  oknaPomocnicze.add(okno);
+  okno.on('closed', () => { oknaPomocnicze.delete(okno); if (okienka.get(nazwa) === okno) okienka.delete(nazwa); });
+  okno.once('ready-to-show', () => okno.show());
+  void okno.loadURL(url);
+}
+
+ipcMain.on('okno:otworz', (e, nazwa, adres) => {
+  if (!adresAplikacji(e.senderFrame?.url) || typeof nazwa !== 'string') return;
+  otworzOkienko(nazwa, typeof adres === 'string' ? adres : undefined);
+});
+// Okienko zamyka się samo, gdy aplikacja w nim skończy (np. wysłany formularz, zamknięta instrukcja).
+ipcMain.on('okno:zamknij', (e) => {
+  const okno = BrowserWindow.fromWebContents(e.sender);
+  if (okno && oknaPomocnicze.has(okno) && adresAplikacji(e.senderFrame?.url)) okno.close();
+});
 
 // ---------- Błąd startu ----------
 
@@ -200,6 +244,8 @@ app.on('web-contents-created', (_e, contents) => {
   });
   contents.on('will-attach-webview', (e) => e.preventDefault());
   contents.setWindowOpenHandler(({ url }) => {
+    const okienko = oknoZOdnosnika(ZRODLO, url);
+    if (okienko) { otworzOkienko(okienko); return { action: 'deny' }; }
     // Okna aplikacji (np. plik do druku z blob:) zostają w programie, z tymi samymi zabezpieczeniami.
     if (adresAplikacji(url)) return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, backgroundColor: kolorTla(), webPreferences: ustawieniaStrony() } };
     if (/^(https|mailto):/.test(url)) void shell.openExternal(url);

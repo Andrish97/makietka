@@ -457,3 +457,17 @@ html[data-desktop] :is(#ekran-logowania, #ekran-start)::before {
   -webkit-app-region: drag; app-region: drag;
 }
 html[data-desktop]:not([data-desktop="darwin"]) .logowanie-akcje { right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px); }
+
+/* Okienka w osobnych oknach programu (js/okno-osobne.js, data-okno): okno ma natywne zamykanie, więc bez
+   własnych „Zamknij”/„Projekty”; dialog wypełnia całe okno, a jego górny pasek jest paskiem tytułu. */
+html[data-okno] #ekran-konta .pasek-aplikacji > [data-akcja="do-projektow"],
+html[data-okno] #ekran-konta .pasek-aplikacji > [data-akcja="do-projektow"] + .separator,
+html[data-okno] :is(.instrukcja-zamknij, #dlg-kontakt .x-okna) { display: none; }
+html[data-okno] :is(#dlg-instrukcja, #dlg-kontakt) {
+  width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; border: 0; border-radius: 0; box-shadow: none;
+}
+html[data-okno] :is(#dlg-instrukcja, #dlg-kontakt)::backdrop { background: var(--papier); }
+html[data-okno] :is(.instrukcja-pasek, #dlg-kontakt .naglowek-dialogu) { -webkit-app-region: drag; app-region: drag; min-height: 52px; }
+html[data-okno][data-desktop="darwin"] :is(.instrukcja-pasek, #dlg-kontakt .naglowek-dialogu) { padding-left: 84px; }
+html[data-okno]:not([data-desktop="darwin"]) :is(.instrukcja-pasek, #dlg-kontakt .naglowek-dialogu) { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px); }
+html:is([data-okno="instrukcja"], [data-okno="kontakt"]) .ekran { visibility: hidden; }

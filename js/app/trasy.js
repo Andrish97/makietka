@@ -10,6 +10,7 @@ import { czekajNaEdytor, edytorGotowy } from './doczytaj.js';
 import { pokazZaproszenieZLinku } from './wspolpraca.js';
 import { instrukcja } from './instrukcja-leniwa.js';
 import { t as tt } from '../jezyk.js';
+import { OKNO, okienkoEkranu, wOsobnymOknie, zamknijOkno } from '../okno-osobne.js';
 
 // Funkcje edytora: wczytują go, gdy adres prowadzi do projektu (js/app/doczytaj.js).
 const zapiszTeraz = async () => edytorGotowy()?.zapiszTeraz();
@@ -48,17 +49,24 @@ let obslugaTrasy = Promise.resolve();
 export function przejdzDoTrasy() {
   obslugaTrasy = obslugaTrasy.then(async () => {
     const t = trasa.odczytaj();
+    // Aplikacja na komputer (js/okno-osobne.js): okno okienka pokazuje tylko swoje okienko – adres prowadzący
+    // gdzie indziej (np. „Projekty”) zamyka okno; w oknie głównym adres okienka otwiera jego osobne okno.
+    if (OKNO && okienkoEkranu(t.ekran) !== OKNO) { zamknijOkno(); return; }
+    if (!OKNO && okienkoEkranu(t.ekran) && wOsobnymOknie(okienkoEkranu(t.ekran), location.hash)) {
+      history.replaceState(null, '', stan.projekt ? `#/p/${stan.projekt.id}` : (stan.uzytkownik ? '#/projekty' : '#/'));
+      return;
+    }
     if (t.ekran === 'udostepnione') { await pokazUdostepniony(t); return; }
     if (document.body.classList.contains('podglad-publiczny')) { location.reload(); return; }
     // #/instrukcja – podręcznik nad bieżącym ekranem, także bez konta (#114).
     if (t.ekran === 'instrukcja') {
-      if (stan.uzytkownik && !stan.projekt && document.body.dataset.ekran !== 'projekty') await pokazProjekty();
+      if (!OKNO && stan.uzytkownik && !stan.projekt && document.body.dataset.ekran !== 'projekty') await pokazProjekty();
       await instrukcja.otworzZAdresu(stan.projekt ? `#/p/${stan.projekt.id}` : (stan.uzytkownik ? '#/projekty' : '#/'), t.cel);
       return;
     }
     // #/kontakt – formularz kontaktowy nad bieżącym ekranem, także bez konta (link wsparcia w katalogu Claude, #406).
     if (t.ekran === 'kontakt') {
-      if (stan.uzytkownik && !stan.projekt && document.body.dataset.ekran !== 'projekty') await pokazProjekty();
+      if (!OKNO && stan.uzytkownik && !stan.projekt && document.body.dataset.ekran !== 'projekty') await pokazProjekty();
       await (await import('./kontakt.js')).otworzKontakt({ adresPrzed: stan.projekt ? `#/p/${stan.projekt.id}` : (stan.uzytkownik ? '#/projekty' : '#/') });
       return;
     }

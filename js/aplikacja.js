@@ -36,6 +36,7 @@ import {
 } from './app/wspolpraca.js';
 import { t } from './jezyk.js';
 import { TYP_MIME as TYP_MIME_PROJEKTU } from './marka.js';
+import { OKNO, wOsobnymOknie, zamknijOkno, pilnujZamknieciaOkna } from './okno-osobne.js';
 
 window.addEventListener('popstate', () => przejdzDoTrasy());
 
@@ -91,16 +92,17 @@ const akcje = {
   'ai-kopiuj-otworz': async () => (await dostepAi()).otworzZAsystentemKopiuj(),
   'nowy-projekt': () => otworzNowyProjekt(),
   'nowy-z-szablonu': () => otworzNowyProjekt({ szablon: true }),
-  instrukcja: () => { zamknijMenu(); instrukcja.otworz(); },
+  // Aplikacja na komputer: Instrukcja, Ustawienia konta i Kontakt w osobnych oknach (js/okno-osobne.js).
+  instrukcja: () => { zamknijMenu(); if (!wOsobnymOknie('instrukcja')) instrukcja.otworz(); },
   // Zestaw marki (#131D) – z ustawień konta i z edytora (Biblioteka); okno bez edytora.
   'marka-edytuj': async () => { zamknijMenu(); (await import('./marka-okno.js')).otworzMarke(); },
   'marka-zamknij': () => document.getElementById('dlg-marka')?.close(),
   'zamknij-instrukcje': () => instrukcja.zamknij(),
   wyloguj: () => wyloguj(false),
-  'ustawienia-konta': () => { zamknijMenu(); trasa.idz('konto'); przejdzDoTrasy(); },
+  'ustawienia-konta': () => { zamknijMenu(); if (wOsobnymOknie('konto')) return; trasa.idz('konto'); przejdzDoTrasy(); },
   // Panel administratora i formularz kontaktowy (decyzja #95).
   'panel-admina': () => { zamknijMenu(); trasa.idz('admin'); przejdzDoTrasy(); },
-  kontakt: () => { zamknijMenu(); import('./app/kontakt.js').then((m) => m.otworzKontakt()); },
+  kontakt: () => { zamknijMenu(); if (!wOsobnymOknie('kontakt')) import('./app/kontakt.js').then((m) => m.otworzKontakt()); },
   'kontakt-zamknij': () => $('#dlg-kontakt').close(),
   'admin-odswiez': () => import('./app/admin.js').then((m) => m.odswiez()),
   'importuj-projekt': () => { zamknijMenu(); $('#plik-projekt').click(); },
@@ -211,6 +213,7 @@ async function start() {
   import('./jezyk.js').then((m) => m.ustawJezyk(m.wybranyJezyk(), { zapamietaj: false })).catch(() => {});
   odswiezPelnyEkran();
   konto.inicjuj();
+  pilnujZamknieciaOkna();
 
   // Link do udostępnionego podglądu działa bez logowania i bez edytora.
   if (trasa.odczytaj().ekran === 'udostepnione') {
@@ -241,6 +244,7 @@ async function start() {
     }
     await chmura.naZmianeSesji((uzytkownik, zdarzenie) => {
       if (zdarzenie === 'SIGNED_OUT') {
+        if (OKNO === 'konto') { zamknijOkno(); return; } // wylogowanie z ustawień w osobnym oknie
         wylaczNaZywo();
         if (!['logowanie', 'start'].includes(document.body.dataset.ekran)) {
           stan.uzytkownik = null;

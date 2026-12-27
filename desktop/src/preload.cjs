@@ -10,6 +10,10 @@ contextBridge.exposeInMainWorld('makietkaDesktop', Object.freeze({
   platforma: process.platform,
   /** Motyw aplikacji: barwy tła okna i przycisków okna na pasku (Windows, Linux). */
   ustawMotywOkna(ciemny) { ipcRenderer.send('okno:motyw', ciemny === true); },
+  /** Okienko w osobnym oknie systemu: konto, instrukcja, kontakt, prywatnosc; adres np. „#/konto/profil”. */
+  otworzOkno(nazwa, adres) { ipcRenderer.send('okno:otworz', String(nazwa), adres == null ? undefined : String(adres)); },
+  /** Zamyka okienko, w którym działa strona (w oknie głównym nic nie robi). */
+  zamknijOkno() { ipcRenderer.send('okno:zamknij'); },
   /** Pliki projektu otwarte z systemu. Słuchacz dostaje {nazwa, dane: Uint8Array}; najpierw te, które czekały. */
   onOtworzPlik(sluchacz) {
     if (typeof sluchacz !== 'function') return () => {};
