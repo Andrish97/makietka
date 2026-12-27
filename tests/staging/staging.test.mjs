@@ -30,7 +30,7 @@ async function api(sciezka, { metoda = 'GET', token = KLUCZ, cialo, naglowki = {
 
 async function konto() {
   const email = adres();
-  const r = await api('/auth/v1/signup', { metoda: 'POST', cialo: { email, password: HASLO } });
+  const r = await api('/auth/v1/signup', { metoda: 'POST', cialo: { email, password: HASLO } }); // ggignore: hasło losowe na każdy przebieg
   assert.equal(r.status, 200, `rejestracja: ${r.tekst.slice(0, 200)}`);
   assert.ok(r.json.access_token, 'sesja po rejestracji (bez potwierdzania adresu)');
   return { email, token: r.json.access_token, id: r.json.user.id };
@@ -47,11 +47,11 @@ test('przekaźnik i baza odpowiadają', async () => {
 
 test('konto: rejestracja, logowanie hasłem, wylogowanie', async () => {
   const k = await konto();
-  const log = await api('/auth/v1/token?grant_type=password', { metoda: 'POST', cialo: { email: k.email, password: HASLO } });
+  const log = await api('/auth/v1/token?grant_type=password', { metoda: 'POST', cialo: { email: k.email, password: HASLO } }); // ggignore: hasło losowe na każdy przebieg
   assert.equal(log.status, 200, log.tekst);
   const ja = await api('/auth/v1/user', { token: log.json.access_token });
   assert.equal(ja.json?.email, k.email);
-  const zle = await api('/auth/v1/token?grant_type=password', { metoda: 'POST', cialo: { email: k.email, password: 'zle-haslo-1A!' } });
+  const zle = await api('/auth/v1/token?grant_type=password', { metoda: 'POST', cialo: { email: k.email, password: `${HASLO}-zle` } }); // ggignore: celowo błędne
   assert.equal(zle.status, 400);
   const wyl = await api('/auth/v1/logout', { metoda: 'POST', token: log.json.access_token });
   assert.ok([200, 204].includes(wyl.status), `wylogowanie ${wyl.status}`);
