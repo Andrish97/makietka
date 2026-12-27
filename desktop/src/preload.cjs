@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('makietkaDesktop', Object.freeze({
   kanal: arg('kanal') === 'stabilny' ? 'stabilny' : 'test',
   wersja: arg('wersja'),
   platforma: process.platform,
+  /** Motyw aplikacji: barwy tła okna i przycisków okna na pasku (Windows, Linux). */
+  ustawMotywOkna(ciemny) { ipcRenderer.send('okno:motyw', ciemny === true); },
   /** Pliki projektu otwarte z systemu. Słuchacz dostaje {nazwa, dane: Uint8Array}; najpierw te, które czekały. */
   onOtworzPlik(sluchacz) {
     if (typeof sluchacz !== 'function') return () => {};

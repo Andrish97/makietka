@@ -441,3 +441,16 @@ dialog .przelacznik-segmentowy span { flex: 1; text-align: center; }
 
 /* Uwaga F1: kształty i rysowanie pod [Kształty ▾] – same przyciski zostają ukryte (stan rysowania, skróty). */
 .pasek-narzedzi > .w-ksztaltach { display: none; }
+
+/* Aplikacja na komputer (desktop/, data-desktop = platforma): pasek aplikacji jest paskiem tytułu okna – za pasek
+   przeciąga się okno, a natywne są tylko przyciski okna. macOS: przyciski w lewym rogu; Windows i Linux: nakładka
+   systemowa z prawej (env(titlebar-area-*)). Ekrany bez paska (logowanie, start) przeciąga się za górny brzeg. */
+html[data-desktop] .pasek-aplikacji { -webkit-app-region: drag; app-region: drag; }
+html[data-desktop] :is(button, a, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="menuitem"], [contenteditable], [tabindex]) { -webkit-app-region: no-drag; app-region: no-drag; }
+html[data-desktop="darwin"] .pasek-aplikacji { padding-left: 84px; }
+html[data-desktop]:not([data-desktop="darwin"]) .pasek-aplikacji { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px); }
+html[data-desktop] :is(#ekran-logowania, #ekran-start)::before {
+  content: ""; position: fixed; z-index: 1; top: 0; left: 0; right: 0; height: 40px;
+  -webkit-app-region: drag; app-region: drag;
+}
+html[data-desktop]:not([data-desktop="darwin"]) .logowanie-akcje { right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px); }

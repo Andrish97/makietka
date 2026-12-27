@@ -75,7 +75,32 @@ async function otworzZMenu() {
 
 // ---------- Okno ----------
 
-const kolorTla = () => (nativeTheme.shouldUseDarkColors ? '#1b1b1a' : '#f4f3ef');
+// Barwy z css/style/tokens.css: tło okna (--papier) oraz pasek aplikacji (--powierzchnia) i jego znaki (--tusz).
+const BARWY = {
+  jasny: { papier: '#f4f3ef', pasek: '#ffffff', znaki: '#1c1b19' },
+  ciemny: { papier: '#151412', pasek: '#1e1d1a', znaki: '#f1efe9' },
+};
+const WYSOKOSC_PASKA = 55; // --pasek bez dolnej linii paska
+/** Motyw zgłoszony przez aplikację (js/motyw.js); przed pierwszym zgłoszeniem – motyw systemu. */
+let motyw = null;
+const barwy = () => BARWY[motyw || (nativeTheme.shouldUseDarkColors ? 'ciemny' : 'jasny')];
+const kolorTla = () => barwy().papier;
+/**
+ * Pasek aplikacji jest paskiem tytułu okna: natywne zostają tylko przyciski okna. macOS – przyciski w lewym
+ * rogu na wysokości paska; Windows i Linux – nakładka systemowa z prawej w barwach paska.
+ */
+const pasekOkna = () => (process.platform === 'darwin'
+  ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 18, y: 21 } }
+  : { titleBarStyle: 'hidden', titleBarOverlay: { color: barwy().pasek, symbolColor: barwy().znaki, height: WYSOKOSC_PASKA } });
+
+ipcMain.on('okno:motyw', (e, ciemny) => {
+  if (!adresAplikacji(e.senderFrame?.url)) return;
+  motyw = ciemny === true ? 'ciemny' : 'jasny';
+  for (const okno of BrowserWindow.getAllWindows()) {
+    okno.setBackgroundColor(kolorTla());
+    if (process.platform !== 'darwin' && okno === glowne) okno.setTitleBarOverlay({ color: barwy().pasek, symbolColor: barwy().znaki, height: WYSOKOSC_PASKA });
+  }
+});
 const ustawieniaStrony = () => ({
   preload: join(__dirname, 'preload.cjs'),
   contextIsolation: true,
@@ -98,6 +123,7 @@ function utworzOkno() {
     minHeight: 640,
     title: kanal.nazwa,
     backgroundColor: kolorTla(),
+    ...pasekOkna(),
     show: false,
     autoHideMenuBar: true,
     webPreferences: ustawieniaStrony(),

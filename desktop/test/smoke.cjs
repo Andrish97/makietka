@@ -51,6 +51,9 @@ test('okno: aplikacja z paczki, izolacja i most', async (t) => {
     require: typeof window.require,
     process: typeof window.process,
     sw: Boolean(navigator.serviceWorker?.controller),
+    desktop: document.documentElement.dataset.desktop,
+    przeciaganie: getComputedStyle(document.querySelector('.pasek-aplikacji')).getPropertyValue('-webkit-app-region'),
+    przycisk: getComputedStyle(document.querySelector('.pasek-aplikacji button')).getPropertyValue('-webkit-app-region'),
     zainstalowana: !document.querySelector('[data-akcja="zainstaluj"]:not([hidden])')?.offsetParent,
   }));
   assert.equal(w.kanal, 'test');
@@ -58,6 +61,9 @@ test('okno: aplikacja z paczki, izolacja i most', async (t) => {
   assert.ok(w.zamrozony);
   assert.equal(w.require, 'undefined');
   assert.equal(w.process, 'undefined');
+  assert.equal(w.desktop, process.platform, 'pasek aplikacji jako pasek tytułu okna');
+  assert.equal(w.przeciaganie, 'drag');
+  assert.equal(w.przycisk, 'no-drag');
   assert.equal(w.sw, false, 'bez service workera: kod aktualizuje się z programem');
   const ustawienia = await aplikacja.evaluate(({ BrowserWindow, app }) => {
     const p = BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences();

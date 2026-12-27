@@ -32,6 +32,8 @@
       if (dotyk) r.setAttribute('data-dotyk', '');
       if (innerWidth <= 600) r.setAttribute('data-kompakt', '');
       if (dotyk || innerWidth <= 600) r.setAttribute('data-zaslonka', '');
+      // Aplikacja na komputer (desktop/): pasek aplikacji jest paskiem tytułu okna (css/style/urzadzenia.css).
+      if (window.makietkaDesktop) r.dataset.desktop = window.makietkaDesktop.platforma;
     })();
   </script>
   <!-- Silnik stylów (#291, docs/PLAN-STYLE.md): tokeny → baza → komponenty → układ → ekrany → urządzenia. -->

@@ -44,7 +44,15 @@ Kanały instalują się obok siebie i mają osobne katalogi danych.
 Uprawnienia: schowek, pełny ekran i powiadomienia, tylko dla aplikacji. Protokół odrzuca wyjście poza katalog
 aplikacji, ukośnik wsteczny i znak NUL.
 
-Most (`src/preload.cjs`, `window.makietkaDesktop`, zamrożony): `kanal`, `wersja`, `platforma`, `onOtworzPlik(słuchacz)`.
+Most (`src/preload.cjs`, `window.makietkaDesktop`, zamrożony): `kanal`, `wersja`, `platforma`, `ustawMotywOkna(ciemny)`, `onOtworzPlik(słuchacz)`.
+
+## Pasek okna
+
+Pasek aplikacji (`.pasek-aplikacji`) jest paskiem tytułu okna; natywne są tylko przyciski okna. Głowa `index.html`
+ustawia `data-desktop` (platforma) na `<html>`, a `css/style/urzadzenia.css` robi z paska obszar przeciągania okna
+(przyciski i pola – bez przeciągania). macOS: przyciski w lewym rogu (`trafficLightPosition`); Windows i Linux:
+nakładka systemowa z prawej (`titleBarOverlay`, odstęp z `env(titlebar-area-*)`). `js/motyw.js` zgłasza motyw przez
+`ustawMotywOkna(ciemny)`, a proces główny zmienia barwy tła okna i nakładki.
 
 ## Pliki projektu z systemu
 
@@ -60,5 +68,5 @@ Tylko poza kanałem stabilnym spakowanego programu: `MAKIETKA_DANE` (katalog dan
 ## Jeszcze nie ma
 
 Aktualizacje (manifest podpisany Ed25519, klucze `UPDATE_SIGNING_KEY_TEST` i `UPDATE_SIGNING_KEY`), workflow wydania,
-minimalna wersja z `version.json`, projekty lokalne, własny pasek tytułu okna. Logowanie do dostawcy AI przez
+minimalna wersja z `version.json`, projekty lokalne, osobne okna (Ustawienia konta, Instrukcja, Kontakt), pełne menu macOS z listy poleceń. Logowanie do dostawcy AI przez
 przekierowanie (`js/app/czat-ai-logowanie.js`) wraca na stronę, nie do programu – do poprawy przed wydaniem.
