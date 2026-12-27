@@ -31,6 +31,11 @@ Webowy edytor publikacji do druku – książek, kalendarzy, planerów, zaprosze
 
 Nie ma jeszcze: własnej poczty (czeka na domenę). Pełna lista słabych stron – [docs/UZASADNIENIE.md](docs/UZASADNIENIE.md).
 
+## Aplikacja na komputer
+
+Katalog [`desktop/`](desktop/README.md): Electron z tą samą aplikacją w paczce, kanały Makietka Test i Makietka,
+testy na trzech systemach (workflow „Aplikacja na komputer”).
+
 ## Uruchomienie lokalne
 
 Aplikacja jest statyczna, bez kroku budowania. Moduły ES wymagają serwera HTTP:

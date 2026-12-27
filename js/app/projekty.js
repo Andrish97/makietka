@@ -5,7 +5,7 @@ import { normalizujOkladke, przeliczOkladki } from '../okladka.js';
 import { listaLokalnych, wczytajLokalnie, zapiszLokalnie, oznaczZsynchronizowany, usunLokalnie } from '../lokalny.js';
 import { usunHistorie } from '../historia-zapis.js';
 import * as chmura from '../chmura.js';
-import { odlozZasoby, podlaczZasoby, kopiujPliki } from '../zasoby.js';
+import { odlozZasoby, podlaczZasoby, kopiujPliki, blobZasobu } from '../zasoby.js';
 import { podstawaProjektu } from '../laczenie.js';
 import { ikona } from '../ikony.js';
 import { zapiszPlikProjektu, ROZSZERZENIE, wczytajPlikProjektu as odczytajPlik } from '../plik-projektu.js';
@@ -14,7 +14,7 @@ import { NAZWA } from '../marka.js';
 import { postep } from '../postep.js';
 import { limitProjektow } from '../miejsce.js';
 import { domyslneStyle } from '../style-tekstu.js';
-import { wlasciciel, stan, pokazEkran, trasa } from './kontekst.js';
+import { wlasciciel, wlascicielProjektu, zKontem, LOKALNY, stan, pokazEkran, trasa } from './kontekst.js';
 import { czekajNaEdytor, edytorGotowy, doczytajWTle } from './doczytaj.js';
 
 // Edytor wczytuje się dopiero przy otwarciu projektu (js/app/doczytaj.js); do tego czasu nie ma czego zapisywać.
@@ -32,11 +32,19 @@ import { wpiszNazwe, t } from '../jezyk.js';
 // Lista projektów
 // ======================================================================
 
+// Projekty lokalne obok projektów konta (decyzja 2026-12-27) – w programie na komputerze.
+const PROJEKTY_LOKALNE = typeof window !== 'undefined' && Boolean(window.makietkaDesktop);
+
 const najnowsza = (w) => [w.zmieniono, w.wChmurze].filter(Boolean).sort().at(-1) || '';
 
 export async function wpisyProjektow() {
   const wpisy = new Map();
-  for (const l of await listaLokalnych(wlasciciel())) wpisy.set(l.id, { ...l, lokalnie: true });
+  // Bez konta wszystkie projekty są tylko na tym urządzeniu; z kontem – w programie na komputerze obok projektów konta
+  // są też te z wyłączoną synchronizacją (właściciel „lokalny”, projekty lokalne).
+  for (const l of await listaLokalnych(wlasciciel())) wpisy.set(l.id, { ...l, lokalnie: true, ...(stan.uzytkownik ? {} : { tylkoLokalnie: true }) });
+  if (stan.uzytkownik && PROJEKTY_LOKALNE) {
+    for (const l of await listaLokalnych(LOKALNY)) if (!wpisy.has(l.id)) wpisy.set(l.id, { ...l, lokalnie: true, tylkoLokalnie: true, wspolpraca: null, udostepniony: false });
+  }
   if (stan.uzytkownik) {
     try {
       const [lista, udzialy] = await Promise.all([chmura.listaWChmurze(), wsp.udostepnioneMi()]);
@@ -61,7 +69,7 @@ export async function wpisyProjektow() {
       // albo usunął projekt – kopia na tym urządzeniu znika razem z nim. Tak samo własny projekt, który był już
       // na koncie i nie ma w nim niewysłanych zmian, a zniknął z konta (usunięty na innym urządzeniu albo przez AI, #94).
       for (const [id, w] of wpisy) {
-        if (naKoncie.has(id) || !(w.wspolpraca || (w.bylNaKoncie && !w.doSynchronizacji))) continue;
+        if (naKoncie.has(id) || w.tylkoLokalnie || !(w.wspolpraca || (w.bylNaKoncie && !w.doSynchronizacji))) continue;
         wpisy.delete(id);
         usunKopieLokalna(id).catch(() => {});
       }
@@ -154,8 +162,10 @@ export async function pokazProjekty({ cicho = false } = {}) {
         ${w.wspolpraca?.rola === 'odczyt' ? '' : `<button role="menuitem" data-op="nazwa">${ikona('tekst')}${t('projekty.zmienNazwe')}</button>`}
         <button role="menuitem" data-op="duplikuj">${ikona('kopiuj')}${w.wspolpraca ? t('projekty.zrobKopie') : t('projekty.duplikuj')}</button>
         <button role="menuitem" data-op="eksport">${ikona('pobierz')}${t('projekty.eksportujDoPliku')}</button>
-        ${w.wspolpraca ? '' : `<button role="menuitem" data-op="udostepnij">${ikona('link')}${w.udostepniony ? t('projekty.linkDoPodgladu') : t('projekty.udostepnijLinkiem')}</button>`}
-        <button role="menuitem" data-op="wspolpraca">${ikona('uzytkownik')}${t('projekty.wspolpraca')}</button>
+        ${w.wspolpraca || w.tylkoLokalnie ? '' : `<button role="menuitem" data-op="udostepnij">${ikona('link')}${w.udostepniony ? t('projekty.linkDoPodgladu') : t('projekty.udostepnijLinkiem')}</button>`}
+        ${w.tylkoLokalnie ? '' : `<button role="menuitem" data-op="wspolpraca">${ikona('uzytkownik')}${t('projekty.wspolpraca')}</button>`}
+        ${PROJEKTY_LOKALNE && stan.uzytkownik && w.tylkoLokalnie ? `<button role="menuitem" data-op="synchronizuj">${ikona('chmura')}${t('projekty.synchronizujZKontem')}</button>` : ''}
+        ${PROJEKTY_LOKALNE && stan.uzytkownik && !w.tylkoLokalnie && !w.wspolpraca ? `<button role="menuitem" data-op="lokalnie">${ikona('komputer')}${t('projekty.tylkoNaTymKomputerze')}</button>` : ''}
         <hr>
         ${w.wspolpraca
     ? `<button role="menuitem" data-op="opusc" class="niebezpieczny">${ikona('wyloguj')}${t('projekty.opusc')}</button>`
@@ -168,9 +178,10 @@ export async function pokazProjekty({ cicho = false } = {}) {
     if (w.miniatura) $('img', li).src = w.miniatura;
     wpiszNazwe($('strong', li), w.nazwa || t('projekty.bezNazwy'));
     const niewyslany = stan.uzytkownik && w.lokalnie && w.doSynchronizacji;
-    // Stan wysyłki jako mała chmurka przy nazwie (#109): zapisano na koncie / czeka na wysłanie / offline.
-    if (stan.uzytkownik) {
-      const [nazwaIkony, opis] = !niewyslany ? ['chmura_ok', t(STANY_WYSYLKI.chmura_ok)]
+    // Stan wysyłki jako mała chmurka przy nazwie (#109): zapisano na koncie / czeka na wysłanie / offline;
+    // projekt lokalny (program na komputerze) – ikona komputera.
+    if (stan.uzytkownik || (PROJEKTY_LOKALNE && w.tylkoLokalnie)) {
+      const [nazwaIkony, opis] = w.tylkoLokalnie ? ['komputer', t('projekty.tylkoNaTymKomputerzeOpis')] : !niewyslany ? ['chmura_ok', t(STANY_WYSYLKI.chmura_ok)]
         : (navigator.onLine ? ['chmura_czeka', t(STANY_WYSYLKI.chmura_czeka)] : ['chmura_brak', t(STANY_WYSYLKI.chmura_brak)]);
       const stanWysylki = document.createElement('span');
       stanWysylki.dataset.projekt = w.id;
@@ -202,6 +213,8 @@ export async function pokazProjekty({ cicho = false } = {}) {
       if (op === 'udostepnij') { try { otworzUdostepnianie(await wczytajProjektZWpisu(w)); } catch (err) { powiadom(chmura.komunikatBledu(err), true); } }
       if (op === 'wspolpraca') await otworzWspolprace(w);
       if (op === 'opusc') await opuscProjekt(w);
+      if (op === 'synchronizuj') await wlaczSynchronizacje(w);
+      if (op === 'lokalnie') await wylaczSynchronizacje(w);
     });
     siatka.append(li);
   }
@@ -219,6 +232,15 @@ export async function wczytajProjektZWpisu(w, pasek = null) {
 }
 
 async function wczytajProjektZWpisuBez(w, pasek = null) {
+  // Projekt tylko na tym urządzeniu: bez konta, bez łączenia zmian i bez pobierania obrazów z konta.
+  if (w.tylkoLokalnie) {
+    const projekt = (await wczytajLokalnie(w.id))?.projekt;
+    if (!projekt) return null;
+    projekt.tylkoLokalnie = true;
+    if (await odlozZasoby(projekt)) await zapiszLokalnie(projekt, LOKALNY, false);
+    await podlaczObrazy(projekt, pasek);
+    return projekt;
+  }
   const lokalny = w.lokalnie ? (await wczytajLokalnie(w.id))?.projekt : null;
   // Bez niewysłanych zmian na urządzeniu wygrywa wersja z konta, jeśli jest nowsza. „Nowsza” liczymy numerem
   // wersji z bazy, nie zegarem urządzenia: zegar telefonu może się spieszyć, a wtedy stara kopia z urządzenia
@@ -248,7 +270,7 @@ async function wczytajProjektZWpisuBez(w, pasek = null) {
 
 // Obrazy projektu dostają adresy plików z magazynu przeglądarki; brakujące są pobierane z konta.
 export async function podlaczObrazy(projekt, pasek = null) {
-  const brak = await podlaczZasoby(projekt, stan.uzytkownik ? chmura.pobierzZasob : null, pasek && ((i, n) => { pasek.opis(t('projekty.pobieranieObrazowZKonta')); pasek.krok(i, n); }));
+  const brak = await podlaczZasoby(projekt, zKontem(projekt) ? chmura.pobierzZasob : null, pasek && ((i, n) => { pasek.opis(t('projekty.pobieranieObrazowZKonta')); pasek.krok(i, n); }));
   if (brak.length) powiadom(t('projekty.nieUdaloSieWczytac', { x: brak.length === 1 ? t('projekty.obrazu', { x: brak[0] }) : t('projekty.obrazow', { brakIle: brak.length, join: brak.slice(0, 3).join(', '), x: brak.length > 3 ? '…' : '' }), x2: navigator.onLine ? '' : t('projekty.saNaKonciePobiora') }), true);
 }
 
@@ -270,8 +292,9 @@ async function otworzZListy(w) {
 }
 
 export async function zapiszGdziekolwiek(projekt) {
-  await zapiszLokalnie(projekt, wlasciciel(), Boolean(stan.uzytkownik));
-  if (!stan.uzytkownik) return;
+  if (!stan.uzytkownik) projekt.tylkoLokalnie = true; // praca bez konta: projekt zostaje na tym urządzeniu
+  await zapiszLokalnie(projekt, wlascicielProjektu(projekt), zKontem(projekt));
+  if (!zKontem(projekt)) return;
   try {
     await chmura.zapiszWChmurze(projekt);
     // Stan uzgodniony z kontem (#201): bez numeru wersji i punktu odniesienia na urządzeniu pierwsza zmiana
@@ -285,15 +308,78 @@ export async function zapiszGdziekolwiek(projekt) {
   }
 }
 
-async function duplikujProjekt(w) {
+// ---------- Projekty lokalne: synchronizacja z kontem ----------
+
+// Projekt lokalny przechodzi na konto razem z obrazami i od tej chwili liczy się do limitu.
+async function wlaczSynchronizacje(w) {
   if (await ponadLimit()) return;
+  const pasek = postep(t('projekty.przenoszenieNaKonto', { nazwa: w.nazwa || t('projekty.bezNazwy') }));
+  try {
+    const projekt = await wczytajProjektZWpisu(w, pasek);
+    if (!projekt) throw new Error(t('projekty.nieZnaleziono'));
+    delete projekt.tylkoLokalnie;
+    projekt.zmieniono = new Date().toISOString();
+    // Najpierw rekord na koncie tego urządzenia ze znacznikiem „do wysłania” – nieudana wysyłka powtórzy się sama.
+    await zapiszLokalnie(projekt, stan.uzytkownik.id, true);
+    pasek.opis(t('zapis.wysylanieObrazowNaKonto'));
+    await chmura.zapiszWChmurze(projekt, { postep: (i, n) => pasek.krok(i, n) });
+    projekt.podstawa_chmury = podstawaProjektu(projekt);
+    await zapiszLokalnie(projekt, stan.uzytkownik.id, true);
+    await oznaczZsynchronizowany(projekt.id, projekt.zmieniono);
+    powiadom(t('projekty.projektJestNaKoncie', { nazwa: projekt.nazwa }));
+  } catch (e) {
+    powiadom(t('projekty.nieUdaloSiePrzeniescNaKonto', { komunikatBledu: chmura.komunikatBledu(e) }), true);
+  } finally {
+    pasek.koniec();
+  }
+  if (document.body.dataset.ekran === 'projekty') pokazProjekty({ cicho: true });
+}
+
+// Projekt z konta zostaje tylko na tym komputerze: obrazy najpierw trafiają na dysk, potem projekt znika z konta
+// (z innych urządzeń, linków i współpracy) i przestaje liczyć się do limitu.
+async function wylaczSynchronizacje(w) {
+  const ok = await potwierdz(
+    t('projekty.zostawicTylkoNaKomputerze', { x: w.nazwa || t('projekty.bezNazwy') }),
+    t('projekty.projektZniknieZKonta'),
+    t('projekty.zostawNaKomputerze'),
+    true,
+  );
+  if (!ok) return;
+  const pasek = postep(t('projekty.pobieranieProjektuZKonta'));
+  try {
+    await edytorGotowy()?.poWysylkach?.();
+    const projekt = await wczytajProjektZWpisu(w, pasek);
+    if (!projekt) throw new Error(t('projekty.nieZnaleziono'));
+    // Każdy plik projektu (obrazy, czcionki, dane) musi być na tym urządzeniu, zanim zniknie z konta.
+    const brak = [];
+    for (const [id, z] of Object.entries(projekt.zasoby || {})) if (z && !(await blobZasobu(projekt, id))) brak.push(z.nazwa || id);
+    if (brak.length) throw new Error(t('projekty.brakPlikowNaUrzadzeniu', { nazwy: brak.slice(0, 3).join(', ') }));
+    for (const z of Object.values(projekt.zasoby || {})) if (z) delete z.sciezka;
+    for (const k of ['wersja_chmury', 'podstawa_chmury', 'wspolpraca_chmury', 'udostepnienie', 'udostepnienia']) delete projekt[k];
+    projekt.tylkoLokalnie = true;
+    projekt.zmieniono = new Date().toISOString();
+    await zapiszLokalnie(projekt, LOKALNY, false);
+    pasek.opis(t('projekty.usuwanieZKonta'));
+    await chmura.usunZChmury(w.id);
+    powiadom(t('projekty.projektTylkoNaKomputerze', { nazwa: projekt.nazwa }));
+  } catch (e) {
+    powiadom(t('projekty.nieUdaloSieZostawic', { komunikatBledu: chmura.komunikatBledu(e) }), true);
+  } finally {
+    pasek.koniec();
+  }
+  if (document.body.dataset.ekran === 'projekty') pokazProjekty({ cicho: true });
+}
+
+async function duplikujProjekt(w) {
+  if (!w.tylkoLokalnie && await ponadLimit()) return;
   const pasek = postep(t('projekty.kopiowanie', { x: w.nazwa || t('projekty.projektu') }));
   try {
     const zrodlo = await wczytajProjektZWpisu(w);
     const kopia = kopiujProjekt(zrodlo, `${zrodlo.nazwa} (kopia)`);
+    if (w.tylkoLokalnie) kopia.tylkoLokalnie = true; // kopia projektu lokalnego też zostaje na tym urządzeniu
     pasek.opis(t('projekty.kopiowanieObrazow'));
     // kopia ma własne pliki obrazów – podmiana zdjęcia w niej nie rusza oryginału; brakujące na tym urządzeniu – z konta
-    await kopiujPliki(zrodlo, kopia, { pobierz: stan.uzytkownik ? (sc) => chmura.pobierzZasob(sc) : null });
+    await kopiujPliki(zrodlo, kopia, { pobierz: zKontem(zrodlo) ? (sc) => chmura.pobierzZasob(sc) : null });
     pasek.opis(t('projekty.zapisywanieKopii'));
     await zapiszGdziekolwiek(kopia);
     powiadom(t('projekty.utworzono', { nazwa: kopia.nazwa }));
@@ -345,7 +431,7 @@ async function usunProjekt(w) {
     await edytorGotowy()?.poWysylkach?.();
     await usunLokalnie(w.id);
     await usunHistorie(w.id);
-    if (stan.uzytkownik) await chmura.usunZChmury(w.id);
+    if (stan.uzytkownik && !w.tylkoLokalnie) await chmura.usunZChmury(w.id);
     powiadom(t('projekty.projektUsuniety'));
   } catch (e) {
     powiadom(t('projekty.nieUdaloSieUsunac', { komunikatBledu: chmura.komunikatBledu(e) }), true);
@@ -585,6 +671,8 @@ export async function wczytajPlikProjektu(plik) {
     // Plik nie wie, co jest teraz na koncie: gdy zastąpi projekt zmieniony w międzyczasie gdzie indziej,
     // aplikacja zapyta o cały projekt, zamiast łączyć zmiany (js/laczenie.js).
     delete projekt.podstawa_chmury;
+    // Z kontem plik trafia na konto (także plik projektu lokalnego); bez konta – zostaje na tym urządzeniu.
+    if (stan.uzytkownik) delete projekt.tylkoLokalnie; else projekt.tylkoLokalnie = true;
     const istniejacy = await wczytajLokalnie(projekt.id);
     if (istniejacy) {
       const zastap = await potwierdz(
@@ -626,7 +714,7 @@ const STANY_WYSYLKI = {
 };
 async function odswiezStanyWysylki() {
   for (const el of document.querySelectorAll('#siatka-projektow .stan-wysylki[data-projekt]')) {
-    if (el.classList.contains('chmura_ok')) continue;
+    if (el.classList.contains('chmura_ok') || el.classList.contains('komputer')) continue; // komputer: projekt lokalny
     const rekord = await wczytajLokalnie(el.dataset.projekt).catch(() => null);
     const nazwa = !rekord?.doSynchronizacji ? 'chmura_ok' : (navigator.onLine ? 'chmura_czeka' : 'chmura_brak');
     if (el.classList.contains(nazwa)) continue;

@@ -6,7 +6,7 @@ import { POLA_LINKU, widokLinku, skrot, odciskTresci, odciskStrony, pamiecOdcisk
 import { postep as pasekPostepu } from '../postep.js';
 import * as chmura from '../chmura.js';
 import { $, kiedy, potwierdz, powiadom } from '../ui.js';
-import { NAZWA } from '../marka.js';
+import { NAZWA, adresStrony, zrodloStrony } from '../marka.js';
 import { stan, pokazEkran, trasa, edytor, biezacaStrona } from './kontekst.js';
 import { zapiszTeraz, pokazEdytor, plotnoOdlozone, przygotujDoRysowania } from './zapis.js';
 import { podglad } from './skladniki.js';
@@ -154,8 +154,8 @@ const linkAktualny = (p, L) => L.odcisk === odciskLinku(p, L);
 const zapiszProjektLinku = async (p) => { if (p === stan.projekt) await zapiszTeraz(); else { p.zmieniono = new Date().toISOString(); await zapiszGdziekolwiek(p); } };
 
 function linkUdostepnienia(p, L) {
-  if (L.krotki) return `${location.origin}/${L.krotki}`; // krótki link (#195)
-  return `${location.origin}${location.pathname}#/u/${L.konto}/${p.id}/${L.kod}`;
+  if (L.krotki) return `${zrodloStrony()}/${L.krotki}`; // krótki link (#195)
+  return `${adresStrony()}#/u/${L.konto}/${p.id}/${L.kod}`;
 }
 
 // Projekt, którego dotyczy otwarte okno: zwykle otwarty w edytorze, a po kliknięciu plakietki

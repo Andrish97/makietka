@@ -32,6 +32,11 @@
       if (dotyk) r.setAttribute('data-dotyk', '');
       if (innerWidth <= 600) r.setAttribute('data-kompakt', '');
       if (dotyk || innerWidth <= 600) r.setAttribute('data-zaslonka', '');
+      // Aplikacja na komputer (desktop/): pasek aplikacji jest paskiem tytułu okna (css/style/urzadzenia.css).
+      if (window.makietkaDesktop) r.dataset.desktop = window.makietkaDesktop.platforma;
+      // Okienko w osobnym oknie programu (js/okno-osobne.js): okno pokazuje tylko to okienko.
+      var okno = window.makietkaDesktop && new URLSearchParams(location.search).get('okno');
+      if (okno === 'konto' || okno === 'instrukcja' || okno === 'kontakt') r.dataset.okno = okno;
     })();
   </script>
   <!-- Silnik stylów (#291, docs/PLAN-STYLE.md): tokeny → baza → komponenty → układ → ekrany → urządzenia. -->
@@ -69,8 +74,11 @@
   <link rel="modulepreload" href="js/instalacja.js">
   <link rel="modulepreload" href="js/jezyk.js">
   <link rel="modulepreload" href="js/kontrolki.js">
+  <link rel="modulepreload" href="js/marka.js">
   <link rel="modulepreload" href="js/menu-kontekstowe.js">
+  <link rel="modulepreload" href="js/menu-programu.js">
   <link rel="modulepreload" href="js/obrazy-ladowanie.js">
+  <link rel="modulepreload" href="js/okno-osobne.js">
   <link rel="modulepreload" href="js/paleta-polecen.js">
   <link rel="modulepreload" href="js/podpowiedzi.js">
   <link rel="modulepreload" href="js/straznik-okna.js">
@@ -88,7 +96,6 @@
   <link rel="modulepreload" href="js/konto.js">
   <link rel="modulepreload" href="js/laczenie.js">
   <link rel="modulepreload" href="js/lokalny.js">
-  <link rel="modulepreload" href="js/marka.js">
   <link rel="modulepreload" href="js/miejsce.js">
   <link rel="modulepreload" href="js/motyw.js">
   <link rel="modulepreload" href="js/nazwa-uzytkownika.js">
@@ -194,6 +201,8 @@
           <button type="button" class="link" id="link-logowanie" data-tryb="logowanie" hidden data-i18n="linkLogowanie.wrocDoLogowania">Wróć do logowania</button>
         </div>
         <button type="button" class="zobacz-jak" data-akcja="instrukcja" data-ikona="ksiazka" data-i18n="widokFormularz.zobaczJakToDziala">Zobacz, jak to działa</button>
+        <!-- Program na komputer: projekty lokalne bez konta (js/app/logowanie.js, wejdzBezKonta). -->
+        <button type="button" class="przycisk pelny bez-konta" id="pracuj-bez-konta" data-akcja="bez-konta" data-ikona="komputer" hidden><span data-i18n="widokFormularz.pracujBezKonta">Pracuj bez konta na tym komputerze</span></button>
         <a class="link-prywatnosci" href="/prywatnosc" target="_blank" rel="noopener" data-i18n="widokFormularz.politykaPrywatnosci">Polityka prywatności</a>
       </div>
 

@@ -6,6 +6,7 @@
 // z drugiego urządzenia albo od AI. Kto jest akurat w projekcie, pokazuje obecność (Supabase Realtime).
 
 import { supabase } from './chmura.js';
+import { adresStrony } from './marka.js';
 
 function sprawdz({ data, error }) {
   if (error) throw error;
@@ -18,7 +19,7 @@ const lista = (x) => (Array.isArray(x) ? x : []);
 export const ROLE = { wlasciciel: 'właściciel', edycja: 'może edytować', odczyt: 'może oglądać' };
 
 // Link do przyjęcia zaproszenia – adres aplikacji z kodem.
-export const linkZaproszenia = (kod) => `${location.origin}${location.pathname}#/zaproszenie/${encodeURIComponent(kod)}`;
+export const linkZaproszenia = (kod) => `${adresStrony()}#/zaproszenie/${encodeURIComponent(kod)}`;
 
 // Zmiany, o których baza wysyła powiadomienie push (#113): zaraz po nich prosimy o wysyłkę, żeby druga osoba
 // dostała je od razu, a nie dopiero przy minutowym przebiegu kolejki (Cron Workera).

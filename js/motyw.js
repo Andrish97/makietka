@@ -16,6 +16,7 @@ function zastosuj() {
   const ciemny = wybor === 'ciemny' || (wybor === 'system' && systemowyCiemny.matches);
   document.documentElement.dataset.motyw = ciemny ? 'ciemny' : 'jasny';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ciemny ? '#151412' : '#f4f3ef');
+  window.makietkaDesktop?.ustawMotywOkna?.(ciemny); // aplikacja na komputer: barwy okna i jego przycisków
   document.dispatchEvent(new CustomEvent('motyw', { detail: { wybor, ciemny } }));
 }
 

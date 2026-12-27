@@ -1,0 +1,81 @@
+name: Aplikacja na komputer · instalatory testowe
+
+# Instalatory kanału Test (Makietka Test, staging test.makietka.app) na Windows, macOS i Linux jako artefakty
+# na 14 dni. Bez podpisu aktualizacji i bez wydania. Uruchomienie: ręcznie (Actions → Run workflow, po scaleniu
+# z main) albo commit na gałęzi roboczej z „[instalatory]” w opisie.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+
+# Nowszy commit z „[instalatory]” zastępuje budowanie starszego (kolejka maszyn macOS bywa długa).
+concurrency:
+  group: instalatory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  instalatory:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[instalatory]')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    name: instalatory (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Zależności
+        # Tylko zależności desktopu: pakiet z katalogu głównego nie może trafić do instalatora.
+        run: npm install --no-audit --no-fund --prefix desktop
+
+      - name: Testy jednostkowe
+        run: npm test --prefix desktop
+
+      - name: Instalatory (kanał test)
+        working-directory: desktop
+        run: npm run paczka
+        env:
+          MAKIETKA_KANAL: test
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Sumy kontrolne
+        working-directory: desktop/release
+        run: |
+          shopt -s nullglob
+          # Wspólny instalator x64+arm64 (*-win.exe) dubluje dwa osobne – zostają tylko osobne.
+          rm -f ./*-win.exe ./*-win.exe.blockmap
+          pliki=(*.exe *.dmg *.zip *.AppImage *.deb)
+          if command -v sha256sum >/dev/null; then sha256sum "${pliki[@]}"; else shasum -a 256 "${pliki[@]}"; fi > SHA256SUMS-${{ runner.os }}.txt
+          cat SHA256SUMS-${{ runner.os }}.txt
+
+      - name: Rozmiar instalatorów (do 300 MB na plik)
+        working-directory: desktop/release
+        run: |
+          shopt -s nullglob
+          ls -la
+          for f in *.exe *.dmg *.zip *.AppImage *.deb; do
+            r=$(wc -c < "$f")
+            if [ "$r" -gt 314572800 ]; then echo "::error::$f ma $r bajtów, w paczce jest coś zbędnego"; exit 1; fi
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Makietka-Test-${{ runner.os }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.dmg
+            desktop/release/*.zip
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+            desktop/release/SHA256SUMS-*.txt

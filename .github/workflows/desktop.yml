@@ -1,0 +1,76 @@
+name: Aplikacja na komputer
+
+# Zestaw „desktop”: testy jednostkowe programu, smoke Electrona z kodu i ze spakowanej aplikacji
+# (electron-builder --dir) na Ubuntu, Windows i macOS. Instalatorów nie publikuje.
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "desktop/**"
+      - "js/marka.js"
+      - "js/aplikacja.js"
+      - "js/instalacja.js"
+      - "scripts/buduj-strone.sh"
+      - "tests/pomoc.cjs"
+      - ".github/workflows/desktop.yml"
+  pull_request:
+    paths:
+      - "desktop/**"
+      - "js/marka.js"
+      - "js/aplikacja.js"
+      - "js/instalacja.js"
+      - "scripts/buduj-strone.sh"
+      - "tests/pomoc.cjs"
+      - ".github/workflows/desktop.yml"
+  workflow_dispatch:
+
+# Nowszy commit tej samej gałęzi anuluje starszy przebieg (push i PR to jedna grupa; poza main) – kolejka maszyn jest wspólna.
+concurrency:
+  group: desktop-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    name: desktop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Playwright z katalogu głównego (atrapa bazy z tests/pomoc.cjs), Electron i electron-builder z desktop/.
+      - name: Zależności
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund --prefix desktop
+
+      - name: Testy jednostkowe
+        run: npm test --prefix desktop
+
+      - name: Paczka aplikacji (kanał test)
+        run: npm run przygotuj --prefix desktop
+
+      - name: Smoke z kodu
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a npm run smoke --prefix desktop; else npm run smoke --prefix desktop; fi
+
+      - name: Spakowana aplikacja (bez instalatora)
+        working-directory: desktop
+        run: npx electron-builder --config electron-builder.config.cjs --publish never --dir
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Smoke spakowanej aplikacji
+        run: |
+          export MAKIETKA_SCIEZKA_PACZKI="$(node desktop/scripts/sciezka-paczki.cjs)"
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a npm run smoke --prefix desktop; else npm run smoke --prefix desktop; fi

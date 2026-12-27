@@ -750,6 +750,8 @@ $('#nazwa-projektu').addEventListener('keydown', (e) => { if (e.key === 'Enter')
 // ---------- Zdarzenia edytora ----------
 
 edytor.addEventListener('zaznaczenie', (e) => {
+  // Odznaczenie przy wyjściu z projektu (płótno czyszczone po stan.projekt = null) – panelu nie ma już czego pokazać.
+  if (!stan.projekt) return;
   const obj = e.detail;
   $('#akcje-obiektu').hidden = !obj || toZaznaczenie(obj);
   panel.pokaz(obj);

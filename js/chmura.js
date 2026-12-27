@@ -2,6 +2,7 @@
 // w Cloudflare R2 za przekaźnikiem api.makietka.app (cloudflare/api-worker.js, decyzja #92).
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './konfiguracja.js';
+import { adresStrony } from './marka.js';
 import { publikujDoMagazynu } from './publikacja-magazyn.js';
 import { blobZasobu } from './zasoby.js';
 import { podstawaProjektu, kanon, pamiecZapisu } from './laczenie.js';
@@ -114,7 +115,7 @@ export async function naZmianeSesji(callback) {
   sb.auth.onAuthStateChange((zdarzenie, sesja) => callback(sesja?.user ?? null, zdarzenie));
 }
 
-const adresPowrotu = () => location.origin + location.pathname;
+const adresPowrotu = () => adresStrony();
 
 // Klucze komunikatów (#409) – tekst w języku interfejsu dopiero przy pokazaniu (t).
 const KOMUNIKATY = {

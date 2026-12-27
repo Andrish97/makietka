@@ -1,0 +1,20 @@
+{
+  "name": "makietka-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Makietka – aplikacja na komputer (Electron)",
+  "author": "Makietka",
+  "homepage": "https://makietka.app",
+  "main": "src/main.cjs",
+  "scripts": {
+    "przygotuj": "node scripts/przygotuj.cjs",
+    "start": "npm run przygotuj && electron .",
+    "test": "node --test test/*.test.cjs",
+    "smoke": "node --test --test-concurrency=1 test/smoke.cjs",
+    "paczka": "npm run przygotuj && electron-builder --config electron-builder.config.cjs --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

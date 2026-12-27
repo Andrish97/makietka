@@ -26,7 +26,7 @@ import {
   otworzNowyProjekt, doProjektow, wczytajPlikProjektu, plikiDoOtwarcia, otworzOczekujacePliki, pokazProjekty,
 } from './app/projekty.js';
 import { przejdzDoTrasy } from './app/trasy.js';
-import { wyloguj, konto, odswiezNaglowek, poZalogowaniu } from './app/logowanie.js';
+import { wyloguj, konto, odswiezNaglowek, poZalogowaniu, wejdzBezKonta, pamietaBezKonta } from './app/logowanie.js';
 import { wylaczNaZywo } from './app/na-zywo.js';
 import { instrukcja } from './app/instrukcja-leniwa.js';
 import { pokazUdostepniony, podgladZLinku, otworzMakieteLinku } from './app/udostepnione.js';
@@ -35,6 +35,9 @@ import {
   otworzWspolprace, zamknijWspolprace, kopiujLinkZaproszenia, opuscProjekt, otworzZaproszenia,
 } from './app/wspolpraca.js';
 import { t } from './jezyk.js';
+import { TYP_MIME as TYP_MIME_PROJEKTU } from './marka.js';
+import { wlaczMenuProgramu } from './menu-programu.js';
+import { OKNO, wOsobnymOknie, zamknijOkno, pilnujZamknieciaOkna } from './okno-osobne.js';
 
 window.addEventListener('popstate', () => przejdzDoTrasy());
 
@@ -89,19 +92,21 @@ const akcje = {
   'ai-kopiuj-otworz': async () => (await dostepAi()).otworzZAsystentemKopiuj(),
   'nowy-projekt': () => otworzNowyProjekt(),
   'nowy-z-szablonu': () => otworzNowyProjekt({ szablon: true }),
-  instrukcja: () => { zamknijMenu(); instrukcja.otworz(); },
+  // Aplikacja na komputer: Instrukcja, Ustawienia konta i Kontakt w osobnych oknach (js/okno-osobne.js).
+  instrukcja: () => { zamknijMenu(); if (!wOsobnymOknie('instrukcja')) instrukcja.otworz(); },
   // Zestaw marki (#131D) – z ustawień konta i z edytora (Biblioteka); okno bez edytora.
   'marka-edytuj': async () => { zamknijMenu(); (await import('./marka-okno.js')).otworzMarke(); },
   'marka-zamknij': () => document.getElementById('dlg-marka')?.close(),
   'zamknij-instrukcje': () => instrukcja.zamknij(),
   wyloguj: () => wyloguj(false),
+  'bez-konta': () => wejdzBezKonta(),
   'ustawienia-konta': () => otworzUstawienia(),
   // Ustawienia (motyw i język także bez konta) – z paska i z menu ⋯; „Wróć” prowadzi tam, skąd się przyszło.
   ustawienia: () => otworzUstawienia(),
   'ustawienia-wroc': () => wrocZUstawien(),
   // Panel administratora i formularz kontaktowy (decyzja #95).
   'panel-admina': () => { zamknijMenu(); trasa.idz('admin'); przejdzDoTrasy(); },
-  kontakt: () => { zamknijMenu(); import('./app/kontakt.js').then((m) => m.otworzKontakt()); },
+  kontakt: () => { zamknijMenu(); if (!wOsobnymOknie('kontakt')) import('./app/kontakt.js').then((m) => m.otworzKontakt()); },
   'kontakt-zamknij': () => $('#dlg-kontakt').close(),
   'admin-odswiez': () => import('./app/admin.js').then((m) => m.odswiez()),
   'importuj-projekt': () => { zamknijMenu(); $('#plik-projekt').click(); },
@@ -124,6 +129,8 @@ const akcje = {
 let powrotUstawien = null; // { ekran, adres } – skąd przyszło otwarcie ustawień
 function otworzUstawienia(sekcja = null) {
   zamknijMenu();
+  // Program na komputer: ustawienia konta w osobnym oknie (js/okno-osobne.js); bez konta – jak dotąd, w oknie.
+  if (stan.uzytkownik && wOsobnymOknie('konto', sekcja ? `#/konto/${sekcja}` : undefined)) return;
   const ekran = document.body.dataset.ekran;
   if (ekran !== 'konto') powrotUstawien = { ekran, adres: location.hash || '#/' };
   if (!stan.uzytkownik) {
@@ -220,6 +227,7 @@ async function start() {
   import('./jezyk.js').then((m) => m.ustawJezyk(m.wybranyJezyk(), { zapamietaj: false })).catch(() => {});
   odswiezPelnyEkran();
   konto.inicjuj();
+  pilnujZamknieciaOkna();
 
   // Link do udostępnionego podglądu działa bez logowania i bez edytora.
   if (trasa.odczytaj().ekran === 'udostepnione') {
@@ -250,6 +258,7 @@ async function start() {
     }
     await chmura.naZmianeSesji((uzytkownik, zdarzenie) => {
       if (zdarzenie === 'SIGNED_OUT') {
+        if (OKNO === 'konto') { zamknijOkno(); return; } // wylogowanie z ustawień w osobnym oknie
         wylaczNaZywo();
         if (!['logowanie', 'start'].includes(document.body.dataset.ekran)) {
           stan.uzytkownik = null;
@@ -277,6 +286,8 @@ async function start() {
       await poZalogowaniu(uzytkownik); // otwiera adres z paska (np. odświeżony projekt)
       if (powrot.typ === 'signup') powiadom(t('aplikacja.kontoPotwierdzoneWitajW'));
       if (powrot.typ === 'email_change') powiadom(t('aplikacja.adresEMailZostal'));
+    } else if (pamietaBezKonta() && trasa.odczytaj().ekran !== 'zaproszenie') {
+      await wejdzBezKonta(); // program na komputerze: ostatnio praca bez konta
     } else {
       pokazEkran('logowanie');
       // Link z zaproszeniem do projektu: po zalogowaniu albo założeniu konta adres zostaje i pytanie wraca.
@@ -371,6 +382,12 @@ async function pokazWersje() {
   } catch { /* bez pamięci – bez numeru */ }
 }
 
+// Aplikacja na komputer (desktop/): pliki .makietka otwarte z systemu przychodzą przez most.
+window.makietkaDesktop?.onOtworzPlik?.((p) => {
+  plikiDoOtwarcia.push(new File([p.dane], p.nazwa, { type: TYP_MIME_PROJEKTU }));
+  if (stan.uzytkownik || stan.bezKonta) otworzOczekujacePliki();
+});
+
 if ('launchQueue' in window) {
   window.launchQueue.setConsumer(async (params) => {
     for (const uchwyt of params.files || []) plikiDoOtwarcia.push(await uchwyt.getFile());
@@ -411,6 +428,8 @@ zarejestrujAkcjeWiele({
 });
 wlaczMenuKontekstowe();
 wlaczInstalacje();
+// Aplikacja na komputer, macOS: pełne menu programu z rejestru akcji (js/menu-programu.js, desktop/src/menu.cjs).
+if (!OKNO) wlaczMenuProgramu({ obsluga: akcje, zalogowany: () => Boolean(stan.uzytkownik), bezKonta: () => stan.bezKonta });
 // Za małe okno dla edytora: plansza z prośbą o obrót albo większe okno (js/straznik-okna.js).
 wlaczStraznikaOkna();
 
