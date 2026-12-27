@@ -2905,13 +2905,13 @@ Kliknij kółko z inicjałem w prawym górnym rogu listy projektów i wybierz **
 
 ### 27.4 Motyw
 
-Przycisk motywu jest na górze ekranu (na liście projektów, w ustawieniach konta, na ekranie logowania) i w menu **⋯** edytora. Pokazuje ikonę wybranego trybu i otwiera menu: **Jak w systemie**, **Jasny** albo **Ciemny**. To samo wybierzesz w **Ustawienia konta** → **Motyw**. Motyw zmienia tylko wygląd aplikacji — strony publikacji zawsze są na białym papierze.
+Motyw wybierasz w **Ustawienia** → **Wygląd i język**: **Jak w systemie**, **Jasny** albo **Ciemny**. Ustawienia otwiera przycisk z suwakami na górze ekranu (na liście projektów, na ekranie logowania, w podglądzie z linku) albo menu **⋯** edytora → **Ustawienia**; **Wróć** prowadzi z powrotem tam, skąd otwarto ustawienia. Bez konta widać tylko **Wygląd i język**. Motyw zmienia tylko wygląd aplikacji — strony publikacji zawsze są na białym papierze.
 
 ![Ciemny motyw](https://makietka.app/img/instrukcja/motyw.png)
 
 #### Język
 
-Obok przycisku motywu jest przycisk z flagą – **język aplikacji**: polski, angielski (English) albo ukraiński (Українська). W edytorze ten sam wybór jest w menu **⋯** → **Język / Language / Мова**. Pierwszy raz Makietka bierze język przeglądarki, potem pamięta wybór na tym urządzeniu. Język zmienia tylko napisy aplikacji — treści projektów (teksty na stronach, nazwy, dane w tabelach) zostają takie, jak je wpisano. Podręcznik (przycisk z książką) i jego zrzuty też są w wybranym języku.
+W tej samej sekcji, pod motywem, jest **język aplikacji**: polski, angielski (English) albo ukraiński (Українська). Pierwszy raz Makietka bierze język przeglądarki, potem pamięta wybór na tym urządzeniu. Język zmienia tylko napisy aplikacji — treści projektów (teksty na stronach, nazwy, dane w tabelach) zostają takie, jak je wpisano. Podręcznik (przycisk z książką) i jego zrzuty też są w wybranym języku.
 
 ### 27.5 Miejsce i limity
 

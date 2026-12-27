@@ -274,46 +274,22 @@ export async function ustawJezyk(nowy, { zapamietaj = true } = {}) {
   if (zapamietaj) { try { localStorage.setItem(KLUCZ, nowy); } catch { /* bez pamięci – na tę sesję */ } }
   zastosuj();
   obserwuj();
-  odswiezPrzyciskiJezyka();
+  odswiezWyborJezyka();
   document.dispatchEvent(new CustomEvent('jezyk', { detail: nowy }));
 }
 
-// ---------- Przycisk i menu (jak motyw, #205) ----------
+// ---------- Wybór w Ustawieniach → Wygląd i język (także bez konta) ----------
 
-export function odswiezPrzyciskiJezyka() {
-  for (const b of document.querySelectorAll('.przycisk-ikona[data-akcja="jezyk"]')) {
-    const j = JEZYKI[jezyk];
-    b.innerHTML = `<img src="${j.flaga}" alt="" width="20" height="20" class="flaga-jezyka">`;
-    b.title = t('kod.jezyk.jezyk', { nazwa: j.nazwa });
-    b.setAttribute('aria-label', `Język: ${j.nazwa}`);
+export function odswiezWyborJezyka() {
+  const grupa = document.getElementById('wybor-jezyka');
+  if (!grupa) return;
+  if (!grupa.childElementCount) {
+    for (const [kod, j] of Object.entries(JEZYKI)) {
+      const l = document.createElement('label');
+      l.innerHTML = `<input type="radio" name="jezyk" value="${kod}"><span lang="${kod}"><img src="${j.flaga}" alt="" width="16" height="16" class="flaga-jezyka">${j.nazwa}</span>`;
+      grupa.append(l);
+    }
+    grupa.addEventListener('change', (e) => { if (e.target.name === 'jezyk') ustawJezyk(e.target.value); });
   }
-}
-
-let menu = null;
-export function otworzMenuJezyka(przycisk) {
-  if (menu) { menu.remove(); menu = null; return; }
-  const m = document.createElement('div');
-  m.className = 'menu menu-motywu menu-jezyka';
-  m.setAttribute('role', 'menu');
-  m.setAttribute('data-bez-tlumaczenia', '');
-  for (const [kod, j] of Object.entries(JEZYKI)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('role', 'menuitemradio');
-    b.setAttribute('aria-checked', String(kod === jezyk));
-    b.dataset.jezyk = kod;
-    b.innerHTML = `<img src="${j.flaga}" alt="" width="20" height="20" class="flaga-jezyka"><span lang="${kod}">${j.nazwa}</span>`;
-    b.addEventListener('click', () => { zamknij(); ustawJezyk(kod); przycisk.focus(); });
-    m.append(b);
-  }
-  document.body.append(m);
-  const r = przycisk.getBoundingClientRect();
-  m.style.top = `${Math.round(r.bottom + 6)}px`;
-  m.style.right = `${Math.max(8, Math.round(window.innerWidth - r.right))}px`;
-  menu = m;
-  const zamknij = () => { m.remove(); if (menu === m) menu = null; document.removeEventListener('pointerdown', poza, true); document.removeEventListener('keydown', esc, true); };
-  const poza = (e) => { if (!m.contains(e.target) && !przycisk.contains(e.target)) zamknij(); };
-  const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); zamknij(); przycisk.focus(); } };
-  setTimeout(() => { document.addEventListener('pointerdown', poza, true); document.addEventListener('keydown', esc, true); });
-  (m.querySelector('[aria-checked="true"]') || m.querySelector('button')).focus();
+  for (const r of grupa.querySelectorAll('input')) r.checked = r.value === jezyk;
 }

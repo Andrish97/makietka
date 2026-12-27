@@ -70,6 +70,13 @@ test('udostępnianie podglądu linkiem: publikacja, widok bez logowania, aktuali
   assert.equal(await obca.locator('button.podglad-kartka').count(), 0, 'stron nie da się kliknąć do edycji');
   assert.ok(await obca.isHidden('[data-akcja="udostepnij"]'));
   assert.ok(await obca.isHidden('[data-akcja="podglad-zamknij"]'));
+  // Ustawienia bez konta (27.12): sam „Wygląd i język”, „Wróć” – z powrotem do tego samego podglądu, bez przeładowania.
+  await obca.click('#ekran-podgladu [data-akcja="ustawienia"]');
+  await obca.waitForFunction(() => document.body.dataset.ekran === 'konto');
+  assert.ok(await obca.isVisible('#ust-wyglad'));
+  await obca.click('#wybor-motywu input[value="ciemny"]', { force: true });
+  await obca.click('[data-akcja="ustawienia-wroc"]');
+  await obca.waitForFunction(() => document.body.dataset.ekran === 'podglad' && document.documentElement.dataset.motyw === 'ciemny' && document.querySelectorAll('.podglad-strona[data-id]').length === 2);
   // Stary, długi link (sprzed #195) działa dalej.
   const dlugi = await strona.evaluate(() => { const p = window.seriodruk.stan.projekt; return `${location.origin}/#/u/${p.udostepnienia[0].konto}/${p.id}/${p.udostepnienia[0].kod}`; });
   const stara = await gosc.newPage();

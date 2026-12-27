@@ -159,7 +159,6 @@
   .zakladki-mobilne button.aktywny { background: var(--akcent-tlo); color: var(--akcent); }
   .kropka { position: absolute; top: 6px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: var(--uwaga); }
 
-  .dialog-instrukcja { width: 100vw; height: 100dvh; max-height: 100dvh; max-width: 100vw; border-radius: 0; }
   .projekty-naglowek { align-items: center; }
   .projekty-naglowek h1 { font-size: 22px; }
   .siatka-projektow { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
@@ -320,7 +319,6 @@
   position: absolute; z-index: 2; top: calc(12px + var(--bezp-gora)); right: calc(12px + var(--bezp-prawo));
   display: flex; gap: 4px;
 }
-.logowanie-forma .logowanie-akcje .przelacz-motyw { position: static; }
 /* Okna i zasłonki: przyciski nad paskiem systemowym, boki z dala od wycięcia. */
 dialog { max-height: calc(100dvh - var(--bezp-gora) - var(--bezp-dol) - 16px); }
 
