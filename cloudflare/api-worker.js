@@ -25,16 +25,18 @@
 
 import { obsluzEmail, obsluzKontakt, przebiegKolejki, przebiegPowiadomien } from './poczta.js';
 import { obsluzRysowanie, przebiegEksportow, przebiegPrac } from './rysowanie.js';
+import { doBazy } from './baza.js';
 
 // Kolejka rysowania linku na serwerze (Durable Object, #335) – klasa musi być wystawiona z głównego modułu.
 export { Rysowanie } from './rysowanie.js';
+import { zMagazynem } from './magazyn.js';
 
 export const CEL = 'https://pganajmivwtstapnwsgv.supabase.co';
 export const KLUCZ_PUBLICZNY = 'sb_publishable_gt_GEmBz6SfJZ0o9rAhLQA_HKH0V_cq';
 const MB = 1024 * 1024;
 // Pliki jednego konta (obrazy, czcionki, obrazy stron linków), jeden plik, cały darmowy próg R2.
 export const LIMITY = { konto: 2 * 1024 * MB, plik: 50 * MB, razem: 50 * 1024 * MB };
-const ZRODLA = [/^https:\/\/(www\.)?makietka\.app$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+const ZRODLA = [/^https:\/\/(www\.|test\.)?makietka\.app$/, /^app:\/\/makietka$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const ROK = 'private, max-age=31536000, immutable';
 const DWA_DNI_MS = 2 * 24 * 3600 * 1000;
 
@@ -94,13 +96,14 @@ const doPamieci = (mapa, klucz, w) => {
 
 const tokenZZapytania = (zapytanie) => /^Bearer\s+(\S+)$/i.exec(zapytanie.headers.get('authorization') || '')?.[1] || null;
 const baza = (env) => env.SUPABASE_URL || CEL;
+const hostAplikacji = (env) => { try { return new URL(env.APLIKACJA || 'https://makietka.app').hostname; } catch { return 'makietka.app'; } };
 const kluczBazy = (env) => env.SUPABASE_PUBLISHABLE_KEY || KLUCZ_PUBLICZNY;
 
 async function uzytkownik(env, token) {
   if (!token) return null;
   const w = zPamieci(pamiecTokenow, token);
   if (w) return w.id;
-  const odp = await fetch(`${baza(env)}/auth/v1/user`, { headers: { apikey: kluczBazy(env), authorization: `Bearer ${token}` } });
+  const odp = await doBazy(env, `${baza(env)}/auth/v1/user`, { headers: { apikey: kluczBazy(env), authorization: `Bearer ${token}` } });
   if (!odp.ok) return null;
   const id = (await odp.json())?.id || null;
   if (id) doPamieci(pamiecTokenow, token, { id });
@@ -108,7 +111,7 @@ async function uzytkownik(env, token) {
 }
 
 async function rpc(env, token, funkcja, parametry) {
-  const odp = await fetch(`${baza(env)}/rest/v1/rpc/${funkcja}`, {
+  const odp = await doBazy(env, `${baza(env)}/rest/v1/rpc/${funkcja}`, {
     method: 'POST',
     headers: { apikey: kluczBazy(env), authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify(parametry),
@@ -200,7 +203,7 @@ async function kluczSerwisowyOk(env, klucz) {
   const w = zPamieci(pamiecSerwisu, klucz);
   if (w) return w.tak;
   const naglowki = String(klucz).startsWith('sb_') ? { apikey: klucz } : { apikey: klucz, authorization: `Bearer ${klucz}` };
-  const odp = await fetch(`${baza(env)}/rest/v1/rpc/poczta_serwis`, { method: 'POST', headers: { ...naglowki, 'content-type': 'application/json' }, body: '{}' })
+  const odp = await doBazy(env, `${baza(env)}/rest/v1/rpc/poczta_serwis`, { method: 'POST', headers: { ...naglowki, 'content-type': 'application/json' }, body: '{}' })
     .catch(() => null);
   const tak = Boolean(odp?.ok) && (await odp.json().catch(() => null)) === true;
   doPamieci(pamiecSerwisu, klucz, { tak });
@@ -449,10 +452,12 @@ async function obsluzPliki(zapytanie, env, u) {
 
 export default {
   async fetch(zapytanie, env = {}, ctx) {
+    env = zMagazynem(env);
     const u = new URL(zapytanie.url);
     // Aplikacja (#352): makietka.app – pliki strony, www.makietka.app – przekierowanie (jeden adres, jedno logowanie).
     if (u.hostname === 'www.makietka.app') { u.hostname = 'makietka.app'; return Response.redirect(u.toString(), 301); }
-    if (u.hostname === 'makietka.app' && env.ASSETS) return env.ASSETS.fetch(zapytanie);
+    // Host aplikacji z APLIKACJA (makietka.app; staging: test.makietka.app) – pliki strony.
+    if (u.hostname === hostAplikacji(env) && env.ASSETS) return env.ASSETS.fetch(zapytanie);
     // Formularz kontaktowy (decyzja #95, cloudflare/poczta.js).
     if (u.pathname === '/kontakt') return obsluzKontakt(zapytanie, env || {}, ctx);
     // Ikona adresu api.makietka.app (adres łącznika AI): aplikacje AI i katalog łączników Claude biorą ikonę
@@ -494,7 +499,7 @@ export default {
     }
     // new Request(adres, zapytanie) przenosi metodę, nagłówki, treść (strumieniem) i prośbę o WebSocket
     // (Upgrade) – odpowiedź 101 z bazy wraca do przeglądarki bez zmian. Przekierowania podaje dalej.
-    return fetch(new Request(adresCelu(zapytanie.url, baza(env)), zapytanie), { redirect: 'manual' });
+    return doBazy(env, new Request(adresCelu(zapytanie.url, baza(env)), zapytanie), { redirect: 'manual' });
   },
   // Poczta przychodząca na kontakt@, noreply@ i no-reply@makietka.app (Email Routing → „Send to a Worker”).
   async email(wiadomosc, env, ctx) {
@@ -502,6 +507,7 @@ export default {
   },
   // Co minutę: przebieg kolejki maili i kolejki powiadomień push (wrangler.jsonc → triggers.crons).
   async scheduled(_zdarzenie, env, ctx) {
+    env = zMagazynem(env);
     ctx.waitUntil(przebiegKolejki(env).catch(() => {}));
     ctx.waitUntil(przebiegPowiadomien(env).catch(() => {}));
     // Eksport zlecony przez AI, którego nie przyjęła żadna otwarta karta (#337, cloudflare/rysowanie.js).
