@@ -1,0 +1,65 @@
+name: Aplikacja na komputer · instalatory testowe
+
+# Instalatory kanału Test (Makietka Test, staging test.makietka.app) na Windows, macOS i Linux jako artefakty
+# na 14 dni. Bez podpisu aktualizacji i bez wydania. Uruchomienie: ręcznie (Actions → Run workflow, po scaleniu
+# z main) albo commit na gałęzi roboczej z „[instalatory]” w opisie.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+
+jobs:
+  instalatory:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[instalatory]')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    name: instalatory (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Zależności
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund --prefix desktop
+
+      - name: Testy jednostkowe
+        run: npm test --prefix desktop
+
+      - name: Instalatory (kanał test)
+        working-directory: desktop
+        run: npm run paczka
+        env:
+          MAKIETKA_KANAL: test
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Sumy kontrolne
+        working-directory: desktop/release
+        run: |
+          shopt -s nullglob
+          pliki=(*.exe *.dmg *.zip *.AppImage *.deb)
+          if command -v sha256sum >/dev/null; then sha256sum "${pliki[@]}"; else shasum -a 256 "${pliki[@]}"; fi > SHA256SUMS-${{ runner.os }}.txt
+          cat SHA256SUMS-${{ runner.os }}.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Makietka-Test-${{ runner.os }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.dmg
+            desktop/release/*.zip
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+            desktop/release/SHA256SUMS-*.txt

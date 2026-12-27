@@ -19,6 +19,11 @@ Plan: [Makietka · aplikacja desktopowa i wydawanie](https://claude.ai/artifact/
 CI: workflow „Aplikacja na komputer” (`.github/workflows/desktop.yml`) na Ubuntu, Windows i macOS przy zmianach
 w `desktop/` i plikach, z których korzysta most. Niczego nie publikuje.
 
+Instalatory testowe: workflow „Aplikacja na komputer · instalatory testowe” (`.github/workflows/desktop-instalatory.yml`)
+buduje kanał Test na trzech systemach i zostawia je jako artefakty na 14 dni (z sumami SHA-256). Uruchomienie ręczne
+po scaleniu z main albo commit na gałęzi roboczej z „[instalatory]” w opisie. W publicznym repo artefakty może pobrać
+każdy zalogowany w GitHubie, więc nie ma w nich sekretów; serwer testowy chroni Access.
+
 ## Kanały
 
 | | Test | Stabilny |
