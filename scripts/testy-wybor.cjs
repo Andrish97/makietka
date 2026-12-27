@@ -118,6 +118,40 @@ function nazwyZmian(plik) {
   return nazwy;
 }
 
+// Zmieniona funkcja pomocnicza (nieeksportowana, np. dajHost w js/postep.js) działa przez funkcje, które ją
+// wywołują: dokładamy nazwy deklaracji najwyższego poziomu, w których treści występuje któraś ze zmienionych nazw,
+// aż zbiór przestanie rosnąć – w nim są eksporty, których używają inne pliki.
+function nazwyZEksportami(plik, nazwy) {
+  const tresc = readFileSync(path.join(KORZEN, plik), 'utf8');
+  const bloki = [];
+  for (const kawalek of tresc.split(/\n(?=(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function\*?|const|let|var|class)\s)/)) {
+    const m = kawalek.match(/^(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function\*?|const|let|var|class)\s+([A-Za-z_$][\w$]*)/);
+    if (m) bloki.push({ nazwa: m[1], tresc: kawalek });
+  }
+  const wynik = new Set(nazwy);
+  for (let zmiana = true; zmiana;) {
+    zmiana = false;
+    for (const b of bloki) {
+      if (wynik.has(b.nazwa)) continue;
+      if ([...wynik].some((n) => new RegExp(`\\b${n.replace(/\$/g, '\\$')}\\b`).test(b.tresc))) { wynik.add(b.nazwa); zmiana = true; }
+    }
+  }
+  return wynik;
+}
+
+// Nazwy, które inne pliki importują z modułu imiennie.
+function nazwyImportowane(plik, ktoImportuje) {
+  const baza = path.posix.basename(plik);
+  const wynik = new Set();
+  for (const zalezny of ktoImportuje) {
+    const tresc = readFileSync(path.join(KORZEN, zalezny), 'utf8');
+    for (const m of tresc.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)) {
+      if (path.posix.basename(m[2]) === baza) m[1].split(',').forEach((x) => wynik.add(x.trim().split(/\s+as\s+/)[0]));
+    }
+  }
+  return wynik;
+}
+
 // Pliki, które importują z modułu choć jedną z podanych nazw.
 function importujacyNazwy(plik, ktoImportuje, nazwy) {
   const baza = path.posix.basename(plik);
@@ -205,20 +239,21 @@ function wybierz(zmienione) {
       // Wspólny moduł: tylko pliki, które importują zmienione funkcje. Bez nazw (np. zmiana poza funkcjami) – pełny.
       const nazwy = nazwyZmian(plik);
       if (!nazwy || !nazwy.size) return pelny(`wspólny moduł bez wskazanych funkcji: ${plik}`);
-      ktoImportuje = importujacyNazwy(plik, ktoImportuje, nazwy);
-      if (ktoImportuje.length > WSPOLNY_OD * 2) return pelny(`wspólny moduł: ${plik} (zmienione funkcje używa ${ktoImportuje.length} plików)`);
+      // Rozwijamy tylko nazwy, których żaden plik nie importuje (funkcje pomocnicze modułu).
+      const importowane = nazwyImportowane(plik, ktoImportuje);
+      const pomocnicze = new Set([...nazwy].filter((n) => !importowane.has(n)));
+      const rozwiniete = pomocnicze.size ? nazwyZEksportami(plik, pomocnicze) : new Set();
+      ktoImportuje = importujacyNazwy(plik, ktoImportuje, new Set([...nazwy, ...rozwiniete]));
       testyDlaPliku(plik, testy, tresci).forEach((t) => wybrane.add(t));
       for (const zalezny of ktoImportuje) testyDlaPliku(zalezny, testy, tresci).forEach((t) => wybrane.add(t));
       continue;
     }
+    // Własne testy modułu i testy modułów, które z niego korzystają bezpośrednio (także gdy własnych brak,
+    // np. js/jpeg-cmyk.js sprawdzają testy js/pdf-wektorowy.js).
     const wlasne = testyDlaPliku(plik, testy, tresci);
-    if (!wlasne.length) {
-      bezTestow.push(plik);
-      continue;
-    }
-    wlasne.forEach((t) => wybrane.add(t));
-    // Moduły, które z niego korzystają bezpośrednio, mają swoje testy – też je uruchamiamy.
-    for (const zalezny of ktoImportuje) testyDlaPliku(zalezny, testy, tresci).forEach((t) => wybrane.add(t));
+    const zZaleznych = ktoImportuje.flatMap((zalezny) => testyDlaPliku(zalezny, testy, tresci));
+    if (!wlasne.length && !zZaleznych.length) bezTestow.push(plik);
+    [...wlasne, ...zZaleznych].forEach((t) => wybrane.add(t));
   }
 
   // Plik bez własnych testów sprawdza zestaw podstawowy, a całość – nocny pełny przebieg (docs/TESTY.md).
