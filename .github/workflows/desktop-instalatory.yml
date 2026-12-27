@@ -8,6 +8,11 @@ on:
   push:
     branches: ["claude/**"]
 
+# Nowszy commit z „[instalatory]” zastępuje budowanie starszego (kolejka maszyn macOS bywa długa).
+concurrency:
+  group: instalatory-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   instalatory:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[instalatory]')
