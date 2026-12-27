@@ -106,3 +106,27 @@ test('łącznik MCP: bez klucza odmowa', async () => {
   const r = await fetch(API + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
   assert.ok([401, 403].includes(r.status), `mcp ${r.status}`);
 });
+
+test('pliki: zapis, odczyt z zakresem, lista i usunięcie w magazynie serwera', async () => {
+  const k = await konto();
+  const nazwa = encodeURIComponent('zażółć gęślą.txt');
+  const sciezka = `/pliki/${k.id}/_test/${nazwa}`;
+  const tresc = 'Makietka: próba pliku ✓';
+  const zapis = await fetch(API + sciezka, { method: 'PUT', headers: { authorization: `Bearer ${k.token}`, origin: SITE, 'content-type': 'text/plain; charset=utf-8' }, body: tresc });
+  assert.equal(zapis.status, 200, `zapis: ${(await zapis.text()).slice(0, 200)}`);
+  const odczyt = await fetch(API + sciezka, { headers: { authorization: `Bearer ${k.token}`, origin: SITE } });
+  assert.equal(odczyt.status, 200);
+  assert.equal(await odczyt.text(), tresc);
+  assert.match(odczyt.headers.get('content-type') || '', /text\/plain/);
+  const kawalek = await fetch(API + sciezka, { headers: { authorization: `Bearer ${k.token}`, origin: SITE, range: 'bytes=0-7' } });
+  assert.equal(kawalek.status, 206);
+  assert.equal(await kawalek.text(), 'Makietka');
+  const lista = await api(`/pliki/_lista?prefiks=${encodeURIComponent(`${k.id}/`)}`, { token: k.token });
+  assert.equal(lista.status, 200, lista.tekst.slice(0, 200));
+  assert.ok(lista.json.some((p) => p.klucz === `${k.id}/_test/zażółć gęślą.txt`), 'plik na liście z polską nazwą');
+  const obcy = await konto();
+  assert.equal((await fetch(API + sciezka, { headers: { authorization: `Bearer ${obcy.token}`, origin: SITE } })).status, 403);
+  const usun = await fetch(API + sciezka, { method: 'DELETE', headers: { authorization: `Bearer ${k.token}`, origin: SITE } });
+  assert.equal(usun.status, 200);
+  assert.equal((await fetch(API + sciezka, { headers: { authorization: `Bearer ${k.token}`, origin: SITE } })).status, 404);
+});

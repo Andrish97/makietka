@@ -13,6 +13,7 @@
 // * zapis tylko w folderze tego linku; jedno rysowanie naraz na projekt (Durable Object); dzienny limit stron
 //   na konto; zlecenie (projekt) leży w R2 tylko do końca rysowania.
 import { doBazy } from './baza.js';
+import { zMagazynem } from './magazyn.js';
 
 export const LIMIT_STRON_DZIENNIE = 5000;
 export const MAKS_ZLECENIA = 20 * 1024 * 1024; // projekt w zleceniu (JSON)
@@ -123,7 +124,7 @@ const zapiszZuzycie = (env, dane) => env.RYSOWANIE.get(env.RYSOWANIE.idFromName(
 export class Rysowanie {
   constructor(state, env) {
     this.state = state;
-    this.env = env;
+    this.env = zMagazynem(env);
   }
 
   async fetch(zapytanie) {

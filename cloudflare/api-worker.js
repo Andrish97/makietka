@@ -29,6 +29,7 @@ import { doBazy } from './baza.js';
 
 // Kolejka rysowania linku na serwerze (Durable Object, #335) – klasa musi być wystawiona z głównego modułu.
 export { Rysowanie } from './rysowanie.js';
+import { zMagazynem } from './magazyn.js';
 
 export const CEL = 'https://pganajmivwtstapnwsgv.supabase.co';
 export const KLUCZ_PUBLICZNY = 'sb_publishable_gt_GEmBz6SfJZ0o9rAhLQA_HKH0V_cq';
@@ -451,6 +452,7 @@ async function obsluzPliki(zapytanie, env, u) {
 
 export default {
   async fetch(zapytanie, env = {}, ctx) {
+    env = zMagazynem(env);
     const u = new URL(zapytanie.url);
     // Aplikacja (#352): makietka.app – pliki strony, www.makietka.app – przekierowanie (jeden adres, jedno logowanie).
     if (u.hostname === 'www.makietka.app') { u.hostname = 'makietka.app'; return Response.redirect(u.toString(), 301); }
@@ -505,6 +507,7 @@ export default {
   },
   // Co minutę: przebieg kolejki maili i kolejki powiadomień push (wrangler.jsonc → triggers.crons).
   async scheduled(_zdarzenie, env, ctx) {
+    env = zMagazynem(env);
     ctx.waitUntil(przebiegKolejki(env).catch(() => {}));
     ctx.waitUntil(przebiegPowiadomien(env).catch(() => {}));
     // Eksport zlecony przez AI, którego nie przyjęła żadna otwarta karta (#337, cloudflare/rysowanie.js).
