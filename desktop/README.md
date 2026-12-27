@@ -60,6 +60,13 @@ Skojarzenie `.makietka` w instalatorach. Plik otwarty podwójnym kliknięciem, z
 uruchomienie) albo `open-file` (macOS) proces główny czyta i przekazuje oknu, gdy to zgłosi gotowość. Aplikacja
 dokłada go do `plikiDoOtwarcia` (jak `launchQueue` w zainstalowanej stronie) i wczytuje po zalogowaniu.
 
+## Logowanie do dostawcy AI
+
+Czat AI z własnym kluczem łączy się z dostawcą prosto z aplikacji, jak w przeglądarce. Logowanie przez OpenRouter
+(`js/app/czat-ai-logowanie.js`) wraca na stronę kanału (`adresStrony()`). Program otwiera stronę dostawcy w osobnym
+oknie bez mostu, w osobnej sesji w pamięci (`src/logowanie-ai.cjs`), przechwytuje powrót z `?code=…`, zamyka okno
+i wczytuje w głównym oknie `app://makietka/index.html?code=…` – dalej jak w przeglądarce.
+
 ## Testy w izolacji
 
 Tylko poza kanałem stabilnym spakowanego programu: `MAKIETKA_DANE` (katalog danych) i `MAKIETKA_TEST_PODMIANY`
@@ -68,5 +75,4 @@ Tylko poza kanałem stabilnym spakowanego programu: `MAKIETKA_DANE` (katalog dan
 ## Jeszcze nie ma
 
 Aktualizacje (manifest podpisany Ed25519, klucze `UPDATE_SIGNING_KEY_TEST` i `UPDATE_SIGNING_KEY`), workflow wydania,
-minimalna wersja z `version.json`, projekty lokalne, osobne okna (Ustawienia konta, Instrukcja, Kontakt), pełne menu macOS z listy poleceń. Logowanie do dostawcy AI przez
-przekierowanie (`js/app/czat-ai-logowanie.js`) wraca na stronę, nie do programu – do poprawy przed wydaniem.
+minimalna wersja z `version.json`, projekty lokalne, osobne okna (Ustawienia konta, Instrukcja, Kontakt), pełne menu macOS z listy poleceń.

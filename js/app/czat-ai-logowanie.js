@@ -6,12 +6,14 @@
 import { powiadom } from '../ui.js';
 import { adresLogowaniaOpenRouter, kluczZKoduOpenRouter } from '../ai-dostawcy.js';
 import { t } from '../jezyk.js';
+import { adresStrony } from '../marka.js';
 
 const SESJA = 'makietka-openrouter';
 const PAMIEC = 'makietka-czat-ai';
 
 export async function zalogujPrzezOpenRouter() {
-  const powrot = `${location.origin}${location.pathname}`;
+  // Aplikacja na komputer: powrót na stronę kanału – program przechwytuje go w swoim oknie logowania (desktop/).
+  const powrot = adresStrony();
   const { weryfikator, adres } = await adresLogowaniaOpenRouter(powrot);
   try { sessionStorage.setItem(SESJA, JSON.stringify({ weryfikator, hash: '#/konto/ai' })); } catch { /* bez pamięci sesji */ }
   location.href = adres;

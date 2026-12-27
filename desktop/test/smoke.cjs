@@ -107,3 +107,24 @@ test('plik .makietka otwarty z systemu trafia na konto po zalogowaniu', async (t
   assert.ok(naKoncie(), `projekt zapisany na koncie (ekran: ${stan.ekran}, tekst: ${stan.tekst})`);
   assert.deepEqual(bledy, []);
 });
+
+test('logowanie do dostawcy AI w osobnym oknie bez mostu, kod wraca do aplikacji', async (t) => {
+  const { aplikacja, okno } = await uruchom(t, { atrapa: false });
+  await aplikacja.context().route('https://openrouter.ai/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>OpenRouter</title><p>logowanie</p>' })).catch(() => {});
+  await okno.evaluate(() => { location.href = 'https://openrouter.ai/auth?callback_url=https%3A%2F%2Ftest.makietka.app%2F&code_challenge=x&code_challenge_method=S256'; });
+  const ok = await aplikacja.evaluate(async ({ BrowserWindow }) => {
+    for (let i = 0; i < 100 && BrowserWindow.getAllWindows().length < 2; i++) await new Promise((r) => setTimeout(r, 100));
+    const [glowne, ...inne] = BrowserWindow.getAllWindows().sort((a, b) => a.id - b.id);
+    const l = inne[0];
+    if (!l) return { blad: 'brak okna logowania' };
+    const most = await l.webContents.executeJavaScript('typeof window.makietkaDesktop').catch((e) => `błąd: ${e.message}`);
+    await l.webContents.executeJavaScript("location.href = 'https://test.makietka.app/?code=KOD123'").catch(() => {});
+    for (let i = 0; i < 100 && !glowne.webContents.getURL().includes('code='); i++) await new Promise((r) => setTimeout(r, 100));
+    return { most, adres: glowne.webContents.getURL(), okien: BrowserWindow.getAllWindows().length };
+  });
+  assert.equal(ok.blad, undefined);
+  assert.equal(ok.most, 'undefined', 'okno logowania bez mostu');
+  assert.equal(ok.adres, 'app://makietka/index.html?code=KOD123');
+  assert.equal(ok.okien, 1, 'okno logowania zamknięte');
+  assert.match(okno.url(), /^app:\/\/makietka\//);
+});

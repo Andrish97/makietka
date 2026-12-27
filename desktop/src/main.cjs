@@ -10,6 +10,7 @@ const { ZRODLO, sciezkaPliku, typPliku, adresAplikacji } = require('./protokol.c
 const { plikiZArgumentow, wczytajPlikProjektu } = require('./pliki.cjs');
 const { szablonMenu } = require('./menu.cjs');
 const { jezykStartu, stronaBledu } = require('./blad-startu.cjs');
+const { adresLogowaniaAi, powrotDoAplikacji } = require('./logowanie-ai.cjs');
 
 const PAKIET = join(__dirname, '..');
 const KATALOG_APLIKACJI = join(PAKIET, 'web');
@@ -163,12 +164,38 @@ function pokazBladStartu(szczegol) {
   void okno.loadURL(ADRES_BLEDU);
 }
 
+// ---------- Logowanie do dostawcy AI ----------
+
+let oknoLogowaniaAi = null;
+function otworzLogowanieAi(adres) {
+  if (oknoLogowaniaAi && !oknoLogowaniaAi.isDestroyed()) { oknoLogowaniaAi.loadURL(adres); oknoLogowaniaAi.focus(); return; }
+  const okno = new BrowserWindow({
+    parent: glowne ?? undefined, width: 520, height: 720, title: kanal.nazwa, autoHideMenuBar: true, backgroundColor: kolorTla(),
+    webPreferences: { partition: 'logowanie-ai', contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: false },
+  });
+  oknoLogowaniaAi = okno;
+  okno.on('closed', () => { if (oknoLogowaniaAi === okno) oknoLogowaniaAi = null; });
+  const przechwyc = (e, cel) => {
+    const powrot = powrotDoAplikacji(cel, kanal.strona, ZRODLO);
+    if (!powrot) return;
+    e.preventDefault();
+    okno.destroy();
+    if (glowne) { void glowne.loadURL(powrot); glowne.focus(); }
+  };
+  okno.webContents.on('will-redirect', przechwyc);
+  okno.webContents.on('will-navigate', przechwyc);
+  okno.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) void shell.openExternal(url); return { action: 'deny' }; });
+  void okno.loadURL(adres);
+}
+
 // ---------- Ochrona okien ----------
 
 app.on('web-contents-created', (_e, contents) => {
   contents.on('will-navigate', (e, adres) => {
     if (adresAplikacji(adres)) return;
+    if (contents === oknoLogowaniaAi?.webContents) return; // strony dostawcy w oknie logowania (bez mostu)
     e.preventDefault();
+    if (glowne && contents === glowne.webContents && adresLogowaniaAi(adres)) { otworzLogowanieAi(adres); return; }
     if (/^https:\/\//.test(adres)) void shell.openExternal(adres);
   });
   contents.on('will-attach-webview', (e) => e.preventDefault());
