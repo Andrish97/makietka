@@ -1,16 +1,22 @@
 name: Testy
 
+# Gałęzie robocze sprawdza przebieg „pull_request” (z otwartym PR), main – „push”. Wcześniej każdy
+# commit gałęzi z PR uruchamiał dwa identyczne przebiegi (push i pull_request), po 4 zadania każdy, i przy
+# kilku wątkach naraz kolejka darmowego konta (20 zadań jednocześnie) stała godzinami.
+# Gałąź bez PR: Actions → Testy → Run workflow.
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
     paths-ignore: ["docs/**", "README.md"]
   pull_request:
+    paths-ignore: ["docs/**", "README.md"]
   workflow_dispatch:
 
-# Nowszy commit tej samej gałęzi anuluje starszy przebieg (push i PR to jedna grupa; poza main) – kolejka maszyn jest wspólna.
+# Nowy commit w PR anuluje przebieg poprzedniego. Na main nic się nie przerywa (każdy scalony commit
+# kończy testy), czekający przebieg zastępuje tylko nowszy.
 concurrency:
-  group: testy-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: testy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   testy:
