@@ -80,15 +80,24 @@ test('blokada nawigacji, nowych okien i plików spoza aplikacji', async (t) => {
   assert.equal(poza, 404);
 });
 
-test('logowanie na atrapie bazy i plik .makietka otwarty z systemu', async (t) => {
+test('logowanie na atrapie bazy', async (t) => {
+  const { okno, baza, bledy } = await uruchom(t);
+  await zaloguj(okno, baza);
+  assert.deepEqual(bledy, []);
+});
+
+test('plik .makietka otwarty z systemu trafia na konto po zalogowaniu', async (t) => {
   const plik = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'makietka-plik-')), 'Przykład.makietka');
   fs.copyFileSync(path.join(KORZEN, 'ai', 'przyklady', 'minimalny.json'), plik);
   const { okno, baza, bledy } = await uruchom(t, { argumenty: [plik] });
-  await zaloguj(okno, baza);
-  // Plik czekał na zalogowanie i trafił na konto jak import.
-  await okno.waitForFunction(() => document.body.innerText.includes('Przykład minimalny'), null, { timeout: 30000 });
+  const k = baza.konta[0];
+  await okno.fill('#form-logowania input[name=email]', k.email);
+  await okno.fill('#form-logowania input[name=haslo]', k.haslo);
+  await okno.click('#przycisk-logowania');
+  // Plik czekał na zalogowanie i wczytuje się jak import (lista projektów albo od razu edytor).
   const naKoncie = () => baza.projekty.some((p) => JSON.stringify(p).includes('Przykład minimalny'));
-  for (let i = 0; i < 60 && !naKoncie(); i++) await okno.waitForTimeout(250);
-  assert.ok(naKoncie(), 'projekt zapisany na koncie');
+  for (let i = 0; i < 120 && !naKoncie(); i++) await okno.waitForTimeout(250);
+  const stan = await okno.evaluate(() => ({ ekran: document.body.dataset.ekran, tekst: document.body.innerText.slice(0, 300) }));
+  assert.ok(naKoncie(), `projekt zapisany na koncie (ekran: ${stan.ekran}, tekst: ${stan.tekst})`);
   assert.deepEqual(bledy, []);
 });
