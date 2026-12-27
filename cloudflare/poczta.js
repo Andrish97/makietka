@@ -15,7 +15,7 @@ export const SUPABASE = 'https://pganajmivwtstapnwsgv.supabase.co';
 export const KLUCZ_PUBLICZNY = 'sb_publishable_gt_GEmBz6SfJZ0o9rAhLQA_HKH0V_cq';
 const MAKS_WIADOMOSC = 15 * 1024 * 1024; // większa poczta wraca do nadawcy
 const MAKS_ZALACZNIK = 10 * 1024 * 1024;
-const ZRODLA = /^(https:\/\/(www\.)?makietka\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+const ZRODLA = /^(https:\/\/(www\.|test\.)?makietka\.app|app:\/\/makietka|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 
 const adresBazy = (env) => String(env?.SUPABASE_URL || SUPABASE).replace(/\/+$/, '');
 
