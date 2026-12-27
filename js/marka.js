@@ -17,7 +17,9 @@ export const NADAWCA = 'no-reply@makietka.app';
 // a okno „Dostęp dla AI” pokazuje krótki adres łącznika …/mcp/<klucz>. Przy false – wprost do Supabase.
 export const PRZEZ_WORKER = true;
 export const ADRES_SUPABASE = 'https://pganajmivwtstapnwsgv.supabase.co';
-export const ADRES_API = PRZEZ_WORKER ? 'https://api.makietka.app' : ADRES_SUPABASE;
+// Staging (test.makietka.app) łączy się z osobnym przekaźnikiem i bazą testową na serwerze.
+export const NA_STAGINGU = typeof location !== 'undefined' && location.hostname === 'test.makietka.app';
+export const ADRES_API = PRZEZ_WORKER ? (NA_STAGINGU ? 'https://api-test.makietka.app' : 'https://api.makietka.app') : ADRES_SUPABASE;
 // Adres zdalnego łącznika MCP (bez klucza): Worker skraca /functions/v1/mcp do /mcp.
 export const ADRES_LACZNIKA = PRZEZ_WORKER ? `${ADRES_API}/mcp` : `${ADRES_API}/functions/v1/mcp`;
 

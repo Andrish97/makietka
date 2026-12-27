@@ -12,6 +12,7 @@
 //   aplikacji (js, css, czcionki) – reszta jest blokowana;
 // * zapis tylko w folderze tego linku; jedno rysowanie naraz na projekt (Durable Object); dzienny limit stron
 //   na konto; zlecenie (projekt) leży w R2 tylko do końca rysowania.
+import { doBazy } from './baza.js';
 
 export const LIMIT_STRON_DZIENNIE = 5000;
 export const MAKS_ZLECENIA = 20 * 1024 * 1024; // projekt w zleceniu (JSON)
@@ -309,7 +310,7 @@ export async function rysujLink(env, klucz, postep = () => {}, { przerwij = null
 
 const naglowkiSerwisowe = (k) => (String(k).startsWith('sb_') ? { apikey: k } : { apikey: k, authorization: `Bearer ${k}` });
 async function rpcSerwisowe(env, nazwa, parametry) {
-  const odp = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${nazwa}`, {
+  const odp = await doBazy(env, `${env.SUPABASE_URL}/rest/v1/rpc/${nazwa}`, {
     method: 'POST',
     headers: { ...naglowkiSerwisowe(env.SUPABASE_SERVICE_ROLE_KEY), 'content-type': 'application/json' },
     body: JSON.stringify(parametry),
