@@ -54,7 +54,6 @@ test('mapa ekranów: odczyt adresu daje to samo co dawny trasa.odczytaj', async 
     if (rodzaj === 'konto') return { ekran: 'konto', sekcja: id || null };
     if (rodzaj === 'instrukcja' || rodzaj === 'docs') return { ekran: 'instrukcja', cel: id || null };
     if (rodzaj === 'kontakt' || rodzaj === 'contact') return { ekran: 'kontakt' };
-    if (rodzaj === 'admin') return { ekran: 'admin', zakladka: id || 'skrzynka' };
     if (rodzaj === 'zaproszenie' && id) return { ekran: 'zaproszenie', kod: id };
     if (rodzaj === 'polacz-ai' && id) return { ekran: 'polacz-ai', id };
     if (rodzaj === 'u' && id && typ && cel) return { ekran: 'udostepnione', konto: id, projekt: typ, kod: cel };
@@ -95,6 +94,8 @@ test('mapa ekranów: każdy adres #/… składany w kodzie i w index.html pasuje
   const pliki = [...plikiJs(), 'index.html'];
   for (const p of pliki) {
     if (p === 'js/app/mapa-ekranow.js' || p === 'js/app/kontekst.js') continue;
+    // Panel administratora to osobna strona (admin.html) z własnymi adresami zakładek.
+    if (p === 'js/app/admin.js' || p === 'js/admin-start.js') continue;
     let tekst = czytaj(p);
     for (let i = 0; i < 4; i += 1) tekst = tekst.replace(/\$\{[^{}`]*\}/g, 'x');
     for (const [, surowy] of tekst.matchAll(/["'`(]#\/([a-z][\w%./<>-]*)/g)) {

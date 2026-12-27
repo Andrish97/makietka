@@ -28,7 +28,6 @@ Ekran to element `#ekran-…` w `index.html`; naraz widać jeden (`body[data-ekr
 | Edytor | `#ekran-edytora` | `edytor` | Strona albo wzorzec projektu, lista stron, właściwości i warstwy |
 | Podgląd | `#ekran-podgladu` | `podglad` | Cały projekt bez edycji, prezentacja; też podgląd z linku |
 | Ustawienia | `#ekran-konta` | `konto` | Lista sekcji ustawień i jedna sekcja; bez konta sam „Wygląd i język” (bez zmiany adresu) |
-| Panel administratora | `#ekran-admin` | `admin` | Tylko dla kont administratora (plan: osobny adres z logowaniem przez Cloudflare Access) |
 
 ## Adresy
 
@@ -47,8 +46,6 @@ Kolumna „Wpis” to nazwa w tabeli `ADRESY` – kod przechodzi na adres przez 
 | `#/p/<id>/eksport/<eksport>` | `projektEksport` | Edytor |  | → Logowanie, po zalogowaniu wraca | Eksport PDF/PNG zlecony przez AI, gdy aplikacja była zamknięta (plik robi się w tle) |
 | `#/konto` | `konto` | Ustawienia |  | → Logowanie, po zalogowaniu wraca | Ustawienia konta – lista sekcji |
 | `#/konto/<sekcja>` | `kontoSekcja` | Ustawienia |  | → Logowanie, po zalogowaniu wraca | Ustawienia konta – jedna sekcja |
-| `#/admin` | `admin` | Panel administratora |  | → Logowanie; konto bez uprawnień → Projekty | Panel administratora, zakładka „skrzynka” |
-| `#/admin/<zakladka>` | `adminZakladka` | Panel administratora |  | → Logowanie; konto bez uprawnień → Projekty | Panel administratora, wybrana zakładka |
 | `#/instrukcja` albo `#/docs` | `instrukcja` | bieżący | Instrukcja | Tak | Instrukcja nad bieżącym ekranem (bez konta nad logowaniem) |
 | `#/instrukcja/<cel>` albo `#/docs/<cel>` | `instrukcjaRozdzial` | bieżący | Instrukcja | Tak | Instrukcja otwarta od razu na rozdziale |
 | `#/kontakt` albo `#/contact` | `kontakt` | bieżący | Kontakt | Tak | Formularz kontaktowy nad bieżącym ekranem |
@@ -69,14 +66,12 @@ flowchart LR
   edytor["Edytor"]
   podglad["Podgląd"]
   konto["Ustawienia"]
-  admin["Panel administratora"]
   wszedzie(("Każdy ekran"))
   start -->|"brak sesji"| logowanie
   start -->|"sesja (albo adres z paska)"| projekty
   logowanie -->|"zalogowano (albo adres z paska)"| projekty
   projekty -->|"karta projektu · #/p/id"| edytor
   projekty -->|"menu konta → Ustawienia · #/konto"| konto
-  projekty -->|"menu konta → Panel administratora · #/admin"| admin
   edytor -->|"Podgląd (Shift+W) · #/p/id/podglad"| podglad
   podglad -->|"Esc, Wróć · #/p/id"| edytor
   edytor -->|"Projekty (zapis przed wyjściem) · #/projekty"| projekty
@@ -87,7 +82,6 @@ flowchart LR
   konto -->|"Wróć (otwarte z projektu)"| edytor
   konto -->|"Wróć (bez konta, z logowania)"| logowanie
   konto -->|"Wróć (bez konta, z podglądu z linku)"| podglad
-  admin -->|"Wstecz"| projekty
   wszedzie -->|"Wyloguj, koniec sesji"| logowanie
 ```
 
