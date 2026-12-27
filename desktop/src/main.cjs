@@ -226,16 +226,20 @@ function pokazBladStartu(szczegol) {
   okno.webContents.on('did-navigate-in-page', (_e, adres) => {
     const wybor = adres.split('#')[1];
     if (wybor === 'zamknij') app.quit();
-    if (wybor === 'ponow') { okno.destroy(); start(); }
+    if (wybor === 'ponow') { ponawiam = true; okno.destroy(); start(); }
   });
-  okno.on('closed', () => { if (!glowne) app.quit(); });
+  let ponawiam = false; // „Spróbuj ponownie” zamyka okno błędu, ale nie program
+  okno.on('closed', () => { if (!glowne && !ponawiam) app.quit(); });
   void okno.loadURL(ADRES_BLEDU);
 }
 
 // ---------- Logowanie do dostawcy AI ----------
 
 let oknoLogowaniaAi = null;
-function otworzLogowanieAi(adres) {
+/** Okno aplikacji, z którego ruszyło logowanie (główne albo okienko, np. Ustawienia konta) – tam wraca kod. */
+let zrodloLogowaniaAi = null;
+function otworzLogowanieAi(adres, zrodlo = glowne) {
+  zrodloLogowaniaAi = zrodlo;
   if (oknoLogowaniaAi && !oknoLogowaniaAi.isDestroyed()) { oknoLogowaniaAi.loadURL(adres); oknoLogowaniaAi.focus(); return; }
   const okno = new BrowserWindow({
     parent: glowne ?? undefined, width: 520, height: 720, title: kanal.nazwa, autoHideMenuBar: true, backgroundColor: kolorTla(),
@@ -248,7 +252,12 @@ function otworzLogowanieAi(adres) {
     if (!powrot) return;
     e.preventDefault();
     okno.destroy();
-    if (glowne) { void glowne.loadURL(powrot); glowne.focus(); }
+    const cel2 = zrodloLogowaniaAi && !zrodloLogowaniaAi.isDestroyed() ? zrodloLogowaniaAi : glowne;
+    if (!cel2) return;
+    // Okienko zostaje sobą: ?okno=<nazwa> i jego adres (weryfikator logowania leży w pamięci sesji tego okna).
+    const okienko = [...okienka].find(([, o]) => o === cel2)?.[0];
+    void cel2.loadURL(okienko ? powrot.replace('/index.html?', `/index.html?okno=${okienko}&`) + (OKNA[okienko].adres || '') : powrot);
+    cel2.focus();
   };
   okno.webContents.on('will-redirect', przechwyc);
   okno.webContents.on('will-navigate', przechwyc);
@@ -263,7 +272,8 @@ app.on('web-contents-created', (_e, contents) => {
     if (adresAplikacji(adres)) return;
     if (contents === oknoLogowaniaAi?.webContents) return; // strony dostawcy w oknie logowania (bez mostu)
     e.preventDefault();
-    if (glowne && contents === glowne.webContents && adresLogowaniaAi(adres)) { otworzLogowanieAi(adres); return; }
+    const oknoAplikacji = BrowserWindow.fromWebContents(contents);
+    if (oknoAplikacji && (oknoAplikacji === glowne || oknaPomocnicze.has(oknoAplikacji)) && adresLogowaniaAi(adres)) { otworzLogowanieAi(adres, oknoAplikacji); return; }
     if (/^https:\/\//.test(adres)) void shell.openExternal(adres);
   });
   contents.on('will-attach-webview', (e) => e.preventDefault());
