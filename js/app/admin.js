@@ -9,6 +9,7 @@ import { $, $$, powiadom, kiedy } from '../ui.js';
 import { stan, trasa } from './kontekst.js';
 import { rysujSkrzynke, sledzSkrzynke, przestanSledzic, przebiegKolejki } from './skrzynka.js';
 import { t } from '../jezyk.js';
+import { NA_ADMINIE } from '../marka.js';
 
 // Kolejka i ustawienia poczty to jedna zakładka „Poczta” (#207); dawne adresy #/admin/kolejka i
 // #/admin/ustawienia prowadzą do niej, przewinięte do swojej części.
@@ -33,6 +34,7 @@ export function wylogowano() {
 }
 
 export async function czyAdministrator() {
+  if (NA_ADMINIE) { if (czyAdmin === null) { czyAdmin = { konto: 'serwer', tak: true }; sledzSkrzynke().catch(() => {}); } return true; }
   if (!stan.uzytkownik) return false;
   if (czyAdmin?.konto === stan.uzytkownik.id) return czyAdmin.tak;
   let tak = false;

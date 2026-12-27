@@ -21,7 +21,10 @@ export const ADRES_SUPABASE = 'https://pganajmivwtstapnwsgv.supabase.co';
 export const KANAL_DESKTOP = (typeof window !== 'undefined' && window.makietkaDesktop?.kanal) || null;
 // Staging (test.makietka.app i kanał Test aplikacji na komputer) łączy się z osobnym przekaźnikiem i bazą testową na serwerze.
 export const NA_STAGINGU = (typeof location !== 'undefined' && location.hostname === 'test.makietka.app') || KANAL_DESKTOP === 'test';
-export const ADRES_API = PRZEZ_WORKER ? (NA_STAGINGU ? 'https://api-test.makietka.app' : 'https://api.makietka.app') : ADRES_SUPABASE;
+// Panel administratora (admin.makietka.app, serwer za Cloudflare Access): baza przez /api tego samego adresu,
+// serwer dokłada klucz serwisowy; bez logowania kontem Makietki.
+export const NA_ADMINIE = typeof location !== 'undefined' && location.hostname === 'admin.makietka.app';
+export const ADRES_API = NA_ADMINIE ? 'https://admin.makietka.app/api' : PRZEZ_WORKER ? (NA_STAGINGU ? 'https://api-test.makietka.app' : 'https://api.makietka.app') : ADRES_SUPABASE;
 // Adres strony dla linków, które ktoś otworzy w przeglądarce (zaproszenia, podgląd, powrót z e-maila). W przeglądarce
 // to bieżąca strona; w aplikacji na komputer (adres app://makietka/) – strona kanału.
 export const ADRES_STRONY = NA_STAGINGU ? 'https://test.makietka.app/' : ADRES_APLIKACJI;

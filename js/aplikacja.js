@@ -35,7 +35,7 @@ import {
   otworzWspolprace, zamknijWspolprace, kopiujLinkZaproszenia, opuscProjekt, otworzZaproszenia,
 } from './app/wspolpraca.js';
 import { t } from './jezyk.js';
-import { TYP_MIME as TYP_MIME_PROJEKTU } from './marka.js';
+import { TYP_MIME as TYP_MIME_PROJEKTU, NA_ADMINIE } from './marka.js';
 import { wlaczMenuProgramu } from './menu-programu.js';
 import { OKNO, wOsobnymOknie, zamknijOkno, pilnujZamknieciaOkna } from './okno-osobne.js';
 
@@ -238,6 +238,7 @@ async function start() {
   if (/[?&]code=/.test(location.search)) import('./app/czat-ai-logowanie.js').then((m) => m.dokonczLogowanieOpenRouter()).catch(() => {});
   stan.czcionki = zaladujCzcionki();
 
+  if (NA_ADMINIE) { await przejdzDoTrasy(); return; }
   if (!chmura.chmuraSkonfigurowana()) {
     pokazEkran('logowanie');
     return;
