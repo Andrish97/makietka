@@ -1874,6 +1874,7 @@ export default {
   "dlgTabela.wstawTabele": "Вставити таблицю",
   "dlgUdostepnij.linkiProjektu": "Посилання проєкту",
   "dlgUdostepnij.udostepnijPodglad": "Поділитися переглядом",
+  "dlgUdostepnij.wszystkieLinki": "Усі посилання",
   "dlgUdostepnij.zamknij": "Закрити",
   "dlgUsunTlo.anuluj": "Скасувати",
   "dlgUsunTlo.narzedzie": "Інструмент",

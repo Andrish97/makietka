@@ -164,6 +164,17 @@ dialog h2 { font-size: 19px; }
 .ls-tytul { margin: 0; font-size: 17px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lista-szczegoly.z-lista .ls-szczegoly { padding: 14px 16px 16px; border: 1px solid var(--linia); border-radius: var(--r-m); }
 .ls-przyciski { margin-top: 2px; }
+/* Wąski ekran (telefon, wąski tablet): lista i szczegóły to dwa widoki jednego okna. Najpierw lista; wybór pozycji
+   albo „Nowy …” otwiera szczegóły (.ls-widok-szczegoly) z przyciskiem powrotu do listy (.ls-wstecz). */
+.ls-wstecz { display: none; align-self: flex-start; margin: 0 0 8px -4px; }
+@media (max-width: 819.98px) {
+  .lista-szczegoly.z-lista:not(.ls-widok-szczegoly) > .ls-szczegoly { display: none; }
+  .lista-szczegoly.z-lista.ls-widok-szczegoly > .ls-kolumna-listy { display: none; }
+  .lista-szczegoly.z-lista .ls-wstecz { display: inline-flex; }
+  .lista-szczegoly.z-lista .ls-szczegoly { padding: 0; border: 0; }
+  :root[data-zaslonka] dialog .lista-szczegoly.z-lista .ls-szczegoly > .przyciski-dialogu:last-child { margin-inline: -16px; }
+  :root:root .formularz > .ciche:has(+ .lista-szczegoly.ls-widok-szczegoly) { display: none; }
+}
 @media (min-width: 820px) {
   .lista-szczegoly.z-lista { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0; border: 1px solid var(--linia); border-radius: var(--r-m); overflow: clip; }
   .lista-szczegoly.z-lista .ls-kolumna-listy { border: 0; border-right: 1px solid var(--linia); border-radius: 0; }

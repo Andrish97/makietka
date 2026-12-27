@@ -1874,6 +1874,7 @@ export default {
   "dlgTabela.wstawTabele": "Insert table",
   "dlgUdostepnij.linkiProjektu": "Project links",
   "dlgUdostepnij.udostepnijPodglad": "Share preview",
+  "dlgUdostepnij.wszystkieLinki": "All links",
   "dlgUdostepnij.zamknij": "Close",
   "dlgUsunTlo.anuluj": "Cancel",
   "dlgUsunTlo.narzedzie": "Tool",
