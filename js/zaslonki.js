@@ -160,7 +160,8 @@ function poZamknieciu(dlg) {
 }
 
 function przygotuj(dlg) {
-  if (dlg.querySelector(':scope > .uchwyt-zaslonki')) return;
+  // Okna na cały ekran (Instrukcja) nie są zasłonką: mają własny pasek z „Wróć”.
+  if (dlg.classList.contains('okno-pelnoekranowe') || dlg.querySelector(':scope > .uchwyt-zaslonki')) return;
   const uchwyt = document.createElement('button');
   uchwyt.type = 'button';
   uchwyt.className = 'uchwyt-zaslonki';

@@ -145,7 +145,7 @@ test('okienka w osobnych oknach: Ustawienia konta, Instrukcja, Kontakt, Polityka
   await konto.waitForFunction(() => document.body.dataset.ekran === 'konto', null, { timeout: 30000 });
   const k = await konto.evaluate(() => ({
     okno: document.documentElement.dataset.okno,
-    wstecz: Boolean(document.querySelector('#ekran-konta [data-akcja="do-projektow"]')?.offsetParent),
+    wstecz: Boolean(document.querySelector('#ekran-konta [data-akcja="ustawienia-wroc"]')?.offsetParent),
     przeciaganie: getComputedStyle(document.querySelector('#ekran-konta .pasek-aplikacji')).getPropertyValue('-webkit-app-region'),
   }));
   assert.deepEqual(k, { okno: 'konto', wstecz: false, przeciaganie: 'drag' });

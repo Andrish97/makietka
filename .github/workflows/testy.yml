@@ -7,6 +7,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Nowszy commit tej samej gałęzi anuluje starszy przebieg (push i PR to jedna grupa; poza main) – kolejka maszyn jest wspólna.
+concurrency:
+  group: testy-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   testy:
     # Cztery równoległe części (#341) – cały zestaw w jednym zadaniu nie mieścił się w limicie czasu.

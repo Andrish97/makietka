@@ -77,11 +77,11 @@
   <link rel="modulepreload" href="js/marka.js">
   <link rel="modulepreload" href="js/menu-kontekstowe.js">
   <link rel="modulepreload" href="js/menu-programu.js">
-  <link rel="modulepreload" href="js/motyw.js">
   <link rel="modulepreload" href="js/obrazy-ladowanie.js">
   <link rel="modulepreload" href="js/okno-osobne.js">
   <link rel="modulepreload" href="js/paleta-polecen.js">
   <link rel="modulepreload" href="js/podpowiedzi.js">
+  <link rel="modulepreload" href="js/straznik-okna.js">
   <link rel="modulepreload" href="js/ui.js">
   <link rel="modulepreload" href="js/urzadzenie.js">
   <link rel="modulepreload" href="js/zaslonki.js">
@@ -97,6 +97,7 @@
   <link rel="modulepreload" href="js/laczenie.js">
   <link rel="modulepreload" href="js/lokalny.js">
   <link rel="modulepreload" href="js/miejsce.js">
+  <link rel="modulepreload" href="js/motyw.js">
   <link rel="modulepreload" href="js/nazwa-uzytkownika.js">
   <link rel="modulepreload" href="js/nazwy-dat.js">
   <link rel="modulepreload" href="js/okladka.js">
@@ -153,8 +154,7 @@
     <section class="logowanie-forma">
       <div class="logowanie-akcje">
         <button class="przycisk-ikona pelny-ekran" data-akcja="pelny-ekran" data-ikona="pelny-ekran" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" hidden data-i18n-title="ekranLogowania.pelnyEkran" data-i18n-aria-label="ekranLogowania.pelnyEkran"></button>
-        <button class="przycisk-ikona przelacz-jezyk" data-akcja="jezyk" title="Język" aria-label="Język" aria-haspopup="menu" data-i18n-title="ekranLogowania.jezyk" data-i18n-aria-label="ekranLogowania.jezyk"></button>
-        <button class="przycisk-ikona przelacz-motyw" data-akcja="motyw" data-ikona="motyw" title="Motyw" aria-label="Motyw" aria-haspopup="menu" data-i18n-title="ekranLogowania.motyw" data-i18n-aria-label="ekranLogowania.motyw"></button>
+        <button class="przycisk-ikona" data-akcja="ustawienia" data-ikona="suwaki" title="Ustawienia: motyw i język" aria-label="Ustawienia" data-i18n-title="ekranLogowania.ustawieniaMotywIJezyk" data-i18n-aria-label="ekranLogowania.ustawienia"></button>
       </div>
       <div class="karta-logowania" id="karta-logowania">
         <div class="marka marka-mobilna"><span class="znak-logo">M</span> Makietka</div>
@@ -431,9 +431,9 @@
   <!-- ===================== Ustawienia konta ===================== -->
   <div class="ekran ekran-konta" id="ekran-konta">
     <header class="pasek-aplikacji">
-      <button class="przycisk przezroczysty" data-akcja="do-projektow" data-ikona="wstecz"><span data-i18n="ekranKonta.projekty">Projekty</span></button>
+      <button class="przycisk przezroczysty" data-akcja="ustawienia-wroc" data-ikona="wstecz"><span data-i18n="ekranKonta.wroc">Wróć</span></button>
       <div class="separator"></div>
-      <h1 class="tytul-ekranu" data-i18n="ekranKonta.ustawieniaKonta">Ustawienia konta</h1>
+      <h1 class="tytul-ekranu" data-i18n="ekranKonta.ustawienia">Ustawienia</h1>
     </header>
     <main class="konto-tresc">
       <div class="konto-uklad">
@@ -441,7 +441,7 @@
           <a href="#/konto/profil" data-do="ust-profil" data-sekcja="profil"><span class="ikona-wiersza" data-ikona="uzytkownik"></span><span class="tytul" data-i18n="ekranKonta.nazwaUzytkownika">Nazwa użytkownika</span><span class="wartosc" data-podsumowanie="nazwa"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
           <a href="#/konto/logowanie" data-do="ust-logowanie" data-sekcja="logowanie"><span class="ikona-wiersza" data-ikona="koperta"></span><span class="tytul" data-i18n="ekranKonta.eMail">E-mail</span><span class="wartosc" data-podsumowanie="email"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
           <a href="#/konto/logowanie" data-do="ust-logowanie" data-sekcja="logowanie" data-cel="haslo"><span class="ikona-wiersza" data-ikona="klodka"></span><span class="tytul" data-i18n="ekranKonta.haslo">Hasło</span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
-          <a href="#/konto/wyglad" data-do="ust-wyglad" data-sekcja="wyglad"><span class="ikona-wiersza" data-ikona="motyw"></span><span class="tytul" data-i18n="ekranKonta.motyw">Motyw</span><span class="wartosc" data-podsumowanie="motyw"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
+          <a href="#/konto/wyglad" data-do="ust-wyglad" data-sekcja="wyglad"><span class="ikona-wiersza" data-ikona="motyw"></span><span class="tytul" data-i18n="ekranKonta.wygladIJezyk">Wygląd i język</span><span class="wartosc" data-podsumowanie="motyw"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
           <a href="#/konto/powiadomienia" data-do="ust-powiadomienia" data-sekcja="powiadomienia"><span class="ikona-wiersza" data-ikona="dzwonek"></span><span class="tytul" data-i18n="ekranKonta.powiadomienia">Powiadomienia</span><span class="wartosc" data-podsumowanie="powiadomienia"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
           <a href="#/konto/ai" data-do="ust-ai" data-sekcja="ai"><span class="ikona-wiersza" data-ikona="klucz"></span><span class="tytul" data-i18n="ekranKonta.sztucznaInteligencja">Sztuczna inteligencja</span><span class="wartosc" data-podsumowanie="ai"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
           <a href="#/konto/marka" data-do="ust-marka" data-sekcja="marka"><span class="ikona-wiersza" data-ikona="marka"></span><span class="tytul" data-i18n="ekranKonta.zestawMarki">Zestaw marki</span><span class="wartosc" data-podsumowanie="marka"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
@@ -543,7 +543,7 @@
 
           <section class="grupa-ustawien" id="ust-wyglad">
             <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustWyglad.ustawienia">Ustawienia</span></button>
-            <h2 data-i18n="ustWyglad.wyglad">Wygląd</h2>
+            <h2 data-i18n="ustWyglad.wygladIJezyk">Wygląd i język</h2>
             <p class="ciche" data-i18n="ustWyglad.dotyczyTegoUrzadzeniaStrony">Dotyczy tego urządzenia. Strony publikacji zawsze są pokazywane na białym papierze.</p>
             <div class="wiersze-ustawien">
               <div class="wiersz-ustawien">
@@ -555,6 +555,14 @@
                       <label><input type="radio" name="motyw" value="jasny"><span data-i18n="wyborMotywu.jasny">Jasny</span></label>
                       <label><input type="radio" name="motyw" value="ciemny"><span data-i18n="wyborMotywu.ciemny">Ciemny</span></label>
                     </div>
+                  </div>
+                </div>
+              </div>
+              <div class="wiersz-ustawien">
+                <div class="wiersz-glowny">
+                  <div class="wiersz-opis"><strong data-bez-tlumaczenia>Język / Language / Мова</strong><span data-i18n="ustWyglad.jezykOpis">Napisy w aplikacji i instrukcja. Język nazw miesięcy w publikacji ustawia się w projekcie.</span></div>
+                  <div class="wiersz-akcje">
+                    <div class="przelacznik-segmentowy wybor-jezyka" id="wybor-jezyka" role="radiogroup" aria-label="Język / Language / Мова" data-bez-tlumaczenia></div>
                   </div>
                 </div>
               </div>
@@ -801,13 +809,11 @@
       <button class="przycisk przezroczysty" data-akcja="instrukcja" data-ikona="ksiazka"><span class="etyk" data-i18n="ekranProjektow.instrukcja">Instrukcja</span></button>
       <button class="przycisk przezroczysty" data-akcja="zainstaluj" data-ikona="pobierz" title="Zainstaluj aplikację na tym urządzeniu" hidden data-i18n-title="ekranProjektow.zainstalujAplikacjeNaTym"><span class="etyk" data-i18n="ekranProjektow.zainstaluj">Zainstaluj</span></button>
       <button class="przycisk-ikona pelny-ekran" data-akcja="pelny-ekran" data-ikona="pelny-ekran" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" hidden data-i18n-title="ekranProjektow.pelnyEkran" data-i18n-aria-label="ekranProjektow.pelnyEkran"></button>
-      <button class="przycisk-ikona" data-akcja="jezyk" title="Język" aria-label="Język" aria-haspopup="menu" data-i18n-title="ekranProjektow.jezyk" data-i18n-aria-label="ekranProjektow.jezyk"></button>
-      <button class="przycisk-ikona" data-akcja="motyw" data-ikona="motyw" title="Motyw" aria-label="Motyw" aria-haspopup="menu" data-i18n-title="ekranProjektow.motyw" data-i18n-aria-label="ekranProjektow.motyw"></button>
       <div class="menu-uzytkownika">
         <button class="awatar" id="awatar" aria-haspopup="menu" aria-expanded="false" title="Konto" data-i18n-title="awatar.konto"></button>
         <div class="menu" id="menu-uzytkownika" role="menu" hidden>
           <div class="menu-naglowek"><strong id="nazwa-uzytkownika"></strong><span id="email-uzytkownika"></span></div>
-          <button role="menuitem" data-akcja="ustawienia-konta" id="pozycja-konto" data-ikona="suwaki" data-i18n="pozycjaKonto.ustawieniaKonta">Ustawienia konta</button>
+          <button role="menuitem" data-akcja="ustawienia-konta" id="pozycja-konto" data-ikona="suwaki" data-i18n="pozycjaKonto.ustawienia">Ustawienia</button>
           <button role="menuitem" data-akcja="panel-admina" id="pozycja-admin" data-ikona="dane" hidden>Panel administratora <span class="licznik-admin" id="admin-licznik-menu" title="Nieprzeczytane w skrzynce" hidden data-i18n-title="adminLicznikMenu.nieprzeczytaneWSkrzynce"></span></button>
           <button role="menuitem" data-akcja="kontakt" data-ikona="koperta" data-i18n="menuUzytkownika.kontakt">Kontakt</button>
           <button role="menuitem" data-akcja="zainstaluj" data-ikona="pobierz" hidden data-i18n="menuUzytkownika.zainstalujAplikacje">Zainstaluj aplikację</button>
@@ -910,8 +916,7 @@
           <button role="menuitem" data-akcja="wspolpraca" data-ikona="uzytkownik" data-i18n="menuWiecej.wspolpraca">Współpraca…</button>
           <hr>
           <button role="menuitem" class="tylko-waski-telefon" data-akcja="instrukcja" data-ikona="ksiazka" data-i18n="menuWiecej.instrukcja">Instrukcja</button>
-          <button role="menuitem" data-akcja="motyw" data-ikona="motyw" data-i18n="menuWiecej.jasnyCiemnyMotyw">Jasny / ciemny motyw</button>
-          <button role="menuitem" data-akcja="jezyk" data-ikona="tekst">Język / Language / Мова</button>
+          <button role="menuitem" data-akcja="ustawienia" data-ikona="suwaki" data-i18n="menuWiecej.ustawienia">Ustawienia</button>
           <button role="menuitem" class="tylko-waski-pasek" data-akcja="pelny-ekran" data-ikona="pelny-ekran" hidden data-i18n="menuWiecej.pelnyEkran">Pełny ekran</button>
         </div>
       </div>
@@ -1087,11 +1092,12 @@
     </nav>
   </div>
 
-  <!-- Telefon trzymany poziomo albo zbyt niskie okno: edytor prosi o obrót albo więcej miejsca (css: .blokada-ekranu). -->
+  <!-- Za małe okno dla ekranu, który potrzebuje miejsca (dziś: edytor): plansza z prośbą o obrót albo większe okno.
+       Pokazuje ją i podmienia teksty js/straznik-okna.js (body[data-blokada]); css: .blokada-ekranu. -->
   <div class="blokada-ekranu" id="blokada-ekranu" role="alert">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9a9 9 0 0 1 3-4"/><path d="m3 5 0 4 4 0"/><path d="M21 15a9 9 0 0 1-3 4"/><path d="m21 19 0-4-4 0"/></svg>
     <h2 data-i18n="blokadaEkranu.zaMaloMiejscaNa">Za mało miejsca na wysokość</h2>
-    <p data-i18n="blokadaEkranu.naTelefonieTrzymajGo">Na telefonie trzymaj go pionowo – edytor jest ułożony do pionu. Na komputerze powiększ okno przeglądarki.</p>
+    <p data-i18n="blokadaEkranu.zaMaloMiejscaOpis">Powiększ okno przeglądarki albo wyjdź z widoku podzielonego ekranu.</p>
     <button class="przycisk" data-akcja="do-projektow" data-i18n="blokadaEkranu.wrocDoProjektow">Wróć do projektów</button>
   </div>
 
@@ -1116,8 +1122,7 @@
       <button class="przycisk" data-akcja="podglad-makieta" data-ikona="makieta" title="Projekt jako wydrukowana rzecz: książka, notes, kalendarz, kartka – z kartkowaniem i obracaniem" data-i18n-title="ekranPodgladu.projektJakoWydrukowanaRzecz"><span class="etyk" data-i18n="ekranPodgladu.makieta3d">Makieta 3D</span></button>
       <button class="przycisk tylko-wlasciciel tylko-wlasciciel-projektu" data-akcja="udostepnij" data-ikona="link" title="Link do podglądu dla osób bez konta" data-i18n-title="ekranPodgladu.linkDoPodgladuDla"><span class="etyk" data-i18n="ekranPodgladu.udostepnij">Udostępnij</span></button>
       <button class="przycisk-ikona pelny-ekran" data-akcja="pelny-ekran" data-ikona="pelny-ekran" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" hidden data-i18n-title="ekranPodgladu.pelnyEkran" data-i18n-aria-label="ekranPodgladu.pelnyEkran"></button>
-      <button class="przycisk-ikona tylko-gosc" data-akcja="jezyk" title="Język" aria-label="Język" aria-haspopup="menu" data-i18n-title="ekranPodgladu.jezyk" data-i18n-aria-label="ekranPodgladu.jezyk"></button>
-      <button class="przycisk-ikona tylko-gosc" data-akcja="motyw" data-ikona="motyw" title="Motyw" aria-label="Motyw" aria-haspopup="menu" data-i18n-title="ekranPodgladu.motyw" data-i18n-aria-label="ekranPodgladu.motyw"></button>
+      <button class="przycisk-ikona tylko-gosc" data-akcja="ustawienia" data-ikona="suwaki" title="Ustawienia: motyw i język" aria-label="Ustawienia" data-i18n-title="ekranPodgladu.ustawieniaMotywIJezyk" data-i18n-aria-label="ekranPodgladu.ustawienia"></button>
       <div class="powiekszenie" role="group" aria-label="Powiększenie" data-i18n-aria-label="ekranPodgladu.powiekszenie">
         <button class="powiekszenie-krok" data-akcja="podglad-minus" data-ikona="minus" aria-label="Pomniejsz" title="Pomniejsz" data-i18n-title="ekranPodgladu.pomniejsz" data-i18n-aria-label="ekranPodgladu.pomniejsz"></button>
         <button class="wartosc-zoom" data-akcja="podglad-dopasuj" id="podglad-zoom" title="Dopasuj do okna" aria-label="Dopasuj do okna" data-i18n-title="podgladZoom.dopasujDoOkna" data-i18n-aria-label="podgladZoom.dopasujDoOkna">100%</button>
@@ -1476,7 +1481,7 @@
 
   <!-- #428: tekst ze strony w zwykłym polu na urządzeniach dotykowych – zaznaczanie, Kopiuj/Wklej i skróty systemu. -->
 
-  <dialog id="dlg-udostepnij">
+  <dialog id="dlg-udostepnij" class="dialog-lista-szczegoly">
     <div class="formularz">
       <div class="naglowek-dialogu">
         <h2 data-i18n="dlgUdostepnij.udostepnijPodglad">Udostępnij podgląd</h2>
@@ -1484,10 +1489,22 @@
       </div>
       <p class="ciche" id="udostepnij-opis" data-i18n="udostepnijOpis.kilkaLinkow">Każdy, kto dostanie link, zobaczy strony projektu – bez konta i bez możliwości zmiany. Projekt może mieć kilka linków, każdy z własnym hasłem, znakiem wodnym i makietą 3D (np. inny dla klienta, inny dla drukarni). Każdy link aktualizuje się sam, chwilę po zapisaniu zmian.</p>
 
-      <ul class="lista-linkow" id="udostepnij-linki" hidden></ul>
+      <!-- Wzorzec „lista i szczegóły” (katalog komponentów): po lewej linki i „Nowy link”, po prawej ustawienia
+           jednego – z nagłówkiem, który mówi, czy edytujesz istniejący link, czy tworzysz nowy. -->
+      <div class="lista-szczegoly" id="udostepnij-uklad">
+        <div class="ls-kolumna-listy" id="udostepnij-lista-kolumna" hidden>
+          <h3 class="ls-tytul-listy" data-i18n="dlgUdostepnij.linkiProjektu">Linki projektu</h3>
+          <ul class="lista-linkow ls-lista" id="udostepnij-linki"></ul>
+        </div>
+        <section class="ls-szczegoly" aria-labelledby="udostepnij-szczegoly-tytul">
+          <header class="ls-naglowek">
+            <button type="button" class="przycisk maly ls-wstecz" data-akcja="udostepnij-do-listy" data-ikona="wstecz" data-i18n="dlgUdostepnij.wszystkieLinki">Wszystkie linki</button>
+            <span class="ls-rodzaj" id="udostepnij-szczegoly-rodzaj"></span>
+            <h3 class="ls-tytul" id="udostepnij-szczegoly-tytul"></h3>
+          </header>
 
       <div class="pole" id="udostepnij-nazwa-pole"><label for="udostepnij-nazwa" data-i18n="udostepnijNazwa.nazwaLinku">Nazwa linku (widzisz ją tylko Ty)</label>
-        <span class="z-przyciskiem"><input id="udostepnij-nazwa" type="text" maxlength="60" autocomplete="off"><button type="button" class="przycisk" id="udostepnij-nazwa-zapisz" data-akcja="udostepnij-nazwa" data-i18n="udostepnijNazwa.zapisz">Zapisz</button></span>
+        <input id="udostepnij-nazwa" type="text" maxlength="60" autocomplete="off">
       </div>
 
       <div id="udostepnij-link-blok" hidden>
@@ -1509,7 +1526,6 @@
         <label class="przelacznik"><input type="checkbox" id="udostepnij-termin-wl"><span data-i18n="udostepnijOchrona.waznyDoWybranegoDnia">Ważny do wybranego dnia</span></label>
         <label class="pole" id="udostepnij-termin-pole" hidden><span data-i18n="udostepnijTerminPole.ostatniDzienWaznosci">Ostatni dzień ważności</span><input id="udostepnij-termin" type="date" min="dzis"></label>
         <p class="podpowiedz" id="udostepnij-ochrona-stan"></p>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="udostepnij-ochrona-zapisz" data-akcja="udostepnij-ochrona" data-i18n="udostepnijOchronaZapisz.zapiszOchrone">Zapisz ochronę</button></div>
       </fieldset>
 
       <!-- Znak wodny (#191): napis wtopiony w obrazy stron linku – oglądający nie usunie go z obrazu. -->
@@ -1524,7 +1540,6 @@
           <canvas class="znak-podglad" id="udostepnij-znak-podglad" width="480" height="180" aria-label="Podgląd znaku wodnego"></canvas>
         </div>
         <p class="podpowiedz" id="udostepnij-znak-stan"></p>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="udostepnij-znak-zapisz" data-akcja="udostepnij-znak" data-i18n="udostepnijZnakZapisz.zapiszZnakWodny">Zapisz znak wodny</button></div>
       </fieldset>
 
       <!-- Makieta 3D w linku (#325): czy oglądający ją widzi, w jakim rodzaju i ujęciu. -->
@@ -1536,14 +1551,16 @@
           <label class="pole"><span data-i18n="udostepnijMakietaPola.ujecie">Ujęcie</span><select id="udostepnij-makieta-ujecie"></select></label>
         </div>
         <p class="podpowiedz" id="udostepnij-makieta-stan"></p>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="udostepnij-makieta-zapisz" data-akcja="udostepnij-makieta">Zapisz makietę w linku</button></div>
       </fieldset>
 
+        </section>
+      </div>
       <p class="komunikat" id="udostepnij-komunikat" role="status"></p>
       <div class="przyciski-dialogu">
         <button type="button" class="przycisk niebezpieczny" id="udostepnij-wylacz" data-akcja="udostepnij-wylacz" hidden data-i18n="udostepnijWylacz.uniewaznijLink">Unieważnij link</button>
         <span class="odstep"></span>
         <button type="button" class="przycisk" id="udostepnij-teraz" data-akcja="udostepnij-utworz" hidden data-i18n="udostepnijTeraz.aktualizujTeraz">Aktualizuj teraz</button>
+        <button type="button" class="przycisk glowny" id="udostepnij-zapisz" data-akcja="udostepnij-zapisz" hidden data-i18n="dlgUdostepnij.zapiszZmiany">Zapisz zmiany</button>
         <button type="button" class="przycisk glowny" id="udostepnij-utworz" data-akcja="udostepnij-utworz" data-i18n="udostepnijUtworz.utworzLink">Utwórz link</button>
       </div>
     </div>
@@ -2817,8 +2834,15 @@
   </dialog>
 
   <!-- Instrukcja – podręcznik aplikacji (decyzja #114): części, rozdziały i podrozdziały (js/instrukcja.js) -->
-  <dialog id="dlg-instrukcja" class="dialog-instrukcja" aria-labelledby="instrukcja-tytul">
+  <!-- Instrukcja na cały ekran, z „Wróć” do miejsca, z którego się przyszło (27.12). W programie na komputer
+       może być osobnym oknem systemu – układ nie zależy od tego, czy to okno przeglądarki, czy własne. -->
+  <dialog id="dlg-instrukcja" class="dialog-instrukcja okno-pelnoekranowe" aria-labelledby="instrukcja-tytul">
     <div class="instrukcja">
+      <header class="instrukcja-gora">
+        <button type="button" class="przycisk przezroczysty instrukcja-wroc" data-akcja="zamknij-instrukcje" data-ikona="wstecz" title="Wróć (Esc)" data-i18n-title="dlgInstrukcja.wrocEsc"><span data-i18n="dlgInstrukcja.wroc">Wróć</span></button>
+        <div class="separator"></div>
+        <span class="instrukcja-gora-tytul" data-i18n="dlgInstrukcja.instrukcja">Instrukcja</span>
+      </header>
       <div class="instrukcja-pasek">
         <button type="button" class="instrukcja-wybor" id="instrukcja-wybor" aria-expanded="false" aria-controls="instrukcja-spis">
           <span data-ikona="strony" data-rozmiar="18"></span>
@@ -2841,7 +2865,6 @@
         <span class="ciche" id="instrukcja-numer"></span>
         <button class="przycisk glowny" id="instrukcja-dalej" data-i18n="instrukcjaDalej.nastepny">Następny</button>
       </div>
-      <button class="przycisk-ikona instrukcja-zamknij" data-akcja="zamknij-instrukcje" data-ikona="zamknij" aria-label="Zamknij instrukcję" data-i18n-aria-label="dlgInstrukcja.zamknijInstrukcje"></button>
     </div>
   </dialog>
 

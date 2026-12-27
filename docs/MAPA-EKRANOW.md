@@ -27,7 +27,7 @@ Ekran to element `#ekran-…` w `index.html`; naraz widać jeden (`body[data-ekr
 | Projekty | `#ekran-projektow` | `projekty` | Lista projektów (własne i udostępnione), nowy projekt, import |
 | Edytor | `#ekran-edytora` | `edytor` | Strona albo wzorzec projektu, lista stron, właściwości i warstwy |
 | Podgląd | `#ekran-podgladu` | `podglad` | Cały projekt bez edycji, prezentacja; też podgląd z linku |
-| Ustawienia konta | `#ekran-konta` | `konto` | Lista sekcji ustawień i jedna sekcja |
+| Ustawienia | `#ekran-konta` | `konto` | Lista sekcji ustawień i jedna sekcja; bez konta sam „Wygląd i język” (bez zmiany adresu) |
 | Panel administratora | `#ekran-admin` | `admin` | Tylko dla kont administratora (plan: osobny adres z logowaniem przez Cloudflare Access) |
 
 ## Adresy
@@ -45,8 +45,8 @@ Kolumna „Wpis” to nazwa w tabeli `ADRESY` – kod przechodzi na adres przez 
 | `#/p/<id>/asystent` | `projektAsystent` | Edytor | Asystent AI („kopiuj i wklej”); adres wraca do `#/p/<id>` | → Logowanie, po zalogowaniu wraca | Asystent AI bez klucza: rozmowa przez schowek |
 | `#/p/<id>/k/<komentarz>` | `projektKomentarz` | Edytor | Komentarze na wątku; adres wraca do `#/p/<id>` | → Logowanie, po zalogowaniu wraca | Link z powiadomienia o komentarzu |
 | `#/p/<id>/eksport/<eksport>` | `projektEksport` | Edytor |  | → Logowanie, po zalogowaniu wraca | Eksport PDF/PNG zlecony przez AI, gdy aplikacja była zamknięta (plik robi się w tle) |
-| `#/konto` | `konto` | Ustawienia konta |  | → Logowanie, po zalogowaniu wraca | Ustawienia konta – lista sekcji |
-| `#/konto/<sekcja>` | `kontoSekcja` | Ustawienia konta |  | → Logowanie, po zalogowaniu wraca | Ustawienia konta – jedna sekcja |
+| `#/konto` | `konto` | Ustawienia |  | → Logowanie, po zalogowaniu wraca | Ustawienia konta – lista sekcji |
+| `#/konto/<sekcja>` | `kontoSekcja` | Ustawienia |  | → Logowanie, po zalogowaniu wraca | Ustawienia konta – jedna sekcja |
 | `#/admin` | `admin` | Panel administratora |  | → Logowanie; konto bez uprawnień → Projekty | Panel administratora, zakładka „skrzynka” |
 | `#/admin/<zakladka>` | `adminZakladka` | Panel administratora |  | → Logowanie; konto bez uprawnień → Projekty | Panel administratora, wybrana zakładka |
 | `#/instrukcja` albo `#/docs` | `instrukcja` | bieżący | Instrukcja | Tak | Instrukcja nad bieżącym ekranem (bez konta nad logowaniem) |
@@ -68,7 +68,7 @@ flowchart LR
   projekty["Projekty"]
   edytor["Edytor"]
   podglad["Podgląd"]
-  konto["Ustawienia konta"]
+  konto["Ustawienia"]
   admin["Panel administratora"]
   wszedzie(("Każdy ekran"))
   start -->|"brak sesji"| logowanie
@@ -80,8 +80,13 @@ flowchart LR
   edytor -->|"Podgląd (Shift+W) · #/p/id/podglad"| podglad
   podglad -->|"Esc, Wróć · #/p/id"| edytor
   edytor -->|"Projekty (zapis przed wyjściem) · #/projekty"| projekty
-  edytor -->|"menu konta → Ustawienia · #/konto"| konto
-  konto -->|"Wstecz"| projekty
+  edytor -->|"menu ⋯ → Ustawienia · #/konto"| konto
+  logowanie -->|"Ustawienia (bez konta: Wygląd i język, adres bez zmian)"| konto
+  podglad -->|"Ustawienia w podglądzie z linku (bez konta, adres bez zmian)"| konto
+  konto -->|"Wróć (otwarte z listy projektów)"| projekty
+  konto -->|"Wróć (otwarte z projektu)"| edytor
+  konto -->|"Wróć (bez konta, z logowania)"| logowanie
+  konto -->|"Wróć (bez konta, z podglądu z linku)"| podglad
   admin -->|"Wstecz"| projekty
   wszedzie -->|"Wyloguj, koniec sesji"| logowanie
 ```

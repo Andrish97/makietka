@@ -24,6 +24,11 @@ on:
       - ".github/workflows/desktop.yml"
   workflow_dispatch:
 
+# Nowszy commit tej samej gałęzi anuluje starszy przebieg (push i PR to jedna grupa; poza main) – kolejka maszyn jest wspólna.
+concurrency:
+  group: desktop-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   desktop:
     strategy:

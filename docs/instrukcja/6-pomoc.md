@@ -56,17 +56,17 @@ na cudzym komputerze.
 
 ## 27.4 Motyw
 
-Przycisk motywu jest na górze ekranu (na liście projektów, w ustawieniach konta, na ekranie logowania) i w menu
-[⋯] edytora. Pokazuje ikonę wybranego trybu i otwiera menu: **Jak w systemie**, **Jasny** albo **Ciemny**.
-To samo wybierzesz w [Ustawienia konta] → **Motyw**. Motyw zmienia tylko wygląd
-aplikacji — strony publikacji zawsze są na białym papierze.
+Motyw wybierasz w [Ustawienia] → **Wygląd i język**: **Jak w systemie**, **Jasny** albo **Ciemny**.
+Ustawienia (te same co ustawienia konta) otwiera menu konta na liście projektów → **Ustawienia**, menu [⋯] edytora
+→ **Ustawienia**, a bez konta przycisk z suwakami na ekranie logowania i w podglądzie z linku; [Wróć] prowadzi z powrotem tam, skąd otwarto ustawienia. Bez konta
+widać tylko **Wygląd i język**. Motyw zmienia tylko wygląd aplikacji — strony publikacji zawsze są na białym papierze.
 
 ![Ciemny motyw](motyw.png)
 
 ### Język
 
-Obok przycisku motywu jest przycisk z flagą – **język aplikacji**: polski, angielski (English) albo ukraiński
-(Українська). W edytorze ten sam wybór jest w menu [⋯] → **Język / Language / Мова**. Pierwszy raz Makietka
+W tej samej sekcji, pod motywem, jest **język aplikacji**: polski, angielski (English) albo ukraiński
+(Українська). Pierwszy raz Makietka
 bierze język przeglądarki, potem pamięta wybór na tym urządzeniu. Język zmienia tylko napisy aplikacji —
 treści projektów (teksty na stronach, nazwy, dane w tabelach) zostają takie, jak je wpisano. Podręcznik
 (przycisk z książką) i jego zrzuty też są w wybranym języku.
@@ -196,7 +196,7 @@ Rzadsze narzędzia — wielokąt, rysowanie, pióro, komentarz, kopiowanie wygl�
 wstawiania (→ 3.4). Linijek i kadrowania ramką na telefonie nie ma: prowadnice wpiszesz liczbą (→ 12.4),
 a obraz przytniesz liczbami we właściwościach (→ 7.2).
 
-Telefon trzymany poziomo pokazuje planszę „Za mało miejsca na wysokość” — obróć go do pionu.
+Telefon trzymany poziomo pokazuje planszę „Obróć urządzenie” — obróć go do pionu, a praca wróci w tym samym miejscu. Zbyt niskie albo zbyt wąskie okno przeglądarki (także w widoku podzielonego ekranu) pokazuje planszę z prośbą o większe okno. Otwarta klawiatura ekranowa nie wywołuje planszy.
 
 ![Edytor na telefonie](telefon.png@telefon)
 

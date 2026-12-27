@@ -55,7 +55,7 @@ import {
 } from './zapis.js';
 import {
   pokazPodglad, otworzUdostepnianie, opublikujUdostepnienie, wylaczUdostepnienie,
-  kopiujLinkUdostepnienia, zamknijPodglad, zapiszOchroneLinku, zapiszZnakWodny, zapiszMakieteLinku, zapiszNazweLinku,
+  kopiujLinkUdostepnienia, zamknijPodglad, zapiszOchroneLinku, zapiszZnakWodny, zapiszMakieteLinku, zapiszNazweLinku, doListyLinkow, zapiszZmianyLinku, zamknijUdostepnianie,
 } from './podglad-ekran.js';
 import { NAZWY_POL_DOKUMENTU, tabeleStrony, stronaBezPary } from './panel-strony.js';
 import { polePoTabelach } from '../serie.js';
@@ -342,7 +342,7 @@ async function otworzOknoDruku() {
 }
 window.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'p') return;
-  if (!['edytor', 'podglad'].includes(document.body.dataset.ekran) || !stan.projekt) return;
+  if (!['edytor', 'podglad'].includes(document.body.dataset.ekran) || !stan.projekt || document.body.dataset.blokada) return;
   if (document.body.classList.contains('podglad-publiczny')) return;
   e.preventDefault();
   otworzOknoDruku();
@@ -363,7 +363,8 @@ const przezMenu = (zrodlo, fn) => { const f = (v) => fn(v); f.zrodlo = zrodlo; r
 export const akcje = {
   podglad: () => pokazPodglad(),
   udostepnij: otworzUdostepnianie,
-  'udostepnij-zamknij': () => $('#dlg-udostepnij').close(),
+  'udostepnij-zamknij': zamknijUdostepnianie,
+  'udostepnij-zapisz': zapiszZmianyLinku,
   'udostepnij-utworz': opublikujUdostepnienie,
   'udostepnij-wylacz': wylaczUdostepnienie,
   'udostepnij-kopiuj': kopiujLinkUdostepnienia,
@@ -371,6 +372,7 @@ export const akcje = {
   'udostepnij-znak': zapiszZnakWodny,
   'udostepnij-makieta': zapiszMakieteLinku,
   'udostepnij-nazwa': zapiszNazweLinku,
+  'udostepnij-do-listy': doListyLinkow,
   'podglad-zamknij': zamknijPodglad,
   'podglad-plus': () => podglad.powieksz(1.25),
   'podglad-minus': () => podglad.powieksz(0.8),
@@ -899,7 +901,7 @@ $('#widok-uszlachetnienia').addEventListener('change', (e) => {
 
 // Alt przy zaznaczonym elemencie: odległości do sąsiadów i krawędzi strony.
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Alt' && document.body.dataset.ekran === 'edytor' && !$('dialog[open]')) { e.preventDefault(); edytor.pokazPomiary(true); }
+  if (e.key === 'Alt' && document.body.dataset.ekran === 'edytor' && !document.body.dataset.blokada && !$('dialog[open]')) { e.preventDefault(); edytor.pokazPomiary(true); }
 });
 document.addEventListener('keyup', (e) => { if (e.key === 'Alt') edytor.pokazPomiary(false); });
 window.addEventListener('blur', () => edytor.pokazPomiary(false));
@@ -978,7 +980,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') zamknijMenu();
   if (document.body.dataset.ekran === 'podglad' && e.key === 'Escape' && !$('dialog[open]') && !podglad.wPrezentacji) { zamknijPodglad(); return; }
   // Panel obok strony (Biblioteka, „Znajdź i zamień”) nie wyłącza skrótów na stronie – tylko w samym panelu.
-  if (document.body.dataset.ekran !== 'edytor' || $('dialog[open]:not(.obok-strony)') || e.target.closest?.('dialog')) return;
+  // Plansza strażnika okna (js/straznik-okna.js, body[data-blokada]) – edytor pod nią nie przyjmuje skrótów.
+  if (document.body.dataset.ekran !== 'edytor' || document.body.dataset.blokada || $('dialog[open]:not(.obok-strony)') || e.target.closest?.('dialog')) return;
   const cel = e.target;
   const wPolu = Boolean(cel !== document.body && cel.closest('input, textarea:not([data-fabric="textarea"]), select, [contenteditable]'));
   const wEdycji = Boolean(edytor.aktywny?.isEditing);
