@@ -515,7 +515,8 @@ export class Konto {
       a.classList.toggle('aktywna', tak);
       if (tak) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
-    if (historia) {
+    // Bez konta adres się nie zmienia – podgląd z linku musi przetrwać odświeżenie strony.
+    if (historia && !gosc) {
       const adres = `#/konto${znana ? `/${znana}` : ''}`;
       if (location.hash !== adres) history.pushState({ sekcjaKonta: Boolean(znana) }, '', adres);
     }

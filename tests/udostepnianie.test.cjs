@@ -74,6 +74,9 @@ test('udostępnianie podglądu linkiem: publikacja, widok bez logowania, aktuali
   await obca.click('#ekran-podgladu [data-akcja="ustawienia"]');
   await obca.waitForFunction(() => document.body.dataset.ekran === 'konto');
   assert.ok(await obca.isVisible('#ust-wyglad'));
+  const adresPodgladu = await obca.evaluate(() => location.href);
+  await obca.click('.konto-lista [data-sekcja="wyglad"]');
+  assert.equal(await obca.evaluate(() => location.href), adresPodgladu, 'adres podglądu zostaje');
   await obca.click('#wybor-motywu input[value="ciemny"]', { force: true });
   await obca.click('[data-akcja="ustawienia-wroc"]');
   await obca.waitForFunction(() => document.body.dataset.ekran === 'podglad' && document.documentElement.dataset.motyw === 'ciemny' && document.querySelectorAll('.podglad-strona[data-id]').length === 2);
