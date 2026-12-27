@@ -22,7 +22,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-top:1px 
 <main>
 <p class="jezyk"><a href="/prywatnosc" hreflang="pl">Polski</a></p>
 <header><img src="img/ikony/ikona.svg" alt=""><h1>Privacy Policy</h1></header>
-<p class="ciche">Effective from 23 November 2026.</p>
+<p class="ciche">Effective from 28 December 2026.</p>
 <p>This policy explains what data Makietka (makietka.app) – an app for designing print publications – and its connector for AI assistants (api.makietka.app/mcp) process.</p>
 
 <h2>1. Controller and contact</h2>
@@ -56,15 +56,16 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-top:1px 
 <h2>5. Who we share data with</h2>
 <table>
 <tr><th>Provider</th><th>Purpose</th></tr>
-<tr><td>Supabase</td><td>database, accounts and sign-in</td></tr>
-<tr><td>Cloudflare</td><td>app hosting, file storage, bot protection, server-side file rendering</td></tr>
+<tr><td>The service operator (own server)</td><td>database, accounts and sign-in, storage of projects and files</td></tr>
+<tr><td>Cloudflare</td><td>app hosting, bot protection, server-side file rendering, storage of encrypted backups (Cloudflare R2)</td></tr>
 <tr><td>Brevo, ZeptoMail</td><td>sending emails (confirmations, invitations, notifications)</td></tr>
 <tr><td>AI providers you choose (e.g. Google Gemini, OpenAI, Anthropic, OpenRouter)</td><td>only when you use AI features with your own key – the connection goes directly from your browser</td></tr>
 </table>
 <p>Some of these providers may process data outside the European Economic Area – in that case under the European Commission's standard contractual clauses or other safeguards provided by the GDPR.</p>
 
 <h2>6. How long</h2>
-<p>Account and project data – until you delete your account (Account settings → Delete account and data) or the project. Backups – 14 days. Files requested by AI – 7 days. Server logs – according to the providers' settings, usually up to a few weeks.</p>
+<p>Account and project data – until you delete your account (Account settings → Delete account and data) or the project. Backups of previous project versions – 14 days. Encrypted backups of the whole service (database and files) – 30 days. Files requested by AI – 7 days. Server logs – according to the providers' settings, usually up to a few weeks.</p>
+<p>A deleted account, project or file disappears from the service immediately, but may remain in the encrypted backups until the end of their retention period (30 days). Backups are used only to restore the service after a failure.</p>
 
 <h2>7. Browser storage</h2>
 <p>The app stores projects for offline work, settings and sign-in data in your browser (localStorage, IndexedDB, cache). We do not use cookies for tracking or advertising.</p>
