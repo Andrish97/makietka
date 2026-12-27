@@ -5,6 +5,7 @@ import { wynikDlaStrony } from '../sekcje-specjalne.js';
 import { sekcjaStrony } from '../projekt.js';
 import { Historia } from '../historia.js';
 import { zamknijMenu, $$ } from '../ui.js';
+import { odczytajAdres, adresEkranu } from './mapa-ekranow.js';
 
 export const stan = {
   uzytkownik: null,
@@ -38,40 +39,12 @@ export function pokazEkran(nazwa) {
 // Adresy podstron (routing w części # adresu – działa na każdym hostingu plików)
 // ======================================================================
 //
-//   #/projekty                       lista projektów
-//   #/konto[/<sekcja>]               ustawienia konta (profil, logowanie, wyglad, ai, miejsce, usun)
-//   #/admin[/<zakładka>]             panel administratora (skrzynka, kolejka, ustawienia, statystyki, zapisy)
-//   #/p/<id projektu>                projekt (pierwsza strona)
-//   #/p/<id projektu>/s/<id strony>  konkretna strona
-//   #/p/<id projektu>/w/<id wzorca>  edycja wzorca
-//   #/p/<id projektu>/podglad        podgląd bez edycji
-//   #/p/<id projektu>/obrazy         projekt z otwartym oknem „Obrazy projektu” (link od AI: „wrzuć zdjęcia tutaj”)
-//   #/p/<id projektu>/asystent       projekt z Asystentem AI w trybie „kopiuj i wklej” (Ustawienia → Sztuczna inteligencja, #254)
-//   #/p/<id projektu>/k/<id wątku>   projekt z otwartym panelem komentarzy na tym wątku (powiadomienie, #131D)
-//   #/p/<id projektu>/eksport/<id>   projekt i eksport PDF/PNG zlecony przez AI (link od AI, gdy aplikacja była zamknięta, #175)
-//   #/u/<konto>/<projekt>/<kod>      podgląd udostępniony linkiem (bez logowania)
-//   /<kod z 6 znaków>                 to samo – krótki link (#195)
+//   Wszystkie adresy, ekrany i przejścia: js/app/mapa-ekranow.js (dokument: docs/MAPA-EKRANOW.md).
 
 export const trasa = {
+  // Adresy opisuje tabela w js/app/mapa-ekranow.js (tam dopisuje się nowe).
   odczytaj() {
-    // Krótki link podglądu (#195): makietka.app/<6 znaków> – bez # (strona trafia tu przez 404.html).
-    const krotki = /^\/([a-hj-km-np-z2-9]{6})\/?$/.exec(location.pathname.replace(/^.*?(\/[^/]*\/?)$/, '$1'));
-    if (krotki && !location.hash.replace(/^#\/?/, '')) return { ekran: 'udostepnione', krotki: krotki[1] };
-    const [rodzaj, id, typ, cel] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
-    if (rodzaj === 'p' && id) {
-      return {
-        ekran: 'projekt', id, strona: typ === 's' ? cel : null, wzorzec: typ === 'w' ? cel : null, podglad: typ === 'podglad', obrazy: typ === 'obrazy', asystent: typ === 'asystent', komentarz: typ === 'k' ? cel : null, eksport: typ === 'eksport' ? cel : null,
-      };
-    }
-    if (rodzaj === 'konto') return { ekran: 'konto', sekcja: id || null };
-    // Angielskie nazwy adresów (zgłoszenie w katalogu Claude, #408): #/docs = #/instrukcja, #/contact = #/kontakt.
-    if (rodzaj === 'instrukcja' || rodzaj === 'docs') return { ekran: 'instrukcja', cel: id || null }; // podręcznik – także bez konta (#114); #/instrukcja/25.10 – od razu ten rozdział
-    if (rodzaj === 'kontakt' || rodzaj === 'contact') return { ekran: 'kontakt' }; // formularz kontaktowy z adresu, także bez konta (#406)
-    if (rodzaj === 'admin') return { ekran: 'admin', zakladka: id || 'skrzynka' };
-    if (rodzaj === 'zaproszenie' && id) return { ekran: 'zaproszenie', kod: id };
-    if (rodzaj === 'polacz-ai' && id) return { ekran: 'polacz-ai', id }; // zgoda na łącznik z logowaniem (#244)
-    if (rodzaj === 'u' && id && typ && cel) return { ekran: 'udostepnione', konto: id, projekt: typ, kod: cel };
-    return { ekran: 'projekty' };
+    return odczytajAdres(location.hash, location.pathname);
   },
   // Zmiana ekranu dodaje wpis do historii (działa „Wstecz”), zmiana strony
   // w projekcie tylko podmienia adres.
@@ -79,6 +52,10 @@ export const trasa = {
     const nowy = `#/${sciezka}`;
     if (location.hash === nowy) return;
     history[zastap ? 'replaceState' : 'pushState'](null, '', nowy);
+  },
+  // Przejście na adres z tabeli js/app/mapa-ekranow.js: trasa.idz('projektStrona', { id, strona }).
+  idz(id, params = {}, opcje = {}) {
+    this.ustaw(adresEkranu(id, params), opcje);
   },
 };
 

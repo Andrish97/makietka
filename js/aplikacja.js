@@ -96,9 +96,9 @@ const akcje = {
   'marka-zamknij': () => document.getElementById('dlg-marka')?.close(),
   'zamknij-instrukcje': () => instrukcja.zamknij(),
   wyloguj: () => wyloguj(false),
-  'ustawienia-konta': () => { zamknijMenu(); trasa.ustaw('konto'); przejdzDoTrasy(); },
+  'ustawienia-konta': () => { zamknijMenu(); trasa.idz('konto'); przejdzDoTrasy(); },
   // Panel administratora i formularz kontaktowy (decyzja #95).
-  'panel-admina': () => { zamknijMenu(); trasa.ustaw('admin'); przejdzDoTrasy(); },
+  'panel-admina': () => { zamknijMenu(); trasa.idz('admin'); przejdzDoTrasy(); },
   kontakt: () => { zamknijMenu(); import('./app/kontakt.js').then((m) => m.otworzKontakt()); },
   'kontakt-zamknij': () => $('#dlg-kontakt').close(),
   'admin-odswiez': () => import('./app/admin.js').then((m) => m.odswiez()),

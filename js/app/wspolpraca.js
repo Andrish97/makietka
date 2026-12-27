@@ -386,7 +386,7 @@ async function przyjmij(kod, nazwa) {
 // ======================================================================
 
 export async function pokazZaproszenieZLinku(kod) {
-  trasa.ustaw('projekty', { zastap: true });
+  trasa.idz('projekty', {}, { zastap: true });
   await zalezne.pokazProjekty();
   let info;
   try {

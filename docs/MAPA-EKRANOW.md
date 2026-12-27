@@ -3,11 +3,18 @@
 Jedno miejsce, w którym widać, jakie ekrany ma Makietka, pod jakim adresem każdy się otwiera i dokąd prowadzą
 przejścia oraz przekierowania. Adresy to część po znaku `#` (aplikacja jest statyczna, jedna strona `index.html`).
 
-Źródła w kodzie: `js/app/kontekst.js` (`trasa.odczytaj`, `trasa.ustaw`), `js/app/trasy.js` (`przejdzDoTrasy`),
-`js/aplikacja.js` (start, logowanie, powroty z e-maili), `pokazEkran()` (atrybut `data-ekran` na `<body>`).
-Test `tests/mapa-ekranow.test.cjs` pilnuje, żeby ten spis nie rozjechał się z kodem: każdy ekran z `index.html`,
-każdy rodzaj adresu z `trasa.odczytaj`, każda sekcja ustawień konta i każda zakładka panelu administratora
-musi tu być.
+Źródłem jest kod: tabela w `js/app/mapa-ekranow.js` (`EKRANY`, `ADRESY`, `PRZEJSCIA`). Z niej aplikacja czyta
+adres (`trasa.odczytaj` w `js/app/kontekst.js`) i na niej przechodzi na adres (`trasa.idz('<wpis>', { … })`), a obsługę
+każdego rodzaju adresu ma `js/app/trasy.js` (`przejdzDoTrasy`). Tabele ekranów i adresów oraz diagram przejść niżej
+są z niej wygenerowane: po zmianie tabeli `node scripts/mapa-ekranow-buduj.cjs`. Nowy adres dopisuje się do tabeli,
+nie do `trasa.odczytaj`.
+
+Test `tests/mapa-ekranow.test.cjs` pilnuje zgodności: dokument jest aktualny, każdy ekran z `index.html` jest w tabeli,
+każdy adres składany w kodzie (`#/…`) pasuje do wpisu, każda sekcja ustawień konta i zakładka panelu jest w spisie.
+
+<!-- mapa-ekranow:start -->
+
+<!-- WYGENEROWANE z js/app/mapa-ekranow.js przez scripts/mapa-ekranow-buduj.cjs – nie edytuj ręcznie. -->
 
 ## Ekrany
 
@@ -25,26 +32,61 @@ Ekran to element `#ekran-…` w `index.html`; naraz widać jeden (`body[data-ekr
 
 ## Adresy
 
-| Adres | Ekran | Bez logowania | Uwagi |
-|---|---|---|---|
-| `#/` albo `#/projekty` | Projekty | → Logowanie | Każdy nieznany adres też prowadzi tutaj |
-| `#/p/<projekt>` | Edytor | → Logowanie, po zalogowaniu wraca | Pierwsza strona albo ostatnio otwarta |
-| `#/p/<projekt>/s/<strona>` | Edytor | jw. | Ta strona projektu |
-| `#/p/<projekt>/w/<wzorzec>` | Edytor | jw. | Edycja wzorca |
-| `#/p/<projekt>/podglad` | Podgląd | jw. | Rola „może oglądać” zawsze trafia tutaj |
-| `#/p/<projekt>/obrazy` | Edytor + okno „Obrazy projektu” | jw. | Link od AI do wgrania zdjęć; adres wraca do `#/p/<projekt>` |
-| `#/p/<projekt>/asystent` | Edytor + Asystent AI („kopiuj i wklej”) | jw. | Adres wraca do `#/p/<projekt>` |
-| `#/p/<projekt>/k/<wątek>` | Edytor + panel komentarzy na wątku | jw. | Link z powiadomienia; adres wraca do `#/p/<projekt>` |
-| `#/p/<projekt>/eksport/<zlecenie>` | Edytor, eksport w tle | jw. | Eksport zlecony przez AI, gdy aplikacja była zamknięta |
-| `#/konto` | Ustawienia konta – lista sekcji | → Logowanie | |
-| `#/konto/<sekcja>` | Ustawienia konta – sekcja | → Logowanie | Sekcje niżej |
-| `#/admin` albo `#/admin/<zakładka>` | Panel administratora | → Logowanie | Konto bez uprawnień → `#/projekty`; domyślnie `skrzynka` |
-| `#/instrukcja` albo `#/docs` | Instrukcja nad bieżącym ekranem | Tak (nad logowaniem) | `#/instrukcja/<rozdział>` – od razu ten rozdział |
-| `#/kontakt` albo `#/contact` | Formularz kontaktowy nad bieżącym ekranem | Tak (nad logowaniem) | |
-| `#/zaproszenie/<kod>` | Projekty + pytanie o przyjęcie zaproszenia | → Logowanie z komunikatem; adres zostaje | |
-| `#/polacz-ai/<id>` | Projekty + strona zgody na łącznik AI | → Logowanie | Logowanie łącznika (OAuth) |
-| `#/u/<konto>/<projekt>/<kod>` | Podgląd z linku | Tak | Podgląd udostępniony linkiem, bez edytora |
-| `/<6 znaków>` (bez `#`) | Podgląd z linku | Tak | Krótki link podglądu; serwer oddaje `index.html` |
+Kolumna „Wpis” to nazwa w tabeli `ADRESY` – kod przechodzi na adres przez `trasa.idz('<wpis>', { … })`.
+
+| Adres | Wpis | Ekran | Okno nad ekranem | Bez logowania | Opis |
+|---|---|---|---|---|---|
+| `#/projekty` | `projekty` | Projekty |  | → Logowanie, po zalogowaniu wraca | Lista projektów; pusty i nieznany adres też tu prowadzi |
+| `#/p/<id>` | `projekt` | Edytor |  | → Logowanie, po zalogowaniu wraca | Projekt: pierwsza strona albo ostatnio otwarta |
+| `#/p/<id>/s/<strona>` | `projektStrona` | Edytor |  | → Logowanie, po zalogowaniu wraca | Ta strona projektu |
+| `#/p/<id>/w/<wzorzec>` | `projektWzorzec` | Edytor |  | → Logowanie, po zalogowaniu wraca | Edycja wzorca |
+| `#/p/<id>/podglad` | `projektPodglad` | Podgląd |  | → Logowanie, po zalogowaniu wraca | Podgląd bez edycji; rola „może oglądać” zawsze trafia tutaj |
+| `#/p/<id>/obrazy` | `projektObrazy` | Edytor | Obrazy projektu; adres wraca do `#/p/<id>` | → Logowanie, po zalogowaniu wraca | Link od AI do wgrania zdjęć albo ZIP |
+| `#/p/<id>/asystent` | `projektAsystent` | Edytor | Asystent AI („kopiuj i wklej”); adres wraca do `#/p/<id>` | → Logowanie, po zalogowaniu wraca | Asystent AI bez klucza: rozmowa przez schowek |
+| `#/p/<id>/k/<komentarz>` | `projektKomentarz` | Edytor | Komentarze na wątku; adres wraca do `#/p/<id>` | → Logowanie, po zalogowaniu wraca | Link z powiadomienia o komentarzu |
+| `#/p/<id>/eksport/<eksport>` | `projektEksport` | Edytor |  | → Logowanie, po zalogowaniu wraca | Eksport PDF/PNG zlecony przez AI, gdy aplikacja była zamknięta (plik robi się w tle) |
+| `#/konto` | `konto` | Ustawienia konta |  | → Logowanie, po zalogowaniu wraca | Ustawienia konta – lista sekcji |
+| `#/konto/<sekcja>` | `kontoSekcja` | Ustawienia konta |  | → Logowanie, po zalogowaniu wraca | Ustawienia konta – jedna sekcja |
+| `#/admin` | `admin` | Panel administratora |  | → Logowanie; konto bez uprawnień → Projekty | Panel administratora, zakładka „skrzynka” |
+| `#/admin/<zakladka>` | `adminZakladka` | Panel administratora |  | → Logowanie; konto bez uprawnień → Projekty | Panel administratora, wybrana zakładka |
+| `#/instrukcja` albo `#/docs` | `instrukcja` | bieżący | Instrukcja | Tak | Instrukcja nad bieżącym ekranem (bez konta nad logowaniem) |
+| `#/instrukcja/<cel>` albo `#/docs/<cel>` | `instrukcjaRozdzial` | bieżący | Instrukcja | Tak | Instrukcja otwarta od razu na rozdziale |
+| `#/kontakt` albo `#/contact` | `kontakt` | bieżący | Kontakt | Tak | Formularz kontaktowy nad bieżącym ekranem |
+| `#/zaproszenie/<kod>` | `zaproszenie` | Projekty | Przyjąć zaproszenie? | → Logowanie, po zalogowaniu wraca | Zaproszenie do wspólnego projektu |
+| `#/polacz-ai/<id>` | `polaczAi` | Projekty | Zgoda na łącznik AI | → Logowanie, po zalogowaniu wraca | Aplikacja AI prosi o dostęp (logowanie łącznika) |
+| `#/u/<konto>/<projekt>/<kod>` | `udostepnione` | Podgląd |  | Tak | Podgląd udostępniony linkiem, bez edytora |
+| `/<6 znaków>` (bez `#`) | – | Podgląd |  | Tak | Krótki link podglądu; serwer oddaje `index.html` |
+
+Adres, który nie pasuje do żadnego wpisu (także pusty `#/`), otwiera listę projektów.
+
+## Przejścia
+
+```mermaid
+flowchart LR
+  start["Start"]
+  logowanie["Logowanie"]
+  projekty["Projekty"]
+  edytor["Edytor"]
+  podglad["Podgląd"]
+  konto["Ustawienia konta"]
+  admin["Panel administratora"]
+  wszedzie(("Każdy ekran"))
+  start -->|"brak sesji"| logowanie
+  start -->|"sesja (albo adres z paska)"| projekty
+  logowanie -->|"zalogowano (albo adres z paska)"| projekty
+  projekty -->|"karta projektu · #/p/id"| edytor
+  projekty -->|"menu konta → Ustawienia · #/konto"| konto
+  projekty -->|"menu konta → Panel administratora · #/admin"| admin
+  edytor -->|"Podgląd (Shift+W) · #/p/id/podglad"| podglad
+  podglad -->|"Esc, Wróć · #/p/id"| edytor
+  edytor -->|"Projekty (zapis przed wyjściem) · #/projekty"| projekty
+  edytor -->|"menu konta → Ustawienia · #/konto"| konto
+  konto -->|"Wstecz"| projekty
+  admin -->|"Wstecz"| projekty
+  wszedzie -->|"Wyloguj, koniec sesji"| logowanie
+```
+
+<!-- mapa-ekranow:koniec -->
 
 ### Sekcje ustawień konta (`#/konto/<sekcja>`)
 
@@ -54,20 +96,7 @@ Ekran to element `#ekran-…` w `index.html`; naraz widać jeden (`body[data-ekr
 
 `skrzynka`, `poczta`, `statystyki`, `zapisy`.
 
-## Przejścia
-
-```
-Start ──(brak sesji)──────────────► Logowanie ──(zalogowano)──► adres z paska albo Projekty
-Start ──(sesja)───────────────────► adres z paska albo Projekty
-
-Projekty ──(karta projektu)──────► Edytor  #/p/<projekt>
-Projekty ──(menu konta)──────────► Ustawienia konta  #/konto
-Projekty ──(menu konta, admin)───► Panel administratora  #/admin
-Edytor ──(Podgląd, Shift+W)──────► Podgląd  #/p/<projekt>/podglad ──(Esc, Wróć)──► Edytor
-Edytor ──(Projekty)──────────────► Projekty (zapis przed wyjściem)
-Ustawienia konta / Panel ──(Wstecz)──► Projekty albo poprzedni adres
-Każdy ekran ──(Wyloguj, koniec sesji)──► Logowanie
-```
+## Historia przeglądarki
 
 Przejście zmieniające ekran dodaje wpis do historii przeglądarki (działa „Wstecz”); zmiana strony w projekcie
 tylko podmienia adres.
