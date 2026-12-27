@@ -60,13 +60,15 @@ export async function obsluzRysowanie(zapytanie, env, u, pomoc) {
   if (!env.RYSOWANIE || !env.PRZEGLADARKA || !env.PLIKI) return pomoc.json(503, { blad: 'Rysowanie na serwerze nie jest włączone.', kod: 'brak_rysowania' }, cors);
   // Usługa składu dla łącznika MCP (#436) – uwierzytelnia kluczem AI, nie sesją użytkownika.
   if (u.pathname === '/rysuj/skladaj') return obsluzSkladanie(zapytanie, env, pomoc, cors);
+  // Zużycie przeglądarki serwera (panel administratora): ostatnie 31 dni i bieżący miesiąc. Panel na
+  // admin.makietka.app przychodzi z kluczem serwisowym (dokłada go serwer za Cloudflare Access), bez konta.
+  const kluczSerwisu = zapytanie.headers.get('x-service-key');
   const token = pomoc.tokenZZapytania(zapytanie);
-  const uid = await pomoc.uzytkownik(env, token);
-  if (!uid) return pomoc.json(401, { blad: 'Zaloguj się ponownie.' }, cors);
+  const uid = kluczSerwisu ? null : await pomoc.uzytkownik(env, token);
+  if (!uid && !(kluczSerwisu && u.pathname === '/rysuj/zuzycie')) return pomoc.json(401, { blad: 'Zaloguj się ponownie.' }, cors);
 
-  // Zużycie przeglądarki serwera (panel administratora): ostatnie 31 dni i bieżący miesiąc.
   if (u.pathname === '/rysuj/zuzycie' && zapytanie.method === 'GET') {
-    if (await pomoc.rpc(env, token, 'czy_administrator', {}).catch(() => false) !== true) return pomoc.json(403, { blad: 'Tylko dla administratora.' }, cors);
+    if (kluczSerwisu ? !await pomoc.kluczSerwisowyOk(env, kluczSerwisu) : await pomoc.rpc(env, token, 'czy_administrator', {}).catch(() => false) !== true) return pomoc.json(403, { blad: 'Tylko dla administratora.' }, cors);
     const odp = await env.RYSOWANIE.get(env.RYSOWANIE.idFromName('statystyki')).fetch('https://kolejka/zuzycie');
     return pomoc.json(200, await odp.json(), cors);
   }
