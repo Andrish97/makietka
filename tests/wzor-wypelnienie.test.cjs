@@ -83,6 +83,14 @@ test('wzór w kształcie: rysowanie, przycięcie, skala, PDF wektorowy, zapis, c
     return stan.projekt.strony[0].obiekty.map((o) => o.wzor?.id || null);
   });
   assert.deepEqual(zapis.filter(Boolean).sort(), ['kropki', 'paski-poziome']);
+  // Krok cofania z kształtami i ich wzorami powstaje 300 ms po ostatniej zmianie (js/app/zapis.js). Na szybkiej
+  // maszynie całe rysowanie, piksele, PDF i zapis mieszczą się w tym czasie – wtedy zmiana z panelu łączyła się
+  // z dodaniem kształtów w jeden krok i „Cofnij” zdejmował wszystko. Czekamy na krok jak użytkownik, który
+  // zmienia wzór chwilę później.
+  await strona.evaluate(async () => {
+    const { stan } = await import('./js/app/kontekst.js');
+    for (let i = 0; i < 100 && stan.doHistorii; i++) await new Promise((r) => setTimeout(r, 50));
+  });
 
   // Panel: wybór „Wzór” w Wypełnieniu, siatka wzorów, kolor wzoru, skala, obrót.
   await strona.evaluate(() => { const { edytor } = window.seriodruk; edytor.zaznacz(edytor.canvas.getObjects().find((o) => o.type === 'ellipse').id); });
