@@ -1494,7 +1494,7 @@
           </header>
 
       <div class="pole" id="udostepnij-nazwa-pole"><label for="udostepnij-nazwa" data-i18n="udostepnijNazwa.nazwaLinku">Nazwa linku (widzisz ją tylko Ty)</label>
-        <span class="z-przyciskiem"><input id="udostepnij-nazwa" type="text" maxlength="60" autocomplete="off"><button type="button" class="przycisk" id="udostepnij-nazwa-zapisz" data-akcja="udostepnij-nazwa" data-i18n="udostepnijNazwa.zapisz">Zapisz</button></span>
+        <input id="udostepnij-nazwa" type="text" maxlength="60" autocomplete="off">
       </div>
 
       <div id="udostepnij-link-blok" hidden>
@@ -1516,7 +1516,6 @@
         <label class="przelacznik"><input type="checkbox" id="udostepnij-termin-wl"><span data-i18n="udostepnijOchrona.waznyDoWybranegoDnia">Ważny do wybranego dnia</span></label>
         <label class="pole" id="udostepnij-termin-pole" hidden><span data-i18n="udostepnijTerminPole.ostatniDzienWaznosci">Ostatni dzień ważności</span><input id="udostepnij-termin" type="date" min="dzis"></label>
         <p class="podpowiedz" id="udostepnij-ochrona-stan"></p>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="udostepnij-ochrona-zapisz" data-akcja="udostepnij-ochrona" data-i18n="udostepnijOchronaZapisz.zapiszOchrone">Zapisz ochronę</button></div>
       </fieldset>
 
       <!-- Znak wodny (#191): napis wtopiony w obrazy stron linku – oglądający nie usunie go z obrazu. -->
@@ -1531,7 +1530,6 @@
           <canvas class="znak-podglad" id="udostepnij-znak-podglad" width="480" height="180" aria-label="Podgląd znaku wodnego"></canvas>
         </div>
         <p class="podpowiedz" id="udostepnij-znak-stan"></p>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="udostepnij-znak-zapisz" data-akcja="udostepnij-znak" data-i18n="udostepnijZnakZapisz.zapiszZnakWodny">Zapisz znak wodny</button></div>
       </fieldset>
 
       <!-- Makieta 3D w linku (#325): czy oglądający ją widzi, w jakim rodzaju i ujęciu. -->
@@ -1543,7 +1541,6 @@
           <label class="pole"><span data-i18n="udostepnijMakietaPola.ujecie">Ujęcie</span><select id="udostepnij-makieta-ujecie"></select></label>
         </div>
         <p class="podpowiedz" id="udostepnij-makieta-stan"></p>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="udostepnij-makieta-zapisz" data-akcja="udostepnij-makieta">Zapisz makietę w linku</button></div>
       </fieldset>
 
         </section>
@@ -1553,6 +1550,7 @@
         <button type="button" class="przycisk niebezpieczny" id="udostepnij-wylacz" data-akcja="udostepnij-wylacz" hidden data-i18n="udostepnijWylacz.uniewaznijLink">Unieważnij link</button>
         <span class="odstep"></span>
         <button type="button" class="przycisk" id="udostepnij-teraz" data-akcja="udostepnij-utworz" hidden data-i18n="udostepnijTeraz.aktualizujTeraz">Aktualizuj teraz</button>
+        <button type="button" class="przycisk glowny" id="udostepnij-zapisz" data-akcja="udostepnij-zapisz" hidden data-i18n="dlgUdostepnij.zapiszZmiany">Zapisz zmiany</button>
         <button type="button" class="przycisk glowny" id="udostepnij-utworz" data-akcja="udostepnij-utworz" data-i18n="udostepnijUtworz.utworzLink">Utwórz link</button>
       </div>
     </div>
