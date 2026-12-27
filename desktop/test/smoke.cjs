@@ -196,3 +196,43 @@ test('menu programu z rejestru akcji (na macOS menu systemu)', async (t) => {
   await okno.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].length > 0, null, { timeout: 10000 });
   assert.deepEqual(bledy, []);
 });
+
+test('projekty lokalne: praca bez konta, potem „Synchronizuj z kontem” i „Tylko na tym komputerze”', async (t) => {
+  const plik = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'makietka-plik-')), 'Lokalny.makietka');
+  fs.copyFileSync(path.join(KORZEN, 'ai', 'przyklady', 'minimalny.json'), plik);
+  const { okno, baza, bledy } = await uruchom(t, { argumenty: [plik] });
+  const naKoncie = () => baza.projekty.some((p) => JSON.stringify(p).includes('Przykład minimalny'));
+  const karta = () => okno.locator('#siatka-projektow .karta-projektu', { hasText: 'Przykład minimalny' });
+  const opcja = async (op) => {
+    await karta().locator('.menu-karty').click();
+    await karta().locator(`[data-op="${op}"]`).click();
+  };
+
+  // Bez konta: plik z systemu otwiera się od razu i zostaje na tym komputerze.
+  await okno.click('#pracuj-bez-konta');
+  await okno.waitForFunction(() => document.body.dataset.ekran === 'edytor', null, { timeout: 30000 });
+  assert.equal(await okno.evaluate(() => document.body.hasAttribute('data-projekt-lokalny')), true);
+  await okno.click('#ekran-edytora [data-akcja="do-projektow"]');
+  await karta().waitFor({ timeout: 15000 });
+  assert.equal(await karta().locator('.stan-wysylki.komputer').count(), 1, 'ikona „tylko na tym komputerze”');
+  assert.equal(naKoncie(), false);
+
+  // Po zalogowaniu projekt lokalny zostaje na liście obok projektów konta i nie idzie na konto sam.
+  await okno.evaluate(() => document.querySelector('[data-akcja="wyloguj"]').click());
+  await zaloguj(okno, baza);
+  await karta().waitFor({ timeout: 15000 });
+  assert.equal(await karta().locator('.stan-wysylki.komputer').count(), 1);
+  assert.equal(naKoncie(), false);
+
+  await opcja('synchronizuj');
+  for (let i = 0; i < 80 && !naKoncie(); i++) await okno.waitForTimeout(250);
+  assert.ok(naKoncie(), 'projekt przeniesiony na konto');
+  await okno.waitForFunction(() => document.querySelector('#siatka-projektow .stan-wysylki.chmura_ok'), null, { timeout: 15000 });
+
+  await opcja('lokalnie');
+  await okno.click('#potwierdz-tak');
+  for (let i = 0; i < 80 && naKoncie(); i++) await okno.waitForTimeout(250);
+  assert.equal(naKoncie(), false, 'projekt zniknął z konta');
+  await okno.waitForFunction(() => document.querySelector('#siatka-projektow .stan-wysylki.komputer'), null, { timeout: 15000 });
+  assert.deepEqual(bledy, []);
+});

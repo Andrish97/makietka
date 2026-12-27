@@ -15,6 +15,7 @@ const KLAWISZE = new Map(SKROTY.filter((s) => s.id && s.klawisze).map((s) => [s.
  * co przycisk, dostępność według ekranu.
  */
 function czynnosciEkranow(zalogowany, ekran) {
+  // zalogowany: konto albo praca bez konta (projekty lokalne) – lista projektów jest w obu.
   const wProjekcie = ['edytor', 'podglad', 'konto', 'admin'].includes(ekran);
   return {
     'nowy-projekt': { tekst: t('ekranProjektow.nowyProjekt'), wylaczone: !zalogowany || ekran !== 'projekty' },
@@ -24,8 +25,8 @@ function czynnosciEkranow(zalogowany, ekran) {
   };
 }
 
-export function stanMenu({ zalogowany = false, ekran = document.body.dataset.ekran } = {}) {
-  const akcje = czynnosciEkranow(zalogowany, ekran);
+export function stanMenu({ zalogowany = false, bezKonta = false, ekran = document.body.dataset.ekran } = {}) {
+  const akcje = czynnosciEkranow(zalogowany || bezKonta, ekran);
   for (const a of wszystkieAkcje()) {
     if (a.widoczna && !a.widoczna()) continue;
     const tekst = wartosc(a.nazwa);
@@ -41,7 +42,7 @@ export function stanMenu({ zalogowany = false, ekran = document.body.dataset.ekr
 }
 
 /** obsluga – czynności przycisków (data-akcja) z js/aplikacja.js; zalogowany() – czy jest sesja. */
-export function wlaczMenuProgramu({ obsluga, zalogowany }) {
+export function wlaczMenuProgramu({ obsluga, zalogowany, bezKonta = () => false }) {
   const most = window.makietkaDesktop;
   if (!most?.ustawMenu || most.platforma !== 'darwin') return;
   let ostatni = '';
@@ -49,7 +50,7 @@ export function wlaczMenuProgramu({ obsluga, zalogowany }) {
   const wyslij = () => {
     zaplanowane = 0;
     try {
-      const s = stanMenu({ zalogowany: Boolean(zalogowany()) });
+      const s = stanMenu({ zalogowany: Boolean(zalogowany()), bezKonta: Boolean(bezKonta()) });
       const opis = JSON.stringify(s);
       if (opis === ostatni) return;
       ostatni = opis;

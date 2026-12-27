@@ -20,10 +20,19 @@ export const stan = {
   konflikt: null, // id projektu czekającego na decyzję po konflikcie zapisu
   zapisywanie: Promise.resolve(),
   czcionki: null,
+  bezKonta: false, // program na komputerze: praca bez konta, same projekty lokalne
 };
 
 // Klucz właściciela projektów w IndexedDB.
-export const wlasciciel = () => stan.uzytkownik?.id || 'lokalny';
+export const LOKALNY = 'lokalny';
+export const wlasciciel = () => stan.uzytkownik?.id || LOKALNY;
+
+// Projekty tylko na tym urządzeniu (aplikacja na komputer, decyzja 2026-12-27): bez konta albo z wyłączoną
+// synchronizacją. Leżą pod właścicielem „lokalny”, nie idą na konto i nie liczą się do limitu; po włączeniu
+// synchronizacji przechodzą na konto razem z obrazami. Znacznik w projekcie: tylkoLokalnie.
+export const wlascicielProjektu = (p) => (p?.tylkoLokalnie ? LOKALNY : wlasciciel());
+/** Projekt zapisuje się na koncie (zalogowany i nie „tylko na tym urządzeniu”); bez argumentu – otwarty projekt. */
+export const zKontem = (p = stan.projekt) => Boolean(stan.uzytkownik) && !p?.tylkoLokalnie;
 
 // ======================================================================
 // Pomocnicze: ekrany, powiadomienia, dialogi, menu

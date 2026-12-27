@@ -471,3 +471,6 @@ html[data-okno] :is(.instrukcja-pasek, #dlg-kontakt .naglowek-dialogu) { -webkit
 html[data-okno][data-desktop="darwin"] :is(.instrukcja-pasek, #dlg-kontakt .naglowek-dialogu) { padding-left: 84px; }
 html[data-okno]:not([data-desktop="darwin"]) :is(.instrukcja-pasek, #dlg-kontakt .naglowek-dialogu) { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px); }
 html:is([data-okno="instrukcja"], [data-okno="kontakt"]) .ekran { visibility: hidden; }
+#pracuj-bez-konta { margin-top: 14px; }
+/* Projekt lokalny albo praca bez konta (js/app/zapis.js, data-projekt-lokalny): czynności wymagające konta znikają. */
+body[data-projekt-lokalny] :is(#ekran-edytora, #ekran-podgladu) :is([data-akcja="udostepnij"], [data-akcja="wspolpraca"], [data-akcja="komentarze"]) { display: none; }

@@ -21,7 +21,7 @@ import { polaczProjekty, zastosujPolaczenie, postacDoPorownan, podstawaProjektu,
 import { toTabela, miejsceKomorki } from '../tabela-obiekt.js';
 import { przeliczOkladki } from '../okladka.js';
 import { przeliczKsiazke, uzywaKsiazki, przypisyStrony, poleKsiazki } from '../ksiazka.js';
-import { stan, historia, edytor, wydrukCelu, biezacyCel, jednaStrona, trasa, pokazEkran, kolor, wlasciciel } from './kontekst.js';
+import { stan, historia, edytor, wydrukCelu, biezacyCel, jednaStrona, trasa, pokazEkran, kolor, wlascicielProjektu, zKontem } from './kontekst.js';
 import { odswiezPasekEdytora } from './panel-strony.js';
 import { panel, linijki, panelWarstw, odswiezMojeCzcionki } from './skladniki.js';
 import { ustawZakladke, generujMiniatury, renderujListe, oznaczBiezacaWLiscie, odswiezMiniature, odrysujMiniaturyWTle, odswiezTresciZTabel } from './lista-stron.js';
@@ -113,7 +113,7 @@ export async function cofnijKrok(kierunek) {
 async function zachowajHistorie(p) {
   if (p !== stan.projekt) return;
   try {
-    await zapiszHistorie(wlasciciel(), { id: p.id, wersja_chmury: p.wersja_chmury }, historia.doZapisu());
+    await zapiszHistorie(wlascicielProjektu(p), { id: p.id, wersja_chmury: p.wersja_chmury }, historia.doZapisu());
   } catch { /* bez historii na dysku cofanie działa do zamknięcia projektu, jak dawniej */ }
 }
 
@@ -127,7 +127,7 @@ async function zachowajHistorie(p) {
 async function przywrocHistorie(p) {
   historia.wyczysc();
   let zapis = null;
-  try { zapis = await wczytajHistorie(wlasciciel(), p.id); } catch { /* brak magazynu – historia od zera */ }
+  try { zapis = await wczytajHistorie(wlascicielProjektu(p), p.id); } catch { /* brak magazynu – historia od zera */ }
   if (zapis && historia.zZapisu(zapis.historia)) {
     if (historia.zgodnaZ(p)) return;
     if ((zapis.wersja_chmury ?? null) === (p.wersja_chmury ?? null)) { historia.zapisz(p); return; }
@@ -226,7 +226,7 @@ export async function ponowPobieranieObrazow() {
   const p = stan.projekt;
   if (!p) return { utracone: [], niepobrane: [] };
   const przed = brakiPlikow(p).niepobrane.length;
-  try { await podlaczZasoby(p, stan.uzytkownik ? chmura.pobierzZasob : null); } catch { /* zostają jako niepobrane */ }
+  try { await podlaczZasoby(p, zKontem(p) ? chmura.pobierzZasob : null); } catch { /* zostają jako niepobrane */ }
   const braki = brakiPlikow(p);
   if (stan.projekt === p && braki.niepobrane.length < przed) {
     if (!plotnoOdlozone) {
@@ -358,9 +358,12 @@ export function wybierzStroneArkusza(k) {
   if (!edytor.aktywny) panel.zbuduj();
 }
 
+// Napis stanu zapisu projektu, który nie idzie na konto: w programie na komputerze – „na tym komputerze”.
+const napisZapisuNaUrzadzeniu = () => (window.makietkaDesktop ? t('zapis.zapisanoNaTymKomputerze') : 'Zapisano w przeglądarce');
+
 export function stanZapisu(rodzaj, tekst) {
   const el = $('#stan-zapisu');
-  const ik = { ok: stan.uzytkownik ? 'chmuraOk' : 'chmura', zapis: 'chmura', offline: 'chmuraOff', blad: 'uwaga' }[rodzaj];
+  const ik = { ok: zKontem() ? 'chmuraOk' : 'chmura', zapis: 'chmura', offline: 'chmuraOff', blad: 'uwaga' }[rodzaj];
   el.className = `stan-zapisu${rodzaj === 'zapis' ? ' zapisuje' : ''}${rodzaj === 'blad' ? ' blad' : ''}`;
   el.innerHTML = `${ikona(ik, { rozmiar: 16 })}<span class="tekst"></span>`;
   $('.tekst', el).textContent = tekst;
@@ -373,7 +376,7 @@ export function stanZapisu(rodzaj, tekst) {
 // obrazy dostają adresy, własne czcionki są zarejestrowane, okładka przeliczona.
 export async function przygotujDoRysowania(p) {
   await stan.czcionki;
-  try { await podlaczZasoby(p, stan.uzytkownik ? chmura.pobierzZasob : null); } catch { /* obrazy jako brakujące */ }
+  try { await podlaczZasoby(p, zKontem(p) ? chmura.pobierzZasob : null); } catch { /* obrazy jako brakujące */ }
   await zarejestrujCzcionkiProjektu(p);
   try { przeliczOkladki(p); } catch { /* okładka zostaje jak była */ }
 }
@@ -383,9 +386,13 @@ export async function otworzProjekt(p, cel = {}) {
   naPlotnie = null;
   przywrocDotkniete(p.id);
   przygotujSzybkiZapis();
+  const lokalny = Boolean(p.tylkoLokalnie);
   stan.projekt = normalizuj(p);
+  if (lokalny || !stan.uzytkownik) stan.projekt.tylkoLokalnie = true;
+  // Projekt lokalny (program na komputerze): bez linków, współpracy i komentarzy – one wymagają konta.
+  document.body.toggleAttribute('data-projekt-lokalny', !zKontem());
   // Obrazy leżą w magazynie plików przeglądarki – tu dostają adresy (brakujące pobierają się z konta).
-  try { await podlaczZasoby(stan.projekt, stan.uzytkownik ? chmura.pobierzZasob : null); } catch { /* bez magazynu obrazy pokażą się jako brakujące */ }
+  try { await podlaczZasoby(stan.projekt, zKontem() ? chmura.pobierzZasob : null); } catch { /* bez magazynu obrazy pokażą się jako brakujące */ }
   // Własne czcionki muszą być gotowe, zanim tekst zostanie zmierzony na płótnie.
   const zleCzcionki = await zarejestrujCzcionkiProjektu(stan.projekt);
   if (zleCzcionki.length) powiadom(t('zapis.nieUdaloSieWczytac', { join: zleCzcionki.join(', ') }), true);
@@ -414,7 +421,7 @@ export async function otworzProjekt(p, cel = {}) {
   await przywrocHistorie(stan.projekt);
   if (!plotnoOdlozone) await zaladujCel({ dopasuj: true });
   odswiezCofanie();
-  stanZapisu('ok', stan.uzytkownik ? 'Zapisano' : 'Zapisano w przeglądarce');
+  stanZapisu('ok', zKontem() ? 'Zapisano' : napisZapisuNaUrzadzeniu());
   generujMiniatury();
   zaplanujKsiazke(); // spis treści i skorowidz mogły się zmienić poza edytorem (np. przez AI) – #131B
   if (!plotnoOdlozone) odswiezTresciZTabel().catch((e) => console.error(e)); // dane tabel mogły się zmienić (np. przez AI) – #432
@@ -422,10 +429,10 @@ export async function otworzProjekt(p, cel = {}) {
   stan.mojeRodziny = [];
   odswiezMojeCzcionki({ projekt: stan.projekt, zKontem: true });
   // Projekt mógł się zmienić na innym urządzeniu, gdy to miało niewysłane zmiany – dołączamy od razu.
-  if (stan.uzytkownik) sprawdzKonto();
+  if (zKontem()) sprawdzKonto();
   // Niewysłane zmiany z tego urządzenia (np. zapisane tuż przed zamknięciem karty, #160) idą na konto zaraz po
   // otwarciu – sprawdzKonto rusza tylko wtedy, gdy na koncie jest coś nowszego, więc bez tego zostałyby tylko tu.
-  if (stan.uzytkownik) {
+  if (zKontem()) {
     const otwarty = stan.projekt;
     // Tylko gdy kopia naprawdę różni się od stanu uzgodnionego z kontem – samo otwarcie nie tworzy nowej wersji.
     const rozni = () => !otwarty.podstawa_chmury || !tenSamStan(otwarty, otwarty.podstawa_chmury);
@@ -435,10 +442,10 @@ export async function otworzProjekt(p, cel = {}) {
   ostrzezOBrakach(stan.projekt);
   // Link nieaktualny względem projektu (np. sprzed makiety 3D w linku, #189) aktualizuje się sam po otwarciu –
   // z opóźnieniem jak przy zmianach z konta, żeby dwa otwarte urządzenia nie rysowały go naraz.
-  if (stan.uzytkownik) zaplanujAktualizacjeLinku(OPOZNIENIE_LINKU_Z_KONTA_MS);
-  if (stan.uzytkownik) setTimeout(() => { uzupelnijKrotkiLink(); }, 3000); // krótki adres starego linku (#195)
+  if (zKontem()) zaplanujAktualizacjeLinku(OPOZNIENIE_LINKU_Z_KONTA_MS);
+  if (zKontem()) setTimeout(() => { uzupelnijKrotkiLink(); }, 3000); // krótki adres starego linku (#195)
   // Starsze obrazy nie mają zapisanych wymiarów – łącznik AI potrzebuje ich do wstawiania (czytane z nagłówka pliku).
-  uzupelnijWymiary(stan.projekt).then((ile) => { if (ile && stan.uzytkownik) zaplanujChmure(2000); }).catch(() => {});
+  uzupelnijWymiary(stan.projekt).then((ile) => { if (ile && zKontem()) zaplanujChmure(2000); }).catch(() => {});
   // Współpraca (js/app/wspolpraca.js, js/app/obecnosc.js): tryb projektu i obecność innych osób.
   document.dispatchEvent(new CustomEvent('seriodruk:projekt', { detail: stan.projekt }));
   const otwarty = stan.projekt;
@@ -687,7 +694,7 @@ export function zaplanujZapis({ historia: doHistorii = true } = {}) {
 export function zapiszPrzyZamknieciu() {
   if (!stan.timerZapisu || !stan.projekt) return;
   zapiszTeraz();
-  zapiszLokalnieOdRazu(stan.projekt, wlasciciel());
+  zapiszLokalnieOdRazu(stan.projekt, wlascicielProjektu(stan.projekt));
 }
 
 export async function zapiszTeraz() {
@@ -695,17 +702,17 @@ export async function zapiszTeraz() {
   stan.timerZapisu = null;
   if (!stan.projekt) return stan.zapisywanie;
   zapiszBiezacyCel();
-  if (stan.uzytkownik) zapamietajDotkniete(); // od razu, synchronicznie – także przy zamykaniu karty
+  if (zKontem()) zapamietajDotkniete(); // od razu, synchronicznie – także przy zamykaniu karty
   for (const id of naPlotnie?.strony || [naPlotnie?.wzorzec]) odswiezMiniature(id);
   odrysujMiniaturyWTle(naPlotnie?.strony || [naPlotnie?.wzorzec]);
   stan.projekt.zmieniono = new Date().toISOString();
   const projekt = stan.projekt;
   stan.zapisywanie = stan.zapisywanie.then(async () => {
     try {
-      await zapiszLokalnie(projekt, wlasciciel(), Boolean(stan.uzytkownik));
+      await zapiszLokalnie(projekt, wlascicielProjektu(projekt), zKontem(projekt));
       await zachowajHistorie(projekt);
-      if (stan.uzytkownik) zaplanujChmure();
-      else stanZapisu('ok', 'Zapisano w przeglądarce');
+      if (zKontem(projekt)) zaplanujChmure();
+      else stanZapisu('ok', napisZapisuNaUrzadzeniu());
     } catch (e) {
       stanZapisu('blad', t('zapis.bladZapisu', { blad: e.message }));
     }
@@ -717,7 +724,7 @@ export async function zapiszTeraz() {
 const OPOZNIENIE_KONTA = 300;
 
 export function zaplanujChmure(opoznienie = OPOZNIENIE_KONTA) {
-  if (!stan.uzytkownik) return;
+  if (!zKontem()) return;
   clearTimeout(stan.timerChmury);
   stan.timerChmury = setTimeout(synchronizuj, opoznienie);
 }
@@ -751,7 +758,7 @@ let pominietaWysylka = false;
 
 async function wyslijNaKonto({ wymus = false, projekt = null } = {}) {
   const p = projekt || stan.projekt;
-  if (!stan.uzytkownik || !p) return;
+  if (!zKontem(p) || !p) return;
   const otwarty = stan.projekt === p;
   if (!navigator.onLine) {
     if (otwarty) stanZapisu('offline', 'Offline – zapisano na urządzeniu');
@@ -775,7 +782,7 @@ async function wyslijNaKonto({ wymus = false, projekt = null } = {}) {
     stan.konflikt = null;
     // Zapis na urządzeniu od razu ze znacznikiem „do wysłania” tylko przy zmianie w trakcie wysyłki – osobne
     // zdejmowanie znacznika (odczyt i ponowny zapis całego projektu) było zbędne, a na telefonie kosztowne (26.11).
-    await zapiszLokalnie(p, wlasciciel(), () => p.zmieniono !== wersja);
+    await zapiszLokalnie(p, wlascicielProjektu(p), () => p.zmieniono !== wersja);
     await zachowajHistorie(p); // nowy numer wersji z konta
     if (stan.projekt === p && !stan.timerZapisu) stanZapisu('ok', 'Zapisano');
     if (stan.projekt === p) zaplanujAktualizacjeLinku(); // udostępniony link idzie za zapisanymi zmianami
@@ -805,7 +812,7 @@ let sprawdzPoLaczeniu = false;
 export function sprawdzKonto({ wersja = null } = {}) {
   kolejkaKonta = kolejkaKonta.then(async () => {
     const p = stan.projekt;
-    if (!stan.uzytkownik || !p || !navigator.onLine) return;
+    if (!zKontem(p) || !p || !navigator.onLine) return;
     // W trakcie łączenia nowe powiadomienie nie przepada: sprawdzimy konto jeszcze raz, gdy łączenie się skończy.
     if (stan.konflikt === p.id) { sprawdzPoLaczeniu = true; return; }
     if (!p.wersja_chmury) return; // projektu nie ma jeszcze na koncie – pierwsza wysyłka go tam zapisze
@@ -886,7 +893,7 @@ async function polaczZKontem(p, { konflikt = null } = {}) {
         p.wersja_chmury = zKonta.wersja_chmury;
         p.podstawa_chmury = odciski;
         const uzgodniony = p.zmieniono;
-        await zapiszLokalnie(p, wlasciciel(), () => p.zmieniono !== uzgodniony);
+        await zapiszLokalnie(p, wlascicielProjektu(p), () => p.zmieniono !== uzgodniony);
         await oznaczZsynchronizowany(p.id, uzgodniony);
         if (!stan.timerZapisu) stanZapisu('ok', 'Zapisano');
         return;
@@ -991,7 +998,7 @@ async function polaczZKontem(p, { konflikt = null } = {}) {
     }
     if (doWyslania) {
       p.zmieniono = new Date().toISOString(); // drugie urządzenie ma zobaczyć, że na koncie jest coś nowszego niż u niego
-      await zapiszLokalnie(p, wlasciciel(), true);
+      await zapiszLokalnie(p, wlascicielProjektu(p), true);
       await zachowajHistorie(p);
       stan.konflikt = null;
       pominietaWysylka = false;
@@ -999,7 +1006,7 @@ async function polaczZKontem(p, { konflikt = null } = {}) {
     } else {
       if (zKonta.zmieniono) p.zmieniono = zKonta.zmieniono;
       const uzgodniony = p.zmieniono;
-      await zapiszLokalnie(p, wlasciciel(), () => p.zmieniono !== uzgodniony); // zmiana w trakcie zapisu – do wysłania
+      await zapiszLokalnie(p, wlascicielProjektu(p), () => p.zmieniono !== uzgodniony); // zmiana w trakcie zapisu – do wysłania
       await zachowajHistorie(p);
       if (stan.projekt === p && !stan.timerZapisu && !pominietaWysylka) stanZapisu('ok', 'Zapisano');
       // Udostępniony link idzie także za zmianami z konta (np. od AI, którego nikt inny nie narysuje).
@@ -1022,7 +1029,7 @@ async function polaczZKontem(p, { konflikt = null } = {}) {
 let sprzatanie = null; // trwające sprzątanie; prośba w jego trakcie – jeszcze jedno po nim
 let sprzatnijJeszcze = false;
 export function obrazyOdAi(p) {
-  if (!stan.uzytkownik || stan.projekt !== p) return;
+  if (!zKontem(p) || stan.projekt !== p) return;
   document.dispatchEvent(new CustomEvent('seriodruk:zasoby'));
   if (Object.values(p.zasoby || {}).some((z) => chmura.czyOdAi(z?.sciezka))) zaplanujChmure(1500);
   if (sprzatanie) { sprzatnijJeszcze = true; return; }
@@ -1085,7 +1092,7 @@ async function zapytajOCalyProjekt(p, e) {
       if (stan.projekt === p) zapiszBiezacyCel(); // kopia z tym, co jest na płótnie
       const kopia = kopiujProjekt(p, t('zapis.kopiaZTegoUrzadzenia', { nazwa: p.nazwa }));
       await kopiujPliki(p, kopia, { pobierz: (sc) => chmura.pobierzZasob(sc) });
-      await zapiszLokalnie(kopia, wlasciciel(), true);
+      await zapiszLokalnie(kopia, wlascicielProjektu(kopia), true);
       await chmura.zapiszWChmurze(kopia);
       await oznaczZsynchronizowany(kopia.id, kopia.zmieniono);
       powiadom(t('zapis.twojaWersjaJestZachowana', { nazwa: kopia.nazwa }));
@@ -1101,7 +1108,7 @@ export async function zastapWersjaZKonta(p, komunikat) {
   try {
     const zKonta = normalizuj(await chmura.wczytajZChmury(p.id));
     zKonta.podstawa_chmury = podstawaProjektu(zKonta);
-    await zapiszLokalnie(zKonta, wlasciciel(), false);
+    await zapiszLokalnie(zKonta, wlascicielProjektu(zKonta), false);
     stan.konflikt = null;
     clearTimeout(stan.timerZapisu);
     stan.timerZapisu = null;

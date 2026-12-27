@@ -70,7 +70,8 @@ export function przejdzDoTrasy() {
       await (await import('./kontakt.js')).otworzKontakt({ adresPrzed: stan.projekt ? `#/p/${stan.projekt.id}` : (stan.uzytkownik ? '#/projekty' : '#/') });
       return;
     }
-    if (!stan.uzytkownik) return;
+    // Bez konta (program na komputerze): tylko lista projektów i projekty lokalne.
+    if (!stan.uzytkownik && (!stan.bezKonta || ['konto', 'admin', 'zaproszenie', 'polacz-ai'].includes(t.ekran))) return;
     // #/zaproszenie/<kod> – zaproszenie do projektu (współpraca): pytanie, czy je przyjąć.
     if (t.ekran === 'zaproszenie') {
       if (stan.projekt) await doProjektow();

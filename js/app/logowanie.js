@@ -50,8 +50,32 @@ export function odswiezNaglowek() {
   $('[data-akcja="wyloguj"]').lastChild.textContent = u ? t('logowanie.wyloguj') : t('logowanie.przejdzDoLogowania');
 }
 
+// ---------- Praca bez konta (program na komputerze) ----------
+// Projekty lokalne bez logowania i bez limitu (decyzja 2026-12-27). Wybór zostaje zapamiętany: następne
+// uruchomienie bez sesji otwiera od razu listę projektów lokalnych. Zalogowanie albo „Przejdź do logowania” go zdejmuje.
+const KLUCZ_BEZ_KONTA = 'makietka:bez-konta';
+export const moznaBezKonta = () => Boolean(window.makietkaDesktop);
+export function pamietaBezKonta() {
+  try { return moznaBezKonta() && localStorage.getItem(KLUCZ_BEZ_KONTA) === '1'; } catch { return false; }
+}
+function zapamietajBezKonta(tak) {
+  try { if (tak) localStorage.setItem(KLUCZ_BEZ_KONTA, '1'); else localStorage.removeItem(KLUCZ_BEZ_KONTA); } catch { /* bez pamięci – tylko na teraz */ }
+}
+export async function wejdzBezKonta() {
+  if (!moznaBezKonta() || stan.uzytkownik) return;
+  zapamietajBezKonta(true);
+  stan.bezKonta = true;
+  odswiezNaglowek();
+  await przejdzDoTrasy();
+  if (document.body.dataset.ekran === 'start' || document.body.dataset.ekran === 'logowanie') await pokazProjekty();
+  if (plikiDoOtwarcia.length) await otworzOczekujacePliki();
+}
+if (moznaBezKonta()) $('#pracuj-bez-konta').hidden = false;
+
 export async function poZalogowaniu(uzytkownik) {
   stan.uzytkownik = uzytkownik;
+  stan.bezKonta = false;
+  zapamietajBezKonta(false);
   wlaczNaZywo(uzytkownik); // powiadomienia o zmianach z innych urządzeń; nie wstrzymuje wejścia
   import('../powiadomienia.js').then((m) => m.synchronizuj(uzytkownik)).catch(() => {}); // push (#113): ciche odświeżenie urządzenia
   const motywKonta = uzytkownik?.user_metadata?.motyw;
@@ -75,6 +99,8 @@ export async function wyloguj(wszedzie = false) {
     try { await chmura.wyloguj(wszedzie); } catch (e) { powiadom(chmura.komunikatBledu(e), true); }
   }
   stan.uzytkownik = null;
+  stan.bezKonta = false;
+  zapamietajBezKonta(false);
   wylaczNaZywo();
   konto.ustawTryb('logowanie');
   trasa.idz('projekty', {}, { zastap: true });

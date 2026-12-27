@@ -88,7 +88,21 @@ tabeli skrótów, dostępność i znaczek przełącznika; kliknięcie wykonuje t
 menu tylko pokazuje, obsługuje je aplikacja. Menu bez czynności (np. Wstaw poza edytorem) znika. Nowa czynność
 w rejestrze trafia do menu po dopisaniu jej id do układu w `src/menu.cjs`.
 
+## Projekty lokalne
+
+Decyzja z 2026-12-27: projekty lokalne działają bez logowania i bez limitu; po włączeniu synchronizacji przechodzą
+na konto razem z obrazami i liczą się do limitu; projekt z konta można zostawić tylko na komputerze.
+
+- Ekran logowania ma „Pracuj bez konta na tym komputerze” (`js/app/logowanie.js`, `wejdzBezKonta`); wybór jest
+  zapamiętany do zalogowania albo „Przejdź do logowania”.
+- Projekty lokalne leżą w danych programu pod właścicielem `lokalny` ze znacznikiem `tylkoLokalnie`
+  (`js/app/kontekst.js`: `zKontem`, `wlascicielProjektu`); zapis (`js/app/zapis.js`) nie wysyła ich na konto.
+- Po zalogowaniu lista pokazuje je obok projektów konta z ikoną komputera. Menu karty: „Synchronizuj z kontem”
+  (sprawdza limit, wysyła obrazy i projekt) albo przy projekcie konta „Tylko na tym komputerze” (najpierw sprawdza,
+  że każdy plik jest na dysku, potem usuwa projekt z konta).
+- W projekcie lokalnym nie ma linków podglądu, współpracy ani komentarzy (wymagają konta).
+
 ## Jeszcze nie ma
 
 Aktualizacje (manifest podpisany Ed25519, klucze `UPDATE_SIGNING_KEY_TEST` i `UPDATE_SIGNING_KEY`), workflow wydania,
-minimalna wersja z `version.json`, projekty lokalne.
+minimalna wersja z `version.json`, projekty lokalne jako pliki w wybranym folderze na dysku (dziś w danych programu).

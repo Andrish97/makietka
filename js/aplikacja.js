@@ -26,7 +26,7 @@ import {
   otworzNowyProjekt, doProjektow, wczytajPlikProjektu, plikiDoOtwarcia, otworzOczekujacePliki, pokazProjekty,
 } from './app/projekty.js';
 import { przejdzDoTrasy } from './app/trasy.js';
-import { wyloguj, konto, odswiezNaglowek, poZalogowaniu } from './app/logowanie.js';
+import { wyloguj, konto, odswiezNaglowek, poZalogowaniu, wejdzBezKonta, pamietaBezKonta } from './app/logowanie.js';
 import { wylaczNaZywo } from './app/na-zywo.js';
 import { instrukcja } from './app/instrukcja-leniwa.js';
 import { pokazUdostepniony, podgladZLinku, otworzMakieteLinku } from './app/udostepnione.js';
@@ -100,6 +100,7 @@ const akcje = {
   'marka-zamknij': () => document.getElementById('dlg-marka')?.close(),
   'zamknij-instrukcje': () => instrukcja.zamknij(),
   wyloguj: () => wyloguj(false),
+  'bez-konta': () => wejdzBezKonta(),
   'ustawienia-konta': () => { zamknijMenu(); if (wOsobnymOknie('konto')) return; trasa.idz('konto'); przejdzDoTrasy(); },
   // Panel administratora i formularz kontaktowy (decyzja #95).
   'panel-admina': () => { zamknijMenu(); trasa.idz('admin'); przejdzDoTrasy(); },
@@ -273,6 +274,8 @@ async function start() {
       await poZalogowaniu(uzytkownik); // otwiera adres z paska (np. odświeżony projekt)
       if (powrot.typ === 'signup') powiadom(t('aplikacja.kontoPotwierdzoneWitajW'));
       if (powrot.typ === 'email_change') powiadom(t('aplikacja.adresEMailZostal'));
+    } else if (pamietaBezKonta() && trasa.odczytaj().ekran !== 'zaproszenie') {
+      await wejdzBezKonta(); // program na komputerze: ostatnio praca bez konta
     } else {
       pokazEkran('logowanie');
       // Link z zaproszeniem do projektu: po zalogowaniu albo założeniu konta adres zostaje i pytanie wraca.
@@ -370,7 +373,7 @@ async function pokazWersje() {
 // Aplikacja na komputer (desktop/): pliki .makietka otwarte z systemu przychodzą przez most.
 window.makietkaDesktop?.onOtworzPlik?.((p) => {
   plikiDoOtwarcia.push(new File([p.dane], p.nazwa, { type: TYP_MIME_PROJEKTU }));
-  if (stan.uzytkownik) otworzOczekujacePliki();
+  if (stan.uzytkownik || stan.bezKonta) otworzOczekujacePliki();
 });
 
 if ('launchQueue' in window) {
@@ -414,7 +417,7 @@ zarejestrujAkcjeWiele({
 wlaczMenuKontekstowe();
 wlaczInstalacje();
 // Aplikacja na komputer, macOS: pełne menu programu z rejestru akcji (js/menu-programu.js, desktop/src/menu.cjs).
-if (!OKNO) wlaczMenuProgramu({ obsluga: akcje, zalogowany: () => Boolean(stan.uzytkownik) });
+if (!OKNO) wlaczMenuProgramu({ obsluga: akcje, zalogowany: () => Boolean(stan.uzytkownik), bezKonta: () => stan.bezKonta });
 
 // Koniec uruchamiania (#170): ekran startowy znika dopiero, gdy pierwszy ekran jest gotowy (lista projektów
 // albo otwarta i narysowana strona) – dwie klatki później, żeby przeglądarka zdążyła go pokazać.
