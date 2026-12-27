@@ -836,6 +836,7 @@ export async function opublikujUdostepnienie() {
       }
       p.udostepnienia = [...linkiProjektu(p), L];
       wybrany = L;
+      $('#udostepnij-uklad').classList.add('ls-widok-szczegoly'); // wąski ekran: po utworzeniu zostajesz w ustawieniach nowego linku
     }
     komunikat.textContent = t('podgladEkran.przygotowujeLink');
     const pasek = pasekPostepu('Udostępnianie: strony podglądu – nie zamykaj Makietki', { opoznienie: 0 });
