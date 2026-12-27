@@ -22,7 +22,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-top:1px 
 <main>
 <p class="jezyk"><a href="/privacy" hreflang="en">English</a></p>
 <header><img src="img/ikony/ikona.svg" alt=""><h1>Polityka prywatności</h1></header>
-<p class="ciche">Obowiązuje od 23 listopada 2026 r.</p>
+<p class="ciche">Obowiązuje od 28 grudnia 2026 r.</p>
 <p>Ta polityka opisuje, jakie dane przetwarza Makietka (makietka.app) – aplikacja do projektowania publikacji do druku – oraz jej łącznik dla asystentów AI (api.makietka.app/mcp).</p>
 
 <h2>1. Administrator i kontakt</h2>
@@ -56,15 +56,16 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-top:1px 
 <h2>5. Komu przekazujemy dane</h2>
 <table>
 <tr><th>Podmiot</th><th>W jakim celu</th></tr>
-<tr><td>Supabase</td><td>baza danych, konta i logowanie</td></tr>
-<tr><td>Cloudflare</td><td>hosting aplikacji, przechowywanie plików, ochrona przed botami, rysowanie plików na serwerze</td></tr>
+<tr><td>Operator serwisu (własny serwer)</td><td>baza danych, konta i logowanie, przechowywanie projektów i plików</td></tr>
+<tr><td>Cloudflare</td><td>hosting aplikacji, ochrona przed botami, rysowanie plików na serwerze, przechowywanie zaszyfrowanych kopii zapasowych (Cloudflare R2)</td></tr>
 <tr><td>Brevo, ZeptoMail</td><td>wysyłka e-maili (potwierdzenia, zaproszenia, powiadomienia)</td></tr>
 <tr><td>Dostawcy AI wybrani przez Ciebie (np. Google Gemini, OpenAI, Anthropic, OpenRouter)</td><td>tylko gdy sam korzystasz z funkcji AI swoim kluczem – połączenie idzie bezpośrednio z Twojej przeglądarki</td></tr>
 </table>
 <p>Część tych podmiotów może przetwarzać dane poza Europejskim Obszarem Gospodarczym – wtedy na podstawie standardowych klauzul umownych Komisji Europejskiej albo innych zabezpieczeń przewidzianych w RODO.</p>
 
 <h2>6. Jak długo</h2>
-<p>Dane konta i projektów – do usunięcia konta (Ustawienia konta → Usuń konto i dane) albo projektu. Kopie awaryjne – 14 dni. Pliki zlecone przez AI – 7 dni. Dzienniki serwerów – zgodnie z ustawieniami dostawców, zwykle do kilku tygodni.</p>
+<p>Dane konta i projektów – do usunięcia konta (Ustawienia konta → Usuń konto i dane) albo projektu. Kopie awaryjne poprzednich wersji projektu – 14 dni. Zaszyfrowane kopie zapasowe całego serwisu (baza i pliki) – 30 dni. Pliki zlecone przez AI – 7 dni. Dzienniki serwerów – zgodnie z ustawieniami dostawców, zwykle do kilku tygodni.</p>
+<p>Usunięte konto, projekt albo plik znika z serwisu od razu, ale może jeszcze pozostawać w zaszyfrowanych kopiach zapasowych do końca ich okresu przechowywania (30 dni). Kopii nie używamy do niczego poza odtworzeniem serwisu po awarii.</p>
 
 <h2>7. Pamięć przeglądarki</h2>
 <p>Aplikacja zapisuje w Twojej przeglądarce (localStorage, IndexedDB, pamięć podręczna) projekty do pracy bez sieci, ustawienia i dane logowania. Nie używamy plików cookie do śledzenia ani reklam.</p>
