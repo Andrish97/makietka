@@ -9,9 +9,8 @@
 import './urzadzenie.js'; // najpierw: atrybuty urządzenia na <html> (zasłonki, cele dotyku)
 import { wlaczLadowanieObrazow } from './obrazy-ladowanie.js';
 import * as chmura from './chmura.js';
-import { wstawIkony, ikona } from './ikony.js';
+import { wstawIkony } from './ikony.js';
 import { $, powiadom, zamknijMenu, przelaczMenu } from './ui.js';
-import { otworzMenuMotywu, odswiezPrzyciskiMotywu } from './motyw.js';
 import { wlaczWlasneKontrolki } from './kontrolki.js';
 import { wlaczDymki } from './dymki.js';
 import { wlaczZaslonki } from './zaslonki.js';
@@ -40,7 +39,6 @@ window.addEventListener('popstate', () => przejdzDoTrasy());
 
 // Motyw wybrany na koncie obowiązuje na każdym urządzeniu; zmiana motywu
 // zapisuje się na koncie.
-document.addEventListener('motyw', () => odswiezPrzyciskiMotywu((n) => ikona(n)));
 document.addEventListener('motyw', async (e) => {
   const u = stan.uzytkownik;
   if (!u || u.user_metadata?.motyw === e.detail.wybor) return;
@@ -96,7 +94,10 @@ const akcje = {
   'marka-zamknij': () => document.getElementById('dlg-marka')?.close(),
   'zamknij-instrukcje': () => instrukcja.zamknij(),
   wyloguj: () => wyloguj(false),
-  'ustawienia-konta': () => { zamknijMenu(); trasa.idz('konto'); przejdzDoTrasy(); },
+  'ustawienia-konta': () => otworzUstawienia(),
+  // Ustawienia (motyw i język także bez konta) – z paska i z menu ⋯; „Wróć” prowadzi tam, skąd się przyszło.
+  ustawienia: () => otworzUstawienia(),
+  'ustawienia-wroc': () => wrocZUstawien(),
   // Panel administratora i formularz kontaktowy (decyzja #95).
   'panel-admina': () => { zamknijMenu(); trasa.idz('admin'); przejdzDoTrasy(); },
   kontakt: () => { zamknijMenu(); import('./app/kontakt.js').then((m) => m.otworzKontakt()); },
@@ -104,7 +105,6 @@ const akcje = {
   'admin-odswiez': () => import('./app/admin.js').then((m) => m.odswiez()),
   'importuj-projekt': () => { zamknijMenu(); $('#plik-projekt').click(); },
   'do-projektow': doProjektow,
-  motyw: () => { zamknijMenu(); otworzMenuMotywu(document.querySelector('[data-akcja="motyw"]'), (n) => ikona(n)); },
   'pelny-ekran': () => przelaczPelnyEkran(),
   zainstaluj: () => { zamknijMenu(); zainstaluj(); },
   'zainstaluj-pozniej': () => odlozInstalacje(),
@@ -117,6 +117,30 @@ const akcje = {
   'zaproszenia-zamknij': () => $('#dlg-zaproszenia').close(),
   'zaproszenie-pozniej': () => $('#dlg-zaproszenie').close(),
 };
+
+// Ustawienia: z konta – pełne (#/konto), bez konta – sam „Wygląd i język” nad bieżącym ekranem (logowanie,
+// podgląd z linku), bez zmiany adresu, żeby podgląd z linku nie przeładowywał się po powrocie.
+let powrotUstawien = null; // { ekran, adres } – skąd przyszło otwarcie ustawień
+function otworzUstawienia(sekcja = null) {
+  zamknijMenu();
+  const ekran = document.body.dataset.ekran;
+  if (ekran !== 'konto') powrotUstawien = { ekran, adres: location.hash || '#/' };
+  if (!stan.uzytkownik) {
+    pokazEkran('konto');
+    konto.pokazJakoGosc();
+    return;
+  }
+  trasa.idz(sekcja ? 'kontoSekcja' : 'konto', { sekcja });
+  przejdzDoTrasy();
+}
+function wrocZUstawien() {
+  const p = powrotUstawien;
+  powrotUstawien = null;
+  if (!stan.uzytkownik) { pokazEkran(p?.ekran && p.ekran !== 'konto' ? p.ekran : 'logowanie'); return; }
+  const adres = p?.adres && !/^#\/(konto|instrukcja|docs|kontakt|contact)\b/.test(p.adres) ? p.adres : '#/projekty';
+  history.pushState(null, '', adres);
+  przejdzDoTrasy();
+}
 
 // Podgląd otwarty z linku ma własny, lekki podgląd (bez edytora).
 const akcjePodgladuZLinku = {
@@ -153,20 +177,6 @@ document.addEventListener('click', (e) => {
     if (b.classList.contains('tylko-waski-telefon')) zamknijMenu();
     const zLinku = podgladZLinku();
     if (zLinku && akcjePodgladuZLinku[nazwa]) { e.preventDefault(); akcjePodgladuZLinku[nazwa](zLinku); return; }
-    if (nazwa === 'motyw') { // menu motywu przy klikniętym przycisku; z menu ⋯ – przy jego przycisku (#205)
-      e.preventDefault();
-      const kotwica = b.closest('.menu') ? (b.closest('.menu-wiecej, .menu-uzytkownika')?.querySelector(':scope > button') || b) : b;
-      zamknijMenu();
-      otworzMenuMotywu(kotwica, (n) => ikona(n));
-      return;
-    }
-    if (nazwa === 'jezyk') { // menu języka (#219) – jak motyw
-      e.preventDefault();
-      const kotwica = b.closest('.menu') ? (b.closest('.menu-wiecej, .menu-uzytkownika')?.querySelector(':scope > button') || b) : b;
-      zamknijMenu();
-      import('./jezyk.js').then((m) => m.otworzMenuJezyka(kotwica));
-      return;
-    }
     if (akcje[nazwa]) { e.preventDefault(); akcje[nazwa](); return; }
     const modul = edytorGotowy();
     if (modul?.akcje[nazwa]) { e.preventDefault(); modul.akcje[nazwa](); return; }
@@ -205,7 +215,6 @@ document.addEventListener('focusout', () => setTimeout(dokumentNaMiejsce, 150));
 
 async function start() {
   wstawIkony();
-  odswiezPrzyciskiMotywu((n) => ikona(n)); // ikona wybranego trybu motywu (#205)
   // Język interfejsu (#219): polski bez słownika, inny – słownik i tłumaczenie tego, co widać.
   import('./jezyk.js').then((m) => m.ustawJezyk(m.wybranyJezyk(), { zapamietaj: false })).catch(() => {});
   odswiezPelnyEkran();

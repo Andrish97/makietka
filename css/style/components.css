@@ -385,15 +385,15 @@ dialog:focus { outline: none; }
 :root[data-zaslonka][data-urzadzenie="telefon"] dialog:not(#dlg-potwierdz) .przyciski-dialogu:has(> .przycisk.glowny) > .odstep { display: none; }
 :root[data-zaslonka][data-urzadzenie="telefon"] #dlg-zrodlo-obrazu .przyciski-dialogu { display: none; }
 /* Duże okna (Dane, Instrukcja, Obrazy): stała wysokość prawie na cały ekran. */
-:root[data-zaslonka] :is(.dialog-dane, .dialog-instrukcja, .dialog-obrazy) { height: calc(var(--widok-h, 100dvh) - 10px - var(--bezp-gora)); }
-:root[data-zaslonka] .dialog-dane .dane-lista, :root[data-zaslonka] .dialog-instrukcja .instrukcja-spis { padding-right: 14px; }
+:root[data-zaslonka] :is(.dialog-dane, .dialog-obrazy) { height: calc(var(--widok-h, 100dvh) - 10px - var(--bezp-gora)); }
+:root[data-zaslonka] .dialog-dane .dane-lista { padding-right: 14px; }
 :root[data-zaslonka] .dane-pasek { padding-right: 0; }
 /* Tablet: zasłonka szeroka, ale nie na całą szerokość, z bocznymi krawędziami. */
 @media (min-width: 601px) {
   :root[data-zaslonka] dialog { width: min(760px, 94vw); border: 1px solid var(--linia); border-bottom: 0; }
   :root[data-zaslonka] dialog .formularz { padding: 6px 24px 18px; }
   :root[data-zaslonka] dialog .formularz > .przyciski-dialogu:last-child { margin: 4px -24px 0; padding: 12px 24px calc(14px + var(--bezp-dol, 0px)); }
-  :root[data-zaslonka] :is(.dialog-dane, .dialog-instrukcja) { width: calc(100vw - 32px); max-width: 1180px; height: min(92dvh, 1000px); }
+  :root[data-zaslonka] .dialog-dane { width: calc(100vw - 32px); max-width: 1180px; height: min(92dvh, 1000px); }
   :root[data-zaslonka] .dialog-obrazy { height: min(88dvh, 920px); }
 }
 /* Strona pod otwartą zasłonką się nie przewija. */

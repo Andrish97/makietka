@@ -135,25 +135,45 @@ test('tablet (dotyk): zasłonka szeroka, ale nie na całą szerokość; komputer
   assert.deepEqual(komputer.bledy, []);
 });
 
-// #163: stuknięcie paska z drżeniem palca (kilka px) zamyka okno; w instrukcji pasek zamyka okno, nie spis
-// (przycisk „Zamknij spis” nie jest krzyżykiem okna i zostaje widoczny).
-test('telefon: stuknięcie paska z drżeniem palca zamyka okno instrukcji (nie tylko spis)', async (t) => {
+// #163: stuknięcie paska z drżeniem palca (kilka px) zamyka okno.
+test('telefon: stuknięcie paska z drżeniem palca zamyka okno', async (t) => {
   const { strona, kontekst, bledy } = await otworz(t, { telefon: true });
   await nowyProjekt(strona, 'Pasek');
   const cdp = await kontekst.newCDPSession(strona);
   const dotyk = (type, pkt) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pkt.map((q, i) => ({ x: q[0], y: q[1], id: i })) });
   for (const drganie of [0, 7, 15]) {
-    await strona.evaluate(() => document.querySelector('[data-akcja="instrukcja"]').click());
-    await strona.waitForSelector('#dlg-instrukcja[open]');
+    await strona.evaluate(() => document.querySelector('[data-akcja="dane"]').click());
+    await strona.waitForSelector('#dlg-dane[open]');
     await strona.waitForTimeout(600);
-    assert.equal(await strona.evaluate(() => document.querySelector('#dlg-instrukcja .instrukcja-spis-zamknij').classList.contains('x-okna')), false);
-    const r = await strona.locator('#dlg-instrukcja > .uchwyt-zaslonki').boundingBox();
+    const r = await strona.locator('#dlg-dane > .uchwyt-zaslonki').boundingBox();
     const x = r.x + r.width / 2;
     const y = r.y + r.height / 2;
     await dotyk('touchStart', [[x, y]]);
     if (drganie) await dotyk('touchMove', [[x + 2, y + drganie]]);
     await dotyk('touchEnd', []);
-    await strona.waitForFunction(() => !document.querySelector('#dlg-instrukcja').open, null, { timeout: 3000 });
+    await strona.waitForFunction(() => !document.querySelector('#dlg-dane').open, null, { timeout: 3000 });
   }
+  assert.deepEqual(bledy, []);
+});
+
+// 27.12: Instrukcja na cały ekran także na telefonie – bez zasłonki i uchwytu, z „Wróć” u góry;
+// „Zamknij spis” zamyka tylko spis.
+test('telefon: instrukcja na cały ekran z przyciskiem „Wróć”', async (t) => {
+  const { strona, bledy } = await otworz(t, { telefon: true });
+  await nowyProjekt(strona, 'Instrukcja');
+  await strona.evaluate(() => document.querySelector('[data-akcja="instrukcja"]').click());
+  await strona.waitForSelector('#dlg-instrukcja[open]');
+  const w = await strona.evaluate(() => {
+    const r = document.querySelector('#dlg-instrukcja').getBoundingClientRect();
+    return { x: r.x, y: r.y, szer: Math.round(r.width), wys: Math.round(r.height), okno: [innerWidth, innerHeight], uchwyt: Boolean(document.querySelector('#dlg-instrukcja > .uchwyt-zaslonki')) };
+  });
+  assert.equal(w.uchwyt, false);
+  assert.deepEqual([w.x, w.y, w.szer], [0, 0, w.okno[0]]);
+  assert.ok(w.wys >= w.okno[1] - 2, `wysokość ${w.wys} z ${w.okno[1]}`);
+  await strona.click('#instrukcja-wybor');
+  await strona.click('#dlg-instrukcja .instrukcja-spis-zamknij');
+  assert.equal(await strona.evaluate(() => document.querySelector('#dlg-instrukcja').open), true);
+  await strona.click('#dlg-instrukcja .instrukcja-wroc');
+  await strona.waitForFunction(() => !document.querySelector('#dlg-instrukcja').open);
   assert.deepEqual(bledy, []);
 });

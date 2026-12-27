@@ -15,6 +15,15 @@ Oznaczenia: ✅ zrobione i wdrożone · 🔄 w toku · ⏳ czeka (kolejny etap) 
 
 Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-RUNDA-3.md).
 
+Na później (uwagi z 27.12, tylko zapisane – bez realizacji):
+
+| Uwaga | Stan |
+|---|---|
+| Większe ujednolicenie wyglądu: przejrzenie wszystkich widoków pod kątem elementów, które się mieszczą i nie mieszczą; decyzja, które rzeczy są dostępne tylko na komputerze, a które także na telefonie – również z wielkościami okien | ⏳ |
+| Komiksy, postacie i wszystko z tym związane – przejrzeć i ulepszyć. Klarownie rozdzielić to, co robimy i wgrywamy sami, od tego, co robi AI, tak żeby jedno z drugim dobrze współpracowało. Wygenerowane ujęcie ma rzeczywiście coś pokazywać, przybliżenia mają działać poprawnie, a postacie mają zachowywać swój wygląd – ustalić, jak to zrobić dobrze | ⏳ |
+| Przejrzeć menu i paski, żeby były prostsze i bardziej zrozumiałe | ⏳ |
+| Eksporty nie są do końca klarowne: zrobić bardziej zaawansowany silnik eksportów i podpiąć pod niego wszystkie eksporty | ⏳ |
+
 | Uwaga | Stan |
 |---|---|
 | 161 (reszta, #185 – makieta już o tym ostrzega z przyciskiem „Ustaw typ sekcji…”): projekt użytkownika do czasu ustawienia typów wyklejek (sekcje wyklejek → typ „Wyklejka przednia / tylna”) pokaże je jako zwykłe rozkładówki | 👤 |
