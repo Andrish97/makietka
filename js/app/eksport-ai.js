@@ -114,7 +114,7 @@ function przyjmijIWykonaj(id) {
 // ---------- Link z odpowiedzi AI: #/p/<projekt>/eksport/<zlecenie> ----------
 
 export async function wykonajZTrasy(id) {
-  if (stan.projekt) trasa.ustaw(`p/${stan.projekt.id}`, { zastap: true });
+  if (stan.projekt) trasa.idz('projekt', { id: stan.projekt.id }, { zastap: true });
   let z = null;
   try { z = await rpc('zlecenie_eksportu', { p_id: id }); } catch { z = null; }
   if (!z) { powiadom(t('eksportAi.nieMaTakiegoZlecenia'), true); return; }

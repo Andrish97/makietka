@@ -28,7 +28,7 @@ export const konto = new Konto({
     wylaczNaZywo();
     stan.uzytkownik = null;
     stan.projekt = null;
-    trasa.ustaw('projekty', { zastap: true });
+    trasa.idz('projekty', {}, { zastap: true });
     konto.ustawTryb('logowanie');
     pokazEkran('logowanie');
     powiadom(t('logowanie.kontoIWszystkieDane'));
@@ -77,6 +77,6 @@ export async function wyloguj(wszedzie = false) {
   stan.uzytkownik = null;
   wylaczNaZywo();
   konto.ustawTryb('logowanie');
-  trasa.ustaw('projekty', { zastap: true });
+  trasa.idz('projekty', {}, { zastap: true });
   pokazEkran('logowanie');
 }

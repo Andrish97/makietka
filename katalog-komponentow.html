@@ -103,6 +103,21 @@
       <code>.komunikat</code> (błąd) <code>.komunikat.sukces</code> <code>.ciche</code>
     </section>
 
+    <section class="katalog-sekcja" id="k-menu">
+      <h2>Menu pod prawym przyciskiem i podpowiedzi</h2>
+      <p class="ciche">Prawy przycisk, klawisz Menu, Shift+F10 albo przytrzymanie palca. Pozycje biorą nazwę, ikonę i skrót z rejestru akcji (js/akcje.js) – tak samo jak przyciski i paleta poleceń.</p>
+      <div class="katalog-rzad">
+        <button class="przycisk" type="button" id="katalog-ppm">Kliknij prawym przyciskiem</button>
+        <label class="pole"><span>Pole tekstowe (wytnij, kopiuj, wklej)</span><input type="text" value="Tekst do zaznaczenia"></label>
+      </div>
+      <div class="katalog-rzad">
+        <button class="przycisk" type="button" title="Sama nazwa">Sama nazwa</button>
+        <button class="przycisk-ikona" type="button" data-ikona="cofnij" aria-label="Cofnij" title="Cofnij (Ctrl+Z)"></button>
+        <button class="przycisk" type="button" aria-label="Podgląd" title="Podgląd całego projektu bez edycji (Shift+W)" data-ikona="oko">Nazwa z opisem</button>
+      </div>
+      <code>js/menu-kontekstowe.js</code> <code>.menu-kontekstowe</code> <code>js/dymki.js</code> <code>.dymek</code> <code>.dymek-z-opisem</code>
+    </section>
+
     <section class="katalog-sekcja" id="k-okno">
       <h2>Okno</h2>
       <button class="przycisk" type="button" id="otworz-okno">Otwórz przykładowe okno</button>
@@ -120,8 +135,23 @@
   <script type="module">
     import { wstawIkony } from './js/ikony.js';
     import { wlaczWlasneKontrolki } from './js/kontrolki.js';
+    import { wlaczDymki } from './js/dymki.js';
+    import { wlaczMenuKontekstowe, dodajMenuKontekstowe } from './js/menu-kontekstowe.js';
     wstawIkony();
     wlaczWlasneKontrolki();
+    wlaczDymki();
+    wlaczMenuKontekstowe();
+    // Przykład menu: zwykłe pozycje ze skrótem, wyłączona z powodem, przełącznik i niebezpieczna.
+    let siatka = true;
+    dodajMenuKontekstowe('#katalog-ppm', () => [
+      { ikona: 'olowek', tekst: 'Edytuj', skrot: 'F2', wykonaj: () => {} },
+      { ikona: 'plus', tekst: 'Duplikuj', skrot: 'Ctrl+D', wykonaj: () => {} },
+      { ikona: 'wklej', tekst: 'Wklej', skrot: 'Ctrl+V', wylaczone: true, powod: 'Schowek jest pusty – najpierw skopiuj element' },
+      '-',
+      { ikona: 'siatka', tekst: 'Siatka', zaznaczona: siatka, wykonaj: () => { siatka = !siatka; } },
+      '-',
+      { ikona: 'kosz', tekst: 'Usuń', skrot: 'Delete', niebezpieczna: true, wykonaj: () => {} },
+    ]);
     // Próbki kolorów: każdy token koloru z :root (nazwa i wartość w bieżącym motywie).
     const nazwy = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
       .filter((r) => r.selectorText === ':root').flatMap((r) => [...r.style]).filter((n) => n.startsWith('--'));

@@ -12,7 +12,7 @@ import { ulozStrone } from './sklad.js';
 import { WLASNE_POLA, toZaznaczenie } from './fabric-ustawienia.js';
 import { uid, ptNaMm, scalRozkladowke } from './projekt.js';
 import { DOMYSLNA, zapewnijCzcionki, zapewnijRodziny } from './czcionki.js';
-import { podmienZasoby, zrodloObrazu, wzorzecPrzezGrzbiet } from './zlozenie.js';
+import { podmienZasoby, zrodloObrazu, zastepczyObraz, wzorzecPrzezGrzbiet } from './zlozenie.js';
 import { przyciagnij, pomiary, przyciagnijKrawedz } from './przyciaganie.js';
 import { polaBezpieczne, STREFY } from './okladka.js';
 import { uwagiElementu, strefaWPunkcie } from './sekcje-specjalne.js';
@@ -482,7 +482,7 @@ export class Edytor extends EventTarget {
         if (!dziala) zastepcze.add(id);
       }
       const zrodlo = zrodloObrazu(zasoby);
-      await this.canvas.loadFromJSON({ objects: podmienZasoby(json, (id) => (zastepcze.has(id) ? zrodloObrazu(null)(id) : zrodlo(id))) });
+      await this.canvas.loadFromJSON({ objects: podmienZasoby(json, (id) => (zastepcze.has(id) ? zastepczyObraz(zasoby?.[id]) : zrodlo(id))) });
     }
     await przygotujObrazyKsztaltow(this.canvas.getObjects());
     ulozElementyDanych(this.canvas.getObjects().filter((o) => !o.zWzorca)); // kalendarze i wykresy z bieżących danych
