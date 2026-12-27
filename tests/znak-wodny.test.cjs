@@ -40,7 +40,7 @@ test('znak wodny: włączony w oknie Udostępnij jest w obrazach linku, wyłącz
 
   await strona.check('#udostepnij-znak-wl');
   await strona.fill('#udostepnij-znak-tekst', 'WZÓR');
-  await strona.click('#udostepnij-znak-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => /Znak wodny „WZÓR” \(krycie 12%\) jest już/.test(document.querySelector('#udostepnij-komunikat').textContent), null, { timeout: 30000 });
   const ze = await ciemne(obrazLinku());
   assert.ok(ze.udzial > 0.03, `strona ze znakiem ma napisy: ${ze.udzial}`);
@@ -55,13 +55,13 @@ test('znak wodny: włączony w oknie Udostępnij jest w obrazach linku, wyłącz
   const p40 = await podglad();
   assert.ok(p40 > p12, `podgląd ciemnieje przy większym kryciu: ${p12} → ${p40}`);
   assert.equal(await strona.textContent('#udostepnij-znak-krycie-pole output'), '40%');
-  await strona.click('#udostepnij-znak-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => /krycie 40%/.test(document.querySelector('#udostepnij-komunikat').textContent), null, { timeout: 30000 });
   const ze40 = await ciemne(obrazLinku());
   assert.ok(ze40.ciemnosc > ze.ciemnosc * 2, `krycie 40 % ciemniejsze niż 12 %: ${ze40.ciemnosc} / ${ze.ciemnosc}`);
 
   await strona.uncheck('#udostepnij-znak-wl');
-  await strona.click('#udostepnij-znak-zapisz');
+  await strona.click('#udostepnij-zapisz');
   await strona.waitForFunction(() => /bez znaku wodnego/.test(document.querySelector('#udostepnij-komunikat').textContent), null, { timeout: 30000 });
   assert.ok((await ciemne(obrazLinku())).udzial < 0.01, 'po wyłączeniu strona znów czysta');
   assert.deepEqual(bledy, []);
