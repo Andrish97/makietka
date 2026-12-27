@@ -362,6 +362,12 @@ dialog:focus { outline: none; }
   position: sticky; bottom: 0; z-index: 2; margin: 2px -16px 0; padding: 10px 16px 12px;
   background: var(--powierzchnia); border-top: 1px solid var(--linia);
 }
+/* Lista i szczegóły: przyciski wybranej pozycji są na dole części „szczegóły” – też stoją przy przewijaniu. */
+:root[data-zaslonka] dialog .ls-szczegoly > .przyciski-dialogu:last-child {
+  position: sticky; bottom: 0; z-index: 2; margin: 2px -16px 0; padding: 10px 16px 12px;
+  background: var(--powierzchnia); border-top: 1px solid var(--linia);
+}
+:root[data-zaslonka] dialog .lista-szczegoly.z-lista .ls-szczegoly:has(> .przyciski-dialogu:last-child) { padding-bottom: 0; }
 /* Telefon (#109): zasłonkę zamyka uchwyt, tło albo Esc – bez „Anuluj”; główny przycisk na całą szerokość.
    Pytania (potwierdz) zostają z „Anuluj”, bo tam to odpowiedź „nie”. Anulowanie trwającego eksportu PDF
    i wyboru obrazów zostaje (to nie zamykanie okna). */
