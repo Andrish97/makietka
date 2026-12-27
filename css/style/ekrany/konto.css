@@ -70,6 +70,10 @@
 #ekran-konta .konto-lista a.aktywna .ikona-wiersza { color: inherit; }
 #ekran-konta .konto-lista a.niebezpieczny .tytul { color: var(--blad); }
 #ekran-konta .grupa-ustawien:not(.wybrana) { display: none; }
+/* Bez konta (ekran logowania, podgląd z linku): tylko „Wygląd i język” – motyw i język zmienia każdy. */
+#ekran-konta[data-gosc] .konto-lista a:not([data-sekcja="wyglad"]), #ekran-konta[data-gosc] .grupa-ustawien:not(#ust-wyglad) { display: none; }
+#ekran-konta[data-gosc] .do-listy-ustawien { display: none !important; }
+.wybor-jezyka .flaga-jezyka { display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
 #ekran-konta .do-listy-ustawien { display: none; margin: 0 0 8px -8px; }
 
 /* Ustawienia sekcji: marginesy na schemacie strony (#109). Proporcje kartki i marginesów ustawia js/app/sekcje.js

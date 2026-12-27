@@ -28,7 +28,7 @@ export const EKRANY = {
   projekty: { element: 'ekran-projektow', nazwa: 'Projekty', opis: 'Lista projektów (własne i udostępnione), nowy projekt, import' },
   edytor: { element: 'ekran-edytora', nazwa: 'Edytor', opis: 'Strona albo wzorzec projektu, lista stron, właściwości i warstwy' },
   podglad: { element: 'ekran-podgladu', nazwa: 'Podgląd', opis: 'Cały projekt bez edycji, prezentacja; też podgląd z linku' },
-  konto: { element: 'ekran-konta', nazwa: 'Ustawienia konta', opis: 'Lista sekcji ustawień i jedna sekcja' },
+  konto: { element: 'ekran-konta', nazwa: 'Ustawienia', opis: 'Lista sekcji ustawień i jedna sekcja; bez konta sam „Wygląd i język” (bez zmiany adresu)' },
   admin: { element: 'ekran-admin', nazwa: 'Panel administratora', opis: 'Tylko dla kont administratora (plan: osobny adres z logowaniem przez Cloudflare Access)' },
 };
 
@@ -70,8 +70,13 @@ export const PRZEJSCIA = [
   { z: 'edytor', do: 'podglad', przez: 'Podgląd (Shift+W)', adres: 'projektPodglad' },
   { z: 'podglad', do: 'edytor', przez: 'Esc, Wróć', adres: 'projekt' },
   { z: 'edytor', do: 'projekty', przez: 'Projekty (zapis przed wyjściem)', adres: 'projekty' },
-  { z: 'edytor', do: 'konto', przez: 'menu konta → Ustawienia', adres: 'konto' },
-  { z: 'konto', do: 'projekty', przez: 'Wstecz' },
+  { z: 'edytor', do: 'konto', przez: 'menu ⋯ → Ustawienia', adres: 'konto' },
+  { z: 'logowanie', do: 'konto', przez: 'Ustawienia (bez konta: Wygląd i język, adres bez zmian)' },
+  { z: 'podglad', do: 'konto', przez: 'Ustawienia w podglądzie z linku (bez konta, adres bez zmian)' },
+  { z: 'konto', do: 'projekty', przez: 'Wróć (otwarte z listy projektów)' },
+  { z: 'konto', do: 'edytor', przez: 'Wróć (otwarte z projektu)' },
+  { z: 'konto', do: 'logowanie', przez: 'Wróć (bez konta, z logowania)' },
+  { z: 'konto', do: 'podglad', przez: 'Wróć (bez konta, z podglądu z linku)' },
   { z: 'admin', do: 'projekty', przez: 'Wstecz' },
   { z: '*', do: 'logowanie', przez: 'Wyloguj, koniec sesji' },
 ];

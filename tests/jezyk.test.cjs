@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { otworz, nowyProjekt } = require('./pomoc.cjs');
 
-// #219: język interfejsu – polski, angielski, ukraiński; wybór z menu flag, zapamiętany po odświeżeniu,
+// #219: język interfejsu – polski, angielski, ukraiński; wybór w Ustawieniach (także bez konta, 27.12), zapamiętany po odświeżeniu,
 // powrót do polskiego przywraca oryginały, dopisywane później okna też są tłumaczone.
 test('język: przełączenie na angielski i ukraiński, zapamiętanie, powrót do polskiego', async (t) => {
   const { strona, bledy } = await otworz(t, { tryb: 'atrapa' });
@@ -10,13 +10,22 @@ test('język: przełączenie na angielski i ukraiński, zapamiętanie, powrót d
   const napis = () => strona.textContent('#pole-email > span');
   assert.equal(await napis(), 'E-mail albo nazwa użytkownika');
 
-  await strona.click('#ekran-logowania [data-akcja="jezyk"]');
-  await strona.waitForSelector('.menu-jezyka');
-  assert.deepEqual(await strona.$$eval('.menu-jezyka button', (b) => b.map((x) => [x.dataset.jezyk, x.textContent])), [['pl', 'Polski'], ['en', 'English'], ['uk', 'Українська']]);
-  await strona.click('.menu-jezyka button[data-jezyk="en"]');
-  await strona.waitForFunction(() => document.documentElement.lang === 'en');
+  const wybierz = async (kod) => {
+    await strona.click('#ekran-logowania [data-akcja="ustawienia"]');
+    await strona.waitForFunction(() => document.body.dataset.ekran === 'konto');
+    await strona.click(`#wybor-jezyka input[value="${kod}"]`, { force: true });
+    await strona.waitForFunction((k) => document.documentElement.lang === k, kod);
+    await strona.click('[data-akcja="ustawienia-wroc"]');
+    await strona.waitForFunction(() => document.body.dataset.ekran === 'logowanie');
+  };
+  await strona.click('#ekran-logowania [data-akcja="ustawienia"]');
+  await strona.waitForFunction(() => document.body.dataset.ekran === 'konto');
+  assert.deepEqual(await strona.$$eval('#wybor-jezyka label', (l) => l.map((x) => [x.querySelector('input').value, x.textContent])), [['pl', 'Polski'], ['en', 'English'], ['uk', 'Українська']]);
+  // Bez konta widać tylko „Wygląd i język”.
+  assert.deepEqual(await strona.$$eval('#ekran-konta .konto-lista a', (a) => a.filter((x) => x.offsetParent).map((x) => x.dataset.sekcja)), ['wyglad']);
+  await strona.click('[data-akcja="ustawienia-wroc"]');
+  await wybierz('en');
   assert.equal(await napis(), 'Email or username');
-  assert.equal(await strona.getAttribute('#ekran-logowania [data-akcja="jezyk"] img', 'src'), 'img/jezyki/lang-en.svg');
 
   // Komunikat dopisany później też po angielsku.
   await strona.fill('#form-logowania input[name=email]', 'anna@test.pl');
@@ -28,27 +37,23 @@ test('język: przełączenie na angielski i ukraiński, zapamiętanie, powrót d
   await strona.reload();
   await strona.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('#pole-email > span').textContent === 'Email or username');
 
-  await strona.click('#ekran-logowania [data-akcja="jezyk"]');
-  await strona.click('.menu-jezyka button[data-jezyk="uk"]');
-  await strona.waitForFunction(() => document.documentElement.lang === 'uk');
+  await wybierz('uk');
   assert.equal(await napis(), 'Ел. пошта або ім’я користувача');
 
-  await strona.click('#ekran-logowania [data-akcja="jezyk"]');
-  await strona.click('.menu-jezyka button[data-jezyk="pl"]');
-  await strona.waitForFunction(() => document.documentElement.lang === 'pl');
+  await wybierz('pl');
   assert.equal(await napis(), 'E-mail albo nazwa użytkownika');
   assert.equal(await strona.textContent('#przycisk-logowania'), 'Zaloguj się');
   assert.deepEqual(bledy, []);
 });
 
-test('język: edytor po angielsku – menu, panele i pozycja „Język” w menu ⋯', async (t) => {
+test('język: edytor po angielsku – menu, panele i pozycja „Ustawienia” w menu ⋯', async (t) => {
   const { strona, bledy } = await otworz(t);
   await strona.evaluate(() => localStorage.setItem('makietka-jezyk', 'en'));
   await strona.reload();
   await strona.waitForFunction(() => document.documentElement.lang === 'en');
   await nowyProjekt(strona, 'Language');
-  // Pozycja menu zachowuje swój napis (nie staje się flagą).
-  assert.equal(await strona.$eval('[role="menuitem"][data-akcja="jezyk"]', (e) => e.textContent.trim()), 'Język / Language / Мова');
+  // Motyw i język są w Ustawieniach – w menu ⋯ jedna pozycja.
+  assert.equal(await strona.$eval('.menu-wiecej [role="menuitem"][data-akcja="ustawienia"]', (e) => e.textContent.trim()), 'Settings');
   // Polskich słów z interfejsu nie widać w głównych przyciskach paska.
   const polskie = await strona.evaluate(() => [...document.querySelectorAll('button[title]')].filter((b) => b.offsetParent).map((b) => b.title).filter((x) => /[ąęłńóśźż]/i.test(x) && !/Мова|Język:/.test(x)));
   assert.ok(polskie.length < 5, `nieprzetłumaczone podpowiedzi: ${polskie.join(' | ')}`);

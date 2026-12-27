@@ -7,7 +7,7 @@ import { ikona } from './ikony.js';
 import { NAZWA } from './marka.js';
 import { ustawMotyw, wybranyMotyw } from './motyw.js';
 import { podpowiedzNazwy, poprawnaNazwa, ustawNazwe, ZASADY_NAZWY } from './nazwa-uzytkownika.js';
-import { t as tt, jezykDat } from './jezyk.js';
+import { t as tt, jezykDat, JEZYKI, biezacyJezyk, odswiezWyborJezyka } from './jezyk.js';
 import { adresEkranu } from './app/mapa-ekranow.js';
 
 // Te same wymagania co w ustawieniach Supabase
@@ -333,6 +333,9 @@ export class Konto {
     $('#wybor-motywu').addEventListener('change', (e) => ustawMotyw(e.target.value));
     document.addEventListener('motyw', () => { zaznaczMotyw(); this.podsumuj('motyw'); });
     zaznaczMotyw();
+    // Język interfejsu – w tej samej sekcji co motyw (dawniej przyciski na pasku).
+    odswiezWyborJezyka();
+    document.addEventListener('jezyk', () => this.podsumuj('motyw'));
 
     const formularz = (id, fn) => $(id).addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -484,7 +487,7 @@ export class Konto {
     const tekst = {
       nazwa: () => (u ? chmura.nazwaUzytkownika(u) : ''),
       email: () => u?.email || '',
-      motyw: () => ({ system: 'Jak w systemie', jasny: 'Jasny', ciemny: 'Ciemny' })[wybranyMotyw()] || '',
+      motyw: () => `${({ system: 'Jak w systemie', jasny: 'Jasny', ciemny: 'Ciemny' })[wybranyMotyw()] || ''} · ${JEZYKI[biezacyJezyk()]?.nazwa || ''}`,
       ai: () => {
         const t = $('#ust-ai-opis').textContent.trim();
         const ile = t.match(/Aktywne klucze: (\d+)/);
@@ -502,7 +505,8 @@ export class Konto {
   pokazSekcje(sekcja, { cel, historia = false } = {}) {
     const znana = sekcja && document.getElementById(`ust-${sekcja}`) ? sekcja : null;
     this.sekcja = znana;
-    const wybrana = znana || (WASKIE_USTAWIENIA.matches ? null : 'profil');
+    const gosc = 'gosc' in $('#ekran-konta').dataset;
+    const wybrana = znana || (gosc ? 'wyglad' : (WASKIE_USTAWIENIA.matches ? null : 'profil'));
     $('#ekran-konta').dataset.sekcja = wybrana || '';
     $$('#ekran-konta .grupa-ustawien').forEach((g) => { g.classList.toggle('wybrana', g.id === `ust-${wybrana}`); });
     // Sekcja „Sztuczna inteligencja” (#247): panel kluczy wprost w ustawieniach, wczytany przy wejściu.
@@ -512,7 +516,8 @@ export class Konto {
       a.classList.toggle('aktywna', tak);
       if (tak) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
-    if (historia) {
+    // Bez konta adres się nie zmienia – podgląd z linku musi przetrwać odświeżenie strony.
+    if (historia && !gosc) {
       const adres = `#/${znana ? adresEkranu('kontoSekcja', { sekcja: znana }) : adresEkranu('konto')}`;
       if (location.hash !== adres) history.pushState({ sekcjaKonta: Boolean(znana) }, '', adres);
     }
@@ -520,7 +525,16 @@ export class Konto {
     if (cel === 'haslo') $('#form-haslo').closest('.wiersz-ustawien').scrollIntoView({ block: 'nearest' });
   }
 
+  // Bez konta (ekran logowania, podgląd z linku): sam „Wygląd i język”.
+  pokazJakoGosc() {
+    $('#ekran-konta').dataset.gosc = '';
+    this.podsumuj('motyw');
+    this.pokazSekcje('wyglad');
+    document.title = tt('konto.ustawieniaKonta', { NAZWA });
+  }
+
   pokazUstawienia(sekcja = null) {
+    delete $('#ekran-konta').dataset.gosc;
     for (const id of ['form-email', 'form-haslo', 'form-usun']) this.zwin(id);
     $('#form-nazwa .komunikat').textContent = '';
     $('.konto-tresc').scrollTop = 0;
