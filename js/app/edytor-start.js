@@ -341,7 +341,7 @@ async function otworzOknoDruku() {
 }
 window.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'p') return;
-  if (!['edytor', 'podglad'].includes(document.body.dataset.ekran) || !stan.projekt) return;
+  if (!['edytor', 'podglad'].includes(document.body.dataset.ekran) || !stan.projekt || document.body.dataset.blokada) return;
   if (document.body.classList.contains('podglad-publiczny')) return;
   e.preventDefault();
   otworzOknoDruku();
@@ -898,7 +898,7 @@ $('#widok-uszlachetnienia').addEventListener('change', (e) => {
 
 // Alt przy zaznaczonym elemencie: odległości do sąsiadów i krawędzi strony.
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Alt' && document.body.dataset.ekran === 'edytor' && !$('dialog[open]')) { e.preventDefault(); edytor.pokazPomiary(true); }
+  if (e.key === 'Alt' && document.body.dataset.ekran === 'edytor' && !document.body.dataset.blokada && !$('dialog[open]')) { e.preventDefault(); edytor.pokazPomiary(true); }
 });
 document.addEventListener('keyup', (e) => { if (e.key === 'Alt') edytor.pokazPomiary(false); });
 window.addEventListener('blur', () => edytor.pokazPomiary(false));
@@ -974,7 +974,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') zamknijMenu();
   if (document.body.dataset.ekran === 'podglad' && e.key === 'Escape' && !$('dialog[open]') && !podglad.wPrezentacji) { zamknijPodglad(); return; }
   // Panel obok strony (Biblioteka, „Znajdź i zamień”) nie wyłącza skrótów na stronie – tylko w samym panelu.
-  if (document.body.dataset.ekran !== 'edytor' || $('dialog[open]:not(.obok-strony)') || e.target.closest?.('dialog')) return;
+  // Plansza strażnika okna (js/straznik-okna.js, body[data-blokada]) – edytor pod nią nie przyjmuje skrótów.
+  if (document.body.dataset.ekran !== 'edytor' || document.body.dataset.blokada || $('dialog[open]:not(.obok-strony)') || e.target.closest?.('dialog')) return;
   const cel = e.target;
   const wPolu = Boolean(cel !== document.body && cel.closest('input, textarea:not([data-fabric="textarea"]), select, [contenteditable]'));
   const wEdycji = Boolean(edytor.aktywny?.isEditing);

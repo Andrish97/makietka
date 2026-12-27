@@ -6,7 +6,8 @@
 //
 // Start: index.html, arkusze CSS z <link rel="stylesheet"> i wszystkie moduły ładowane od razu – statyczne
 // importy js/aplikacja.js i <link rel="modulepreload">, razem z ich statycznymi importami.
-// Edytor: to, co doczytuje js/app/edytor-start.js ponad start (osobna część, wczytywana w tle).
+// Edytor: to, co doczytuje js/app/edytor-start.js ponad start (osobna część, wczytywana w tle), razem z biblioteką
+// płótna wczytywaną przez js/app/doczytaj.js.
 // Pojedynczy plik: największy moduł JS z obu części (bez słowników pisowni i czcionek – te mają własne zasady).
 // Progi mają zapas ok. 15% nad stanem z 27.12.2026; podniesienie progu to świadoma decyzja w przeglądzie zmian.
 const fs = require('node:fs');
@@ -14,8 +15,8 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 
 const KORZEN = path.join(__dirname, '..');
-// Stan 27.12.2026: start 584 kB, edytor 858 kB, największy plik 156 kB (js/jezyki/klucze/pl.js).
-const BUDZET = { start: 670_000, edytor: 990_000, plik: 180_000 };
+// Stan 27.12.2026: start 587 kB, edytor 951 kB (z biblioteką płótna, 92 kB), największy plik 156 kB (js/jezyki/klucze/pl.js).
+const BUDZET = { start: 670_000, edytor: 1_090_000, plik: 180_000 };
 
 const gz = (plik) => zlib.gzipSync(fs.readFileSync(path.join(KORZEN, plik)), { level: 9 }).length;
 
@@ -47,7 +48,12 @@ function zmierz() {
     ...[...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]),
   ];
   const start = graf(wejscia);
-  const edytor = graf(['js/app/edytor-start.js'], start);
+  // Edytor: statyczne importy js/app/edytor-start.js i zwykłe skrypty, które js/app/doczytaj.js wczytuje przed nim
+  // (biblioteka płótna z js/zewnetrzne/) – bez nich edytor nie ruszy, więc liczą się do jego budżetu.
+  const doczytaj = fs.readFileSync(path.join(KORZEN, 'js/app/doczytaj.js'), 'utf8');
+  const skrypty = [...doczytaj.matchAll(/['"](js\/zewnetrzne\/[^'"]+\.js)['"]/g)].map((m) => m[1]);
+  if (!skrypty.length) throw new Error('Brak skryptów edytora w js/app/doczytaj.js – zmienił się sposób wczytywania?');
+  const edytor = new Set([...skrypty, ...graf(['js/app/edytor-start.js'], start)]);
   const suma = (lista) => [...lista].reduce((n, f) => n + gz(f), 0);
   const najwiekszy = [...start, ...edytor].map((f) => [f, gz(f)]).sort((a, b) => b[1] - a[1])[0];
   return {

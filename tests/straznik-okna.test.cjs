@@ -48,6 +48,8 @@ test('strażnik okna: komputer – za niskie i za wąskie okno w edytorze, lista
   assert.equal(await blokada(strona), null, 'lista projektów działa w każdym oknie');
   await strona.setViewportSize({ width: 1280, height: 800 });
   await nowyProjekt(strona, 'Strażnik');
+  await strona.click('[data-akcja="dodaj-tekst"]');
+  await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().length > 0);
   assert.equal(await blokada(strona), null);
 
   await strona.setViewportSize({ width: 900, height: 300 });
@@ -55,6 +57,12 @@ test('strażnik okna: komputer – za niskie i za wąskie okno w edytorze, lista
   assert.match(await strona.textContent('#blokada-ekranu h2'), /Za mało miejsca na wysokość/);
   assert.match(await strona.textContent('#blokada-ekranu p'), /Powiększ okno/);
   assert.equal(await strona.evaluate(() => document.querySelector('#ekran-edytora').inert), true);
+  // Skróty edytora nie działają pod planszą: Ctrl+A / Delete nie usuwają elementów ukrytego projektu.
+  await strona.evaluate(() => { const e = window.seriodruk.edytor; e.canvas.setActiveObject(e.canvas.getObjects()[0]); });
+  const ile = await strona.evaluate(() => window.seriodruk.edytor.canvas.getObjects().length);
+  await strona.keyboard.press('Delete');
+  await strona.waitForTimeout(200);
+  assert.equal(await strona.evaluate(() => window.seriodruk.edytor.canvas.getObjects().length), ile);
 
   await strona.setViewportSize({ width: 250, height: 700 });
   assert.equal(await blokada(strona), 'waskie');
