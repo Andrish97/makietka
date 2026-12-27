@@ -131,8 +131,12 @@ export class Instrukcja {
     this.dlg.addEventListener('close', () => {
       this.przelaczSpis(false);
       this.powieksz(null);
-      // Instrukcja otwarta z adresu #/instrukcja – po zamknięciu adres wraca na poprzedni.
-      if (/^#\/(instrukcja|docs)/.test(location.hash)) history.replaceState(null, '', this.adresPrzed || '#/');
+      // Instrukcja otwarta z adresu #/instrukcja – po zamknięciu adres wraca na poprzedni. Zdarzenie „close”
+      // przychodzi z opóźnieniem: gdy instrukcja zdążyła się już otworzyć na nowo (np. z adresu), adres zostaje.
+      const zAdresu = this.zAdresu;
+      this.zAdresu = false;
+      if (this.dlg.open) return;
+      if (zAdresu && /^#\/(instrukcja|docs)/.test(location.hash)) history.replaceState(null, '', this.adresPrzed || '#/');
     });
   }
 
@@ -172,6 +176,7 @@ export class Instrukcja {
   }
 
   otworz(indeks = -1) {
+    if (!this.dlg.open) this.zAdresu = false;
     this.pokaz(indeks);
     if (!this.dlg.open) this.dlg.showModal();
     this.tresc.focus({ preventScroll: true });
@@ -183,6 +188,7 @@ export class Instrukcja {
     this.adresPrzed = adresPrzed;
     if (cel && /^\d+(\.\d+)?$/.test(cel) && rozdzialNr(cel.split('.')[0]) >= 0) this.przejdz(cel);
     else this.otworz(-1);
+    this.zAdresu = true;
   }
 
   otworzRozdzial(tytul) {
