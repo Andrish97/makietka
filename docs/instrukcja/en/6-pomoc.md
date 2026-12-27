@@ -196,7 +196,7 @@ Less common tools — polygon, drawing, pen, comment, copy formatting — are un
 insert bar (→ 3.4). There are no rulers or frame cropping on a phone: you enter guides as numbers (→ 12.4),
 and crop images with numbers in the properties (→ 7.2).
 
-A phone held sideways shows a “Not enough vertical space” screen — turn it to portrait.
+A phone held sideways shows a “Rotate your device” screen — turn it to portrait and carry on where you left off. A browser window that is too short or too narrow (also in split-screen view) shows a screen asking for a bigger window. An open on-screen keyboard never triggers it.
 
 ![Editor on a phone](telefon.png@telefon)
 

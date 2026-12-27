@@ -125,13 +125,17 @@ test('telefon: praca w pionie – panele z dołu, schowany wielokąt; trzymany p
   assert.deepEqual(await strona.evaluate(() => [...document.querySelectorAll('.pasek-narzedzi button')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.dataset.akcja || b.id)), ['dodaj-tekst', 'ksztalty-menu', 'dodaj-obraz', 'ai-menu', 'dodaj-tabele', 'biblioteka', 'przycisk-narzedzia-wiecej']);
 
   // Telefon trzymany poziomo (i każde zbyt niskie okno): plansza; przycisk wraca do projektów, gdzie poziom jest w porządku.
-  const plansza = () => strona.evaluate(() => getComputedStyle(document.querySelector('#blokada-ekranu')).display);
+  // Strażnik okna (js/straznik-okna.js) sprawdza okno w następnej klatce po zmianie rozmiaru.
+  const plansza = () => strona.evaluate(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); return getComputedStyle(document.querySelector('#blokada-ekranu')).display; });
   assert.equal(await plansza(), 'none');
   await strona.setViewportSize({ width: 915, height: 412 });
   assert.equal(await plansza(), 'grid');
-  assert.match(await strona.textContent('#blokada-ekranu'), /trzymaj go pionowo/);
+  assert.match(await strona.textContent('#blokada-ekranu'), /Obróć urządzenie/);
+  // Ekran pod planszą jest nieaktywny – skróty i Tab nie trafiają do ukrytego edytora.
+  assert.equal(await strona.evaluate(() => document.querySelector('#ekran-edytora').inert), true);
   await strona.setViewportSize({ width: 412, height: 915 });
   assert.equal(await plansza(), 'none');
+  assert.equal(await strona.evaluate(() => document.querySelector('#ekran-edytora').inert), false); // po plansza() – już po klatce
   await strona.setViewportSize({ width: 915, height: 412 });
   await strona.tap('#blokada-ekranu [data-akcja="do-projektow"]');
   await strona.waitForFunction(() => document.body.dataset.ekran === 'projekty' && [...document.querySelectorAll('.karta-projektu:not(.szkielet), #pusto-projekty')].some((e) => e.offsetParent));

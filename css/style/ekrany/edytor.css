@@ -796,17 +796,15 @@ body.tryb-wzorca .kontener-plotna { background: var(--obszar-wzorca); }
 
 /* ---------- Telefon ----------
    Edytor na telefonie działa w pionie: strona u góry, panele wysuwają się z dołu.
-   Telefon trzymany poziomo i każde zbyt niskie okno (pasek adresu i klawiatura zabierają resztę
-   wysokości) pokazują planszę z prośbą o obrót albo powiększenie okna.
-   Lista projektów, logowanie i udostępniony podgląd działają w obu ułożeniach. */
+   Telefon trzymany poziomo i każde zbyt niskie albo zbyt wąskie okno pokazują planszę z prośbą o obrót
+   albo powiększenie okna – decyduje js/straznik-okna.js (progi w tabeli ZASADY; otwarta klawiatura
+   ekranowa nie jest za małym oknem). Lista projektów, logowanie i udostępniony podgląd działają w obu ułożeniach. */
 .blokada-ekranu { display: none; position: fixed; inset: 0; z-index: 900; place-content: safe center; overflow-y: auto; justify-items: center; gap: 14px; padding: calc(24px + var(--bezp-gora)) calc(24px + var(--bezp-prawo)) calc(24px + var(--bezp-dol)) calc(24px + var(--bezp-lewo)); text-align: center; background: var(--tlo, var(--powierzchnia)); color: var(--tusz); }
 .blokada-ekranu svg { width: 56px; height: 56px; color: var(--akcent); }
 .blokada-ekranu h2 { font-size: 20px; }
 .blokada-ekranu p { max-width: 30ch; color: var(--tusz-2); line-height: 1.5; }
 .blokada-ekranu .przycisk { margin-top: 6px; }
-@media (max-height: 480px) {
-  body[data-ekran="edytor"] .blokada-ekranu { display: grid; }
-}
+body[data-blokada] .blokada-ekranu { display: grid; }
 
 .segmenty button:disabled { opacity: .35; cursor: not-allowed; }
 

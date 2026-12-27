@@ -3002,7 +3002,7 @@ Na telefonie edytor działa w pionie. Panele **Strony**, **Właściwości**, **W
 
 Rzadsze narzędzia — wielokąt, rysowanie, pióro, komentarz, kopiowanie wyglądu — są pod **⋯** na końcu paska wstawiania (rozdział „3.4 Pasek wstawiania”). Linijek i kadrowania ramką na telefonie nie ma: prowadnice wpiszesz liczbą (rozdział „12.4 Linijki i prowadnice”), a obraz przytniesz liczbami we właściwościach (rozdział „7.2 Kadrowanie”).
 
-Telefon trzymany poziomo pokazuje planszę „Za mało miejsca na wysokość” — obróć go do pionu.
+Telefon trzymany poziomo pokazuje planszę „Obróć urządzenie” — obróć go do pionu, a praca wróci w tym samym miejscu. Zbyt niskie albo zbyt wąskie okno przeglądarki (także w widoku podzielonego ekranu) pokazuje planszę z prośbą o większe okno. Otwarta klawiatura ekranowa nie wywołuje planszy.
 
 ![Edytor na telefonie](https://makietka.app/img/instrukcja/telefon.png)
 

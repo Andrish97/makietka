@@ -45,7 +45,7 @@ const UA_TEL = devices['Pixel 7'].userAgent;
 const UA_TAB = devices['iPad Mini'].userAgent;
 const tel = (w, h) => ({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, userAgent: UA_TEL });
 const tab = (w, h) => ({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, userAgent: UA_TAB });
-// poziomTel: telefon trzymany poziomo – edytor pokazuje planszę „Za mało miejsca na wysokość” (decyzja #59),
+// poziomTel: telefon trzymany poziomo – edytor pokazuje planszę „Obróć urządzenie” (decyzja #59, js/straznik-okna.js),
 // więc z widoków edytora robimy tylko jeden (plansza); reszta ekranów działa w obu ułożeniach.
 const URZADZENIA = [
   { nazwa: 'tel-320', opcje: tel(320, 568) },

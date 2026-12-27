@@ -196,7 +196,7 @@ Rzadsze narzędzia — wielokąt, rysowanie, pióro, komentarz, kopiowanie wygl�
 wstawiania (→ 3.4). Linijek i kadrowania ramką na telefonie nie ma: prowadnice wpiszesz liczbą (→ 12.4),
 a obraz przytniesz liczbami we właściwościach (→ 7.2).
 
-Telefon trzymany poziomo pokazuje planszę „Za mało miejsca na wysokość” — obróć go do pionu.
+Telefon trzymany poziomo pokazuje planszę „Obróć urządzenie” — obróć go do pionu, a praca wróci w tym samym miejscu. Zbyt niskie albo zbyt wąskie okno przeglądarki (także w widoku podzielonego ekranu) pokazuje planszę z prośbą o większe okno. Otwarta klawiatura ekranowa nie wywołuje planszy.
 
 ![Edytor na telefonie](telefon.png@telefon)
 
