@@ -1,31 +1,69 @@
 name: Testy
 
-# Gałęzie robocze sprawdza przebieg „pull_request” (z otwartym PR), main – „push”. Wcześniej każdy
-# commit gałęzi z PR uruchamiał dwa identyczne przebiegi (push i pull_request), po 4 zadania każdy, i przy
-# kilku wątkach naraz kolejka darmowego konta (20 zadań jednocześnie) stała godzinami.
-# Gałąź bez PR: Actions → Testy → Run workflow.
+# Testy punktowe (docs/TESTY.md): przy PR i commicie na main idą tylko testy plików, których dotyczy zmiana, plus
+# zestaw podstawowy (scripts/testy-wybor.cjs). Pełny zestaw: co noc na main, ręcznie (Run workflow → pelne) i gdy
+# zmiana dotyka atrapy bazy, zależności albo uruchamiania testów.
+# Push tylko na main – gałęzie robocze sprawdza przebieg pull_request (wcześniej każdy commit szedł dwa razy).
 on:
   push:
     branches: [main]
     paths-ignore: ["docs/**", "README.md"]
   pull_request:
     paths-ignore: ["docs/**", "README.md"]
+  schedule:
+    - cron: "30 1 * * *" # pełny zestaw co noc (ok. 2:30 w Polsce)
   workflow_dispatch:
+    inputs:
+      pelne:
+        description: "Pełny zestaw testów (zamiast punktowych)"
+        type: boolean
+        default: true
 
-# Nowy commit w PR anuluje przebieg poprzedniego. Na main nic się nie przerywa (każdy scalony commit
-# kończy testy), czekający przebieg zastępuje tylko nowszy.
+# Nowy commit w PR anuluje przebieg poprzedniego. Na main nic się nie przerywa, czekający przebieg zastępuje nowszy.
 concurrency:
-  group: testy-${{ github.event.pull_request.number || github.ref }}
+  group: testy-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name == 'schedule' && 'noc' || 'zmiana' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  wybor:
+    name: wybór testów
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      czesci: ${{ steps.wybor.outputs.czesci }}
+      ile: ${{ steps.wybor.outputs.ile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: wybor
+        env:
+          PELNE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.pelne) }}
+          BAZA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "$PELNE" = "true" ]; then
+            node -e "const {wybierz}=require('./scripts/testy-wybor.cjs');const w=wybierz(null);w.powod='pełny zestaw ('+process.env.GITHUB_EVENT_NAME+')';process.stdout.write(JSON.stringify(w))" > wybor.json
+          else
+            node scripts/testy-wybor.cjs "$BAZA" HEAD > wybor.json
+          fi
+          node -e "
+            const w = require('./wybor.json');
+            const fs = require('node:fs');
+            const czesci = w.czesci.map((pliki, i) => ({ nr: i + 1, ile: w.czesci.length, pliki: pliki.join(' ') }));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'czesci=' + JSON.stringify(czesci) + '\nile=' + czesci.length + '\n');
+            const opis = ['### ' + (w.pelny ? 'Pełny zestaw' : 'Testy punktowe'), '', w.powod, '', ...w.testy.map((t) => '- ' + t)].join('\n');
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, opis + '\n');
+            console.log(w.powod);
+          "
+
   testy:
-    # Cztery równoległe części (#341) – cały zestaw w jednym zadaniu nie mieścił się w limicie czasu.
+    needs: wybor
+    if: needs.wybor.outputs.ile != '0'
     strategy:
       fail-fast: false
       matrix:
-        czesc: [1, 2, 3, 4]
-    name: testy (${{ matrix.czesc }}/4)
+        czesc: ${{ fromJSON(needs.wybor.outputs.czesci) }}
+    name: testy (${{ matrix.czesc.nr }}/${{ matrix.czesc.ile }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -50,11 +88,13 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ghostscript qpdf poppler-utils
 
       - name: Sprawdzenie kodu (nazwy bez definicji, nieużywane importy)
-        if: matrix.czesc == 1
+        if: matrix.czesc.nr == 1
         run: npm run lint
 
       - name: Testy przeglądarkowe
-        run: node scripts/testy-czesc.cjs ${{ matrix.czesc }} 4
+        env:
+          PLIKI: ${{ matrix.czesc.pliki }}
+        run: node --test --test-concurrency=2 $PLIKI
 
       - name: Pomiary testów PDF (zgodność obrazu z aplikacją)
         if: always()

@@ -51,7 +51,7 @@ npm run zrzuty -- http://localhost:8000/   # odświeża img/instrukcja/*.png
 npm run proba                              # próba na prawdziwej bazie (konto testowe, na końcu usuwane)
 ```
 
-Testy używają atrapy Supabase (`tests/pomoc.cjs`) – nie łączą się z prawdziwą bazą. W GitHub Actions uruchamia je workflow „Testy”.
+Testy używają atrapy Supabase (`tests/pomoc.cjs`) – nie łączą się z prawdziwą bazą. W GitHub Actions uruchamia je workflow „Testy”. Przy zmianach idą tylko testy, których zmiana dotyczy (`node scripts/testy-wybor.cjs origin/main HEAD --opis`), pełny zestaw co noc – zasady w `docs/TESTY.md`.
 
 ## Dla AI
 
