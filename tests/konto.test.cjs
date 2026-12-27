@@ -291,14 +291,15 @@ test('motyw: ciemny i jasny, zapamiętany po odświeżeniu i na koncie', async (
   const { strona, bledy } = dane;
   const motyw = () => strona.evaluate(() => [document.documentElement.dataset.motyw, getComputedStyle(document.body).backgroundColor]);
   assert.deepEqual(await motyw(), ['jasny', 'rgb(244, 243, 239)']);
-  // Przycisk motywu na górze (#205): menu z trzema trybami, ikona i opis wybranego.
-  await strona.click('#ekran-logowania [data-akcja="motyw"]');
-  await strona.waitForSelector('.menu-motywu');
-  assert.deepEqual(await strona.$$eval('.menu-motywu button', (b) => b.map((x) => [x.textContent, x.getAttribute('aria-checked')])), [['Jak w systemie', 'true'], ['Jasny', 'false'], ['Ciemny', 'false']]);
-  await strona.click('.menu-motywu button[data-motyw="ciemny"]');
-  assert.equal(await strona.locator('.menu-motywu').count(), 0, 'menu zamyka się po wyborze');
+  // Bez konta (27.12): Ustawienia z ekranu logowania – sam „Wygląd i język”, „Wróć” na logowanie.
+  await strona.click('#ekran-logowania [data-akcja="ustawienia"]');
+  await strona.waitForFunction(() => document.body.dataset.ekran === 'konto');
+  assert.equal(await strona.isVisible('#ust-wyglad'), true);
+  assert.equal(await strona.isVisible('#ust-profil'), false);
+  await strona.click('#wybor-motywu input[value="ciemny"]', { force: true });
   assert.deepEqual(await motyw(), ['ciemny', 'rgb(21, 20, 18)']);
-  assert.match(await strona.getAttribute('#ekran-logowania [data-akcja="motyw"]', 'title'), /ciemny/);
+  await strona.click('[data-akcja="ustawienia-wroc"]');
+  await strona.waitForFunction(() => document.body.dataset.ekran === 'logowanie');
   await strona.reload();
   await strona.waitForSelector('#ekran-logowania', { state: 'visible' });
   assert.equal((await motyw())[0], 'ciemny');
@@ -308,12 +309,12 @@ test('motyw: ciemny i jasny, zapamiętany po odświeżeniu i na koncie', async (
   await strona.click('#awatar');
   await strona.click('[data-akcja="ustawienia-konta"]');
   await strona.waitForFunction(() => document.body.dataset.ekran === 'konto');
-  assert.equal(await strona.textContent('.konto-lista [data-podsumowanie="motyw"]'), 'Ciemny');
+  assert.equal(await strona.textContent('.konto-lista [data-podsumowanie="motyw"]'), 'Ciemny · Polski');
   await strona.click('.konto-lista [data-sekcja="wyglad"]');
   assert.equal(await strona.isChecked('#wybor-motywu input[value=ciemny]'), true);
   await strona.click('#wybor-motywu label:has-text("Jasny")');
   assert.equal((await motyw())[0], 'jasny');
-  assert.equal(await strona.textContent('.konto-lista [data-podsumowanie="motyw"]'), 'Jasny');
+  assert.equal(await strona.textContent('.konto-lista [data-podsumowanie="motyw"]'), 'Jasny · Polski');
 
   // Wybór zapisuje się na koncie i obowiązuje na innym urządzeniu (tu: po zmianie ustawienia w przeglądarce).
   await strona.waitForFunction(() => true);
@@ -380,7 +381,7 @@ test('ustawienia konta na telefonie: lista, sekcja z powrotem, Wstecz wraca do l
   assert.ok(await strona.isVisible('.konto-lista'), 'najpierw sama lista');
   assert.ok(await strona.isHidden('#ust-profil'));
   const wiersze = await strona.locator('.konto-lista a .tytul').allTextContents();
-  assert.deepEqual(wiersze, ['Nazwa użytkownika', 'E-mail', 'Hasło', 'Motyw', 'Powiadomienia', 'Sztuczna inteligencja', 'Zestaw marki', 'Miejsce', 'Usuwanie konta']);
+  assert.deepEqual(wiersze, ['Nazwa użytkownika', 'E-mail', 'Hasło', 'Wygląd i język', 'Powiadomienia', 'Sztuczna inteligencja', 'Zestaw marki', 'Miejsce', 'Usuwanie konta']);
   await strona.waitForFunction(() => /@/.test(document.querySelector('.konto-lista [data-podsumowanie="email"]').textContent));
   await strona.waitForFunction(() => /GB/.test(document.querySelector('.konto-lista [data-podsumowanie="miejsce"]').textContent));
   await strona.waitForFunction(() => /kluczy|klucz/.test(document.querySelector('.konto-lista [data-podsumowanie="ai"]').textContent));

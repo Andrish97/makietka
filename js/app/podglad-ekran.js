@@ -171,7 +171,6 @@ function rysujListeLinkow(p) {
   const lista = $('#udostepnij-linki');
   if (!lista) return;
   const linki = linkiProjektu(p);
-  lista.hidden = !linki.length;
   lista.replaceChildren(...linki.map((L) => {
     const li = document.createElement('li');
     li.className = L === wybrany ? 'wybrany' : '';
@@ -182,7 +181,8 @@ function rysujListeLinkow(p) {
     const adres = Object.assign(document.createElement('span'), { className: 'ciche', textContent: L.kod ? linkUdostepnienia(p, L).replace(/^https?:\/\//, '') : t('podgladEkran.linkPrzygotowujeSie') });
     const cechy = Object.assign(document.createElement('span'), { className: 'ciche', textContent: opis.length ? opis.join(' · ') : t('podgladEkran.bezOchronyKrotko') });
     b.append(nazwa, adres, cechy);
-    b.addEventListener('click', () => { wybrany = L; wypelnijUstawieniaLinku(p); odswiezOknoUdostepniania(); });
+    if (L === wybrany) b.setAttribute('aria-current', 'true');
+    b.addEventListener('click', async () => { if (L !== wybrany && !(await moznaPorzucic())) return; wybrany = L; wypelnijUstawieniaLinku(p); odswiezOknoUdostepniania(); widokLinkow('szczegoly'); });
     li.append(b);
     if (L.kod) {
       const k = Object.assign(document.createElement('button'), { type: 'button', className: 'przycisk-ikona', title: t('podgladEkran.kopiujLinkTytul'), ariaLabel: t('podgladEkran.kopiujLinkTytul') });
@@ -194,15 +194,69 @@ function rysujListeLinkow(p) {
   }), (() => {
     const li = document.createElement('li');
     li.className = wybrany === null ? 'wybrany nowy' : 'nowy';
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'link-wybor', textContent: t('podgladEkran.nowyLinkPlus') });
-    b.addEventListener('click', () => { wybrany = null; wypelnijUstawieniaLinku(p); odswiezOknoUdostepniania(); });
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'link-wybor ls-dodaj' });
+    b.dataset.ikona = 'plus';
+    b.append(Object.assign(document.createElement('span'), { textContent: t('podgladEkran.nowyLink') }));
+    if (wybrany === null) b.setAttribute('aria-current', 'true');
+    b.addEventListener('click', async () => { if (wybrany !== null && !(await moznaPorzucic())) return; wybrany = null; wypelnijUstawieniaLinku(p); odswiezOknoUdostepniania(); widokLinkow('szczegoly'); });
     li.append(b);
     return li;
   })());
   wstawIkony(lista);
 }
+// ---------- Jedno „Zapisz zmiany” w stopce ----------
+// Pola istniejącego linku zapisuje jeden przycisk; zapisują się tylko zmienione części (nazwa, ochrona, znak wodny,
+// makieta 3D). Wyjście z okna albo przejście do innego linku z niezapisanymi zmianami pyta, czy je porzucić.
+const zmienione = new Set();
+const CZESCI = { nazwa: '#udostepnij-nazwa-pole', ochrona: '#udostepnij-ochrona', znak: '#udostepnij-znak', makieta: '#udostepnij-makieta' };
+function odswiezZapis() {
+  const b = $('#udostepnij-zapisz');
+  if (b && !trwaPublikacja) b.disabled = !zmienione.size;
+}
+for (const [czesc, sel] of Object.entries(CZESCI)) {
+  for (const zd of ['input', 'change']) $(sel)?.addEventListener(zd, () => { if (!wybrany?.kod) return; zmienione.add(czesc); odswiezZapis(); }, true); // w fazie przechwytywania – także zdarzenia, które nie bąbelkują
+}
+const udane = () => $('#udostepnij-komunikat').classList.contains('sukces') || $('#udostepnij-komunikat').textContent === t('podgladEkran.bezZmian');
+export async function zapiszZmianyLinku() {
+  if (!wybrany?.kod || !zmienione.size) return;
+  if (zmienione.has('nazwa')) { await zapiszNazweLinku(); zmienione.delete('nazwa'); }
+  for (const [czesc, zapisz] of [['ochrona', zapiszOchroneLinku], ['znak', zapiszZnakWodny], ['makieta', zapiszMakieteLinku]]) {
+    if (!zmienione.has(czesc)) continue;
+    await zapisz();
+    if (!udane()) break; // błąd (np. za krótkie hasło) – komunikat zostaje, reszta czeka
+    zmienione.delete(czesc);
+  }
+  odswiezZapis();
+}
+// Czy można porzucić niezapisane zmiany (pytanie tylko, gdy jakieś są).
+async function moznaPorzucic() {
+  if (!zmienione.size) return true;
+  return potwierdz(t('podgladEkran.niezapisaneZmianyTytul'), t('podgladEkran.niezapisaneZmianyTresc'), t('podgladEkran.porzucZmiany'), true, t('podgladEkran.wrocDoUstawien'));
+}
+$('#dlg-udostepnij')?.addEventListener('cancel', (e) => {
+  if (!zmienione.size) return;
+  e.preventDefault();
+  moznaPorzucic().then((tak) => { if (tak) { zmienione.clear(); $('#dlg-udostepnij').close(); } });
+});
+export async function zamknijUdostepnianie() {
+  if (await moznaPorzucic()) { zmienione.clear(); $('#dlg-udostepnij').close(); }
+}
+
+// Wąski ekran: lista linków i ustawienia jednego to dwa widoki (CSS .ls-widok-szczegoly); na szerokim – bez znaczenia.
+function widokLinkow(widok) {
+  $('#udostepnij-uklad').classList.toggle('ls-widok-szczegoly', widok === 'szczegoly');
+  const okno = $('#dlg-udostepnij');
+  okno.scrollTop = 0;
+  if (widok === 'szczegoly' && matchMedia('(max-width: 819.98px)').matches) $('#udostepnij-szczegoly-tytul').scrollIntoView({ block: 'nearest' });
+}
+export function doListyLinkow() {
+  widokLinkow('lista');
+  $('#udostepnij-linki [aria-current="true"]')?.focus();
+}
+
 // Pola okna według wybranego linku (albo domyślne dla nowego).
 function wypelnijUstawieniaLinku(p) {
+  zmienione.clear();
   wypelnijOchrone(wybrany);
   wypelnijZnak(wybrany);
   wypelnijMakieteLinku(p, wybrany);
@@ -218,13 +272,20 @@ function odswiezOknoUdostepniania() {
   const u = L?.kod ? L : null;
   const zKontem = Boolean(stan.uzytkownik);
   rysujListeLinkow(p);
+  // Nagłówek części „szczegóły”: czy to ustawienia istniejącego linku, czy nowy link (wzorzec „lista i szczegóły”).
+  const maLinki = linkiProjektu(p).length > 0;
+  $('#udostepnij-lista-kolumna').hidden = !maLinki;
+  $('#udostepnij-uklad').classList.toggle('z-lista', maLinki);
+  $('#udostepnij-szczegoly-rodzaj').textContent = L ? t('podgladEkran.ustawieniaLinku') : t('podgladEkran.tworzyszNowyLink');
+  $('#udostepnij-szczegoly-tytul').textContent = L ? nazwaLinku(p, L) : ($('#udostepnij-nazwa').value.trim() || $('#udostepnij-nazwa').placeholder);
   $('#udostepnij-link-blok').hidden = !u;
   $('#udostepnij-wylacz').hidden = !L;
   // Z listy projektów też (#196): utworzenie linku i „Aktualizuj teraz” rysują strony w tle.
   $('#udostepnij-utworz').hidden = !zKontem || Boolean(L);
   $('#udostepnij-teraz').hidden = !zKontem || !u;
   $('#udostepnij-nazwa-pole').hidden = !zKontem;
-  $('#udostepnij-nazwa-zapisz').hidden = !L;
+  $('#udostepnij-zapisz').hidden = !zKontem || !L?.kod;
+  odswiezZapis();
   $('#udostepnij-komunikat').textContent = zKontem ? '' : t('podgladEkran.udostepnianieWymagaZalogowania');
   $('#udostepnij-komunikat').classList.remove('sukces');
   odswiezOchrone(p, zKontem); // z listy projektów: ochronę też ustawisz i zmienisz (#190, #196)
@@ -278,7 +339,6 @@ function wypelnijOchrone(L) {
 function odswiezOchrone(p, mozna) {
   $('#udostepnij-ochrona').hidden = !mozna;
   $('#udostepnij-ochrona-stan').textContent = wybrany?.kod ? opisOchrony(wybrany.ochrona) : t('podgladEkran.ustawieniaZadzialajaOdRazu');
-  $('#udostepnij-ochrona-zapisz').hidden = !wybrany?.kod;
   odswiezPolaOchrony();
 }
 
@@ -366,7 +426,7 @@ export async function zapiszOchroneLinku() {
   const w = ochronaZOkna(L);
   if (w.blad) { komunikat.textContent = w.blad; return; }
   if (!w.chroniony && !L.ochrona) { komunikat.textContent = t('podgladEkran.linkJestBezOchrony'); return; }
-  const przycisk = $('#udostepnij-ochrona-zapisz');
+  const przycisk = $('#udostepnij-zapisz');
   przycisk.disabled = true;
   trwaPublikacja = true;
   try {
@@ -422,7 +482,6 @@ function pokazPodgladZnaku() {
 
 function odswiezZnak(p, mozna) {
   $('#udostepnij-znak').hidden = !mozna;
-  $('#udostepnij-znak-zapisz').hidden = !wybrany?.kod; // nowy link: znak z pól zapisze się przy „Utwórz link”
   pokazPolaZnaku();
   $('#udostepnij-znak-stan').textContent = !wybrany ? t('podgladEkran.ustawieniaZadzialajaOdRazu') : wybrany.znak_wodny
     ? t('podgladEkran.stronyLinkuMajaZnak', { tekst: wybrany.znak_wodny.tekst, kryciaZnaku: kryciaZnaku(wybrany.znak_wodny) })
@@ -445,7 +504,7 @@ export async function zapiszZnakWodny() {
   komunikat.classList.remove('sukces');
   const nowy = znakZOkna();
   if (JSON.stringify(nowy) === JSON.stringify(L.znak_wodny || null)) { komunikat.textContent = t('podgladEkran.bezZmian'); return; }
-  const przycisk = $('#udostepnij-znak-zapisz');
+  const przycisk = $('#udostepnij-zapisz');
   przycisk.disabled = true;
   trwaPublikacja = true;
   // Zapis od razu (#316): ustawienie jest w projekcie, zanim zaczną się rysować strony linku – zamknięcie karty
@@ -507,7 +566,6 @@ function opisMakietyLinku(p, L) {
 }
 function odswiezMakieteLinku(p, mozna) {
   $('#udostepnij-makieta').hidden = !mozna;
-  $('#udostepnij-makieta-zapisz').hidden = !wybrany?.kod; // nowy link: ustawienie z pól zapisze się przy „Utwórz link”
   pokazPolaMakiety();
   $('#udostepnij-makieta-stan').textContent = wybrany ? opisMakietyLinku(p, wybrany) : t('podgladEkran.ustawieniaZadzialajaOdRazu');
 }
@@ -527,7 +585,7 @@ export async function zapiszMakieteLinku() {
   komunikat.classList.remove('sukces');
   const nowy = makietaZOkna();
   if (JSON.stringify(nowy) === JSON.stringify(L.makieta_linku || null)) { komunikat.textContent = t('podgladEkran.bezZmian'); return; }
-  const przycisk = $('#udostepnij-makieta-zapisz');
+  const przycisk = $('#udostepnij-zapisz');
   przycisk.disabled = true;
   trwaPublikacja = true;
   const zapiszP = () => zapiszProjektLinku(p);
@@ -560,6 +618,9 @@ export async function otworzUdostepnianie(projekt = null) {
   wybrany = linkiProjektu(p)[0] || null; // pierwszy link; bez linków – ustawienia nowego
   wypelnijUstawieniaLinku(p);
   odswiezOknoUdostepniania();
+  widokLinkow('lista');
+  // Nowy link: nagłówek pokazuje nazwę, którą link dostanie, na bieżąco z pola.
+  $('#udostepnij-nazwa').oninput = () => { if (!wybrany) $('#udostepnij-szczegoly-tytul').textContent = $('#udostepnij-nazwa').value.trim() || $('#udostepnij-nazwa').placeholder; };
   $('#dlg-udostepnij').showModal();
   // Linki sprzed krótkich adresów (#195) dostają krótki kod przy otwarciu okna; skopiowane z innego projektu znikają.
   if (await usunCudzeLinki(p)) {
@@ -812,6 +873,7 @@ export async function opublikujUdostepnienie() {
       }
       p.udostepnienia = [...linkiProjektu(p), L];
       wybrany = L;
+      $('#udostepnij-uklad').classList.add('ls-widok-szczegoly'); // wąski ekran: po utworzeniu zostajesz w ustawieniach nowego linku
     }
     komunikat.textContent = t('podgladEkran.przygotowujeLink');
     const pasek = pasekPostepu('Udostępnianie: strony podglądu – nie zamykaj Makietki', { opoznienie: 0 });

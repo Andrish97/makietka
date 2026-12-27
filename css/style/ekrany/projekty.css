@@ -41,8 +41,14 @@
 .karta-projektu .stan-wysylki.chmura_ok { color: var(--sukces); }
 .karta-projektu .stan-wysylki.chmura_czeka { color: var(--uwaga); }
 .karta-projektu { position: relative; }
-.plakietka-linku { display: inline-flex; max-width: 100%; min-width: 0; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--linia-mocna); border-radius: 999px; background: var(--powierzchnia); color: var(--tekst); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: var(--cien-plakietki); }
-@media (hover: hover) { .plakietka-linku:hover { border-color: var(--akcent); color: var(--akcent); } }
+/* Plakietka: mała etykieta stanu w linii z nazwą projektu (nie na okładce – tam leżała na stronie i wyglądała jak
+   obcy element). „Udostępniony” to sama ikona linku w kwadracie z tłem akcentu (nazwa w dymku), „od …” – ikona
+   i imię właściciela. */
+.plakietka-linku { display: inline-flex; max-width: 100%; min-width: 0; min-height: 26px; align-items: center; justify-content: center; gap: 5px; padding: 0 7px 0 5px; border: 1px solid transparent; border-radius: var(--r-s); background: var(--akcent-tlo); color: var(--na-akcencie-tle); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color var(--czas); }
+.plakietka-linku:not(.plakietka-wspolpracy) { width: 26px; padding: 0; }
+.plakietka-linku:not(.plakietka-wspolpracy) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.plakietka-linku svg { color: var(--akcent); }
+@media (hover: hover) { .plakietka-linku:hover { border-color: var(--akcent); } }
 .karta-projektu .menu-karty { position: absolute; top: 8px; right: 8px; background: var(--szklo); --dotyk: 34px; }
 .karta-projektu .menu { top: 46px; right: 8px; min-width: 200px; }
 .karta-projektu.szkielet .okladka { animation: puls 1.4s ease-in-out infinite; }
@@ -61,16 +67,17 @@
 .numer-kroku { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--tusz); color: var(--powierzchnia); font-weight: 600; font-size: 13px; }
 
 /* ---------- Plakietki na karcie projektu (#99) ----------
-   „Udostępniony” i „od …” stoją razem w lewym górnym rogu, w kolumnie, i nigdy nie wchodzą pod ⋯ (prawy róg). */
+   „Udostępniony” i „od …” stoją w opisie karty, w prawym górnym rogu, w linii z nazwą projektu; nazwa robi im
+   miejsce (ucina się wielokropkiem). Okładka zostaje czysta – na niej tylko ⋯. */
 .plakietki-karty {
-  position: absolute; z-index: 1; top: 8px; left: 8px; right: 52px;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none;
+  position: absolute; z-index: 1; bottom: calc(14px + 2px + 12.5px * 1.45 - 2px); right: 10px; max-width: 45%;
+  display: flex; justify-content: flex-end; gap: 4px; pointer-events: none;
 }
 .plakietki-karty .plakietka-linku { pointer-events: auto; }
+.karta-projektu:has(.plakietki-karty) .opis strong { padding-right: 34px; }
+.karta-projektu:has(.plakietka-wspolpracy) .opis strong { padding-right: 45%; }
 .plakietka-linku span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plakietka-linku svg { flex: none; }
-:root[data-dotyk] .plakietki-karty { right: 56px; }
-:root[data-dotyk] .plakietka-linku { min-height: 32px; }
 /* Nowy projekt z gotowego szablonu (#208): galeria szablonów od razu w oknie „Nowy projekt”, bez pól formatu. */
 #form-nowy[data-start="szablon"] .tylko-pusty { display: none !important; }
 #dlg-nowy:has(#form-nowy[data-start="szablon"]) { width: min(900px, calc(100vw - 32px)); max-width: none; }

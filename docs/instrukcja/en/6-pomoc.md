@@ -56,17 +56,17 @@ on someone else's computer.
 
 ## 27.4 Theme
 
-The theme button is at the top of the screen (in the project list, in account settings, on the sign-in screen) and in the
-editor's [⋯] menu. It shows the icon of the selected mode and opens a menu: **System**, **Light** or **Dark**.
-You can choose the same in [Account settings] → **Theme**. The theme only changes how the
-app looks — publication pages are always on white paper.
+You choose the theme in [Settings] → **Appearance and language**: **System**, **Light** or **Dark**.
+Settings (the same as account settings) open from the account menu in the project list → **Settings**, the editor's [⋯]
+menu → **Settings**, and without an account from the sliders button on the sign-in screen and in a preview opened from a link; [Back] takes you where you came from. Without an account
+only **Appearance and language** is shown. The theme only changes how the app looks — publication pages are always on white paper.
 
 ![Dark theme](motyw.png)
 
 ### Language
 
-Next to the theme button there is a button with a flag – the **app language**: Polish (Polski), English or Ukrainian
-(Українська). In the editor, the same choice is in the [⋯] menu → **Język / Language / Мова**. The first time, Makietka
+In the same section, below the theme, is the **app language**: Polish (Polski), English or Ukrainian
+(Українська). The first time, Makietka
 uses your browser's language, then it remembers your choice on this device. The language only changes the app's labels —
 project content (text on pages, names, data in tables) stays as it was entered. The help
 (book button) and its screenshots also follow the chosen language.

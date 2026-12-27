@@ -1014,10 +1014,11 @@ details > summary:focus-visible { outline: 2px solid var(--akcent); outline-offs
    a przewija się tylko siatka obrazów – nic nie ucieka poza ekran. */
 :root[data-zaslonka] .dialog-obrazy > .formularz { display: flex; flex-direction: column; gap: 10px; }
 /* Mocniej niż „formularz z przyciskami na dole bez dolnego odstępu” w zasłonce (components.css). */
-:root:root:root[data-zaslonka] .dialog-obrazy > .formularz { overflow: hidden; padding-bottom: 12px; }
+:root:root:root[data-zaslonka] .dialog-obrazy > .formularz { overflow: hidden; padding-bottom: 0; }
 :root[data-zaslonka] .dialog-obrazy .formularz > * { margin-top: 0; margin-bottom: 0; flex-shrink: 0; }
 :root[data-zaslonka] .dialog-obrazy .formularz > .siatka-obrazow { flex: 1 1 auto; flex-shrink: 1; min-height: 0; max-height: none; align-content: start; }
-:root[data-zaslonka] .dialog-obrazy .formularz > .przyciski-dialogu:last-child { position: static; margin: 0; padding: 10px 0 0; }
+:root:root[data-zaslonka] .dialog-obrazy .formularz > .przyciski-dialogu:last-child { position: static; margin: 0 -16px; padding: 10px 16px calc(12px + var(--bezp-dol, 0px)); }
+@media (min-width: 601px) { :root:root[data-zaslonka] .dialog-obrazy .formularz > .przyciski-dialogu:last-child { margin: 0 -24px; padding-inline: 24px; } }
 @media (max-width: 600px) {
   .dialog-obrazy #obrazy-opis { font-size: 13px; line-height: 1.4; }
   .siatka-obrazow { grid-template-columns: 1fr 1fr; gap: 8px; }
