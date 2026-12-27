@@ -172,6 +172,8 @@ export function pokazMenuKontekstowe(pozycje, { x = 0, y = 0, cel = null, pole =
   menu.addEventListener('pointerdown', (e) => { if (zapisanePole) e.preventDefault(); });
   menu.addEventListener('contextmenu', (e) => { e.preventDefault(); oznaczObsluzone(e); });
   menu.addEventListener('keydown', (e) => {
+    // Klawisze w menu nie trafiają do skrótów aplikacji (strzałka nie przesuwa zaznaczonego elementu strony).
+    e.stopPropagation();
     const przyciski = [...menu.querySelectorAll('button')];
     const i = przyciski.indexOf(document.activeElement);
     const idz = (n) => { e.preventDefault(); przyciski[(n + przyciski.length) % przyciski.length]?.focus(); };
@@ -179,14 +181,15 @@ export function pokazMenuKontekstowe(pozycje, { x = 0, y = 0, cel = null, pole =
     else if (e.key === 'ArrowUp') idz(i - 1);
     else if (e.key === 'Home') idz(0);
     else if (e.key === 'End') idz(przyciski.length - 1);
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); zamknijMenuKontekstowe({ przywrocFokus: true }); }
+    else if (e.key === 'Escape') { e.preventDefault(); zamknijMenuKontekstowe({ przywrocFokus: true }); }
     else if (e.key === 'Tab') { e.preventDefault(); zamknijMenuKontekstowe({ przywrocFokus: true }); }
   });
 
-  // Warstwa nad wszystkim (także nad otwartym oknem dialogowym); bez popover – do okna, które jest otwarte.
+  // Warstwa nad wszystkim (popover). Przy elemencie w otwartym oknie menu musi być w tym oknie – poza nim okno
+  // modalne robi resztę strony nieczynną, także popover.
   const wPopover = typeof menu.showPopover === 'function';
   if (wPopover) menu.popover = 'manual';
-  (wPopover ? document.body : (cel?.closest?.('dialog[open]') || document.body)).append(menu);
+  (cel?.closest?.('dialog[open]') || document.body).append(menu);
   if (wPopover) menu.showPopover();
   ustawPolozenie(menu, x, y);
   otwarte = { menu, cel, pole, poprzedniFokus: pole || (document.activeElement !== document.body ? document.activeElement : null) };

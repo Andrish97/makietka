@@ -46,8 +46,11 @@ test('menu pod prawym przyciskiem na stronie: puste miejsce, element, Shift+F10,
   // Menu mieści się w oknie i stoi przy wskaźniku; fokus na pierwszej pozycji, strzałki przesuwają.
   const pol = await strona.$eval('.menu-kontekstowe', (m) => { const r = m.getBoundingClientRect(); return { l: r.left, t: r.top, ok: r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
   assert.ok(pol.ok && Math.abs(pol.l - srodek.x) < 2 && pol.t <= srodek.y, JSON.stringify(pol));
+  const polozenie = () => strona.evaluate(() => { const o = window.seriodruk.edytor.aktywny; return [o.left, o.top]; });
+  const przed = await polozenie();
   await strona.keyboard.press('ArrowDown');
   assert.equal(await strona.evaluate(() => document.activeElement.querySelector('.pozycja-tekst')?.textContent), 'Kopiuj');
+  assert.deepEqual(await polozenie(), przed, 'strzałka w menu nie przesuwa elementu');
   // Duplikuj z menu działa jak Ctrl+D.
   await strona.click('.menu-kontekstowe button:has-text("Duplikuj")');
   assert.equal(await otwarte(strona), false);
@@ -84,6 +87,15 @@ test('menu pola tekstowego, menu elementu listy w miejscu wskaźnika i przytrzym
   assert.deepEqual(p.map(([n, , wyl]) => [n, wyl]), [['Cofnij', false], ['Ponów', false], ['Wytnij', true], ['Kopiuj', true], ['Wklej', false], ['Zaznacz wszystko', false]]);
   assert.equal(await strona.evaluate(() => document.activeElement.matches('#wlasciwosci input')), true, 'fokus zostaje w polu');
   await strona.keyboard.press('Escape');
+  // Pole w oknie modalnym: menu jest w tym oknie, więc działa (poza nim okno robi stronę nieczynną).
+  await strona.click('[data-akcja="wydruk"]');
+  const poleOkna = 'dialog[open] input[type="text"]:visible, dialog[open] input[type="number"]:visible';
+  await strona.click(poleOkna, { button: 'right' });
+  await strona.waitForSelector('dialog[open] .menu-kontekstowe');
+  await strona.click('.menu-kontekstowe button:has-text("Zaznacz wszystko")');
+  assert.ok(await strona.evaluate(() => { const p = document.activeElement; return p.matches('dialog[open] input') && (p.type === 'number' || p.selectionEnd - p.selectionStart === p.value.length); }), 'zaznaczone całe pole w oknie');
+  await strona.keyboard.press('Escape');
+  await strona.waitForFunction(() => !document.querySelector('dialog[open]'));
   // Miniatura strony: prawy przycisk otwiera to samo menu co przycisk ⋯ – w miejscu wskaźnika.
   const kafelek = await strona.$eval('.lista-stron li .miniatura, #lista-stron li .miniatura', (m) => { const r = m.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await strona.mouse.click(kafelek.x, kafelek.y, { button: 'right' });
