@@ -341,7 +341,7 @@ async function wczytajCel({ dopasuj = false, nawigacja = false } = {}) {
   }
   odswiezPasekEdytora();
   if (nawigacja) oznaczBiezacaWLiscie(); else renderujListe();
-  trasa.ustaw(`p/${projekt.id}/${stan.tryb === 'wzorzec' ? `w/${cel.id}` : `s/${cel.id}`}`, { zastap: true });
+  trasa.idz(stan.tryb === 'wzorzec' ? 'projektWzorzec' : 'projektStrona', { id: projekt.id, wzorzec: cel.id, strona: cel.id }, { zastap: true });
 }
 
 // Druga strona tej samej rozkładówki staje się bieżącą – bez wczytywania od nowa.
@@ -354,7 +354,7 @@ export function wybierzStroneArkusza(k) {
   edytor.ustawAktywna(k);
   odswiezPasekEdytora();
   oznaczBiezacaWLiscie();
-  trasa.ustaw(`p/${stan.projekt.id}/s/${id}`, { zastap: true });
+  trasa.idz('projektStrona', { id: stan.projekt.id, strona: id }, { zastap: true });
   if (!edytor.aktywny) panel.zbuduj();
 }
 
@@ -402,7 +402,7 @@ export async function otworzProjekt(p, cel = {}) {
   ustawZakladke(wzorzec ? 'wzorce' : 'strony');
   plotnoOdlozone = !!cel.podglad;
   if (!plotnoOdlozone) pokazEkran('edytor');
-  if (trasa.odczytaj().id !== stan.projekt.id) trasa.ustaw(`p/${stan.projekt.id}`);
+  if (trasa.odczytaj().id !== stan.projekt.id) trasa.idz('projekt', { id: stan.projekt.id });
   pokazNazwe(stan.projekt.nazwa);
   document.title = `${stan.projekt.nazwa} – ${NAZWA}`;
   edytor.wydruk = null;

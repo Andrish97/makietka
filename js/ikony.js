@@ -123,6 +123,8 @@ const P = {
   wyrownajDol: '<path d="M4 20h16"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="10" width="4" height="7" rx="1"/>',
   rozlozX: '<path d="M4 4v16"/><path d="M20 4v16"/><rect x="9.5" y="7" width="5" height="10" rx="1"/>',
   rozlozY: '<path d="M4 4h16"/><path d="M4 20h16"/><rect x="7" y="9.5" width="10" height="5" rx="1"/>',
+  nozyczki: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20"/><path d="M8.1 15.9 20 4"/>',
+  zaznacz: '<rect x="3.5" y="3.5" width="17" height="17" rx="2" stroke-dasharray="3 2.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   wklej: '<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><path d="M9 12h6"/><path d="M9 16h4"/>',
   motyw: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/>',
   // Jak w systemie (#208): koło w połowie jasne, w połowie ciemne – czytelne także w 18 px (monitor nie był).

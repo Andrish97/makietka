@@ -6,6 +6,7 @@ import { slowaWTekscie } from '../pisownia-rdzen.js';
 import * as chmura from '../chmura.js';
 import { edytor, stan } from './kontekst.js';
 import { zamknijMenu } from '../ui.js';
+import { oznaczObsluzone } from '../menu-kontekstowe.js';
 import { t as tt } from '../jezyk.js';
 
 const KLUCZ = 'makietka:pisownia';
@@ -197,6 +198,7 @@ export function podlaczPisownie() {
     const b = wlaczona ? bledy(o).find((z) => z.start <= i && i <= z.koniec) : null;
     if (!b) return;
     e.preventDefault();
+    oznaczObsluzone(e); // podpowiedzi pisowni zamiast menu pod prawym przyciskiem
     pokazDymek(o, b, e.clientX, e.clientY);
   });
 }

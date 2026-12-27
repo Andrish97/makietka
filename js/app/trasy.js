@@ -23,7 +23,7 @@ const edytujWzorzec = async (id) => (await czekajNaEdytor()).edytujWzorzec(id);
 // #/p/<id>/k/<wątek> – panel komentarzy na tym wątku (link z powiadomienia, #131D).
 const otworzKomentarzZTrasy = async (watek) => {
   await czekajNaEdytor();
-  trasa.ustaw(`p/${stan.projekt.id}`, { zastap: true });
+  trasa.idz('projekt', { id: stan.projekt.id }, { zastap: true });
   (await import('./komentarze.js')).otworzKomentarze({ watek });
 };
 // #/p/<id>/eksport/<zlecenie> – eksport PDF/PNG zlecony przez AI, gdy aplikacja była zamknięta (#175):
@@ -33,14 +33,14 @@ const eksportZTrasy = async (zlecenie) => {
 };
 const otworzOknoObrazow = async () => {
   await czekajNaEdytor();
-  trasa.ustaw(`p/${stan.projekt.id}`, { zastap: true });
+  trasa.idz('projekt', { id: stan.projekt.id }, { zastap: true });
   (await import('./obrazy-okno.js')).otworzObrazy();
 };
 
 // #/p/<id>/asystent – Asystent AI w trybie „kopiuj i wklej” (#254).
 const otworzAsystentaKopiuj = async () => {
   await czekajNaEdytor();
-  trasa.ustaw(`p/${stan.projekt.id}`, { zastap: true });
+  trasa.idz('projekt', { id: stan.projekt.id }, { zastap: true });
   (await import('./czat-ai.js')).otworzCzatAi({ dostawca: 'schowek' });
 };
 
@@ -88,7 +88,7 @@ export function przejdzDoTrasy() {
       if (stan.projekt) { await zapiszTeraz(); stan.projekt = null; }
       const admin = await import('./admin.js');
       if (await admin.czyAdministrator()) { pokazEkran('admin'); await admin.pokazPanel(t.zakladka); return; }
-      trasa.ustaw('projekty', { zastap: true });
+      trasa.idz('projekty', {}, { zastap: true });
       await pokazProjekty();
       return;
     }
@@ -119,7 +119,7 @@ export function przejdzDoTrasy() {
       const projekt = wpis && await wczytajProjektZWpisu(wpis, pasek).catch(() => null);
       if (!projekt) {
         powiadom(tt('trasy.nieZnalezionoProjektuZ'), true);
-        trasa.ustaw('projekty', { zastap: true });
+        trasa.idz('projekty', {}, { zastap: true });
         stan.projekt = null;
         await pokazProjekty();
         return;

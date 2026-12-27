@@ -9,6 +9,7 @@ import {
   $, powiadom, potwierdz, zapytajONazwe, zamknijMenu,
 } from '../ui.js';
 import { wstawIkony } from '../ikony.js';
+import { oznaczObsluzone } from '../menu-kontekstowe.js';
 import { adresZasobu, stanPliku, brakiPlikow } from '../zasoby.js';
 import { kopiaRobocza } from '../obrazy.js';
 import { wczytajMiniature, zapiszMiniature } from '../miniatury-obrazow.js';
@@ -700,7 +701,8 @@ lista.addEventListener('pointerdown', (e) => {
   }, 500);
 });
 for (const z of ['pointerup', 'pointercancel', 'pointerleave']) lista.addEventListener(z, () => clearTimeout(przytrzymanie));
-lista.addEventListener('contextmenu', (e) => { if (e.target.closest('li[data-id]') && Date.now() - przytrzymano < 1500) e.preventDefault(); });
+lista.addEventListener('contextmenu', (e) => { if (e.target.closest('li[data-id]') && Date.now() - przytrzymano < 1500) { e.preventDefault(); oznaczObsluzone(e); } });
+lista.dataset.wlasnePrzytrzymanie = ''; // przytrzymanie palca zaznacza obrazy – bez menu pod prawym przyciskiem
 
 // Panel obrazu: „Wgraj ponownie” przy obrazie, którego plik przepadł.
 export function wgrajPonownie(id) {
