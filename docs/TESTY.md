@@ -1,3 +1,13 @@
+# Testy punktowe – zasada (od 2026-12-27)
+
+Przy każdej zmianie idą tylko testy, których ona dotyczy. Wybiera je `scripts/testy-wybor.cjs` w workflow „Testy”:
+
+- **PR i commit na main:** testy plików o tej samej nazwie co zmieniony moduł albo odwołujących się do niego, testy modułów, które go bezpośrednio importują, testy dotykające zmienionych okien w `index.html` i CSS (po `id`, `data-akcja`, klasach), zmienione pliki testów oraz zestaw podstawowy (start, edytor, konto, CSS, tłumaczenia, spójność modułów). Przy wspólnym module (importuje go ponad 15 plików) – testy plików, które używają zmienionych funkcji. Sama dokumentacja i `desktop/` – bez testów.
+- **Pełny zestaw:** co noc na main, ręcznie (Actions → Testy → Run workflow, „pelne”), przed wydaniem aplikacji na komputer oraz gdy zmiana dotyka `tests/pomoc.cjs`, `package.json`, `sw.js`, `scripts/testy-*.cjs`, workflow testów, migracji albo `js/zewnetrzne/`, albo gdy wybór obejmuje ponad 60% plików.
+- **Lokalnie i w wątkach:** zamiast `npm test` uruchamiaj `node scripts/testy-wybor.cjs origin/main HEAD --opis` i tylko wskazane testy (`node --test --test-concurrency=2 <pliki>`). Pełny zestaw tylko, gdy wybór tak mówi albo przed wydaniem.
+- Nowy moduł nazywaj tak, żeby jego test miał tę samą nazwę (`js/foo.js` → `tests/foo.test.cjs`); wtedy wybór go znajdzie.
+- Każdy commit gałęzi z PR to jeden przebieg (bez osobnego „push”), a nowszy commit anuluje starszy. Nie wypychaj wielu drobnych commitów po kolei – zbierz je w jeden push.
+
 # Testy – audyt pokrycia (#160)
 
 Stan: 2026-11-16. Ostatni pełny przebieg (3 części, współbieżność 3): 405 z 406, jedyny padający poprawiony (niżej). Testy automatyczne: `tests/*.test.cjs` (Node test runner + Playwright/Chromium,
