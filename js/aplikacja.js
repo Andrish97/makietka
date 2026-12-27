@@ -16,7 +16,9 @@ import { wlaczWlasneKontrolki } from './kontrolki.js';
 import { wlaczDymki } from './dymki.js';
 import { wlaczZaslonki } from './zaslonki.js';
 import { wlaczPodpowiedzi } from './podpowiedzi.js';
-import { wlaczPalete } from './paleta-polecen.js';
+import { wlaczPalete, otworzPalete } from './paleta-polecen.js';
+import { wlaczMenuKontekstowe } from './menu-kontekstowe.js';
+import { zarejestrujAkcjeWiele } from './akcje.js';
 import { wlaczInstalacje, zainstaluj, odlozInstalacje, iOS, zainstalowana } from './instalacja.js';
 import { zaladujCzcionki } from './czcionki.js';
 import { stan, trasa, ustawPanel, pokazEkran, edytor } from './app/kontekst.js';
@@ -385,6 +387,19 @@ wlaczDymki();
 wlaczZaslonki();
 wlaczPodpowiedzi();
 wlaczPalete();
+// Rejestr akcji (js/akcje.js): czynności wspólne dla wszystkich ekranów – w menu pod prawym przyciskiem
+// (js/menu-kontekstowe.js), w palecie poleceń i w podpowiedziach przycisków z tym samym data-akcja.
+zarejestrujAkcjeWiele({
+  paleta: { nazwa: () => t('menuKontekstowe.szukajPolecenia'), ikona: 'szukaj', skrot: 'Ctrl+K', wykonaj: () => otworzPalete() },
+  instrukcja: { nazwa: () => t('menuKontekstowe.instrukcja'), ikona: 'ksiazka', wykonaj: () => akcje.instrukcja() },
+  'pelny-ekran': {
+    nazwa: () => (document.fullscreenElement ? t('aplikacja.zamknijPelnyEkran') : t('aplikacja.pelnyEkran')),
+    ikona: () => (document.fullscreenElement ? 'zwin-ekran' : 'pelny-ekran'),
+    widoczna: () => document.fullscreenEnabled && !iOS() && (!zainstalowana() || Boolean(document.fullscreenElement)),
+    wykonaj: () => przelaczPelnyEkran(),
+  },
+});
+wlaczMenuKontekstowe();
 wlaczInstalacje();
 
 // Koniec uruchamiania (#170): ekran startowy znika dopiero, gdy pierwszy ekran jest gotowy (lista projektów

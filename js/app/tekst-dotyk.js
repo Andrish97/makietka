@@ -7,6 +7,7 @@
 //  - dotknięcie gdzie indziej w tekście przestawia kursor i chowa menu.
 
 import { powiadom } from '../ui.js';
+import { oznaczObsluzone } from '../menu-kontekstowe.js';
 import { t } from '../jezyk.js';
 
 const naDotyku = () => window.matchMedia?.('(pointer: coarse)').matches || ['telefon', 'tablet'].includes(document.documentElement.dataset.urzadzenie);
@@ -203,7 +204,7 @@ export function podlaczTekstDotyk(edytor) {
   const pusc = () => { clearTimeout(czas); start = null; };
   el.addEventListener('pointerup', pusc);
   el.addEventListener('pointercancel', pusc);
-  el.addEventListener('contextmenu', (e) => { if (tekst() || canvas.getActiveObject()?.type === 'textbox') e.preventDefault(); });
+  el.addEventListener('contextmenu', (e) => { if ((tekst() || canvas.getActiveObject()?.type === 'textbox') && (e.pointerType === 'touch' || naDotyku())) { e.preventDefault(); oznaczObsluzone(e); } });
 
   // Krótkie dotknięcie w tekście przestawia kursor (robi to Fabric) – menu bez zaznaczenia znika.
   canvas.on('mouse:down', () => { if (!tekst()) return; menuWymuszone = false; odswiez(); });

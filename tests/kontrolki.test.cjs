@@ -98,12 +98,19 @@ test('dymki z podpowiedzią zamiast systemowych: najechanie myszą, Tab, Esc, zm
   await nowyProjekt(strona, 'Dymki');
   const cofnij = '.pasek-edytora > [data-akcja="wzorce"]';
   const WZORCE = 'Wzorce: wspólne elementy stron – tła, stopki, numery';
-  const dymek = () => strona.evaluate(() => { const d = document.querySelector('.dymek'); return d && d.isConnected ? d.textContent : null; });
+  // Dymek z nazwą i opisem (js/dymki.js, odmiany): „Nazwa — opis”.
+  const dymek = () => strona.evaluate(() => {
+    const d = document.querySelector('.dymek');
+    if (!d || !d.isConnected) return null;
+    const n = d.querySelector('.dymek-nazwa');
+    const o = d.querySelector('.dymek-opis');
+    return n ? `${n.textContent}${o ? ` — ${o.textContent}` : ''}` : d.textContent;
+  });
   // Mysz: po chwili własny dymek; „title” przeniesiony, więc przeglądarka nie pokazuje swojego.
   await strona.hover(cofnij);
   assert.equal(await dymek(), null, 'nie od razu');
   await strona.waitForSelector('.dymek');
-  assert.equal(await dymek(), WZORCE);
+  assert.equal(await dymek(), 'Wzorce — Wspólne elementy stron – tła, stopki, numery');
   const opis = await strona.evaluate((s) => {
     const b = document.querySelector(s); const d = document.querySelector('.dymek').getBoundingClientRect(); const r = b.getBoundingClientRect();
     return { title: b.getAttribute('title'), aria: b.getAttribute('aria-describedby'), rola: document.querySelector('.dymek').getAttribute('role'), pod: d.top >= r.bottom, wOknie: d.left >= 0 && d.right <= innerWidth };
@@ -126,7 +133,7 @@ test('dymki z podpowiedzią zamiast systemowych: najechanie myszą, Tab, Esc, zm
   assert.ok(await strona.evaluate(() => document.querySelector('.dymek').getBoundingClientRect().right <= innerWidth), 'dymek w oknie');
   // Kod zmienia podpowiedź w trakcie – dymek pokazuje nowy tekst, a po wyjściu wraca nowy „title”.
   await strona.evaluate(() => { document.querySelector('#przycisk-wiecej').title = 'Nowa podpowiedź'; });
-  await strona.waitForFunction(() => document.querySelector('.dymek')?.textContent === 'Nowa podpowiedź');
+  await strona.waitForFunction(() => document.querySelector('.dymek .dymek-opis')?.textContent === 'Nowa podpowiedź');
   await strona.mouse.move(600, 500);
   assert.equal(await strona.getAttribute('#przycisk-wiecej', 'title'), 'Nowa podpowiedź');
   // Klawiatura: fokus z klawiatury pokazuje dymek od razu.
@@ -134,7 +141,7 @@ test('dymki z podpowiedzią zamiast systemowych: najechanie myszą, Tab, Esc, zm
   await strona.keyboard.press('Shift');
   await strona.locator('.pasek-edytora > [data-akcja="dane"]').focus();
   assert.equal(await strona.evaluate(() => document.activeElement.dataset.akcja), 'dane');
-  assert.equal(await dymek(), 'Tabele z danymi do pól i serii');
+  assert.equal(await dymek(), 'Dane — Tabele z danymi do pól i serii');
   await strona.keyboard.press('Escape');
   // Okno dialogowe: dymek jest w oknie (inaczej leżałby pod nim).
   await strona.click('[data-akcja="wydruk"]');

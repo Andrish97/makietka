@@ -8,6 +8,18 @@
 // - znika przy wyjściu, kliknięciu, Esc i przewijaniu;
 // - stoi pod elementem (albo nad nim, gdy brakuje miejsca), więc nie zasłania wskaźnika;
 // - na ekranie dotykowym się nie pokazuje (stuknięcie to zwykłe kliknięcie).
+//
+// Trzy odmiany, zawsze w tym samym wyglądzie (katalog komponentów):
+// - sama nazwa                      – „Pełny ekran”;
+// - nazwa ze skrótem                – „Cofnij  [Ctrl+Z]”;
+// - nazwa z opisem (i skrótem)      – „Podgląd  [Shift+W]” + linia „Podgląd całego projektu bez edycji”;
+//   tak samo powód, dla którego czynność teraz nie działa (wyłączona pozycja menu, data-powod).
+// Nazwa to aria-label albo napis przycisku, opis – reszta „title”. Skrót bierze się z rejestru akcji (data-akcja,
+// js/akcje.js – ten sam co w menu i w tabeli skrótów); skrót dopisany w nawiasie na końcu „title” – „(Ctrl+Z)” –
+// nie powtarza się w opisie.
+
+import { skrotAkcji } from './akcje.js';
+import { skrotDlaCzlowieka } from './skroty.js';
 
 const OPOZNIENIE = 400;
 let dymek = null; // element dymku
@@ -27,6 +39,51 @@ function element() {
 }
 
 const tekstCelu = (el) => el.getAttribute('title') || el.dataset.dymek || '';
+
+const KLAWISZ = String.raw`(?:(?:Ctrl|Shift|Alt|Cmd|Option|⌘|⌥|⇧)\s*\+\s*)*(?:F\d{1,2}|Delete|Backspace|Esc|Enter|Tab|Spacja|Space|PgUp|PgDn|Home|End|[A-Z0-9?\[\].,'=+−←→↑↓-])`;
+const SKROT_NA_KONCU = new RegExp(String.raw`\s*\((${KLAWISZ}(?:\s*(?:/|,)\s*${KLAWISZ})*)\)\s*$`);
+const INTERAKTYWNY = 'button, a, summary, [role="button"], [role="menuitem"], [role="menuitemcheckbox"], [role="tab"]';
+const wielka = (s) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+
+// Treść podpowiedzi: { nazwa, skrot, opis }. Eksport do testów i katalogu komponentów.
+export function rozbierzPodpowiedz(el, tekst = tekstCelu(el)) {
+  let tresc = String(tekst || '').trim();
+  let skrot = '';
+  const m = SKROT_NA_KONCU.exec(tresc);
+  if (m) { skrot = m[1].replace(/\s*\+\s*/g, '+'); tresc = tresc.slice(0, m.index).trim(); }
+  skrot = (el.dataset.akcja && skrotAkcji(el.dataset.akcja)) || el.dataset.skrot || skrotDlaCzlowieka(skrot);
+  let nazwa = '';
+  if (el.matches(INTERAKTYWNY)) {
+    nazwa = (el.getAttribute('aria-label') || '').trim();
+    if (!nazwa) {
+      const napis = (el.querySelector('.pozycja-tekst, .tytul-pozycji')?.textContent || el.innerText || '').split('\n')[0].trim();
+      if (napis.length <= 40) nazwa = napis;
+    }
+  }
+  const powod = (el.disabled || el.getAttribute('aria-disabled') === 'true') ? (el.dataset.powod || '') : '';
+  if (!nazwa || nazwa.toLocaleLowerCase() === tresc.toLocaleLowerCase()) return { nazwa: tresc || nazwa, skrot, opis: powod };
+  let opis = tresc;
+  // „Wzorce: wspólne elementy…” przy nazwie „Wzorce” – opis bez powtórzonej nazwy.
+  const l = nazwa.length;
+  if (opis.toLocaleLowerCase().startsWith(nazwa.toLocaleLowerCase()) && /^\s*[:–—,-]\s*/.test(opis.slice(l))) opis = wielka(opis.slice(l).replace(/^\s*[:–—,-]\s*/, ''));
+  return { nazwa, skrot, opis: powod || opis };
+}
+
+function wypelnij(d, el, tekst) {
+  const { nazwa, skrot, opis } = rozbierzPodpowiedz(el, tekst);
+  d.classList.toggle('dymek-z-opisem', Boolean(opis));
+  d.classList.toggle('dymek-ze-skrotem', Boolean(skrot));
+  if (!skrot && !opis) { d.textContent = nazwa; return; }
+  const glowa = document.createElement('span');
+  glowa.className = 'dymek-glowa';
+  const n = document.createElement('span');
+  n.className = 'dymek-nazwa';
+  n.textContent = nazwa;
+  glowa.append(n);
+  if (skrot) { const k = document.createElement('kbd'); k.textContent = skrot; glowa.append(k); }
+  d.replaceChildren(glowa);
+  if (opis) { const o = document.createElement('span'); o.className = 'dymek-opis'; o.textContent = opis; d.append(o); }
+}
 
 function ustaw() {
   const d = element();
@@ -51,9 +108,10 @@ function pokaz() {
   // „title” do „data-dymek” – przeglądarka nie pokaże swojego dymku.
   if (cel.hasAttribute('title')) { cel.dataset.dymek = cel.getAttribute('title'); cel.removeAttribute('title'); }
   const d = element();
-  d.textContent = tekst;
+  wypelnij(d, cel, tekst);
   // W otwartym oknie dialogowym dymek musi być w tym oknie, inaczej leżałby pod nim.
-  (cel.closest('dialog[open]') || document.body).append(d);
+  // W menu na wierzchu (popover, np. menu pod prawym przyciskiem) – w tym menu, z tego samego powodu.
+  (cel.closest('[popover]') || cel.closest('dialog[open]') || document.body).append(d);
   const opis = cel.getAttribute('aria-describedby') || '';
   if (!opis.split(' ').includes('dymek')) cel.setAttribute('aria-describedby', `${opis} dymek`.trim());
   ustaw();
@@ -63,7 +121,7 @@ function pokaz() {
     if (!cel?.hasAttribute('title')) return;
     cel.dataset.dymek = cel.getAttribute('title');
     cel.removeAttribute('title');
-    d.textContent = cel.dataset.dymek;
+    wypelnij(d, cel, cel.dataset.dymek);
     ustaw();
   });
   obserwator.observe(cel, { attributes: true, attributeFilter: ['title'] });
