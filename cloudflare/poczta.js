@@ -11,7 +11,7 @@ import { doBazy } from './baza.js';
 //   TURNSTILE_SECRET          – (opcjonalnie) sekret Turnstile; bez niego formularz chroni pułapka i limity,
 //   FORWARD_TO                – (opcjonalnie) adres, na który Worker przekazuje też kopię poczty przychodzącej.
 
-export const SUPABASE = 'https://pganajmivwtstapnwsgv.supabase.co';
+export const SUPABASE = 'https://baza.makietka.app';
 export const KLUCZ_PUBLICZNY = 'sb_publishable_gt_GEmBz6SfJZ0o9rAhLQA_HKH0V_cq';
 const MAKS_WIADOMOSC = 15 * 1024 * 1024; // większa poczta wraca do nadawcy
 const MAKS_ZALACZNIK = 10 * 1024 * 1024;

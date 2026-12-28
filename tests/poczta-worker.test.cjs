@@ -262,8 +262,8 @@ test('cron Workera co minutę prosi funkcje poczta i powiadomienia o przebieg ko
     await Promise.all(czekaj);
     assert.equal(s.wywolania.length, 2);
     assert.deepEqual(s.wywolania.map((x) => x.url).sort(), [
-      'https://pganajmivwtstapnwsgv.supabase.co/functions/v1/poczta',
-      'https://pganajmivwtstapnwsgv.supabase.co/functions/v1/powiadomienia',
+      'https://baza.makietka.app/functions/v1/poczta',
+      'https://baza.makietka.app/functions/v1/powiadomienia',
     ]);
     assert.deepEqual(s.wywolania.map((x) => x.tresc), [{ kolejka: true }, { kolejka: true }]);
   } finally { s.przywroc(); }

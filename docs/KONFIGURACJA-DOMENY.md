@@ -182,8 +182,8 @@ Skrzynka działa jak zwykła poczta, jak w Familiadzie (bez marketingu):
 ## Stare adresy
 
 - `https://andrish97.github.io/book/…` – GitHub przekierowuje na `https://makietka.app/…` (po kroku 2).
-- Adresy łącznika `https://pganajmivwtstapnwsgv.supabase.co/functions/v1/mcp/<klucz>` – działają dalej
-  (to ta sama funkcja), ale okno „Dostęp dla AI” po przełączeniu podaje już adres z `api.makietka.app`.
+- Dawne adresy łącznika z bazy w chmurze (`….supabase.co/functions/v1/mcp/<klucz>`) od 27.12.2026 nie działają
+  (projekt w chmurze usunięty po przeniesieniu na serwer); działa tylko adres z `api.makietka.app`.
 
 ## 6. Powiadomienia push (decyzje #113, #113a)
 

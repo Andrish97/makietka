@@ -1,9 +1,9 @@
 # Przekaźnik api.makietka.app (Cloudflare Worker)
 
-`api-worker.js` przekazuje każde zapytanie z `https://api.makietka.app/…` do bazy Supabase
-(`https://pganajmivwtstapnwsgv.supabase.co/…`) bez zmian – REST, logowanie, pliki, funkcje i Realtime
+`api-worker.js` przekazuje każde zapytanie z `https://api.makietka.app/…` do bazy Supabase na serwerze
+(`SUPABASE_URL`, na produkcji `https://baza.makietka.app/…`, z nagłówkiem `X-Origin-Key`) bez zmian – REST, logowanie, pliki, funkcje i Realtime
 (WebSocket). Jeden skrót: `/mcp/…` → `/functions/v1/mcp/…`, więc adres łącznika dla AI to
-`https://api.makietka.app/mcp/<klucz sdk_…>`. Worker nie ma sekretów i niczego nie zapisuje.
+`https://api.makietka.app/mcp/<klucz sdk_…>`. Klucze serwera (m.in. `X-Origin-Key`) Worker dostaje jako sekrety przy wdrożeniu z repo serwera.
 
 Wdrażanie: integracja Git Cloudflare (Workers Builds) – po każdym pushu na `main`, który zmienia
 `cloudflare/**`. Konfiguracja: `wrangler.jsonc` (nazwa `makietka-api`, własna domena `api.makietka.app`).
