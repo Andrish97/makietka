@@ -31,6 +31,14 @@ async function sprawdzMakiety(t, projekty) {
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Start');
   const wyniki = [];
+  const stan = () => strona.evaluate(async () => (await import('./js/app/makieta-okno.js')).stanMakiety());
+  // Płótno gotowe dla tego rodzaju (i kartki): stan okna już przełączony, tekstury narysowane, przyciski zgodne ze stanem.
+  const gotowe = (model, cel = null) => strona.waitForFunction(async ([m, c]) => {
+    const s = (await import('./js/app/makieta-okno.js')).stanMakiety();
+    return s && s.model === m && (c === null || s.cel === c) && s.u === s.cel && !s.wToku.length
+      && document.querySelector('#makieta-plotno').dataset.gotowe === 'true'
+      && document.querySelector('#makieta-dalej').disabled === (s.cel >= s.polozen);
+  }, [model, cel], { timeout: GOTOWE_MS, polling: 250 });
   for (const pr of projekty) {
     await strona.evaluate(async (opis) => {
       const { zbudujProjekt } = await import('./js/szablony-projektow.js');
@@ -74,7 +82,7 @@ async function sprawdzMakiety(t, projekty) {
     }
     for (const model of dostepne) {
       await strona.selectOption('#makieta-model', model);
-      await strona.waitForFunction(() => document.querySelector('#makieta-plotno').dataset.gotowe === 'true', null, { timeout: GOTOWE_MS });
+      await gotowe(model);
       const probka = () => strona.evaluate(() => {
         const c = document.querySelector('#makieta-plotno');
         const gl = c.getContext('webgl') || c.getContext('webgl2');
@@ -90,14 +98,18 @@ async function sprawdzMakiety(t, projekty) {
       // Kartkowanie: kilka razy w przód i z powrotem.
       const polozenia = [await strona.textContent('#makieta-polozenie')];
       for (let i = 0; i < 2; i += 1) {
-        // Strzałka w prawo = „Następna kartka” (na ostatniej karcie nic nie robi). Wcześniej klik w przycisk z połykanym
-        // błędem: przy obciążeniu przycisk bywał jeszcze wyłączony po zmianie rodzaju i klik przepadał po cichu.
-        await strona.keyboard.press('ArrowRight');
-        await strona.waitForFunction(() => document.querySelector('#makieta-plotno').dataset.gotowe === 'true', null, { timeout: GOTOWE_MS });
+        // Klik „Następna kartka”, dopóki jest dokąd. Wcześniej błąd kliku był połykany, a „gotowe” po zmianie rodzaju
+        // bywało jeszcze stanem poprzedniego rodzaju – przy obciążeniu klik trafiał w wyłączony przycisk i przepadał.
+        const { cel, polozen } = await stan();
+        if (cel >= polozen) break;
+        await strona.click('#makieta-dalej');
+        await gotowe(model, cel + 1);
         polozenia.push(await strona.textContent('#makieta-polozenie'));
       }
-      await strona.keyboard.press('ArrowLeft');
-      await strona.waitForFunction(() => document.querySelector('#makieta-plotno').dataset.gotowe === 'true', null, { timeout: GOTOWE_MS });
+      if ((await stan()).cel > 0) {
+        await strona.click('#makieta-wstecz');
+        await gotowe(model, (await stan()).cel);
+      }
       if (process.env.ZRZUTY_MAKIET) await strona.screenshot({ path: path.join(process.env.ZRZUTY_MAKIET, `${pr.nazwa.replace(/\s+/g, '-')}-${model}.png`) });
       const polozen = await strona.evaluate(async () => (await import('./js/app/makieta-okno.js')).stanMakiety().polozen);
       wyniki.push({ projekt: pr.nazwa, model, ileKolorow, polozenia: [...new Set(polozenia)].length, polozen });
