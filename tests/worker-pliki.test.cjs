@@ -282,10 +282,11 @@ test('załączniki skrzynki w R2 (#110): wysyłka, odczyt i usunięcie tylko dla
   assert.equal(r.status, 200);
   assert.deepEqual(sprawdzenia[0], { apikey: 'sb_secret_dobry', 'content-type': 'application/json' }, 'nowy klucz tylko w apikey');
   assert.equal((await zapytaj(`/pliki/_poczta/${U}/oferta.pdf`, { naglowki: { 'x-service-key': 'zgadywany' } })).status, 403);
-  assert.equal((await zapytaj(`/pliki/_poczta/${U}/oferta.pdf`, { metoda: 'DELETE', naglowki: { 'x-service-key': 'sb_secret_dobry' } })).status, 401, 'klucz serwisowy tylko do odczytu');
-
+  // Panel administratora (admin.makietka.app): serwer za Cloudflare Access dokłada klucz serwisowy – też wysyłka i usuwanie.
+  assert.equal((await zapytaj(`/pliki/_poczta/${U}/oferta.pdf`, { metoda: 'DELETE', naglowki: { 'x-service-key': 'zgadywany' } })).status, 403);
   assert.equal((await zapytaj(`/pliki/_poczta/${U}/oferta.pdf`, { metoda: 'DELETE', token: 'tB' })).status, 403);
-  assert.equal((await zapytaj(`/pliki/_poczta/${U}/oferta.pdf`, { metoda: 'DELETE', token: 'tA' })).status, 200);
+  assert.equal(env.PLIKI.m.has(`poczta/${U}/oferta.pdf`), true);
+  assert.equal((await zapytaj(`/pliki/_poczta/${U}/oferta.pdf`, { metoda: 'DELETE', naglowki: { 'x-service-key': 'sb_secret_dobry' } })).status, 200);
   assert.equal(env.PLIKI.m.has(`poczta/${U}/oferta.pdf`), false);
 });
 

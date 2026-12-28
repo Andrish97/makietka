@@ -2,7 +2,7 @@
 // w Cloudflare R2 za przekaźnikiem api.makietka.app (cloudflare/api-worker.js, decyzja #92).
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './konfiguracja.js';
-import { adresStrony } from './marka.js';
+import { adresStrony, NA_ADMINIE } from './marka.js';
 import { publikujDoMagazynu } from './publikacja-magazyn.js';
 import { blobZasobu } from './zasoby.js';
 import { podstawaProjektu, kanon, pamiecZapisu } from './laczenie.js';
@@ -28,6 +28,8 @@ export class BladPliku extends Error {
 }
 
 async function tokenSesji() {
+  // Panel administratora (admin.makietka.app): bez konta – klucz dokłada serwer za Cloudflare Access.
+  if (NA_ADMINIE) return 'serwer';
   const sb = await supabase();
   const { data } = await sb.auth.getSession();
   const token = data.session?.access_token;

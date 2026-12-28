@@ -645,7 +645,7 @@ const WIDOKI = [
     await s.evaluate(() => { const t = document.querySelector('.konto-tresc'); (t && t.scrollHeight > t.clientHeight ? t : document.scrollingElement).scrollTo(0, 1e6); });
     await czekaj(s, 300);
   }, {}],
-  // Formularz kontaktowy i panel administratora (#95).
+  // Formularz kontaktowy (#95).
   ['40-kontakt', async (s) => {
     await s.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); location.hash = '#/projekty'; });
     await s.waitForFunction(() => document.body.dataset.ekran === 'projekty');
@@ -656,57 +656,7 @@ const WIDOKI = [
     await s.fill('#kontakt-tresc', 'Dzień dobry, czy da się wydrukować kalendarz w formacie A5 z twardą okładką?');
     await czekaj(s, 400);
   }, {}],
-  // Skrzynka jako klient poczty (#110): lista, rozmowa (HTML w ramce, załącznik, zgłoszenie), pisanie w TinyMCE.
-  ['41-admin-skrzynka', async (s, baza) => {
-    if (!baza.administratorzy.has(baza.konta[0].id)) {
-      baza.administratorzy.add(baza.konta[0].id);
-      baza.adminPoczta.przyjmij({ od_email: 'ola@przyklad.pl', temat: 'Pomysł: szablon tygodniowy', tekst: 'Fajnie byłoby mieć gotowy szablon planera tygodniowego.', zrodlo: 'formularz' });
-      baza.adminPoczta.przyjmij({ od_email: 'biuro@drukarnia.example', od_nazwa: 'Drukarnia Kowalski', temat: 'Próbny wydruk okładki', tekst: 'Przesyłamy zdjęcie próbnego wydruku.', do_lista: ['kontakt@makietka.app', 'anna@przyklad.pl'],
-        zalaczniki: [{ nazwa: 'proba-okladki.jpg', typ: 'image/jpeg', rozmiar: 284000, klucz: 'poczta/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/proba-okladki.jpg' }] });
-      const t = baza.adminPoczta.przyjmij({ od_email: 'jan.kowalski@przyklad.pl', od_nazwa: 'Jan Kowalski', temat: 'Faktura za druk kalendarzy', tekst: 'Dzień dobry,\n\nproszę o fakturę za zamówienie z zeszłego tygodnia.\n\nPozdrawiam, Jan',
-        html: '<p>Dzień dobry,</p><p>proszę o <b>fakturę</b> za zamówienie z zeszłego tygodnia (12 kalendarzy A4, oprawa spiralna).</p><p>Pozdrawiam,<br>Jan Kowalski</p>' });
-      t.gwiazdka = true;
-      await s.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); location.hash = '#/projekty'; });
-      await s.reload();
-      await s.waitForFunction(() => document.body.dataset.ekran && document.body.dataset.ekran !== 'logowanie', null, { timeout: 30000 });
-    }
-    await s.evaluate(() => { location.hash = '#/admin/skrzynka'; });
-    await s.waitForSelector('#admin-watki li');
-    await czekaj(s, 400);
-  }, {}],
-  ['41b-admin-rozmowa', async (s) => {
-    // Na telefonie poprzednia scena zostawia otwartą rozmowę – najpierw powrót do listy.
-    await s.evaluate(() => { location.hash = '#/admin/skrzynka'; document.querySelector('#admin-watek .watek-wstecz')?.click(); });
-    await s.waitForSelector('#admin-watki li:has-text("Faktura") .otworz');
-    await s.click('#admin-watki li:has-text("Faktura") .otworz');
-    await s.waitForSelector('#admin-watek iframe.ramka-wiadomosci');
-    await czekaj(s, 600);
-  }, {}],
-  ['41c-admin-pisz', async (s) => {
-    // Na telefonie poprzednia scena zostawia otwartą rozmowę – najpierw powrót do listy.
-    await s.evaluate(() => { location.hash = '#/admin/skrzynka'; document.querySelector('#admin-watek .watek-wstecz')?.click(); });
-    await s.waitForSelector('#admin-watki li:has-text("Faktura") .otworz');
-    await s.click('#admin-watki li:has-text("Faktura") .otworz');
-    await s.waitForSelector('#admin-watek .watek-odpowiedz [data-pisz-tryb="odpowiedz"]');
-    await s.click('#admin-watek .watek-odpowiedz [data-pisz-tryb="odpowiedz"]');
-    await s.waitForSelector('#admin-pisz:not([hidden]) .edytor-wiadomosci-tresc', { timeout: 30000 });
-    await czekaj(s, 1200);
-  }, {}],
-  ['42-admin-kolejka', async (s) => {
-    await s.evaluate(() => { location.hash = '#/admin/kolejka'; });
-    await s.waitForSelector('#admin-kolejka-pusto, #admin-kolejka li', { state: 'attached' });
-    await czekaj(s, 400);
-  }, {}],
-  ['43-admin-ustawienia', async (s) => {
-    await s.evaluate(() => { location.hash = '#/admin/ustawienia'; });
-    await s.waitForSelector('#admin-odstepy tbody tr');
-    await czekaj(s, 400);
-  }, {}],
-  ['44-admin-statystyki', async (s) => {
-    await s.evaluate(() => { location.hash = '#/admin/statystyki'; });
-    await s.waitForSelector('#admin-wykresy svg');
-    await czekaj(s, 400);
-  }, {}],
+  // Panel administratora to osobna strona w repo serwera (makietka/panel).
 ];
 
 // Widoki przed zalogowaniem (wszystkie stany logowania).

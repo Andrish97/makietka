@@ -408,9 +408,14 @@ async function obsluzPliki(zapytanie, env, u) {
   if (!env.PLIKI) return json(503, { blad: 'Magazyn plików nie jest podłączony (binding PLIKI).' }, cors);
   if (publiczne) return obsluzPodglady(zapytanie, env, u, cors);
   const reszta = u.pathname.slice('/pliki/'.length);
-  // Kolejka maili (Funkcja Edge poczta) czyta załączniki skrzynki kluczem serwisowym.
-  if (reszta.startsWith('_poczta/') && zapytanie.method === 'GET' && zapytanie.headers.get('x-service-key')) {
+  // Klucz serwisowy: kolejka maili (Funkcja Edge poczta) czyta załączniki skrzynki, a panel administratora
+  // (admin.makietka.app, serwer za Cloudflare Access dokłada klucz) obsługuje załączniki i widzi zajętość plików.
+  if (zapytanie.headers.get('x-service-key') && (reszta.startsWith('_poczta/') || reszta === '_miejsce')) {
     if (!await kluczSerwisowyOk(env, zapytanie.headers.get('x-service-key'))) return json(403, { blad: 'Nieprawidłowy klucz.' }, cors);
+    if (reszta === '_miejsce') {
+      if (zapytanie.method !== 'GET') return json(405, { blad: 'Niedozwolona metoda.' }, cors);
+      return json(200, { projekty: {}, obrazy: 0, czcionki: 0, podglady: 0, plikow: 0, konto: 0, limit_konta: LIMITY.konto, limit_pliku: LIMITY.plik, pliki_razem: await zajetoscRazem(env), limit_plikow: LIMITY.razem }, cors);
+    }
     return obsluzZalacznikPoczty(zapytanie, env, null, reszta, cors);
   }
 
@@ -485,7 +490,7 @@ export default {
     // Rysowanie stron linku na serwerze (#335, cloudflare/rysowanie.js).
     if (u.pathname.startsWith('/rysuj/')) {
       try {
-        return await obsluzRysowanie(zapytanie, env, u, { json, naglowkiCors, tokenZZapytania, uzytkownik, dostep, linkChronionyWazny, rpc });
+        return await obsluzRysowanie(zapytanie, env, u, { json, naglowkiCors, tokenZZapytania, uzytkownik, dostep, linkChronionyWazny, rpc, kluczSerwisowyOk });
       } catch (e) {
         return json(500, { blad: `Błąd rysowania: ${e.message}` }, naglowkiCors(zapytanie, false));
       }

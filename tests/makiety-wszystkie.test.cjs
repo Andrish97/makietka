@@ -23,11 +23,23 @@ const PROJEKTY = [
   { nazwa: 'Trójdzielny', specjalna: { typ: 'trojdzielny' }, modele: ['trojdzielny'] },
 ];
 
-test('wszystkie makiety 3D: każda się rysuje i kartkuje na prawdziwym projekcie', { timeout: 560000 }, async (t) => {
+// Sprawdzenie grupy projektów w jednej karcie przeglądarki. Grupy są osobnymi testami (każda z własnym limitem
+// czasu), bo wszystkie dziesięć projektów w jednym teście przy obciążonym CI nie mieściło się w limicie.
+// Gotowość płótna: tekstury stron rysuje programowy WebGL, który na obciążonym CI potrafi trwać ponad 30 s.
+const GOTOWE_MS = 90000;
+async function sprawdzMakiety(t, projekty) {
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Start');
   const wyniki = [];
-  for (const pr of PROJEKTY) {
+  const stan = () => strona.evaluate(async () => (await import('./js/app/makieta-okno.js')).stanMakiety());
+  // Płótno gotowe dla tego rodzaju (i kartki): stan okna już przełączony, tekstury narysowane, przyciski zgodne ze stanem.
+  const gotowe = (model, cel = null) => strona.waitForFunction(async ([m, c]) => {
+    const s = (await import('./js/app/makieta-okno.js')).stanMakiety();
+    return s && s.model === m && (c === null || s.cel === c) && s.u === s.cel && !s.wToku.length
+      && document.querySelector('#makieta-plotno').dataset.gotowe === 'true'
+      && document.querySelector('#makieta-dalej').disabled === (s.cel >= s.polozen);
+  }, [model, cel], { timeout: GOTOWE_MS, polling: 250 });
+  for (const pr of projekty) {
     await strona.evaluate(async (opis) => {
       const { zbudujProjekt } = await import('./js/szablony-projektow.js');
       const { wstawGotowaSekcje, usunPustyStart } = await import('./js/gotowe-sekcje.js');
@@ -70,7 +82,7 @@ test('wszystkie makiety 3D: każda się rysuje i kartkuje na prawdziwym projekci
     }
     for (const model of dostepne) {
       await strona.selectOption('#makieta-model', model);
-      await strona.waitForFunction(() => document.querySelector('#makieta-plotno').dataset.gotowe === 'true', null, { timeout: 30000 });
+      await gotowe(model);
       const probka = () => strona.evaluate(() => {
         const c = document.querySelector('#makieta-plotno');
         const gl = c.getContext('webgl') || c.getContext('webgl2');
@@ -86,12 +98,21 @@ test('wszystkie makiety 3D: każda się rysuje i kartkuje na prawdziwym projekci
       // Kartkowanie: kilka razy w przód i z powrotem.
       const polozenia = [await strona.textContent('#makieta-polozenie')];
       for (let i = 0; i < 2; i += 1) {
-        await strona.click('#makieta-dalej').catch(() => {});
-        await strona.waitForFunction(() => document.querySelector('#makieta-plotno').dataset.gotowe === 'true', null, { timeout: 30000 });
+        // Klik „Następna kartka”, dopóki jest dokąd. Wcześniej błąd kliku był połykany, a „gotowe” po zmianie rodzaju
+        // bywało jeszcze stanem poprzedniego rodzaju – przy obciążeniu klik trafiał w wyłączony przycisk i przepadał.
+        const { cel, polozen } = await stan();
+        if (cel >= polozen) break;
+        await strona.click('#makieta-dalej');
+        await gotowe(model, cel + 1);
         polozenia.push(await strona.textContent('#makieta-polozenie'));
       }
-      await strona.keyboard.press('ArrowLeft');
-      await strona.waitForFunction(() => document.querySelector('#makieta-plotno').dataset.gotowe === 'true', null, { timeout: 30000 });
+      if ((await stan()).cel > 0) {
+        await strona.click('#makieta-wstecz');
+        await gotowe(model, (await stan()).cel);
+        // Rodzaj może zacząć od kartki, na której skończył poprzedni (np. pudełko od razu złożone) – wtedy liczy się też
+        // kartkowanie wstecz.
+        polozenia.push(await strona.textContent('#makieta-polozenie'));
+      }
       if (process.env.ZRZUTY_MAKIET) await strona.screenshot({ path: path.join(process.env.ZRZUTY_MAKIET, `${pr.nazwa.replace(/\s+/g, '-')}-${model}.png`) });
       const polozen = await strona.evaluate(async () => (await import('./js/app/makieta-okno.js')).stanMakiety().polozen);
       wyniki.push({ projekt: pr.nazwa, model, ileKolorow, polozenia: [...new Set(polozenia)].length, polozen });
@@ -108,4 +129,15 @@ test('wszystkie makiety 3D: każda się rysuje i kartkuje na prawdziwym projekci
   }
   assert.deepEqual(bledy, []);
   t.diagnostic(JSON.stringify(wyniki));
-});
+}
+
+const GRUPY = [
+  ['książki', ['Książka twarda', 'Książka miękka', 'Broszura']],
+  ['kalendarze', ['Kalendarz ścienny', 'Kalendarz biurkowy']],
+  ['kartki, ulotka i wykrojniki', ['Zaproszenie', 'Ulotka', 'Koperta', 'Pudełko', 'Trójdzielny']],
+];
+assert.deepEqual(GRUPY.flatMap(([, n]) => n).sort(), PROJEKTY.map((p) => p.nazwa).sort(), 'każdy projekt w dokładnie jednej grupie');
+for (const [grupa, nazwy] of GRUPY) {
+  test(`wszystkie makiety 3D (${grupa}): każda się rysuje i kartkuje na prawdziwym projekcie`, { timeout: 480000 }, (t) =>
+    sprawdzMakiety(t, PROJEKTY.filter((p) => nazwy.includes(p.nazwa))));
+}
