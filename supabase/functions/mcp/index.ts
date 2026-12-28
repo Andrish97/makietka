@@ -1,6 +1,6 @@
 // Zdalny łącznik MCP Makietki – Funkcja Edge Supabase.
 // Adres: https://api.makietka.app/mcp/<klucz sdk_… z okna „Dostęp dla AI”> (przekaźnik Cloudflare,
-// cloudflare/api-worker.js) – czyli https://pganajmivwtstapnwsgv.supabase.co/functions/v1/mcp/<klucz>
+// cloudflare/api-worker.js) – czyli <SUPABASE_URL serwera>/functions/v1/mcp/<klucz>
 // Claude (Dostosuj → Łączniki → Dodaj własny łącznik) i ChatGPT (własny serwer MCP) łączą się tu ze swoich
 // serwerów, więc AI nie potrzebuje dostępu do bazy z własnej piaskownicy ani odblokowywania domen.
 // Cała logika jest w ../_shared/mcp-http.mjs (wspólny rdzeń narzędzi z serwerem stdio).

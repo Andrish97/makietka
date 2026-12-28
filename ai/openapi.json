@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "description": "Czytanie i zmiany projektów Makietki kluczem konta z aplikacji (Ustawienia konta → Dostęp dla AI). Klucz (sdk_…) podawaj jako p_klucz; gdy klucz obejmuje kilka projektów, dopisz po ukośniku id projektu: sdk_…/<id projektu>. Nagłówek apikey to publiczny klucz bazy (sb_publishable_gt_GEmBz6SfJZ0o9rAhLQA_HKH0V_cq) – ustaw go w uwierzytelnianiu akcji. Model projektu: https://makietka.app/ai/format-makietka.md, opis: https://makietka.app/ai/api.md"
   },
-  "servers": [{ "url": "https://pganajmivwtstapnwsgv.supabase.co" }],
+  "servers": [{ "url": "https://api.makietka.app" }],
   "security": [{ "kluczBazy": [] }],
   "paths": {
     "/rest/v1/rpc/ai_projekt": {

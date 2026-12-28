@@ -34,7 +34,7 @@
   "durable_objects": { "bindings": [{ "name": "RYSOWANIE", "class_name": "Rysowanie" }] },
   "migrations": [{ "tag": "rysowanie-v1", "new_sqlite_classes": ["Rysowanie"] }],
   "vars": {
-    "SUPABASE_URL": "https://pganajmivwtstapnwsgv.supabase.co",
+    "SUPABASE_URL": "https://baza.makietka.app",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_gt_GEmBz6SfJZ0o9rAhLQA_HKH0V_cq",
     "APLIKACJA": "https://makietka.app"
   },
@@ -43,7 +43,7 @@
   // w podglądzie nie działa, działa na produkcji.
   "previews": {
     "vars": {
-      "SUPABASE_URL": "https://pganajmivwtstapnwsgv.supabase.co",
+      "SUPABASE_URL": "https://baza.makietka.app",
       "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_gt_GEmBz6SfJZ0o9rAhLQA_HKH0V_cq",
       "APLIKACJA": "https://makietka.app"
     },

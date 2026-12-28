@@ -11,7 +11,7 @@ const WORKER = path.join(__dirname, '..', 'cloudflare', 'api-worker.js');
 
 test('przekaźnik api.makietka.app: /mcp → /functions/v1/mcp, reszta bez zmian, zapytanie przechodzi w całości', async (t) => {
   const { default: worker, adresCelu, CEL } = await import(pathToFileURL(WORKER).href);
-  assert.equal(CEL, 'https://pganajmivwtstapnwsgv.supabase.co');
+  assert.equal(CEL, 'https://baza.makietka.app');
   assert.equal(adresCelu('https://api.makietka.app/mcp/sdk_abc'), `${CEL}/functions/v1/mcp/sdk_abc`);
   assert.equal(adresCelu('https://api.makietka.app/mcp/sdk_abc/obraz?nazwa=a.jpg'), `${CEL}/functions/v1/mcp/sdk_abc/obraz?nazwa=a.jpg`);
   // #244: opisy logowania OAuth łącznika.

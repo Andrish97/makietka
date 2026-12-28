@@ -47,7 +47,7 @@ async function srodowisko(t) {
   t.after(() => serwer.close());
   const { obsluzHttp } = await import(HTTP_MCP);
   const env = { adres: `http://127.0.0.1:${serwer.address().port}`, kluczPubliczny: 'sb_publishable_test' };
-  const ADRES = 'https://pganajmivwtstapnwsgv.supabase.co/functions/v1/mcp';
+  const ADRES = 'https://api.makietka.app/functions/v1/mcp';
   // Jedno żądanie do łącznika; zwraca { status, naglowki, tresc }.
   const wyslij = async ({ url = `${ADRES}/${edycja}`, metoda = 'POST', naglowki = {}, cialo } = {}) => {
     const odp = await obsluzHttp(new Request(url, {

@@ -16,7 +16,7 @@ export const NADAWCA = 'no-reply@makietka.app';
 // wtedy aplikacja łączy się z bazą przez przekaźnik (jednorazowe wylogowanie – inny adres sesji),
 // a okno „Dostęp dla AI” pokazuje krótki adres łącznika …/mcp/<klucz>. Przy false – wprost do Supabase.
 export const PRZEZ_WORKER = true;
-export const ADRES_SUPABASE = 'https://pganajmivwtstapnwsgv.supabase.co';
+export const ADRES_SUPABASE = 'https://api.makietka.app';
 // Aplikacja na komputer (desktop/) podaje swój kanał w moście: „test” łączy się ze stagingiem, „stabilny” – z produkcją.
 export const KANAL_DESKTOP = (typeof window !== 'undefined' && window.makietkaDesktop?.kanal) || null;
 // Staging (test.makietka.app i kanał Test aplikacji na komputer) łączy się z osobnym przekaźnikiem i bazą testową na serwerze.

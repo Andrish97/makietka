@@ -352,7 +352,7 @@ test('uporzadkuj_obrazy: kopie tego samego pliku scalone (elementy i komórki), 
 test('wysyłka pliku wprost: POST …/mcp/<klucz>/obraz?nazwa=… (obraz i ZIP), zły klucz, pusty plik', async (t) => {
   const s = await srodowisko(t);
   const { obsluzHttp } = await import(pathToFileURL(path.join(KORZEN, 'supabase', 'functions', '_shared', 'mcp-http.mjs')).href);
-  const ADRES = 'https://pganajmivwtstapnwsgv.supabase.co/functions/v1/mcp';
+  const ADRES = 'https://api.makietka.app/functions/v1/mcp';
   const wyslij = (sciezka, tresc) => obsluzHttp(new Request(`${ADRES}${sciezka}`, { method: 'POST', body: tresc, headers: { 'content-type': 'application/octet-stream' } }), s.env);
   let odp = await wyslij(`/${s.edycja}/obraz?nazwa=${encodeURIComponent('zdjęcie z rozmowy.jpg')}`, jpeg(1200, 900, 8));
   let w = await odp.json();
@@ -473,7 +473,7 @@ test('wgraj_czesciami: AI bez sieci do bazy wysyła plik kawałkami base64 przez
 test('duży plik w kawałkach po 512 KB: POST 3 MB → początek, kawałki, koniec; duplikat już przy początku; stare RPC do 1 MB; brakujący kawałek', async (t) => {
   const s = await srodowisko(t);
   const { obsluzHttp } = await import(pathToFileURL(path.join(KORZEN, 'supabase', 'functions', '_shared', 'mcp-http.mjs')).href);
-  const ADRES = 'https://pganajmivwtstapnwsgv.supabase.co/functions/v1/mcp';
+  const ADRES = 'https://api.makietka.app/functions/v1/mcp';
   const wyslij = (sciezka, tresc) => obsluzHttp(new Request(`${ADRES}${sciezka}`, { method: 'POST', body: tresc, headers: { 'content-type': 'application/octet-stream' } }), s.env);
   const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
   // 3 MB: nagłówek PNG 4000×3000 i losowa reszta – jedno zapytanie z całym plikiem atrapa odrzuca (limit czasu bazy).

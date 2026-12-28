@@ -31,7 +31,7 @@ import { doBazy } from './baza.js';
 export { Rysowanie } from './rysowanie.js';
 import { zMagazynem } from './magazyn.js';
 
-export const CEL = 'https://pganajmivwtstapnwsgv.supabase.co';
+export const CEL = 'https://baza.makietka.app';
 export const KLUCZ_PUBLICZNY = 'sb_publishable_gt_GEmBz6SfJZ0o9rAhLQA_HKH0V_cq';
 const MB = 1024 * 1024;
 // Pliki jednego konta (obrazy, czcionki, obrazy stron linków), jeden plik, cały darmowy próg R2.
