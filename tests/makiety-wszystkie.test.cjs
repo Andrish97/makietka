@@ -109,6 +109,9 @@ async function sprawdzMakiety(t, projekty) {
       if ((await stan()).cel > 0) {
         await strona.click('#makieta-wstecz');
         await gotowe(model, (await stan()).cel);
+        // Rodzaj może zacząć od kartki, na której skończył poprzedni (np. pudełko od razu złożone) – wtedy liczy się też
+        // kartkowanie wstecz.
+        polozenia.push(await strona.textContent('#makieta-polozenie'));
       }
       if (process.env.ZRZUTY_MAKIET) await strona.screenshot({ path: path.join(process.env.ZRZUTY_MAKIET, `${pr.nazwa.replace(/\s+/g, '-')}-${model}.png`) });
       const polozen = await strona.evaluate(async () => (await import('./js/app/makieta-okno.js')).stanMakiety().polozen);
