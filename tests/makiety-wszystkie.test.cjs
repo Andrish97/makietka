@@ -23,11 +23,13 @@ const PROJEKTY = [
   { nazwa: 'Trójdzielny', specjalna: { typ: 'trojdzielny' }, modele: ['trojdzielny'] },
 ];
 
-test('wszystkie makiety 3D: każda się rysuje i kartkuje na prawdziwym projekcie', { timeout: 560000 }, async (t) => {
+// Sprawdzenie grupy projektów w jednej karcie przeglądarki. Grupy są osobnymi testami (każda z własnym limitem
+// czasu), bo wszystkie dziesięć projektów w jednym teście przy obciążonym CI nie mieściło się w limicie.
+async function sprawdzMakiety(t, projekty) {
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Start');
   const wyniki = [];
-  for (const pr of PROJEKTY) {
+  for (const pr of projekty) {
     await strona.evaluate(async (opis) => {
       const { zbudujProjekt } = await import('./js/szablony-projektow.js');
       const { wstawGotowaSekcje, usunPustyStart } = await import('./js/gotowe-sekcje.js');
@@ -86,7 +88,10 @@ test('wszystkie makiety 3D: każda się rysuje i kartkuje na prawdziwym projekci
       // Kartkowanie: kilka razy w przód i z powrotem.
       const polozenia = [await strona.textContent('#makieta-polozenie')];
       for (let i = 0; i < 2; i += 1) {
-        await strona.click('#makieta-dalej').catch(() => {});
+        // Na ostatniej karcie „dalej” jest wyłączone – wtedy nie klikamy (wcześniej błąd kliku był połykany,
+        // więc klik, który nie zdążył, wyglądał jak brak kartkowania).
+        if (!(await strona.isEnabled('#makieta-dalej'))) break;
+        await strona.click('#makieta-dalej');
         await strona.waitForFunction(() => document.querySelector('#makieta-plotno').dataset.gotowe === 'true', null, { timeout: 30000 });
         polozenia.push(await strona.textContent('#makieta-polozenie'));
       }
@@ -108,4 +113,15 @@ test('wszystkie makiety 3D: każda się rysuje i kartkuje na prawdziwym projekci
   }
   assert.deepEqual(bledy, []);
   t.diagnostic(JSON.stringify(wyniki));
-});
+}
+
+const GRUPY = [
+  ['książki', ['Książka twarda', 'Książka miękka', 'Broszura']],
+  ['kalendarze', ['Kalendarz ścienny', 'Kalendarz biurkowy']],
+  ['kartki, ulotka i wykrojniki', ['Zaproszenie', 'Ulotka', 'Koperta', 'Pudełko', 'Trójdzielny']],
+];
+assert.deepEqual(GRUPY.flatMap(([, n]) => n).sort(), PROJEKTY.map((p) => p.nazwa).sort(), 'każdy projekt w dokładnie jednej grupie');
+for (const [grupa, nazwy] of GRUPY) {
+  test(`wszystkie makiety 3D (${grupa}): każda się rysuje i kartkuje na prawdziwym projekcie`, { timeout: 300000 }, (t) =>
+    sprawdzMakiety(t, PROJEKTY.filter((p) => nazwy.includes(p.nazwa))));
+}
