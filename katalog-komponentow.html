@@ -164,6 +164,13 @@
       </div>
       <code>.plakietka-linku</code> <code>.plakietka-wspolpracy</code>
     </section>
+    <section class="katalog-sekcja" id="k-react">
+      <h2>Nowy interfejs (React)</h2>
+      <p class="ciche">Te same komponenty przepisywane na React (plan przejścia na nowy silnik). Wygląd daje ten sam silnik
+        stylów, więc mają wyglądać dokładnie jak powyżej. Źródła: interfejs/src, budowanie: bash scripts/buduj-interfejs.sh.</p>
+      <div id="katalog-react-przyciski"></div>
+      <code>Przycisk</code> <code>rodzaj="glowny" | "niebezpieczny"</code> <code>maly</code> <code>akcja</code>
+    </section>
   </main>
   <script type="module">
     import { wstawIkony } from './js/ikony.js';
@@ -172,6 +179,10 @@
     import { wlaczMenuKontekstowe, dodajMenuKontekstowe } from './js/menu-kontekstowe.js';
     wstawIkony();
     wlaczWlasneKontrolki();
+    // Wyspa React: zbudowany nowy interfejs (js/react/). Bez zbudowania sekcja mówi, jak go zbudować.
+    import('./js/react/wyspy.js')
+      .then(({ zamontuj }) => zamontuj('katalog-przyciski', document.getElementById('katalog-react-przyciski')))
+      .catch(() => { document.getElementById('katalog-react-przyciski').textContent = 'Nowy interfejs nie jest zbudowany: bash scripts/buduj-interfejs.sh'; });
     wlaczDymki();
     wlaczMenuKontekstowe();
     // Przykład menu: zwykłe pozycje ze skrótem, wyłączona z powodem, przełącznik i niebezpieczna.

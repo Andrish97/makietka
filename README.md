@@ -38,9 +38,11 @@ testy na trzech systemach (workflow „Aplikacja na komputer”).
 
 ## Uruchomienie lokalne
 
-Aplikacja jest statyczna, bez kroku budowania. Moduły ES wymagają serwera HTTP:
+Aplikacja to moduły ES bez łączenia w paczkę. Jedyny krok budowania to nowy interfejs w React
+([`interfejs/`](interfejs/README.md), budowany do `js/react/`). Moduły ES wymagają serwera HTTP:
 
 ```sh
+bash scripts/buduj-interfejs.sh  # nowy interfejs (React) → js/react/
 python3 -m http.server 8000     # http://localhost:8000
 ```
 

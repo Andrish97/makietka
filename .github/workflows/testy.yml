@@ -91,6 +91,12 @@ jobs:
         if: matrix.czesc.nr == 1
         run: npm run lint
 
+      # Nowy interfejs w React (interfejs/ → js/react/) – strona wczytuje zbudowane pliki; typy sprawdza część 1.
+      - name: Nowy interfejs (React)
+        run: |
+          bash scripts/buduj-interfejs.sh
+          if [ "${{ matrix.czesc.nr }}" = "1" ]; then (cd interfejs && npm run --silent typy); fi
+
       - name: Testy przeglądarkowe
         env:
           PLIKI: ${{ matrix.czesc.pliki }}

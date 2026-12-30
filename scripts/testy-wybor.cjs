@@ -22,6 +22,9 @@ const PODSTAWOWE = [
   'importy-kolejnosc', 'moduly-aktualne', 'straznik-stylow',
 ].map((n) => `tests/${n}.test.cjs`);
 
+// Nowy interfejs w React (interfejs/): jego zmiana uruchamia te testy (wyspy React w stronie i katalog komponentów).
+const INTERFEJS = ['react-wyspy', 'katalog-komponentow'].map((n) => `tests/${n}.test.cjs`);
+
 // Zmiana tych plików uruchamia pełny zestaw: atrapa bazy i uruchamianie testów, zależności, wejście aplikacji.
 const PELNY = [
   /^package(-lock)?\.json$/, /^tests\/pomoc\.cjs$/, /^scripts\/testy-[^/]+\.cjs$/, /^\.github\/workflows\/testy\.yml$/,
@@ -59,7 +62,7 @@ function plikiTestow() {
 function wszystkieJs(katalog, wynik = []) {
   for (const f of readdirSync(katalog)) {
     const p = path.join(katalog, f);
-    if (statSync(p).isDirectory()) wszystkieJs(p, wynik);
+    if (statSync(p).isDirectory()) { if (!/^js[\\/]react$/.test(path.relative(KORZEN, p))) wszystkieJs(p, wynik); }
     else if (/\.(m?js)$/.test(f)) wynik.push(path.relative(KORZEN, p).split(path.sep).join('/'));
   }
   return wynik;
@@ -218,6 +221,11 @@ function wybierz(zmienione) {
       continue;
     }
     if (TYLKO_PODSTAWOWE.some((w) => w.test(plik))) continue;
+    if (/^interfejs\//.test(plik)) {
+      // Nowy interfejs (React, budowany do js/react/): testy wysp i katalogu komponentów.
+      INTERFEJS.filter((t) => tresci.has(t)).forEach((t) => wybrane.add(t));
+      continue;
+    }
     if (plik === 'index.html' || plik.endsWith('.css')) {
       const wlasne = plik.endsWith('.css') ? testyDlaPliku(plik, testy, tresci) : [];
       const znaczniki = znacznikiZmian(plik);

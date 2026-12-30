@@ -40,7 +40,7 @@ test('zasady arkuszy: !important i kolory spoza tokenów nie przybywają; w JS b
   assert.ok(kolory.length <= NAJWIECEJ.kolory, `kolory poza tokenami: ${kolory.length} (najwyżej ${NAJWIECEJ.kolory}) – dodaj token w :root i użyj var(--…)`);
   // JS: przypisanie koloru-literału do stylu elementu interfejsu (kolory z danych projektu idą przez zmienne).
   const zle = [];
-  for (const p of fs.readdirSync(path.join(KORZEN, 'js'), { recursive: true }).filter((x) => x.endsWith('.js'))) {
+  for (const p of fs.readdirSync(path.join(KORZEN, 'js'), { recursive: true }).filter((x) => x.endsWith('.js') && !x.startsWith('react'))) {
     const s = fs.readFileSync(path.join(KORZEN, 'js', p), 'utf8');
     for (const m of s.matchAll(/\.style\.(background|backgroundColor|color|borderColor|outlineColor)\s*=\s*['"`](#[0-9a-fA-F]{3,8}|rgba?\()/g)) zle.push(`${p}: ${m[0]}`);
   }

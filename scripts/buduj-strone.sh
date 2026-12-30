@@ -5,6 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 CEL="${1:-_site}"
 WERSJA="${2:-${WORKERS_CI_COMMIT_SHA:-${GITHUB_SHA:-$(git rev-parse HEAD 2>/dev/null || echo lokalna)}}}"
+# Nowy interfejs (React) – do js/react/, kopiowany niżej razem z resztą js/.
+bash scripts/buduj-interfejs.sh
 rm -rf "$CEL"
 mkdir -p "$CEL"
 cp -r index.html rysuj.html prywatnosc.html privacy.html favicon.ico manifest.webmanifest sw.js css js img ai llms.txt "$CEL/"
