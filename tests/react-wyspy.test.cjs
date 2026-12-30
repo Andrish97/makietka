@@ -25,6 +25,8 @@ test('nowy interfejs: zbudowany do js/react/, moduły starej części zostają i
 test('nowy interfejs: przycisk React wygląda jak przycisk z katalogu i działa', async (t) => {
   const { strona, bledy } = await otworz(t, { tryb: 'bez-bazy', sciezka: 'katalog-komponentow.html', widok: { width: 1200, height: 900 } });
   await strona.waitForSelector('#katalog-react-przyciski[data-react="katalog-przyciski"] .przycisk');
+  // Bez przejść CSS: po zmianie motywu kolory zmieniają się płynnie i odczyt w trakcie dawał wartości pośrednie.
+  await strona.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
   const styl = (sel) => strona.$eval(sel, (el) => {
     const s = getComputedStyle(el);
     return [s.backgroundColor, s.color, s.borderRadius, s.paddingTop, s.paddingLeft, s.fontSize, s.fontWeight, s.height].join(' | ');
