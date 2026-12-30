@@ -1466,6 +1466,15 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .probki-marki .probka, .mapowanie-marki .probka { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--linia-mocna); flex: none; }
 .mapowanie-marki li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mapowanie-marki select { flex: 1 1 160px; min-width: 0; }
+/* Okno „Zastosuj markę” (React): jedna siatka na listę (wiersze display: contents) – strzałki i listy wyboru
+   stoją jedna pod drugą, kolumna nazw ma szerokość najdłuższej nazwy (i obcina się, gdy brakuje miejsca). */
+.mapowanie-marki.mapowanie-kolory, .mapowanie-marki.mapowanie-czcionki, .mapowanie-marki.mapowanie-style { display: grid; align-items: center; gap: 8px; }
+.mapowanie-marki.mapowanie-kolory { grid-template-columns: 26px minmax(0, max-content) auto 26px minmax(7rem, 1fr); }
+.mapowanie-marki.mapowanie-czcionki { grid-template-columns: 34px minmax(0, max-content) auto minmax(7rem, 1fr); }
+.mapowanie-marki.mapowanie-style { grid-template-columns: 34px minmax(0, max-content) 1fr; }
+.mapowanie-marki.mapowanie-kolory li, .mapowanie-marki.mapowanie-czcionki li, .mapowanie-marki.mapowanie-style li { display: contents; }
+.mapowanie-marki .nazwa-mapowania { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapowanie-marki .wybor { min-width: 0; }
 .mapowanie-marki .czcionka-proba { width: 34px; font-size: 20px; text-align: center; }
 .kolor-okienko .kolor-z-marki { display: flex; flex-direction: column; gap: 6px; }
 .kolor-z-marki .kolor-podpis { font-size: 11.5px; color: var(--cichy); }

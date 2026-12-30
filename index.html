@@ -1284,27 +1284,8 @@
   </dialog>
 
   <!-- Zastosuj markę do projektu (#131D): zamiana kolorów i czcionek z podglądem. -->
-  <dialog id="dlg-marka-zastosuj" class="dialog-szeroki" aria-labelledby="marka-zastosuj-tytul">
-    <form method="dialog" class="formularz" id="form-marka-zastosuj">
-      <div class="naglowek-dialogu">
-        <h2 id="marka-zastosuj-tytul" data-i18n="markaZastosujTytul.zastosujMarkeDoProjektu">Zastosuj markę do projektu</h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="marka-zastosuj-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="formMarkaZastosuj.zamknij"></button>
-      </div>
-      <p class="ciche" data-i18n="formMarkaZastosuj.koloryICzcionkiProjektu">Kolory i czcionki projektu zamienią się na kolory i czcionki marki – na wszystkich stronach, we wzorcach i stylach (dla każdego możesz wybrać „bez zmian”), a style tekstu marki trafią do stylów projektu.</p>
-      <label class="pole" id="marka-zastosuj-zestaw-pole"><span data-i18n="markaZastosujZestawPole.zestawMarki">Zestaw marki</span><select id="marka-zastosuj-zestaw"></select></label>
-      <fieldset class="grupa-pol"><legend data-i18n="formMarkaZastosuj.kolory">Kolory</legend><ul class="mapowanie-marki" id="marka-mapa-kolory"></ul></fieldset>
-      <fieldset class="grupa-pol"><legend data-i18n="formMarkaZastosuj.czcionki">Czcionki</legend><ul class="mapowanie-marki" id="marka-mapa-czcionki"></ul></fieldset>
-      <fieldset class="grupa-pol"><legend data-i18n="formMarkaZastosuj.styleTekstu">Style tekstu</legend>
-        <label class="przelacznik"><input type="checkbox" id="marka-style-tak" checked><span data-i18n="formMarkaZastosuj.przeniesStyleTekstuMarki">Przenieś style tekstu marki do stylów projektu</span></label>
-        <ul class="mapowanie-marki" id="marka-mapa-style"></ul>
-      </fieldset>
-      <p class="podpowiedz" id="marka-zastosuj-opis"></p>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk" data-akcja="marka-zastosuj-zamknij" data-i18n="formMarkaZastosuj.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="ok" id="marka-zastosuj-ok" data-i18n="markaZastosujOk.zastosuj">Zastosuj</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Treść okna rysuje React: interfejs/src/okna/MarkaZastosuj.tsx (mapowanie i zastosowanie: js/app/marka-zastosuj.js). -->
+  <dialog id="dlg-marka-zastosuj" class="dialog-szeroki" aria-labelledby="marka-zastosuj-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Kolory projektu (#127, #167): kolory w projekcie, tryb druku (projekt albo sekcja), kolory dodatkowe (spot) -->
   <!-- Treść: React (interfejs/src/okna/KoloryDruku.tsx), montuje js/app/kolory-druku-okno.js. -->
