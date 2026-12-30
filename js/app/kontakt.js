@@ -8,6 +8,7 @@ import { $, powiadom } from '../ui.js';
 import { stan } from './kontekst.js';
 import { t as tt } from '../jezyk.js';
 import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 // Klucz witryny Cloudflare Turnstile (publiczny; sekret jest w Workerze jako TURNSTILE_SECRET). Pusty – bez Turnstile:
 // formularz chronią wtedy pułapka i limity. Wpisz tu klucz po dodaniu witryny makietka.app w Cloudflare → Turnstile.
@@ -49,6 +50,7 @@ flushSync(() => zamontuj('kontakt', dlg, {
   },
 }));
 const form = $('#form-kontakt');
+dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
 
 function turnstile() {
   if (!KLUCZ_TURNSTILE) return Promise.resolve(null);
