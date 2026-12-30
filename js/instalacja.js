@@ -62,6 +62,7 @@ export async function zainstaluj() {
   import('./react/wyspy.js').then(({ zamontuj, flushSync }) => {
     if (!dlg.dataset.react) flushSync(() => zamontuj('instalacja-ios', dlg, {}));
     if (!dlg.open) dlg.showModal();
+    return import('./zaslonki.js').then((z) => z.dodajUchwyt(dlg));
   }).catch(() => {});
 }
 

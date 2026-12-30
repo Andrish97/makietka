@@ -113,6 +113,7 @@ async function oknoNazwy(uzytkownik) {
       ok(u);
     };
     flushSync(() => zamontuj('nazwa-uzytkownika', dlg, { propozycja, zapisz, wersja: Date.now() }));
+    import('./zaslonki.js').then((z) => z.dodajUchwyt(dlg)).catch(() => {});
     if (!dlg.open) dlg.showModal();
   });
 }

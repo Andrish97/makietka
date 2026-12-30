@@ -327,45 +327,36 @@ export async function odswiezZaproszenia() {
   b.hidden = mojeZaproszenia.length === 0;
   $('#liczba-zaproszen').textContent = mojeZaproszenia.length;
   b.title = mojeZaproszenia.length === 1 ? tt('wspolpraca.maszZaproszenieDoProjektu') : tt('wspolpraca.maszZaproszeniaDoProjektow', { mojeZaproszeniaIle: mojeZaproszenia.length });
-  if ($('#dlg-zaproszenia').open) rysujZaproszenia();
+  sluchaczeZaproszen.forEach((f) => f());
   return mojeZaproszenia;
+}
+
+// Okna „Zaproszenia do projektów” i „Zaproszenie do projektu” rysuje React (interfejs/src/ekrany/Zaproszenia.tsx).
+const sluchaczeZaproszen = new Set();
+const akcjeZaproszen = {
+  sluchaj: (f) => { sluchaczeZaproszen.add(f); return () => sluchaczeZaproszen.delete(f); },
+  lista: () => mojeZaproszenia,
+  opis: (z) => tt('wspolpraca.zaprasza', { od: z.od, dlaMnie: dlaMnie(z.rola), kiedy: kiedy(z.utworzono) }),
+  inicjal,
+  async odrzuc(z) {
+    try { await wsp.odrzucZaproszenie(z.kod); } catch (e) { powiadom(komunikatBledu(e), true); }
+    await odswiezZaproszenia();
+  },
+  przyjmij: (z) => przyjmij(z.kod, z.projekt),
+  zamknij: () => $('#dlg-zaproszenia').close(),
+};
+
+async function montuj(dlg, nazwa, wlasciwosci) {
+  const { zamontuj, flushSync } = await import('../react/wyspy.js');
+  flushSync(() => zamontuj(nazwa, dlg, wlasciwosci));
+  (await import('../zaslonki.js')).dodajUchwyt(dlg); // React wyczyścił okno razem z uchwytem zasłonki
 }
 
 export async function otworzZaproszenia() {
   await odswiezZaproszenia();
-  rysujZaproszenia();
   const dlg = $('#dlg-zaproszenia');
+  if (!dlg.dataset.react) await montuj(dlg, 'zaproszenia', { akcje: akcjeZaproszen });
   if (!dlg.open) dlg.showModal();
-}
-
-function rysujZaproszenia() {
-  const ul = $('#zaproszenia-lista');
-  $('#zaproszenia-pusto').hidden = mojeZaproszenia.length > 0;
-  ul.replaceChildren(...mojeZaproszenia.map((z) => {
-    const li = document.createElement('li');
-    li.className = 'osoba';
-    const znak = document.createElement('span');
-    znak.className = 'awatar-maly';
-    znak.textContent = inicjal(z.od);
-    const opis = document.createElement('div');
-    const tytul = document.createElement('strong');
-    tytul.textContent = z.projekt || tt('wspolpraca.projekt');
-    const szczegoly = document.createElement('span');
-    szczegoly.className = 'ciche';
-    szczegoly.textContent = tt('wspolpraca.zaprasza', { od: z.od, dlaMnie: dlaMnie(z.rola), kiedy: kiedy(z.utworzono) });
-    opis.append(tytul, szczegoly);
-    const akcje = document.createElement('div');
-    akcje.className = 'osoba-akcje';
-    akcje.append(
-      przycisk(tt('wspolpraca.odrzuc'), '', async () => {
-        try { await wsp.odrzucZaproszenie(z.kod); } catch (e) { powiadom(komunikatBledu(e), true); }
-        await odswiezZaproszenia();
-      }),
-      przycisk(tt('wspolpraca.przyjmij'), 'glowny', () => przyjmij(z.kod, z.projekt)),
-    );
-    li.append(znak, opis, akcje);
-    return li;
-  }));
 }
 
 async function przyjmij(kod, nazwa) {
@@ -407,16 +398,19 @@ export async function pokazZaproszenieZLinku(kod) {
     return;
   }
   if (info.stan !== 'ok') { powiadom(komunikaty[info.stan] || tt('wspolpraca.nieMoznaPrzyjacTego'), true); return; }
-  $('#zaproszenie-tytul').textContent = `„${info.projekt}”`;
   const inny = info.email && stan.uzytkownik?.email && info.email.toLowerCase() !== stan.uzytkownik.email.toLowerCase();
-  $('#zaproszenie-opis').textContent = tt('wspolpraca.zapraszaCieDoWspolnej', { od: info.od, dlaMnie: dlaMnie(info.rola), x: inny ? tt('wspolpraca.zaproszeniePoszloNaAdres', { email: info.email, email2: stan.uzytkownik.email }) : '' });
   const dlg = $('#dlg-zaproszenie');
-  $('#zaproszenie-przyjmij').onclick = () => przyjmij(kod, info.projekt);
-  $('#zaproszenie-odrzuc').onclick = async () => {
-    try { await wsp.odrzucZaproszenie(kod); powiadom(tt('wspolpraca.zaproszenieOdrzucone')); } catch (e) { powiadom(komunikatBledu(e), true); }
-    dlg.close();
-    odswiezZaproszenia();
-  };
+  await montuj(dlg, 'zaproszenie', {
+    projekt: info.projekt,
+    opis: tt('wspolpraca.zapraszaCieDoWspolnej', { od: info.od, dlaMnie: dlaMnie(info.rola), x: inny ? tt('wspolpraca.zaproszeniePoszloNaAdres', { email: info.email, email2: stan.uzytkownik.email }) : '' }),
+    przyjmij: () => przyjmij(kod, info.projekt),
+    async odrzuc() {
+      try { await wsp.odrzucZaproszenie(kod); powiadom(tt('wspolpraca.zaproszenieOdrzucone')); } catch (e) { powiadom(komunikatBledu(e), true); }
+      dlg.close();
+      odswiezZaproszenia();
+    },
+    pozniej: () => dlg.close(),
+  });
   if (!dlg.open) dlg.showModal();
 }
 
