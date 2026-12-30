@@ -16,6 +16,7 @@ import { SekcjaProfilu, SekcjaLogowania, SekcjaUsuwania } from './ekrany/Ustawie
 import { SekcjaPowiadomien } from './ekrany/UstawieniaPowiadomien';
 import { SekcjaMiejsca } from './ekrany/UstawieniaMiejsca';
 import { SekcjaMarki } from './ekrany/UstawieniaMarki';
+import { OknoNazwyUzytkownika, OknoInstalacjiIos } from './ekrany/OknaKonta';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   znajdz: OknoZnajdz,
@@ -34,6 +35,8 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'ustawienia-powiadomienia': SekcjaPowiadomien,
   'ustawienia-miejsce': SekcjaMiejsca,
   'ustawienia-marka': SekcjaMarki,
+  'nazwa-uzytkownika': OknoNazwyUzytkownika,
+  'instalacja-ios': OknoInstalacjiIos,
 };
 
 const korzenie = new WeakMap<Element, Root>();

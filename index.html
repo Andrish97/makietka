@@ -1463,16 +1463,7 @@
     </div>
   </dialog>
 
-  <dialog id="dlg-nazwa-uzytkownika">
-    <form class="formularz" id="form-nazwa-uzytkownika" novalidate>
-      <h2 data-i18n="formNazwaUzytkownika.wybierzNazweUzytkownika">Wybierz nazwę użytkownika</h2>
-      <p class="ciche" data-i18n="formNazwaUzytkownika.poTejNazwieInne">Po tej nazwie inne osoby mogą zaprosić Cię do wspólnej pracy nad projektem – bez podawania adresu e-mail. Zmienisz ją później w ustawieniach konta.</p>
-      <label class="pole"><span data-i18n="formNazwaUzytkownika.nazwaUzytkownika">Nazwa użytkownika</span><input id="nazwa-uzytkownika-pole" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required>
-        <small class="podpowiedz-nazwy" id="nazwa-uzytkownika-podpowiedz" aria-live="polite"></small></label>
-      <p class="komunikat" id="nazwa-uzytkownika-komunikat" role="alert"></p>
-      <div class="przyciski-dialogu"><span class="odstep"></span><button type="submit" class="przycisk glowny" data-i18n="formNazwaUzytkownika.zapisz">Zapisz</button></div>
-    </form>
-  </dialog>
+  <dialog id="dlg-nazwa-uzytkownika" data-bez-tlumaczenia></dialog>
 
   <dialog id="dlg-zaproszenie">
     <div class="formularz">
@@ -1932,20 +1923,7 @@
     </form>
   </dialog>
 
-  <dialog id="dlg-instalacja-ios" aria-labelledby="instalacja-ios-tytul">
-    <form method="dialog" class="formularz">
-      <h2 id="instalacja-ios-tytul" data-i18n="instalacjaIosTytul.zainstalujMakietke">Zainstaluj Makietkę</h2>
-      <p class="ciche" data-i18n="dlgInstalacjaIos.naIphonieIIpadzie">Na iPhonie i iPadzie aplikację dodaje się z menu Safari – potem otwiera się ją z ekranu początkowego, na całym ekranie.</p>
-      <ol class="kroki-instalacji">
-        <li><span class="krok-ikona" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span><span>Stuknij <b data-i18n="dlgInstalacjaIos.udostepnij">Udostępnij</b> na pasku Safari (na dole na iPhonie, u góry na iPadzie).</span></li>
-        <li><span class="krok-ikona" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><span>Wybierz <b data-i18n="dlgInstalacjaIos.doEkranuPoczatkowego">Do ekranu początkowego</b> (przewiń listę w dół, jeśli go nie widać).</span></li>
-        <li><span class="krok-ikona" aria-hidden="true"><span class="znak-logo">M</span></span><span>Stuknij <b data-i18n="dlgInstalacjaIos.dodaj">Dodaj</b> – ikona Makietki pojawi się na ekranie początkowym.</span></li>
-      </ol>
-      <div class="przyciski-dialogu">
-        <button class="przycisk glowny" value="ok" data-i18n="dlgInstalacjaIos.rozumiem">Rozumiem</button>
-      </div>
-    </form>
-  </dialog>
+  <dialog id="dlg-instalacja-ios" aria-labelledby="instalacja-ios-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Seria dla innych programów (#226): szablon z polami + dane dla InDesigna/Affinity, Scribusa, Worda/Publishera. -->
   <dialog id="dlg-seria-programy" aria-labelledby="seria-programy-tytul">
