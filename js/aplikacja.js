@@ -28,6 +28,7 @@ import {
 } from './app/projekty.js';
 import { przejdzDoTrasy } from './app/trasy.js';
 import { wyloguj, konto, odswiezNaglowek, poZalogowaniu, wejdzBezKonta, pamietaBezKonta } from './app/logowanie.js';
+import { zamontuj } from './react/wyspy.js';
 import { wylaczNaZywo } from './app/na-zywo.js';
 import { instrukcja } from './app/instrukcja-leniwa.js';
 import { pokazUdostepniony, podgladZLinku, otworzMakieteLinku } from './app/udostepnione.js';
@@ -226,6 +227,7 @@ async function start() {
   import('./jezyk.js').then((m) => m.ustawJezyk(m.wybranyJezyk(), { zapamietaj: false })).catch(() => {});
   odswiezPelnyEkran();
   konto.inicjuj();
+  zamontuj('logowanie', $('#karta-logowania'), { konto }); // karta logowania w React (stan w js/konto.js)
   pilnujZamknieciaOkna();
 
   // Link do udostępnionego podglądu działa bez logowania i bez edytora.

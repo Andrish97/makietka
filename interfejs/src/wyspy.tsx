@@ -6,10 +6,12 @@ import { StrictMode, type ComponentType } from 'react';
 import { Przycisk } from './komponenty/Przycisk';
 import { PrzykladPrzyciskow } from './katalog/PrzykladPrzyciskow';
 import { PrzykladKomponentow } from './katalog/PrzykladKomponentow';
+import { EkranLogowania } from './ekrany/Logowanie';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   'katalog-przyciski': PrzykladPrzyciskow,
   'katalog-komponenty': PrzykladKomponentow,
+  logowanie: EkranLogowania,
 };
 
 const korzenie = new WeakMap<Element, Root>();

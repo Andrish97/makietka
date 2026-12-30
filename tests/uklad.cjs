@@ -2,7 +2,7 @@
 // sprawdzUklad(strona, selektor) zwraca listę problemów z elementami sterującymi w obszarze:
 //   – poza oknem (wystaje w poziomie albo cały jest pod/nad ekranem przy braku przewijania),
 //   – ucięty tekst (treść szersza niż element, chyba że celowo skracana wielokropkiem),
-//   – nachodzenie na siebie dwóch elementów sterujących (żaden nie zawiera drugiego).
+//   – nachodzenie na siebie dwóch elementów sterujących (żaden nie zawiera drugiego; wyjątek: przycisk w polu, .z-przyciskiem).
 // Pusta lista = układ w porządku. Używa: tests/react-wyspy.test.cjs (i kolejne ekrany w React).
 
 async function sprawdzUklad(strona, selektor) {
@@ -33,6 +33,8 @@ async function sprawdzUklad(strona, selektor) {
         const a = sterujace[i];
         const b = sterujace[j];
         if (a.contains(b) || b.contains(a)) continue;
+        // Przycisk w polu (oczko przy haśle, .z-przyciskiem) – celowo nad polem.
+        if (a.parentElement === b.parentElement && a.parentElement.matches('.z-przyciskiem')) continue;
         const ra = a.getBoundingClientRect();
         const rb = b.getBoundingClientRect();
         const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);

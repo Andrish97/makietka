@@ -16,7 +16,9 @@ const zlib = require('node:zlib');
 
 const KORZEN = path.join(__dirname, '..');
 // Stan 27.12.2026: start 587 kB, edytor 951 kB (z biblioteką płótna, 92 kB), największy plik 156 kB (js/jezyki/klucze/pl.js).
-const BUDZET = { start: 670_000, edytor: 1_090_000, plik: 180_000 };
+// 30.12.2026: start +90 kB na React (paczka js/react/wyspy.js, ok. 70 kB gzip, od ekranu logowania) – świadomie,
+// w planie przejścia na React; w kolejnych etapach stary kod ekranów wypada, więc start ma znów maleć.
+const BUDZET = { start: 760_000, edytor: 1_090_000, plik: 180_000 };
 
 const gz = (plik) => zlib.gzipSync(fs.readFileSync(path.join(KORZEN, plik)), { level: 9 }).length;
 

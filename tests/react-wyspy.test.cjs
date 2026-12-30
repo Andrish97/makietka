@@ -102,6 +102,13 @@ test('nowy interfejs: wspólne komponenty (pola, lista, segmenty, przełącznik,
   assert.equal(await strona.$eval('#react-komponenty .ls-tytul', (el) => el.textContent), 'Klient');
   await strona.click('#react-komponenty .ls-dodaj');
   assert.equal(await strona.$eval('#react-komponenty .ls-rodzaj', (el) => el.textContent), 'Nowy link');
+  // Wąski ekran: najpierw lista, wybór otwiera szczegóły, „Wstecz” wraca do listy.
+  await strona.setViewportSize({ width: 375, height: 740 });
+  await strona.click('#react-komponenty .ls-wstecz');
+  assert.equal(await strona.isVisible('#react-komponenty .ls-szczegoly'), false, 'na telefonie po powrocie widać listę');
+  await strona.click('#react-komponenty .link-wybor:has-text("Klient")');
+  assert.equal(await strona.isVisible('#react-komponenty .ls-szczegoly'), true, 'wybór pokazuje szczegóły');
+  assert.equal(await strona.isVisible('#react-komponenty .ls-kolumna-listy'), false);
   assert.deepEqual(bledy, []);
 });
 
