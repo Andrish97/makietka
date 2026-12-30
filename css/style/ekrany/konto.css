@@ -49,7 +49,7 @@
 
 /* Ustawienia konta jako lista jak w telefonie (#109): wiersz „Tytuł · wartość ›” otwiera jedną sekcję.
    Szeroki ekran: lista po lewej, wybrana sekcja po prawej. Wąski: sama lista albo sama sekcja z „‹ Ustawienia”. */
-#ekran-konta .konto-uklad { grid-template-columns: 280px minmax(0, 1fr); }
+#ekran-konta .konto-uklad { grid-template-columns: 340px minmax(0, 1fr); }
 #ekran-konta .konto-lista {
   gap: 0; border: 1px solid var(--linia); border-radius: var(--r-l, 12px); background: var(--powierzchnia, var(--tlo));
   overflow: hidden;
@@ -221,3 +221,4 @@
 /* Numer wersji aplikacji pod listą działów (#328). */
 .konto-lista .wersja-aplikacji { margin: 0; padding: var(--odstep-2, 8px) 12px; font-size: 12px; }
 .konto-lista .wersja-aplikacji:empty { display: none; }
+.wyspa-ustawien { display: contents; }

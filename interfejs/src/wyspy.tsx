@@ -10,6 +10,7 @@ import { EkranLogowania } from './ekrany/Logowanie';
 import { ProjektyGora, ProjektyLista } from './ekrany/Projekty';
 import { OknoKontaktu } from './ekrany/Kontakt';
 import { OknoInstrukcji } from './ekrany/Instrukcja';
+import { ListaUstawien, SekcjaWygladu } from './ekrany/Ustawienia';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   'katalog-przyciski': PrzykladPrzyciskow,
@@ -19,6 +20,8 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'projekty-lista': ProjektyLista,
   kontakt: OknoKontaktu,
   instrukcja: OknoInstrukcji,
+  'ustawienia-lista': ListaUstawien,
+  'ustawienia-wyglad': SekcjaWygladu,
 };
 
 const korzenie = new WeakMap<Element, Root>();

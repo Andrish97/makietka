@@ -282,7 +282,7 @@ export async function ustawJezyk(nowy, { zapamietaj = true } = {}) {
 
 export function odswiezWyborJezyka() {
   const grupa = document.getElementById('wybor-jezyka');
-  if (!grupa) return;
+  if (!grupa || grupa.closest('[data-react]')) return; // w Ustawieniach rysuje go React (Ustawienia.tsx)
   if (!grupa.childElementCount) {
     for (const [kod, j] of Object.entries(JEZYKI)) {
       const l = document.createElement('label');

@@ -35,7 +35,7 @@ test('język: przełączenie na angielski i ukraiński, zapamiętanie, powrót d
   assert.notEqual(await strona.textContent('#komunikat-logowania'), 'Nieprawidłowy e-mail lub hasło.');
 
   await strona.reload();
-  await strona.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('#pole-email > span').textContent === 'Email or username');
+  await strona.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('#pole-email > span')?.textContent === 'Email or username');
 
   await wybierz('uk');
   assert.equal(await napis(), 'Ел. пошта або ім’я користувача');

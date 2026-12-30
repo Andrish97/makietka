@@ -174,18 +174,8 @@
     </header>
     <main class="konto-tresc">
       <div class="konto-uklad">
-        <nav class="konto-nawigacja konto-lista" aria-label="Ustawienia konta" data-i18n-aria-label="ekranKonta.ustawieniaKonta">
-          <a href="#/konto/profil" data-do="ust-profil" data-sekcja="profil"><span class="ikona-wiersza" data-ikona="uzytkownik"></span><span class="tytul" data-i18n="ekranKonta.nazwaUzytkownika">Nazwa użytkownika</span><span class="wartosc" data-podsumowanie="nazwa"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
-          <a href="#/konto/logowanie" data-do="ust-logowanie" data-sekcja="logowanie"><span class="ikona-wiersza" data-ikona="koperta"></span><span class="tytul" data-i18n="ekranKonta.eMail">E-mail</span><span class="wartosc" data-podsumowanie="email"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
-          <a href="#/konto/logowanie" data-do="ust-logowanie" data-sekcja="logowanie" data-cel="haslo"><span class="ikona-wiersza" data-ikona="klodka"></span><span class="tytul" data-i18n="ekranKonta.haslo">Hasło</span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
-          <a href="#/konto/wyglad" data-do="ust-wyglad" data-sekcja="wyglad"><span class="ikona-wiersza" data-ikona="motyw"></span><span class="tytul" data-i18n="ekranKonta.wygladIJezyk">Wygląd i język</span><span class="wartosc" data-podsumowanie="motyw"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
-          <a href="#/konto/powiadomienia" data-do="ust-powiadomienia" data-sekcja="powiadomienia"><span class="ikona-wiersza" data-ikona="dzwonek"></span><span class="tytul" data-i18n="ekranKonta.powiadomienia">Powiadomienia</span><span class="wartosc" data-podsumowanie="powiadomienia"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
-          <a href="#/konto/ai" data-do="ust-ai" data-sekcja="ai"><span class="ikona-wiersza" data-ikona="klucz"></span><span class="tytul" data-i18n="ekranKonta.sztucznaInteligencja">Sztuczna inteligencja</span><span class="wartosc" data-podsumowanie="ai"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
-          <a href="#/konto/marka" data-do="ust-marka" data-sekcja="marka"><span class="ikona-wiersza" data-ikona="marka"></span><span class="tytul" data-i18n="ekranKonta.zestawMarki">Zestaw marki</span><span class="wartosc" data-podsumowanie="marka"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
-          <a href="#/konto/miejsce" data-do="ust-miejsce" data-sekcja="miejsce"><span class="ikona-wiersza" data-ikona="chmura"></span><span class="tytul" data-i18n="ekranKonta.miejsce">Miejsce</span><span class="wartosc" data-podsumowanie="miejsce"></span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
-          <a href="#/konto/usun" data-do="ust-usun" data-sekcja="usun" class="niebezpieczny"><span class="ikona-wiersza" data-ikona="kosz"></span><span class="tytul" data-i18n="ekranKonta.usuwanieKonta">Usuwanie konta</span><span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span></a>
-          <p class="ciche maly wersja-aplikacji" id="wersja-aplikacji" title="Numer wdrożenia – nowa wersja włącza się sama, gdy jest internet"></p>
-        </nav>
+        <!-- Lista sekcji: React (interfejs/src/ekrany/Ustawienia.tsx, montowane w js/aplikacja.js). -->
+        <div class="wyspa-ustawien" id="ustawienia-lista" data-bez-tlumaczenia></div>
 
         <div class="konto-sekcje">
           <section class="grupa-ustawien" id="ust-profil">
@@ -278,33 +268,8 @@
             </div>
           </section>
 
-          <section class="grupa-ustawien" id="ust-wyglad">
-            <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustWyglad.ustawienia">Ustawienia</span></button>
-            <h2 data-i18n="ustWyglad.wygladIJezyk">Wygląd i język</h2>
-            <p class="ciche" data-i18n="ustWyglad.dotyczyTegoUrzadzeniaStrony">Dotyczy tego urządzenia. Strony publikacji zawsze są pokazywane na białym papierze.</p>
-            <div class="wiersze-ustawien">
-              <div class="wiersz-ustawien">
-                <div class="wiersz-glowny">
-                  <div class="wiersz-opis"><strong data-i18n="ustWyglad.motyw">Motyw</strong><span data-i18n="ustWyglad.jakWSystemiePrzelacza">„Jak w systemie” przełącza się razem z ustawieniem urządzenia.</span></div>
-                  <div class="wiersz-akcje">
-                    <div class="przelacznik-segmentowy wybor-motywu" id="wybor-motywu" role="radiogroup" aria-label="Motyw" data-i18n-aria-label="wyborMotywu.motyw">
-                      <label><input type="radio" name="motyw" value="system"><span data-i18n="wyborMotywu.jakWSystemie">Jak w systemie</span></label>
-                      <label><input type="radio" name="motyw" value="jasny"><span data-i18n="wyborMotywu.jasny">Jasny</span></label>
-                      <label><input type="radio" name="motyw" value="ciemny"><span data-i18n="wyborMotywu.ciemny">Ciemny</span></label>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="wiersz-ustawien">
-                <div class="wiersz-glowny">
-                  <div class="wiersz-opis"><strong data-bez-tlumaczenia>Język / Language / Мова</strong><span data-i18n="ustWyglad.jezykOpis">Napisy w aplikacji i instrukcja. Język nazw miesięcy w publikacji ustawia się w projekcie.</span></div>
-                  <div class="wiersz-akcje">
-                    <div class="przelacznik-segmentowy wybor-jezyka" id="wybor-jezyka" role="radiogroup" aria-label="Język / Language / Мова" data-bez-tlumaczenia></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          <!-- „Wygląd i język”: React (jak wyżej). -->
+          <div class="wyspa-ustawien" id="ustawienia-wyglad" data-bez-tlumaczenia></div>
 
           <section class="grupa-ustawien" id="ust-powiadomienia">
             <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustPowiadomienia.ustawienia">Ustawienia</span></button>

@@ -5,9 +5,9 @@ import * as chmura from './chmura.js';
 import { $, $$, powiadom, potwierdz } from './ui.js';
 import { ikona } from './ikony.js';
 import { NAZWA } from './marka.js';
-import { ustawMotyw, wybranyMotyw } from './motyw.js';
+import { wybranyMotyw } from './motyw.js';
 import { nazwaWolna, podpowiedzNazwy, poprawnaNazwa, ustawNazwe, ZASADY_NAZWY } from './nazwa-uzytkownika.js';
-import { t as tt, jezykDat, JEZYKI, biezacyJezyk, odswiezWyborJezyka } from './jezyk.js';
+import { t as tt, jezykDat, JEZYKI, biezacyJezyk } from './jezyk.js';
 import { adresEkranu } from './app/mapa-ekranow.js';
 
 // Te same wymagania co w ustawieniach Supabase
@@ -94,6 +94,19 @@ export function sluchajLogowania(f) {
   return () => sluchaczeLogowania.delete(f);
 }
 
+
+// Stan Ustawień dla części w React (interfejs/src/ekrany/Ustawienia.tsx): wybrana sekcja i podsumowania w wierszach listy.
+let stanUstawien = { wybrana: null, podsumowania: {} };
+const sluchaczeUstawien = new Set();
+function ustawUstawienia(zmiany) {
+  stanUstawien = { ...stanUstawien, ...zmiany };
+  for (const f of sluchaczeUstawien) f();
+}
+/** Krótka wartość w wierszu listy ustawień (np. zestaw marki z js/marka-okno.js). */
+export function ustawPodsumowanie(klucz, tekst) {
+  if (stanUstawien.podsumowania[klucz] === tekst) return;
+  ustawUstawienia({ podsumowania: { ...stanUstawien.podsumowania, [klucz]: tekst } });
+}
 
 export class Konto {
   // opcje: stan, poZalogowaniu(u), poWylogowaniu(), doProjektow(),
@@ -245,13 +258,14 @@ export class Konto {
     $$('#ekran-konta [data-zwin]').forEach((b) => b.addEventListener('click', () => this.zwin(b.dataset.zwin)));
     // Lista jak w ustawieniach telefonu (#109): wiersz otwiera swoją sekcję; na wąskim ekranie sekcja
     // zastępuje listę i ma przycisk powrotu, na szerokim lista zostaje po lewej.
-    $$('#ekran-konta .konto-lista a[data-sekcja]').forEach((a) => a.addEventListener('click', (e) => {
-      e.preventDefault();
-      this.pokazSekcje(a.dataset.sekcja, { cel: a.dataset.cel, historia: true });
-    }));
-    $$('#ekran-konta .do-listy-ustawien').forEach((b) => b.addEventListener('click', () => {
-      if (history.state?.sekcjaKonta) history.back(); else this.pokazSekcje(null, { historia: true });
-    }));
+    // Lista sekcji i „Wygląd i język” rysuje React (akcjeUstawien, montowane w js/aplikacja.js).
+    this.akcjeUstawien = {
+      sluchaj: (f) => { sluchaczeUstawien.add(f); return () => sluchaczeUstawien.delete(f); },
+      stan: () => stanUstawien,
+      pokazSekcje: (sekcja, cel) => this.pokazSekcje(sekcja, { cel, historia: true }),
+      doListy: () => this.doListy(),
+    };
+    $$('#ekran-konta .konto-sekcje > .grupa-ustawien .do-listy-ustawien').forEach((b) => b.addEventListener('click', () => this.doListy()));
     WASKIE_USTAWIENIA.addEventListener('change', () => { if (document.body.dataset.ekran === 'konto') this.pokazSekcje(this.sekcja); });
     // Podsumowania w wierszach listy: wartości wypełniane z opóźnieniem (klucze AI, miejsce) śledzone na bieżąco.
     const sledz = (zrodlo, cel) => new MutationObserver(() => this.podsumuj(cel)).observe($(zrodlo), { childList: true, characterData: true, subtree: true });
@@ -260,12 +274,7 @@ export class Konto {
     // Powiadomienia push (#113): przełącznik urządzenia i rodzaje; podsumowanie „Włączone / Wyłączone” w wierszu listy.
     document.addEventListener('powiadomienia-stan', () => this.podsumuj('powiadomienia'));
     import('./powiadomienia.js').then((m) => { this.powiadomienia = m; m.inicjujPowiadomienia(); }).catch(() => {});
-    const zaznaczMotyw = () => $$('#wybor-motywu input').forEach((r) => { r.checked = r.value === wybranyMotyw(); });
-    $('#wybor-motywu').addEventListener('change', (e) => ustawMotyw(e.target.value));
-    document.addEventListener('motyw', () => { zaznaczMotyw(); this.podsumuj('motyw'); });
-    zaznaczMotyw();
-    // Język interfejsu – w tej samej sekcji co motyw (dawniej przyciski na pasku).
-    odswiezWyborJezyka();
+    document.addEventListener('motyw', () => this.podsumuj('motyw'));
     document.addEventListener('jezyk', () => this.podsumuj('motyw'));
 
     const formularz = (id, fn) => $(id).addEventListener('submit', async (e) => {
@@ -412,8 +421,6 @@ export class Konto {
 
   // Krótka wartość w wierszu listy ustawień („E-mail · adres ›”).
   podsumuj(klucz) {
-    const el = $(`#ekran-konta .konto-lista [data-podsumowanie="${klucz}"]`);
-    if (!el) return;
     const u = this.o.stan.uzytkownik;
     const tekst = {
       nazwa: () => (u ? chmura.nazwaUzytkownika(u) : ''),
@@ -428,8 +435,11 @@ export class Konto {
       miejsce: () => { const t = $('#miejsce-konto').textContent.trim(); return /Sprawdzam/.test(t) ? '' : t; },
       powiadomienia: () => this.powiadomienia?.podsumowaniePowiadomien() || '',
     }[klucz]();
-    el.textContent = tekst;
-    el.hidden = !tekst;
+    ustawPodsumowanie(klucz, tekst);
+  }
+
+  doListy() {
+    if (history.state?.sekcjaKonta) history.back(); else this.pokazSekcje(null, { historia: true });
   }
 
   // Pokazuje jedną sekcję ustawień. Bez sekcji: na wąskim ekranie sama lista, na szerokim – Profil.
@@ -442,11 +452,7 @@ export class Konto {
     $$('#ekran-konta .grupa-ustawien').forEach((g) => { g.classList.toggle('wybrana', g.id === `ust-${wybrana}`); });
     // Sekcja „Sztuczna inteligencja” (#247): panel kluczy wprost w ustawieniach, wczytany przy wejściu.
     if (wybrana === 'ai' && this.o.stan.uzytkownik) import('./app/dostep-ai.js').then((m) => m.otworzDostepAi()).catch(() => {});
-    $$('#ekran-konta .konto-lista a[data-sekcja]').forEach((a) => {
-      const tak = a.dataset.sekcja === wybrana;
-      a.classList.toggle('aktywna', tak);
-      if (tak) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-    });
+    ustawUstawienia({ wybrana });
     // Bez konta adres się nie zmienia – podgląd z linku musi przetrwać odświeżenie strony.
     if (historia && !gosc) {
       const adres = `#/${znana ? adresEkranu('kontoSekcja', { sekcja: znana }) : adresEkranu('konto')}`;

@@ -262,10 +262,9 @@ dlg.addEventListener('close', async () => {
 export async function pokazPodsumowanieMarki() {
   const el = $('#podsumowanie-marki');
   const m = biezacaMarka();
-  const wiersz = document.querySelector('#ekran-konta [data-podsumowanie="marka"]');
   const zestawy = listaZestawow();
   const ile = zestawy.length > 1 ? tt('markaOkno.zestawy', { zestawyIle: zestawy.length }) : '';
-  if (wiersz) wiersz.textContent = (markaPusta(m) ? 'pusty' : `${m.kolory.length} kol. · ${m.style.length} styl. · ${m.loga.length} logo`) + ile;
+  (await import('./konto.js')).ustawPodsumowanie('marka', (markaPusta(m) ? 'pusty' : `${m.kolory.length} kol. · ${m.style.length} styl. · ${m.loga.length} logo`) + ile);
   if (!el) return;
   const naglowek = zestawy.length > 1
     ? `<p class="ciche">W użyciu: <b>${esc(m.nazwa || '')}</b>. Zestawy: ${zestawy.map((z) => esc(z.nazwa)).join(', ')}.</p>` : '';
