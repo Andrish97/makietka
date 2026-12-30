@@ -51,7 +51,7 @@ test('znak wodny: włączony w oknie Udostępnij jest w obrazach linku, wyłącz
   // Biały pas między obrazkiem a tekstem podglądu (x 162–178) – ciemnieje tylko od napisu.
   const podglad = () => strona.evaluate(() => { const c = document.querySelector('#udostepnij-znak-podglad'); const d = c.getContext('2d').getImageData(162, 0, 16, c.height).data; let s2 = 0; for (let i = 0; i < d.length; i += 4) s2 += 255 - d[i]; return s2; });
   const p12 = await podglad();
-  await strona.evaluate(() => { const r = document.querySelector('#udostepnij-znak-krycie'); r.value = '40'; r.dispatchEvent(new Event('input')); });
+  await strona.fill('#udostepnij-znak-krycie', '40'); // suwak w React: zmiana jak od użytkownika
   const p40 = await podglad();
   assert.ok(p40 > p12, `podgląd ciemnieje przy większym kryciu: ${p12} → ${p40}`);
   assert.equal(await strona.textContent('#udostepnij-znak-krycie-pole output'), '40%');
