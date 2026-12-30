@@ -1376,18 +1376,8 @@
     </form>
   </dialog>
 
-  <dialog id="dlg-konflikt" class="dialog-szeroki">
-    <form method="dialog" class="formularz">
-      <h2 data-i18n="dlgKonflikt.toSamoZmienionoNa">To samo zmieniono na dwóch urządzeniach</h2>
-      <p class="ciche" id="konflikt-opis"></p>
-      <ul class="lista-konfliktow" id="konflikt-lista"></ul>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk" id="konflikt-wszystko-konto" data-i18n="konfliktWszystkoKonto.wszedzieWersjaZKonta">Wszędzie wersja z konta</button>
-        <span class="odstep"></span>
-        <button class="przycisk glowny" value="ok" id="konflikt-zastosuj" data-i18n="konfliktZastosuj.zastosuj">Zastosuj</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Treść okna rysuje React: interfejs/src/okna/Konflikt.tsx (pytanie i odpowiedzi: js/app/zapis.js). -->
+  <dialog id="dlg-konflikt" class="dialog-szeroki" aria-labelledby="konflikt-tytul" data-bez-tlumaczenia></dialog>
 
   <dialog id="dlg-instalacja-ios" aria-labelledby="instalacja-ios-tytul" data-bez-tlumaczenia></dialog>
 
