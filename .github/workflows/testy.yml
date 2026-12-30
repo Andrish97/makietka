@@ -1,13 +1,9 @@
 name: Testy
 
-# Testy punktowe (docs/TESTY.md): przy PR i commicie na main idą tylko testy plików, których dotyczy zmiana, plus
-# zestaw podstawowy (scripts/testy-wybor.cjs). Pełny zestaw: co noc na main, ręcznie (Run workflow → pelne) i gdy
-# zmiana dotyka atrapy bazy, zależności albo uruchamiania testów.
-# Push tylko na main – gałęzie robocze sprawdza przebieg pull_request (wcześniej każdy commit szedł dwa razy).
+# Testy punktowe (docs/TESTY.md): w PR idą tylko testy plików, których dotyczy zmiana, plus zestaw podstawowy
+# (scripts/testy-wybor.cjs), najwyżej 24 pliki poza podstawowym. Po scaleniu na main nic nie idzie od nowa – zmiana przeszła już w PR.
+# Pełny zestaw: co noc na main, ręcznie (Run workflow → pelne) i gdy zmiana dotyka atrapy bazy albo zależności.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ["docs/**", "README.md"]
   pull_request:
     paths-ignore: ["docs/**", "README.md"]
   schedule:
@@ -19,7 +15,7 @@ on:
         type: boolean
         default: true
 
-# Nowy commit w PR anuluje przebieg poprzedniego. Na main nic się nie przerywa, czekający przebieg zastępuje nowszy.
+# Nowy commit w PR anuluje przebieg poprzedniego.
 concurrency:
   group: testy-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name == 'schedule' && 'noc' || 'zmiana' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -39,7 +35,9 @@ jobs:
       - id: wybor
         env:
           PELNE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.pelne) }}
-          BAZA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          # Bieżący stan gałęzi docelowej, nie stan z chwili otwarcia PR – po scaleniu main do gałęzi
+          # porównanie ze starą bazą liczyło cudze, już scalone zmiany jako zmiany tego PR.
+          BAZA: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
         run: |
           if [ "$PELNE" = "true" ]; then
             node -e "const {wybierz}=require('./scripts/testy-wybor.cjs');const w=wybierz(null);w.powod='pełny zestaw ('+process.env.GITHUB_EVENT_NAME+')';process.stdout.write(JSON.stringify(w))" > wybor.json

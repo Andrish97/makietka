@@ -1,12 +1,14 @@
-# Testy punktowe – zasada (od 2026-12-27)
+# Testy punktowe – zasada (od 2026-12-27, uproszczona 2026-12-30)
 
 Przy każdej zmianie idą tylko testy, których ona dotyczy. Wybiera je `scripts/testy-wybor.cjs` w workflow „Testy”:
 
-- **PR i commit na main:** testy plików o tej samej nazwie co zmieniony moduł albo odwołujących się do niego, testy modułów, które go bezpośrednio importują, testy dotykające zmienionych okien w `index.html` i CSS (po `id`, `data-akcja`, klasach), zmienione pliki testów oraz zestaw podstawowy (start, edytor, konto, CSS, tłumaczenia, spójność modułów). Przy wspólnym module (importuje go ponad 15 plików) – testy plików, które używają zmienionych funkcji. Sama dokumentacja i `desktop/` – bez testów.
-- **Pełny zestaw:** co noc na main, ręcznie (Actions → Testy → Run workflow, „pelne”), przed wydaniem aplikacji na komputer oraz gdy zmiana dotyka `tests/pomoc.cjs`, `package.json`, `sw.js`, `scripts/testy-*.cjs`, workflow testów, migracji albo `js/zewnetrzne/`, albo gdy wybór obejmuje ponad 60% plików.
-- **Lokalnie i w wątkach:** zamiast `npm test` uruchamiaj `node scripts/testy-wybor.cjs origin/main HEAD --opis` i tylko wskazane testy (`node --test --test-concurrency=2 <pliki>`). Pełny zestaw tylko, gdy wybór tak mówi albo przed wydaniem.
-- Nowy moduł nazywaj tak, żeby jego test miał tę samą nazwę (`js/foo.js` → `tests/foo.test.cjs`); wtedy wybór go znajdzie.
-- Każdy commit gałęzi z PR to jeden przebieg (bez osobnego „push”), a nowszy commit anuluje starszy. Nie wypychaj wielu drobnych commitów po kolei – zbierz je w jeden push.
+- **Tylko w PR.** Po scaleniu na main testy nie idą drugi raz – zmiana przeszła je już w PR. Porównanie z bieżącym `origin/main` (nie ze stanem z chwili otwarcia PR), więc scalenie main do gałęzi nie dokłada cudzych zmian.
+- **Co wybiera:** zmienione pliki testów, testy o nazwie zmienionego modułu albo odwołujące się do niego, testy modułów, które go importują (we wspólnym module – tylko tych, które używają zmienionych funkcji), testy zmienionych okien w `index.html` i CSS, przy zmianie atrapy `tests/pomoc.cjs` – testy używające zmienionych nazw, przy migracji bazy i `sw.js` – testy, które się do nich odwołują. Do tego zawsze zestaw podstawowy (start, edytor, konto, CSS, tłumaczenia, spójność modułów) i lint.
+- **Limit:** najwyżej 24 pliki poza zestawem podstawowym; najpierw zmienione testy i własne testy modułów, potem testy modułów zależnych. Resztę sprawdza nocny pełny przebieg.
+- **Bez testów aplikacji:** sama dokumentacja, `desktop/`, inne workflowy. Zmiana ustawień testów (`scripts/testy-*.cjs`, workflow testów, ESLint) – tylko zestaw podstawowy.
+- **Pełny zestaw:** co noc na main, ręcznie (Actions → Testy → Run workflow, „pelne”) oraz przy zmianie `package.json` albo `js/zewnetrzne/`. Czerwony nocny przebieg naprawiamy od razu.
+- **Lokalnie i w wątkach:** `node scripts/testy-wybor.cjs origin/main HEAD --opis` i tylko wskazane testy (`node --test --test-concurrency=2 <pliki>`).
+- **Pushe:** każdy push do gałęzi z PR to nowy przebieg (starszy jest anulowany). Zbieraj poprawki w jeden push, nie wypychaj po jednym drobnym commicie i nie czekaj bezczynnie – wynik przyjdzie sam.
 
 # Testy – audyt pokrycia (#160)
 
