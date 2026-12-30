@@ -26,6 +26,10 @@ test('ekran logowania (React): wszystkie tryby bez rozjeżdżania w 4 rozmiarach
       await ustaw();
       await strona.waitForTimeout(50);
       for (const p of await sprawdzUklad(strona, '#ekran-logowania')) problemy.push(`${r.nazwa}, ${nazwa}: ${p}`);
+      // Górny pas: logo i przyciski w jednej linii (środki na tej samej wysokości), logo widoczne w każdym rozmiarze.
+      const linia = await strona.evaluate(() => [...document.querySelectorAll('.logowanie-akcje > .marka, .logowanie-akcje > .przycisk-ikona:not([hidden])')]
+        .map((el) => { const b = el.getBoundingClientRect(); return b.width ? Math.round(b.top + b.height / 2) : null; }));
+      if (linia.includes(null) || new Set(linia).size !== 1) problemy.push(`${r.nazwa}, ${nazwa}: logo i przyciski nie w jednej linii (${linia})`);
     }
   }
   assert.deepEqual(problemy, []);

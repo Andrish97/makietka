@@ -142,8 +142,14 @@
 
   <!-- ===================== Logowanie ===================== -->
   <main class="ekran ekran-logowania" id="ekran-logowania">
-    <section class="logowanie-bok" aria-hidden="true">
+    <!-- Górny pas ekranu (jeden element): logo po lewej i przyciski po prawej w jednej linii; w programie na komputer
+         to pasek okna. -->
+    <header class="logowanie-akcje">
       <div class="marka"><span class="znak-logo">M</span> Makietka</div>
+      <button class="przycisk-ikona pelny-ekran" data-akcja="pelny-ekran" data-ikona="pelny-ekran" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" hidden data-i18n-title="ekranLogowania.pelnyEkran" data-i18n-aria-label="ekranLogowania.pelnyEkran"></button>
+      <button class="przycisk-ikona" data-akcja="ustawienia" data-ikona="suwaki" title="Ustawienia: motyw i język" aria-label="Ustawienia" data-i18n-title="ekranLogowania.ustawieniaMotywIJezyk" data-i18n-aria-label="ekranLogowania.ustawienia"></button>
+    </header>
+    <section class="logowanie-bok" aria-hidden="true">
       <h1>Makiety publikacji,<br>gotowe do druku.</h1>
       <p data-i18n="ekranLogowania.edytorKsiazekKalendarzyPlanerow">Edytor książek, kalendarzy, planerów i zaproszeń: sekcje, rozkładówki, wzorce stron i style tekstu – a gdy trzeba, strony powielane z danych.</p>
       <div class="podglad-stron">
@@ -154,10 +160,6 @@
     </section>
 
     <section class="logowanie-forma">
-      <div class="logowanie-akcje">
-        <button class="przycisk-ikona pelny-ekran" data-akcja="pelny-ekran" data-ikona="pelny-ekran" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" hidden data-i18n-title="ekranLogowania.pelnyEkran" data-i18n-aria-label="ekranLogowania.pelnyEkran"></button>
-        <button class="przycisk-ikona" data-akcja="ustawienia" data-ikona="suwaki" title="Ustawienia: motyw i język" aria-label="Ustawienia" data-i18n-title="ekranLogowania.ustawieniaMotywIJezyk" data-i18n-aria-label="ekranLogowania.ustawienia"></button>
-      </div>
       <!-- Karta logowania: React (interfejs/src/ekrany/Logowanie.tsx), montowana w js/aplikacja.js. -->
       <div class="karta-logowania" id="karta-logowania" data-bez-tlumaczenia></div>
       <footer class="stopka-logowania">Makietka · edytor publikacji do druku · <button type="button" class="link-przycisk" data-akcja="kontakt" data-i18n="ekranLogowania.kontakt">Kontakt</button></footer>

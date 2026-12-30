@@ -9,7 +9,7 @@
 @media (max-width: 980px) {
   body[data-ekran="logowanie"] #ekran-logowania { grid-template-columns: minmax(0, 1fr); }
   .logowanie-bok { display: none; }
-  .marka-mobilna { display: inline-flex; }
+  #ekran-logowania { --lewy-margines-logowania: 24px; }
 }
 
 @media (max-width: 760px) {
@@ -316,8 +316,8 @@
 /* Ekrany bez paska u góry. */
 #ekran-logowania, #ekran-start { padding-top: var(--bezp-gora); padding-bottom: var(--bezp-dol); }
 .logowanie-akcje {
-  position: absolute; z-index: 2; top: calc(12px + var(--bezp-gora)); right: calc(12px + var(--bezp-prawo));
-  display: flex; gap: 4px;
+  position: absolute; z-index: 2; top: var(--bezp-gora); left: calc(var(--lewy-margines-logowania, 24px) + var(--bezp-lewo)); right: calc(12px + var(--bezp-prawo));
+  height: var(--pas-logowania, 64px); display: flex; align-items: center; justify-content: flex-end; gap: 4px;
 }
 /* Okna i zasłonki: przyciski nad paskiem systemowym, boki z dala od wycięcia. */
 dialog { max-height: calc(100dvh - var(--bezp-gora) - var(--bezp-dol) - 16px); }
@@ -454,6 +454,9 @@ html[data-desktop] :is(#ekran-logowania, #ekran-start)::before {
   content: ""; position: fixed; z-index: 1; top: 0; left: 0; right: 0; height: 40px;
   -webkit-app-region: drag; app-region: drag;
 }
+/* Górny pas logowania (logo i przyciski razem) jest paskiem okna: na macOS logo za przyciskami okna. */
+html[data-desktop] .logowanie-akcje { -webkit-app-region: drag; app-region: drag; }
+html[data-desktop="darwin"] .logowanie-akcje { left: 84px; }
 html[data-desktop]:not([data-desktop="darwin"]) .logowanie-akcje { right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px); }
 
 /* Okienka w osobnych oknach programu (js/okno-osobne.js, data-okno): okno ma natywne zamykanie, więc bez

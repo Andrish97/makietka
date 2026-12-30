@@ -134,7 +134,6 @@ export function EkranLogowania({ konto }: { konto: Konto }) {
 
   return (
     <>
-      <div className="marka marka-mobilna"><span className="znak-logo">M</span> Makietka</div>
       {stan.wyslano ? <WidokWyslano stan={stan} konto={konto} /> : (
         <div id="widok-formularz" className={wyl ? 'wylaczony' : undefined}>
           {(login || rej) && (
