@@ -224,7 +224,7 @@ function renderujListeWzorcow() {
     $('.miniatura', li).append(obrazMiniatury(w.id, w.wydruk));
     $('.miniatura', li).setAttribute('aria-label', t('listaStron.wzorzec', { nazwa: w.nazwa }));
     wpiszNazwe($('.nazwa', li), w.nazwa);
-    $('small', li).textContent = `${n} str.${w.lustro ? ' · odbicie na lewych stronach' : ''}`;
+    $('small', li).textContent = `${t('listaStron.stronWzorca', { n })}${w.lustro ? ` · ${t('listaStron.odbicieNaLewych')}` : ''}`;
     const [naStr, wSek] = [$('[data-op="strona"]', li), $('[data-op="sekcja"]', li)];
     naStr.hidden = !strona; wSek.hidden = !strona;
     if (strona) {

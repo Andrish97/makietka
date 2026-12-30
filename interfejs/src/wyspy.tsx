@@ -18,6 +18,7 @@ import { OknoCzcionek } from './okna/Czcionki';
 import { OknoDruku } from './okna/Druk';
 import { OknoPdf } from './okna/Pdf';
 import { OknoZnajdz } from './okna/Znajdz';
+import { OknoWzorcow } from './okna/Wzorce';
 import { OknoMarkiZastosuj } from './okna/MarkaZastosuj';
 import { OknoKonfliktu } from './okna/Konflikt';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
@@ -42,6 +43,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   separacje: OknoSeparacji,
   format: OknoFormatu,
   kontrola: OknoKontroli,
+  wzorce: OknoWzorcow,
   markaZastosuj: OknoMarkiZastosuj,
   konflikt: OknoKonfliktu,
   tabela: OknoTabeli,
