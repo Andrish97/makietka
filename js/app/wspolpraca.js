@@ -13,6 +13,7 @@ import { zPostepem } from '../postep.js';
 import { stan, trasa } from './kontekst.js';
 import { poprawnaNazwa, szukajNazw } from '../nazwa-uzytkownika.js';
 import { t as tt, jezykDat } from '../jezyk.js';
+import { ustawPasek } from '../pasek.js';
 
 // Adresat wyłączył e-maile o zaproszeniach (#206): zaproszenie czeka u niego w aplikacji.
 export const BEZ_MAILA = 'wspolpraca.bezMaila';
@@ -323,10 +324,7 @@ export async function odswiezZaproszenia() {
   } catch {
     mojeZaproszenia = [];
   }
-  const b = $('#przycisk-zaproszenia');
-  b.hidden = mojeZaproszenia.length === 0;
-  $('#liczba-zaproszen').textContent = mojeZaproszenia.length;
-  b.title = mojeZaproszenia.length === 1 ? tt('wspolpraca.maszZaproszenieDoProjektu') : tt('wspolpraca.maszZaproszeniaDoProjektow', { mojeZaproszeniaIle: mojeZaproszenia.length });
+  ustawPasek({ zaproszenia: mojeZaproszenia.length }); // przycisk w pasku projektów (React)
   sluchaczeZaproszen.forEach((f) => f());
   return mojeZaproszenia;
 }

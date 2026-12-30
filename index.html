@@ -80,6 +80,7 @@
   <link rel="modulepreload" href="js/obrazy-ladowanie.js">
   <link rel="modulepreload" href="js/okno-osobne.js">
   <link rel="modulepreload" href="js/paleta-polecen.js">
+  <link rel="modulepreload" href="js/pasek.js">
   <link rel="modulepreload" href="js/podpowiedzi.js">
   <link rel="modulepreload" href="js/przerwa.js">
   <link rel="modulepreload" href="js/react/wyspy.js">
@@ -144,34 +145,19 @@
   <main class="ekran ekran-logowania" id="ekran-logowania">
     <!-- Górny pas ekranu (jeden element): logo po lewej i przyciski po prawej w jednej linii; w programie na komputer
          to pasek okna. -->
-    <header class="logowanie-akcje">
-      <div class="marka"><span class="znak-logo">M</span> Makietka</div>
-      <button class="przycisk-ikona pelny-ekran" data-akcja="pelny-ekran" data-ikona="pelny-ekran" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" hidden data-i18n-title="ekranLogowania.pelnyEkran" data-i18n-aria-label="ekranLogowania.pelnyEkran"></button>
-      <button class="przycisk-ikona" data-akcja="ustawienia" data-ikona="suwaki" title="Ustawienia: motyw i język" aria-label="Ustawienia" data-i18n-title="ekranLogowania.ustawieniaMotywIJezyk" data-i18n-aria-label="ekranLogowania.ustawienia"></button>
-    </header>
-    <section class="logowanie-bok" aria-hidden="true">
-      <h1>Makiety publikacji,<br>gotowe do druku.</h1>
-      <p data-i18n="ekranLogowania.edytorKsiazekKalendarzyPlanerow">Edytor książek, kalendarzy, planerów i zaproszeń: sekcje, rozkładówki, wzorce stron i style tekstu – a gdy trzeba, strony powielane z danych.</p>
-      <div class="podglad-stron">
-        <div class="kartka k1"><span></span><span></span><span class="krotka"></span><span></span></div>
-        <div class="kartka k2"><span></span><span class="krotka"></span><span></span><span></span></div>
-        <div class="kartka k3"><span></span><span></span><span></span><span class="krotka"></span></div>
-      </div>
-    </section>
+    <header class="logowanie-akcje" id="pasek-logowania" data-bez-tlumaczenia></header>
+    <section class="logowanie-bok" id="bok-logowania" aria-hidden="true" data-bez-tlumaczenia></section>
 
     <section class="logowanie-forma">
       <!-- Karta logowania: React (interfejs/src/ekrany/Logowanie.tsx), montowana w js/aplikacja.js. -->
       <div class="karta-logowania" id="karta-logowania" data-bez-tlumaczenia></div>
-      <footer class="stopka-logowania">Makietka · edytor publikacji do druku · <button type="button" class="link-przycisk" data-akcja="kontakt" data-i18n="ekranLogowania.kontakt">Kontakt</button></footer>
+      <footer class="stopka-logowania" id="stopka-logowania" data-bez-tlumaczenia></footer>
     </section>
   </main>
   <!-- ===================== Ustawienia konta ===================== -->
   <div class="ekran ekran-konta" id="ekran-konta">
-    <header class="pasek-aplikacji">
-      <button class="przycisk przezroczysty" data-akcja="ustawienia-wroc" data-ikona="wstecz"><span data-i18n="ekranKonta.wroc">Wróć</span></button>
-      <div class="separator"></div>
-      <h1 class="tytul-ekranu" data-i18n="ekranKonta.ustawienia">Ustawienia</h1>
-    </header>
+    <!-- Paski ekranów poza edytorem: React (interfejs/src/ekrany/Paski.tsx, montowane w js/aplikacja.js). -->
+    <header class="pasek-aplikacji" id="pasek-ustawien" data-bez-tlumaczenia></header>
     <main class="konto-tresc">
       <div class="konto-uklad">
         <!-- Lista sekcji: React (interfejs/src/ekrany/Ustawienia.tsx, montowane w js/aplikacja.js). -->
@@ -315,41 +301,13 @@
 
   <!-- ===================== Projekty ===================== -->
   <div class="ekran ekran-projektow" id="ekran-projektow">
-    <header class="pasek-aplikacji">
-      <div class="marka"><span class="znak-logo">M</span> Makietka</div>
-      <div class="odstep"></div>
-      <button class="przycisk przezroczysty przycisk-zaproszen" id="przycisk-zaproszenia" data-akcja="zaproszenia" data-ikona="koperta" hidden><span class="etyk" data-i18n="przyciskZaproszenia.zaproszenia">Zaproszenia</span><span class="licznik" id="liczba-zaproszen">0</span></button>
-      <button class="przycisk przezroczysty" data-akcja="instrukcja" data-ikona="ksiazka"><span class="etyk" data-i18n="ekranProjektow.instrukcja">Instrukcja</span></button>
-      <button class="przycisk przezroczysty" data-akcja="zainstaluj" data-ikona="pobierz" title="Zainstaluj aplikację na tym urządzeniu" hidden data-i18n-title="ekranProjektow.zainstalujAplikacjeNaTym"><span class="etyk" data-i18n="ekranProjektow.zainstaluj">Zainstaluj</span></button>
-      <button class="przycisk-ikona pelny-ekran" data-akcja="pelny-ekran" data-ikona="pelny-ekran" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" hidden data-i18n-title="ekranProjektow.pelnyEkran" data-i18n-aria-label="ekranProjektow.pelnyEkran"></button>
-      <div class="menu-uzytkownika">
-        <button class="awatar" id="awatar" aria-haspopup="menu" aria-expanded="false" title="Konto" data-i18n-title="awatar.konto"></button>
-        <div class="menu" id="menu-uzytkownika" role="menu" hidden>
-          <div class="menu-naglowek"><strong id="nazwa-uzytkownika"></strong><span id="email-uzytkownika"></span></div>
-          <button role="menuitem" data-akcja="ustawienia-konta" id="pozycja-konto" data-ikona="suwaki" data-i18n="pozycjaKonto.ustawienia">Ustawienia</button>
-          <button role="menuitem" data-akcja="kontakt" data-ikona="koperta" data-i18n="menuUzytkownika.kontakt">Kontakt</button>
-          <button role="menuitem" data-akcja="zainstaluj" data-ikona="pobierz" hidden data-i18n="menuUzytkownika.zainstalujAplikacje">Zainstaluj aplikację</button>
-          <button role="menuitem" class="tylko-waski-pasek" data-akcja="pelny-ekran" data-ikona="pelny-ekran" hidden data-i18n="menuUzytkownika.pelnyEkran">Pełny ekran</button>
-          <button role="menuitem" data-akcja="wyloguj" data-ikona="wyloguj" data-i18n="menuUzytkownika.wyloguj">Wyloguj</button>
-        </div>
-      </div>
-    </header>
+    <header class="pasek-aplikacji" id="pasek-projektow" data-bez-tlumaczenia></header>
 
     <main class="projekty-tresc">
       <!-- Nagłówek i pusty stan: React (interfejs/src/ekrany/Projekty.tsx, montowane w js/app/projekty.js). -->
       <div class="wyspa-projektow" id="projekty-gora" data-bez-tlumaczenia></div>
 
-      <aside class="zacheta-instalacji" id="zacheta-instalacji" hidden>
-        <span class="zacheta-ikona" aria-hidden="true"><span class="znak-logo">M</span></span>
-        <div class="zacheta-tresc">
-          <strong data-i18n="zachetaInstalacji.zainstalujMakietke">Zainstaluj Makietkę</strong>
-          <span class="ciche" data-i18n="zachetaInstalacji.otwierajJaZEkranu">Otwieraj ją z ekranu początkowego jak zwykłą aplikację – na całym ekranie, bez paska przeglądarki.</span>
-        </div>
-        <div class="zacheta-przyciski">
-          <button type="button" class="przycisk" data-akcja="zainstaluj-pozniej" data-i18n="zachetaInstalacji.nieTeraz">Nie teraz</button>
-          <button type="button" class="przycisk glowny" data-akcja="zainstaluj" data-ikona="pobierz" data-i18n="zachetaInstalacji.zainstaluj">Zainstaluj</button>
-        </div>
-      </aside>
+      <div class="wyspa-projektow" id="wyspa-zachety" data-bez-tlumaczenia></div>
 
       <!-- Filtry i karty projektów: React (jak wyżej). -->
       <div class="wyspa-projektow" id="projekty-lista" data-bez-tlumaczenia></div>
