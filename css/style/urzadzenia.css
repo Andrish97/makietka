@@ -162,7 +162,10 @@
   .projekty-naglowek { align-items: center; }
   .projekty-naglowek h1 { font-size: 22px; }
   .siatka-projektow { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-  .karta-projektu .okladka { height: 180px; padding: 14px; }
+  /* Okładka zaczyna się pod ⋯ (34 px + 8 px od góry), żeby przycisk nie nachodził na róg strony; nazwa projektu
+     w dwóch liniach zamiast ucinania po kilkunastu znakach (uwaga z 30.12). */
+  .karta-projektu .okladka { height: 190px; padding: 46px 14px 12px; }
+  .karta-projektu .opis strong { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
   .rzad { flex-wrap: wrap; }
   .pole-orientacja { flex-basis: 100%; }
   .pole.waskie { flex: 1 1 100px; }
