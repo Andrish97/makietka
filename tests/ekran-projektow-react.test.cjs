@@ -1,3 +1,4 @@
+// Też okno „Kontakt” (interfejs/src/ekrany/Kontakt.tsx, wysyłka w js/app/kontakt.js).
 // Ekran „Twoje projekty” w React (interfejs/src/ekrany/Projekty.tsx, dane w js/app/projekty.js): pusty stan, lista
 // i otwarte menu karty w czterech rozmiarach okna – nic poza oknem, nic przycięte ani nachodzące (warunek Andrzeja
 // przy przejściu na React); górny pasek: logo i przyciski w jednej linii; zmiana języka bez przeładowania.
@@ -66,5 +67,42 @@ test('ekran projektów (React): pusty stan, lista i menu karty bez rozjeżdżani
   await strona.waitForFunction(() => document.querySelector('.projekty-naglowek h1').textContent === 'Twoje projekty');
 
   assert.deepEqual(problemy, []);
+  assert.deepEqual(bledy, []);
+});
+
+test('okno „Kontakt” (React): układ w 4 rozmiarach okna, załączniki i wysyłka', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await naLiscie(strona);
+  await strona.click('#awatar');
+  await strona.click('#menu-uzytkownika [data-akcja="kontakt"]');
+  await strona.waitForSelector('#dlg-kontakt[open][data-react="kontakt"] #kontakt-tresc');
+  assert.ok(await strona.inputValue('#kontakt-email'), 'adres konta wpisany');
+  assert.equal(await strona.evaluate(() => document.activeElement?.id), 'kontakt-tresc', 'kursor w treści');
+  await strona.setInputFiles('#kontakt-pliki', [{ name: 'zrzut.png', mimeType: 'image/png', buffer: Buffer.alloc(2048) }]);
+  await strona.waitForSelector('#kontakt-lista-plikow .zalacznik');
+  const problemy = [];
+  for (const r of ROZMIARY) {
+    await strona.setViewportSize({ width: r.width, height: r.height });
+    await strona.waitForTimeout(80);
+    for (const p of await sprawdzUklad(strona, '#dlg-kontakt')) problemy.push(`${r.nazwa}: ${p}`);
+  }
+  assert.deepEqual(problemy, []);
+  await strona.setViewportSize({ width: 1280, height: 800 });
+  await strona.click('#kontakt-lista-plikow .zalacznik button');
+  assert.equal(await strona.isVisible('#kontakt-lista-plikow'), false, 'załącznik usunięty');
+  // Za krótka wiadomość: przeglądarka nie puszcza formularza.
+  await strona.fill('#kontakt-tresc', 'krótko');
+  await strona.click('#kontakt-wyslij');
+  assert.equal(await strona.isVisible('#dlg-kontakt'), true);
+  await strona.fill('#kontakt-temat', 'Druk');
+  await strona.fill('#kontakt-tresc', 'Czy da się wydrukować kalendarz A4?');
+  await strona.click('#kontakt-wyslij');
+  // Atrapa Workera bez sekretu odpowiada błędem – komunikat w oknie, okno zostaje.
+  await strona.waitForSelector('#kontakt-komunikat.blad:has-text("kontakt@makietka.app")');
+  assert.equal(await strona.isEnabled('#kontakt-wyslij'), true);
+  await strona.route('**/kontakt', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }));
+  await strona.click('#kontakt-wyslij');
+  await strona.waitForSelector('#dlg-kontakt', { state: 'hidden' });
+  assert.equal(await strona.inputValue('#kontakt-tresc'), '', 'treść wyczyszczona po wysłaniu');
   assert.deepEqual(bledy, []);
 });

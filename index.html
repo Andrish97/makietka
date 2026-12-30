@@ -1672,30 +1672,8 @@
   </dialog>
 
   <!-- Formularz kontaktowy (decyzja #95): wiadomość trafia do skrzynki kontakt@makietka.app w panelu administratora. -->
-  <dialog id="dlg-kontakt" aria-labelledby="kontakt-tytul">
-    <form class="formularz" id="form-kontakt" novalidate>
-      <div class="naglowek-dialogu">
-        <h2 id="kontakt-tytul" data-i18n="kontaktTytul.kontakt">Kontakt</h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="kontakt-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="formKontakt.zamknij"></button>
-      </div>
-      <p class="ciche">Pytanie, pomysł, błąd? Napisz – odpowiemy na podany adres. Możesz też pisać wprost na <a href="mailto:kontakt@makietka.app" data-i18n="formKontakt.kontaktMakietkaApp">kontakt@makietka.app</a>.</p>
-      <label class="pole"><span data-i18n="formKontakt.twojEMail">Twój e-mail</span><input id="kontakt-email" name="email" type="email" autocomplete="email" required maxlength="320"></label>
-      <label class="pole"><span data-i18n="formKontakt.temat">Temat</span><input id="kontakt-temat" name="temat" type="text" maxlength="200" placeholder="np. Pytanie o druk" data-i18n-placeholder="kontaktTemat.npPytanieODruk"></label>
-      <label class="pole"><span data-i18n="formKontakt.wiadomosc">Wiadomość</span><textarea id="kontakt-tresc" name="tresc" rows="6" required minlength="10" maxlength="5000"></textarea></label>
-      <div class="kontakt-zalaczniki">
-        <label class="przycisk" data-ikona="spinacz" title="Zrzut ekranu, plik projektu, PDF – do 5 plików, razem do 10 MB" data-i18n-title="formKontakt.zrzutEkranuPlikProjektu">Załącz pliki<input type="file" id="kontakt-pliki" multiple hidden></label>
-        <ul class="pisz-zalaczniki" id="kontakt-lista-plikow" aria-label="Załączniki" hidden data-i18n-aria-label="kontaktListaPlikow.zalaczniki"></ul>
-      </div>
-      <!-- Pułapka na boty: pole niewidoczne dla ludzi. -->
-      <label class="pulapka" aria-hidden="true">Strona www<input name="www" type="text" tabindex="-1" autocomplete="off"></label>
-      <div class="kontakt-turnstile" id="kontakt-turnstile" hidden></div>
-      <p class="komunikat" role="status" id="kontakt-komunikat"></p>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk" data-akcja="kontakt-zamknij" data-i18n="formKontakt.anuluj">Anuluj</button>
-        <button type="submit" class="przycisk glowny" id="kontakt-wyslij" data-i18n="kontaktWyslij.wyslij">Wyślij</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Treść okna: React (interfejs/src/ekrany/Kontakt.tsx, montowane w js/app/kontakt.js). -->
+  <dialog id="dlg-kontakt" aria-labelledby="kontakt-tytul" data-bez-tlumaczenia></dialog>
 
   <dialog id="dlg-zaproszenia" class="dialog-szeroki">
     <div class="formularz">

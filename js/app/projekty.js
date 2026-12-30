@@ -8,7 +8,7 @@ import * as chmura from '../chmura.js';
 import { odlozZasoby, podlaczZasoby, kopiujPliki, blobZasobu } from '../zasoby.js';
 import { podstawaProjektu } from '../laczenie.js';
 import { zapiszPlikProjektu, ROZSZERZENIE, wczytajPlikProjektu as odczytajPlik } from '../plik-projektu.js';
-import { powiadom, $, kiedy, przelaczMenu, zamknijMenu, zapytajONazwe, pobierz, bezpiecznaNazwa, potwierdz } from '../ui.js';
+import { powiadom, $, kiedy, zamknijMenu, zapytajONazwe, pobierz, bezpiecznaNazwa, potwierdz } from '../ui.js';
 import { NAZWA } from '../marka.js';
 import { postep } from '../postep.js';
 import { limitProjektow } from '../miejsce.js';

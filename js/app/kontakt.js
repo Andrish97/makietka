@@ -5,49 +5,50 @@
 import { SUPABASE_URL } from '../konfiguracja.js';
 import { supabase } from '../chmura.js';
 import { $, powiadom } from '../ui.js';
-import { wstawIkony } from '../ikony.js';
 import { stan } from './kontekst.js';
 import { t as tt } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
 
 // Klucz witryny Cloudflare Turnstile (publiczny; sekret jest w Workerze jako TURNSTILE_SECRET). Pusty – bez Turnstile:
 // formularz chronią wtedy pułapka i limity. Wpisz tu klucz po dodaniu witryny makietka.app w Cloudflare → Turnstile.
 export const KLUCZ_TURNSTILE = '';
 
 const dlg = $('#dlg-kontakt');
-const form = $('#form-kontakt');
-const kom = $('#kontakt-komunikat');
 let widget = null;
 
 // Załączniki (#116): do 5 plików, razem do 10 MB – tak samo pilnuje Worker.
 const MAKS_PLIKOW = 5;
 const MAKS_RAZEM = 10 * 1024 * 1024;
-let pliki = [];
-const rozmiar = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} kB` : `${(b / 1024 / 1024).toFixed(1).replace('.', ',')} MB`);
-function pokazPliki() {
-  const ul = $('#kontakt-lista-plikow');
-  ul.replaceChildren(...pliki.map((f, i) => {
-    const li = document.createElement('li');
-    li.className = 'zalacznik';
-    li.innerHTML = '<span data-ikona="spinacz" data-rozmiar="16"></span><span class="nazwa"></span><span class="ciche"></span>'
-      + `<button type="button" class="przycisk-ikona maly" data-ikona="zamknij" data-rozmiar="14" title="${tt('kontakt.usunZalacznik')}"></button>`;
-    li.querySelector('.nazwa').textContent = f.name;
-    li.querySelector('.ciche').textContent = rozmiar(f.size);
-    li.querySelector('button').setAttribute('aria-label', tt('kontakt.usunZalacznik2', { name: f.name }));
-    li.querySelector('button').addEventListener('click', () => { pliki.splice(i, 1); pokazPliki(); });
-    return li;
-  }));
-  ul.hidden = !pliki.length;
-  wstawIkony(ul);
+
+// Stan okna dla treści w React (interfejs/src/ekrany/Kontakt.tsx).
+let stanKontaktu = { komunikat: '', blad: false, zajety: false, pliki: [], turnstile: false };
+const sluchacze = new Set();
+function ustaw(zmiany) {
+  stanKontaktu = { ...stanKontaktu, ...zmiany };
+  for (const f of sluchacze) f();
 }
-$('#kontakt-pliki').addEventListener('change', (e) => {
-  for (const f of e.target.files) {
+
+function dodajPliki(nowe) {
+  const pliki = [...stanKontaktu.pliki];
+  for (const f of nowe) {
     if (pliki.length >= MAKS_PLIKOW) { powiadom(tt('kontakt.najwyzejZalacznikow', { MAKS_PLIKOW }), true); break; }
     if (pliki.reduce((n, x) => n + x.size, 0) + f.size > MAKS_RAZEM) { powiadom(tt('kontakt.sieNieZmiesciZalaczniki', { name: f.name }), true); continue; }
     pliki.push(f);
   }
-  e.target.value = '';
-  pokazPliki();
-});
+  ustaw({ pliki });
+}
+
+// Treść okna rysuje się od razu (flushSync) – otworzKontakt zaraz po wczytaniu modułu ustawia kursor w polu.
+flushSync(() => zamontuj('kontakt', dlg, {
+  akcje: {
+    sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
+    stan: () => stanKontaktu,
+    wyslij: (f) => wyslij(f),
+    dodajPliki,
+    usunPlik: (i) => ustaw({ pliki: stanKontaktu.pliki.filter((_, j) => j !== i) }),
+  },
+}));
+const form = $('#form-kontakt');
 
 function turnstile() {
   if (!KLUCZ_TURNSTILE) return Promise.resolve(null);
@@ -70,24 +71,19 @@ dlg.addEventListener('close', () => {
 
 export async function otworzKontakt(opcje = {}) {
   if (opcje.adresPrzed) adresPrzed = opcje.adresPrzed;
-  kom.textContent = '';
-  kom.className = 'komunikat';
+  ustaw({ komunikat: '', blad: false });
   if (stan.uzytkownik?.email && !form.email.value) form.email.value = stan.uzytkownik.email;
   if (!dlg.open) dlg.showModal();
   (form.email.value ? form.tresc : form.email).focus();
   const t = await turnstile();
-  const miejsce = $('#kontakt-turnstile');
-  miejsce.hidden = !t;
-  if (t && widget === null) widget = t.render(miejsce, { sitekey: KLUCZ_TURNSTILE, language: 'pl', theme: 'auto' });
+  ustaw({ turnstile: Boolean(t) });
+  if (t && widget === null) widget = t.render($('#kontakt-turnstile'), { sitekey: KLUCZ_TURNSTILE, language: 'pl', theme: 'auto' });
 }
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
+async function wyslij() {
   if (!form.checkValidity()) { form.reportValidity(); return; }
-  const przycisk = $('#kontakt-wyslij');
-  przycisk.disabled = true;
-  kom.className = 'komunikat';
-  kom.textContent = tt('kontakt.wysylam');
+  ustaw({ zajety: true, blad: false, komunikat: tt('kontakt.wysylam') });
+  const pliki = stanKontaktu.pliki;
   try {
     // Zwykłe zapytanie (text/plain albo multipart z plikami) – bez osobnego zapytania wstępnego CORS.
     const naglowki = pliki.length ? {} : { 'content-type': 'text/plain;charset=UTF-8' };
@@ -114,16 +110,13 @@ form.addEventListener('submit', async (e) => {
     if (!odp.ok) throw new Error(w.blad || tt('kod.kontakt.nieWyslano', { status: odp.status }));
     form.temat.value = '';
     form.tresc.value = '';
-    pliki = [];
-    pokazPliki();
-    kom.textContent = '';
+    ustaw({ pliki: [], komunikat: '' });
     dlg.close();
     powiadom(tt('kontakt.dziekujemyZgloszenieDotarloOdpowiemy'));
   } catch (err) {
-    kom.textContent = err.message === 'Failed to fetch' ? tt('kontakt.brakPolaczeniaSprobujZa') : err.message;
-    kom.className = 'komunikat blad';
+    ustaw({ komunikat: err.message === 'Failed to fetch' ? tt('kontakt.brakPolaczeniaSprobujZa') : err.message, blad: true });
     if (widget !== null) window.turnstile?.reset(widget);
   } finally {
-    przycisk.disabled = false;
+    ustaw({ zajety: false });
   }
-});
+}
