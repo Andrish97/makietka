@@ -1,0 +1,46 @@
+// Układ „lista i szczegóły” (components.css: .lista-szczegoly, .ls-*): lista pozycji po lewej, szczegóły wybranej
+// po prawej; nagłówek mówi, czy to istniejąca pozycja, czy nowa; „Nowy …” to osobna pozycja pod listą.
+// Na wąskim ekranie układ przełącza sam CSS (lista, potem szczegóły z powrotem).
+import type { ReactNode } from 'react';
+
+export interface PozycjaListy { id: string; tytul: ReactNode; opis?: ReactNode[] }
+
+export function ListaSzczegoly({ tytulListy, pozycje, wybrana, onWybierz, dodaj, rodzaj, tytul, przyciski, children }: {
+  tytulListy: ReactNode;
+  pozycje: PozycjaListy[];
+  wybrana: string | null;
+  onWybierz: (id: string) => void;
+  dodaj?: { tekst: ReactNode; onDodaj: () => void };
+  rodzaj: ReactNode;
+  tytul: ReactNode;
+  przyciski?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="lista-szczegoly z-lista">
+      <div className="ls-kolumna-listy">
+        <h3 className="ls-tytul-listy">{tytulListy}</h3>
+        <ul className="ls-lista lista-linkow">
+          {pozycje.map((p) => (
+            <li key={p.id}>
+              <button type="button" className="link-wybor" aria-current={p.id === wybrana || undefined} onClick={() => onWybierz(p.id)}>
+                <strong>{p.tytul}</strong>
+                {p.opis?.map((o, i) => <span key={i} className="ciche">{o}</span>)}
+              </button>
+            </li>
+          ))}
+          {dodaj && (
+            <li className="nowy">
+              <button type="button" className="link-wybor ls-dodaj" data-ikona="plus" onClick={dodaj.onDodaj}><span>{dodaj.tekst}</span></button>
+            </li>
+          )}
+        </ul>
+      </div>
+      <section className="ls-szczegoly">
+        <header className="ls-naglowek"><span className="ls-rodzaj">{rodzaj}</span><h3 className="ls-tytul">{tytul}</h3></header>
+        {children}
+        {przyciski && <div className="przyciski-dialogu ls-przyciski">{przyciski}</div>}
+      </section>
+    </div>
+  );
+}
