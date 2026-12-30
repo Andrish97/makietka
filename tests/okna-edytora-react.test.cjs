@@ -19,6 +19,8 @@ const OKNA = [
   ['usuń tło', async () => { const z = window.seriodruk.stan.projekt.zasoby ||= {}; z.uklad = { nazwa: 'a.png', typ: 'image/png' }; await (await import('./js/app/usun-tlo.js')).otworzUsuwanieTla({ zasob: 'uklad' }); delete z.uklad; }, '#dlg-usun-tlo', '#usun-tlo-zapisz'],
   ['wstaw tabelę', async () => { document.querySelector('#dlg-tabela').showModal(); }, '#dlg-tabela', 'button[value=tak]'],
   ['seria dla innego programu', async () => { document.querySelector('#dlg-seria-programy').showModal(); }, '#dlg-seria-programy', '#seria-programy-ok'],
+  ['konflikt zapisu', async () => { const d = { nazwa: 'Strona „Okładka”: tekst „Kalendarz na rok 2027 – wersja z bardzo długim tytułem”', moje: 'zmieniony tutaj', konto: 'zmieniony na koncie' }; (await import('./js/app/zapis.js')).zapytajOKonflikty(window.seriodruk.stan.projekt, [{ klucz: 'a', ...d }, { klucz: 'b', ...d }]); }, '#dlg-konflikt', '#konflikt-zastosuj'],
+  ['zastosuj markę', async () => { const m = await import('./js/zestaw-marki.js'); await m.zapiszMarke({ kolory: [{ nazwa: 'Granat marki', kolor: '#1d3557' }, { nazwa: 'Czerwień', kolor: '#e63946' }], czcionki: { naglowek: 'Lora', tekst: 'Inter' }, style: [{ nazwa: 'Tytuł', czcionka: 'Lora', rozmiar: 24, kolor: '#1d3557' }] }); await (await import('./js/app/marka-zastosuj.js')).otworzZastosowanieMarki(); }, '#dlg-marka-zastosuj', '#marka-zastosuj-ok'],
   ['sprawdź przed drukiem', async () => { window.seriodruk.oknoKontroli.otworz(); }, '#dlg-kontrola', '#kontrola-kopiuj:not([disabled])'],
 ];
 
