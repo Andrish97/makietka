@@ -5,9 +5,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { StrictMode, type ComponentType } from 'react';
 import { Przycisk } from './komponenty/Przycisk';
 import { PrzykladPrzyciskow } from './katalog/PrzykladPrzyciskow';
+import { PrzykladKomponentow } from './katalog/PrzykladKomponentow';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   'katalog-przyciski': PrzykladPrzyciskow,
+  'katalog-komponenty': PrzykladKomponentow,
 };
 
 const korzenie = new WeakMap<Element, Root>();
@@ -29,3 +31,8 @@ export function odmontuj(element: Element): void {
 }
 
 export { Przycisk };
+export { Okno } from './komponenty/Okno';
+export { Lista } from './komponenty/Lista';
+export { ListaSzczegoly } from './komponenty/ListaSzczegoly';
+export { Pole, PoleTekstu, PoleWielowierszowe, Przelacznik, Rzad } from './komponenty/Pole';
+export { Segmenty } from './komponenty/Segmenty';
