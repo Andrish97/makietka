@@ -7,9 +7,8 @@ import { usunHistorie } from '../historia-zapis.js';
 import * as chmura from '../chmura.js';
 import { odlozZasoby, podlaczZasoby, kopiujPliki, blobZasobu } from '../zasoby.js';
 import { podstawaProjektu } from '../laczenie.js';
-import { ikona } from '../ikony.js';
 import { zapiszPlikProjektu, ROZSZERZENIE, wczytajPlikProjektu as odczytajPlik } from '../plik-projektu.js';
-import { powiadom, $, kiedy, przelaczMenu, zamknijMenu, zapytajONazwe, pobierz, bezpiecznaNazwa, potwierdz } from '../ui.js';
+import { powiadom, $, kiedy, zamknijMenu, zapytajONazwe, pobierz, bezpiecznaNazwa, potwierdz } from '../ui.js';
 import { NAZWA } from '../marka.js';
 import { postep } from '../postep.js';
 import { limitProjektow } from '../miejsce.js';
@@ -24,9 +23,10 @@ const otworzUdostepnianie = async (projekt) => (await czekajNaEdytor()).otworzUd
 import { przejdzDoTrasy } from './trasy.js';
 import * as wsp from '../wspolpraca-chmura.js';
 import {
-  otworzWspolprace, opuscProjekt, odswiezZaproszenia, ustawZaleznosci, krotkoRola, ikonaWspolpracy,
+  otworzWspolprace, opuscProjekt, odswiezZaproszenia, ustawZaleznosci, krotkoRola,
 } from './wspolpraca.js';
-import { wpiszNazwe, t } from '../jezyk.js';
+import { t } from '../jezyk.js';
+import { zamontuj } from '../react/wyspy.js';
 
 // ======================================================================
 // Lista projektów
@@ -80,15 +80,79 @@ export async function wpisyProjektow() {
   return [...wpisy.values()].sort((a, b) => najnowsza(b).localeCompare(najnowsza(a)));
 }
 
-// Filtr listy, gdy są projekty udostępnione przez innych: wszystkie / moje / udostępnione mi.
-let filtr = 'wszystkie';
-const PASUJE = { wszystkie: () => true, moje: (w) => !w.wspolpraca, udostepnione: (w) => Boolean(w.wspolpraca) };
-$('#filtry-projektow').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-filtr]');
-  if (!b) return;
-  filtr = b.dataset.filtr;
-  pokazProjekty({ cicho: true });
-});
+// Stan listy dla ekranu w React (interfejs/src/ekrany/Projekty.tsx): wpisy, filtr (wszystkie / moje / udostępnione
+// mi – gdy są projekty udostępnione przez innych) i to, czy lista się wczytuje. Ekran rysuje się sam po każdej zmianie.
+let stanListy = { ladowanie: false, wczytano: false, wszystkie: [], filtr: 'wszystkie', zKontem: false, online: true };
+const sluchaczeListy = new Set();
+function ustawListe(zmiany) {
+  stanListy = { ...stanListy, ...zmiany };
+  for (const f of sluchaczeListy) f();
+}
+export const sluchajListy = (f) => { sluchaczeListy.add(f); return () => sluchaczeListy.delete(f); };
+export const stanListyProjektow = () => stanListy;
+
+// Czynności na karcie projektu (menu ⋯ i plakietki).
+async function czynnoscNaKarcie(w, op) {
+  zamknijMenu();
+  if (op === 'podglad') { trasa.idz('projektPodglad', { id: w.id }); await przejdzDoTrasy(); }
+  if (op === 'nazwa') await zmienNazweProjektu(w);
+  if (op === 'duplikuj') await duplikujProjekt(w);
+  if (op === 'eksport') await eksportujProjekt(w);
+  if (op === 'usun') await usunProjekt(w);
+  if (op === 'udostepnij') await udostepnianieZKarty(w);
+  if (op === 'wspolpraca') await otworzWspolprace(w);
+  if (op === 'opusc') await opuscProjekt(w);
+  if (op === 'synchronizuj') await wlaczSynchronizacje(w);
+  if (op === 'lokalnie') await wylaczSynchronizacje(w);
+}
+
+async function udostepnianieZKarty(w) {
+  try { otworzUdostepnianie(await wczytajProjektZWpisu(w)); } catch (e) { powiadom(chmura.komunikatBledu(e), true); }
+}
+
+function menuKarty(w) {
+  const konto = PROJEKTY_LOKALNE && stanListy.zKontem;
+  return [
+    'podglad',
+    ...(w.wspolpraca?.rola === 'odczyt' ? [] : ['nazwa']),
+    'duplikuj', 'eksport',
+    ...(w.wspolpraca || w.tylkoLokalnie ? [] : ['udostepnij']),
+    ...(w.tylkoLokalnie ? [] : ['wspolpraca']),
+    ...(konto && w.tylkoLokalnie ? ['synchronizuj'] : []),
+    ...(konto && !w.tylkoLokalnie && !w.wspolpraca ? ['lokalnie'] : []),
+    w.wspolpraca ? 'opusc' : 'usun',
+  ];
+}
+
+// Stan wysyłki jako mała chmurka przy nazwie (#109): zapisano na koncie / czeka na wysłanie / offline;
+// projekt lokalny (program na komputerze) – ikona komputera.
+function stanWysylkiKarty(w) {
+  if (!stanListy.zKontem && !(PROJEKTY_LOKALNE && w.tylkoLokalnie)) return null;
+  if (w.tylkoLokalnie) return { ikona: 'komputer', opis: t('projekty.tylkoNaTymKomputerzeOpis') };
+  const niewyslany = stanListy.zKontem && w.lokalnie && w.doSynchronizacji;
+  const nazwa = !niewyslany ? 'chmura_ok' : (stanListy.online ? 'chmura_czeka' : 'chmura_brak');
+  return { ikona: nazwa, opis: t(STANY_WYSYLKI[nazwa]) };
+}
+
+function opisKarty(w) {
+  const rola = w.wspolpraca ? (krotkoRola(w.wspolpraca.rola) === 'edytuje' ? t('projekty.moznaEdytowac') : t('projekty.moznaOgladac')) : '';
+  return t('projekty.zmieniono', { rola, kiedy: kiedy(najnowsza(w)) });
+}
+
+const akcjeProjektow = {
+  sluchaj: sluchajListy,
+  stan: stanListyProjektow,
+  filtruj: (filtr) => ustawListe({ filtr }),
+  otworz: (w) => otworzZListy(w),
+  udostepnianie: (w) => udostepnianieZKarty(w),
+  wspolpraca: (w) => otworzWspolprace(w),
+  czynnosc: (w, op) => czynnoscNaKarcie(w, op),
+  menu: menuKarty,
+  stanWysylki: stanWysylkiKarty,
+  opis: opisKarty,
+};
+zamontuj('projekty-gora', $('#projekty-gora'), { akcje: akcjeProjektow });
+zamontuj('projekty-lista', $('#projekty-lista'), { akcje: akcjeProjektow });
 
 // cicho: odświeżenie listy, która już jest na ekranie (zmiana na koncie z innego urządzenia) – bez
 // szkieletu ładowania i bez ruszania adresu.
@@ -113,111 +177,21 @@ let pokolenieListy = 0;
 export async function pokazProjekty({ cicho = false } = {}) {
   if (cicho && otwarteMenuKarty()) { odswiezGdyMenuZamkniete(); return; }
   const moje = ++pokolenieListy;
-  const siatka = $('#siatka-projektow');
   if (!cicho) {
     pokazEkran('projekty');
     trasa.idz('projekty');
-    siatka.innerHTML = '<li class="karta-projektu szkielet"><div class="okladka"></div><div class="opis"><strong>&nbsp;</strong><small>&nbsp;</small></div></li>'.repeat(3);
-    $('#pusto-projekty').hidden = true;
-    // Przyciski nagłówka pokazują się dopiero po wczytaniu listy – przy pustej liście „Nowy projekt”
-    // stoi w pustym stanie, więc nie przeskakuje z nagłówka w trakcie kliknięcia.
-    $('.projekty-naglowek .przyciski-naglowka').hidden = true;
+    ustawListe({ ladowanie: true }); // szkielet kart, bez pustego stanu i przycisków nagłówka
   }
   const wszystkie = await wpisyProjektow();
   if (moje !== pokolenieListy) return; // w międzyczasie ruszyło nowsze odświeżenie – ono narysuje listę
   if (cicho && document.body.dataset.ekran !== 'projekty') return; // w międzyczasie otwarto projekt
   doczytajWTle(); // edytor przyjdzie w tle, zanim ktoś kliknie projekt
   odswiezZaproszenia();
-  const udostepnione = wszystkie.filter((w) => w.wspolpraca).length;
-  if (!udostepnione) filtr = 'wszystkie';
-  const wpisy = wszystkie.filter(PASUJE[filtr] || PASUJE.wszystkie);
-  const filtry = $('#filtry-projektow');
-  filtry.hidden = udostepnione === 0;
-  for (const b of filtry.querySelectorAll('[data-filtr]')) b.setAttribute('aria-pressed', String(b.dataset.filtr === filtr));
   // Osierocone pliki na koncie – ciche sprzątanie najwyżej raz na dobę (#90).
   if (stan.uzytkownik) import('../miejsce.js').then((m) => m.sprzatnijWTle(stan.uzytkownik.id)).catch(() => {});
   if (cicho && otwarteMenuKarty()) { odswiezGdyMenuZamkniete(); return; } // menu otwarte w trakcie pobierania listy
-  siatka.replaceChildren();
-  $('#pusto-projekty').hidden = wszystkie.length > 0;
-  $('.projekty-naglowek .przyciski-naglowka').hidden = wszystkie.length === 0;
-  const wlasne = wszystkie.length - udostepnione;
-  // Liczby z odmianą w języku interfejsu (#409; było składane po polsku).
-  $('#podsumowanie-projektow').textContent = !wszystkie.length ? ''
-    : !udostepnione ? t('projekty.ileWlasnych', { n: wlasne })
-      : !wlasne ? t('projekty.ileUdostepnionych', { n: udostepnione })
-        : t('projekty.ileWlasnychIUdostepnionych', { n: wlasne, u: udostepnione });
-
-  for (const w of wpisy) {
-    const li = document.createElement('li');
-    li.className = 'karta-projektu';
-    li.innerHTML = `
-      <button class="otworz-projekt">
-        <div class="okladka">${w.miniatura ? '<img alt="">' : '<div class="pusta-okladka"></div>'}</div>
-        <div class="opis"><strong></strong><small></small></div>
-      </button>
-      ${w.udostepniony || w.wspolpraca ? `<div class="plakietki-karty">${w.udostepniony ? `<button class="plakietka-linku" title="${t('projekty.projektMaLinkDo')}">${ikona('link', { rozmiar: 14 })}<span>${t('projekty.udostepniony')}</span></button>` : ''}${w.wspolpraca ? `<button class="plakietka-linku plakietka-wspolpracy" title="${t('projekty.projektUdostepnionyCiPrzez')}">${ikonaWspolpracy()}<span></span></button>` : ''}</div>` : ''}
-      <button class="przycisk-ikona menu-karty" aria-label="${t('projekty.opcjeProjektu')}" aria-haspopup="menu" aria-expanded="false">${ikona('wiecej')}</button>
-      <div class="menu" role="menu" hidden>
-        <button role="menuitem" data-op="podglad">${ikona('oko')}${t('projekty.podglad')}</button>
-        ${w.wspolpraca?.rola === 'odczyt' ? '' : `<button role="menuitem" data-op="nazwa">${ikona('tekst')}${t('projekty.zmienNazwe')}</button>`}
-        <button role="menuitem" data-op="duplikuj">${ikona('kopiuj')}${w.wspolpraca ? t('projekty.zrobKopie') : t('projekty.duplikuj')}</button>
-        <button role="menuitem" data-op="eksport">${ikona('pobierz')}${t('projekty.eksportujDoPliku')}</button>
-        ${w.wspolpraca || w.tylkoLokalnie ? '' : `<button role="menuitem" data-op="udostepnij">${ikona('link')}${w.udostepniony ? t('projekty.linkDoPodgladu') : t('projekty.udostepnijLinkiem')}</button>`}
-        ${w.tylkoLokalnie ? '' : `<button role="menuitem" data-op="wspolpraca">${ikona('uzytkownik')}${t('projekty.wspolpraca')}</button>`}
-        ${PROJEKTY_LOKALNE && stan.uzytkownik && w.tylkoLokalnie ? `<button role="menuitem" data-op="synchronizuj">${ikona('chmura')}${t('projekty.synchronizujZKontem')}</button>` : ''}
-        ${PROJEKTY_LOKALNE && stan.uzytkownik && !w.tylkoLokalnie && !w.wspolpraca ? `<button role="menuitem" data-op="lokalnie">${ikona('komputer')}${t('projekty.tylkoNaTymKomputerze')}</button>` : ''}
-        <hr>
-        ${w.wspolpraca
-    ? `<button role="menuitem" data-op="opusc" class="niebezpieczny">${ikona('wyloguj')}${t('projekty.opusc')}</button>`
-    : `<button role="menuitem" data-op="usun" class="niebezpieczny">${ikona('kosz')}${t('projekty.usun')}</button>`}
-      </div>`;
-    if (w.wspolpraca) {
-      li.classList.add('wspoldzielony');
-      wpiszNazwe($('.plakietka-wspolpracy span', li), w.wspolpraca.nazwa);
-    }
-    if (w.miniatura) $('img', li).src = w.miniatura;
-    wpiszNazwe($('strong', li), w.nazwa || t('projekty.bezNazwy'));
-    const niewyslany = stan.uzytkownik && w.lokalnie && w.doSynchronizacji;
-    // Stan wysyłki jako mała chmurka przy nazwie (#109): zapisano na koncie / czeka na wysłanie / offline;
-    // projekt lokalny (program na komputerze) – ikona komputera.
-    if (stan.uzytkownik || (PROJEKTY_LOKALNE && w.tylkoLokalnie)) {
-      const [nazwaIkony, opis] = w.tylkoLokalnie ? ['komputer', t('projekty.tylkoNaTymKomputerzeOpis')] : !niewyslany ? ['chmura_ok', t(STANY_WYSYLKI.chmura_ok)]
-        : (navigator.onLine ? ['chmura_czeka', t(STANY_WYSYLKI.chmura_czeka)] : ['chmura_brak', t(STANY_WYSYLKI.chmura_brak)]);
-      const stanWysylki = document.createElement('span');
-      stanWysylki.dataset.projekt = w.id;
-      stanWysylki.className = `stan-wysylki ${nazwaIkony}`;
-      stanWysylki.title = opis;
-      stanWysylki.setAttribute('aria-label', opis);
-      stanWysylki.setAttribute('role', 'img');
-      stanWysylki.innerHTML = ikona(nazwaIkony, { rozmiar: 15 });
-      $('strong', li).prepend(stanWysylki);
-    }
-    const rola = w.wspolpraca ? (krotkoRola(w.wspolpraca.rola) === 'edytuje' ? t('projekty.moznaEdytowac') : t('projekty.moznaOgladac')) : '';
-    $('small', li).textContent = t('projekty.zmieniono', { rola, kiedy: kiedy(najnowsza(w)) });
-    $('.otworz-projekt', li).addEventListener('click', () => otworzZListy(w));
-    $('.plakietka-linku:not(.plakietka-wspolpracy)', li)?.addEventListener('click', async () => {
-      try { otworzUdostepnianie(await wczytajProjektZWpisu(w)); } catch (e) { powiadom(chmura.komunikatBledu(e), true); }
-    });
-    $('.plakietka-wspolpracy', li)?.addEventListener('click', () => otworzWspolprace(w));
-    const menu = $('.menu', li);
-    $('.menu-karty', li).addEventListener('click', (e) => przelaczMenu(e.currentTarget, menu));
-    menu.addEventListener('click', async (e) => {
-      const op = e.target.closest('[data-op]')?.dataset.op;
-      if (!op) return;
-      zamknijMenu();
-      if (op === 'podglad') { trasa.idz('projektPodglad', { id: w.id }); await przejdzDoTrasy(); }
-      if (op === 'nazwa') await zmienNazweProjektu(w);
-      if (op === 'duplikuj') await duplikujProjekt(w);
-      if (op === 'eksport') await eksportujProjekt(w);
-      if (op === 'usun') await usunProjekt(w);
-      if (op === 'udostepnij') { try { otworzUdostepnianie(await wczytajProjektZWpisu(w)); } catch (err) { powiadom(chmura.komunikatBledu(err), true); } }
-      if (op === 'wspolpraca') await otworzWspolprace(w);
-      if (op === 'opusc') await opuscProjekt(w);
-      if (op === 'synchronizuj') await wlaczSynchronizacje(w);
-      if (op === 'lokalnie') await wylaczSynchronizacje(w);
-    });
-    siatka.append(li);
-  }
+  const filtr = wszystkie.some((w) => w.wspolpraca) ? stanListy.filtr : 'wszystkie';
+  ustawListe({ ladowanie: false, wczytano: true, wszystkie, filtr, zKontem: Boolean(stan.uzytkownik), online: navigator.onLine });
 }
 
 // pasek – opcjonalny wskaźnik postępu (js/postep.js): opis i licznik pobieranych obrazów.
@@ -713,16 +687,17 @@ const STANY_WYSYLKI = {
   chmura_brak: 'projekty.stanOffline',
 };
 async function odswiezStanyWysylki() {
-  for (const el of document.querySelectorAll('#siatka-projektow .stan-wysylki[data-projekt]')) {
-    if (el.classList.contains('chmura_ok') || el.classList.contains('komputer')) continue; // komputer: projekt lokalny
-    const rekord = await wczytajLokalnie(el.dataset.projekt).catch(() => null);
-    const nazwa = !rekord?.doSynchronizacji ? 'chmura_ok' : (navigator.onLine ? 'chmura_czeka' : 'chmura_brak');
-    if (el.classList.contains(nazwa)) continue;
-    el.className = `stan-wysylki ${nazwa}`;
-    el.title = t(STANY_WYSYLKI[nazwa]);
-    el.setAttribute('aria-label', t(STANY_WYSYLKI[nazwa]));
-    el.innerHTML = ikona(nazwa, { rozmiar: 15 });
-  }
+  const pokolenie = pokolenieListy;
+  let zmiana = false;
+  const wszystkie = await Promise.all(stanListy.wszystkie.map(async (w) => {
+    if (w.tylkoLokalnie || !w.lokalnie || !w.doSynchronizacji) return w;
+    const rekord = await wczytajLokalnie(w.id).catch(() => null);
+    if (rekord?.doSynchronizacji) return w;
+    zmiana = true;
+    return { ...w, doSynchronizacji: false };
+  }));
+  if (pokolenie !== pokolenieListy) return; // lista przyszła w międzyczasie od nowa
+  ustawListe({ online: navigator.onLine, ...(zmiana ? { wszystkie } : {}) });
 }
 document.addEventListener('seriodruk:zapisano-na-koncie', () => { odswiezStanyWysylki(); });
 window.addEventListener('online', () => { odswiezStanyWysylki(); });

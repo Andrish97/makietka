@@ -85,3 +85,4 @@
 .nowy-szablony .gotowe { padding: 0; max-height: none; }
 .nowy-szablony .gotowe > .naglowek-dialogu { display: none; }
 .nowy-szablony .gotowe-lista { overflow: visible; }
+.wyspa-projektow { display: contents; }

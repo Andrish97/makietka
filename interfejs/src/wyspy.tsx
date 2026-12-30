@@ -7,11 +7,16 @@ import { Przycisk } from './komponenty/Przycisk';
 import { PrzykladPrzyciskow } from './katalog/PrzykladPrzyciskow';
 import { PrzykladKomponentow } from './katalog/PrzykladKomponentow';
 import { EkranLogowania } from './ekrany/Logowanie';
+import { ProjektyGora, ProjektyLista } from './ekrany/Projekty';
+import { OknoKontaktu } from './ekrany/Kontakt';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   'katalog-przyciski': PrzykladPrzyciskow,
   'katalog-komponenty': PrzykladKomponentow,
   logowanie: EkranLogowania,
+  'projekty-gora': ProjektyGora,
+  'projekty-lista': ProjektyLista,
+  kontakt: OknoKontaktu,
 };
 
 const korzenie = new WeakMap<Element, Root>();
@@ -45,5 +50,7 @@ import * as ReactWspolny from 'react';
 export const React = ReactWspolny;
 export { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 export { createRoot } from 'react-dom/client';
+// Rysowanie od razu, gdy stara część zaraz potem sięga do elementów wyspy (np. kursor w polu okna).
+export { flushSync } from 'react-dom';
 export { Ikona } from './komponenty/Ikona';
 export { useJezyk } from './komponenty/jezyk';
