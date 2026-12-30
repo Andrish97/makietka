@@ -32,8 +32,7 @@ const OPCJE: [keyof OpcjeSzukania, string, string][] = [
 ];
 
 export function liczbaWynikow(n: number) {
-  const odm = n === 1 ? 'wynik' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'wyniki' : 'wyników';
-  return `${n} ${odm}`;
+  return t('znajdzOkno.wyniki', { n });
 }
 
 export function OknoZnajdz({ akcje }: { akcje: AkcjeZnajdz }) {

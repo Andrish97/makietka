@@ -98,14 +98,14 @@ function pomoc(uklad) {
   const kartka = (x, txt) => `<g transform="translate(${x} 6)"><rect width="46" height="32" rx="2" class="kartka"/><text x="23" y="21" text-anchor="middle">${txt}</text></g>`;
   const krok = (svg, tekst) => `<li>${svg ? `<svg viewBox="0 0 110 44" aria-hidden="true">${svg}</svg>` : ''}<span>${tekst}</span></li>`;
   return `<ol class="druk-kroki">${[
-    krok('', 'Najpierw wydrukuj <b>jedną kartkę na próbę</b> (w oknie drukarki: strony 1–2) i sprawdź, czy strony stoją dobrze.'),
+    krok('', tt('drukOkno.krokProba')),
     broszura
-      ? krok(`${kartka(4, '8 | 1')}<path d="M52 22h7m-3-3 3 3-3 3" class="strzalka"/>${kartka(62, '2 | 7')}`, 'Broszura: drukuj <b>dwustronnie, obracanie po krótszej krawędzi</b> (kartka leży poziomo). Na odwrocie kartki 1 są strony 2 i 7.')
-      : krok('', uklad === 'jedna' ? 'Dwustronnie: obracanie po <b>dłuższej</b> krawędzi (kartka pionowo).' : 'Dwustronnie: kartka z kilkoma stronami leży poziomo – obracanie po <b>krótszej</b> krawędzi.'),
+      ? krok(`${kartka(4, '8 | 1')}<path d="M52 22h7m-3-3 3 3-3 3" class="strzalka"/>${kartka(62, '2 | 7')}`, tt('drukOkno.krokBroszura'))
+      : krok('', tt(uklad === 'jedna' ? 'drukOkno.krokDluzsza' : 'drukOkno.krokKrotsza')),
     krok(`${kartka(4, '1 3 5')}<path d="M52 22h7m-3-3 3 3-3 3" class="strzalka"/><g transform="translate(62 6)"><rect width="46" height="32" rx="2" class="kartka"/><path d="M8 26c6-14 24-14 30 0" class="strzalka"/><text x="23" y="14" text-anchor="middle">2 4 6</text></g>`,
-      'Drukarka bez druku dwustronnego: wydrukuj najpierw <b>tylko strony nieparzyste</b>, włóż stos z powrotem (zadrukowaną stroną zgodnie z instrukcją drukarki), potem <b>parzyste</b>.'),
-    broszura ? krok('<path d="M8 8h40v28H8zM28 8v28" class="kartka"/><path d="M62 22h40M82 10v24" class="strzalka"/>', 'Złóż kartki razem na pół (pierwsza kartka na wierzchu), wyrównaj i <b>zszyj w zgięciu</b> (2 zszywki). Grubą broszurę podziel na składki po kilka kartek.') : '',
-    broszura ? krok('', 'Jeśli wybrałeś znaki cięcia, po zszyciu przytnij brzegi wzdłuż znaków (nożykiem przy linijce albo w punkcie ksero).') : '',
+      tt('drukOkno.krokBezDupleksu')),
+    broszura ? krok('<path d="M8 8h40v28H8zM28 8v28" class="kartka"/><path d="M62 22h40M82 10v24" class="strzalka"/>', tt('drukOkno.krokZszyj')) : '',
+    broszura ? krok('', tt('drukOkno.krokPrzytnij')) : '',
   ].join('')}</ol>`;
 }
 
@@ -205,7 +205,7 @@ export class OknoDruku {
     const kartek = o.uklad === 'broszura' ? planImpozycji(egz.length, plan).strony.length / 2 : planImpozycji(egz.length, plan).strony.length;
     this.kartek = kartek;
     let opis = o.uklad === 'jedna'
-      ? `${egz.length} ${egz.length === 1 ? 'strona' : 'stron'} na ${o.papier}, ${o.dopasowanie === 'dopasuj' ? 'dopasowane do kartki' : 'w rzeczywistym rozmiarze (zmniejszone tylko, gdy się nie mieszczą)'}.`
+      ? tt('drukOkno.opisJedna', { n: egz.length, papier: o.papier, sposob: tt(o.dopasowanie === 'dopasuj' ? 'drukOkno.dopasowaneDoKartki' : 'drukOkno.rzeczywistyRozmiar') })
       : tt('oknoDruku.papier', { opisPlanu: opisPlanu(egz.length, plan), papier: o.papier });
     const uwagaStron = o.zakres === 'strony' ? uwagaZakresu(o.strony, this.ciag.egzemplarze.length) : null;
     if (uwagaStron) opis = `${uwagaStron} ${opis}`;

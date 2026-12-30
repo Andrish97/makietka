@@ -172,6 +172,10 @@ export function dodajUchwyt(dlg) {
   dlg.append(uchwyt);
   podlaczCiagniecie(dlg, uchwyt);
 }
+// Okna z treścią w React mają data-bez-tlumaczenia, więc napis uchwytu odświeżamy sami po zmianie języka.
+document.addEventListener('jezyk', () => {
+  for (const u of document.querySelectorAll('.uchwyt-zaslonki')) u.setAttribute('aria-label', t('zaslonki.zamknijAlboPociagnijW'));
+});
 
 function przygotuj(dlg) {
   // Okna na cały ekran (Instrukcja) nie są zasłonką: mają własny pasek z „Wróć”.

@@ -163,7 +163,7 @@ export async function otworzUsuwanieTla(obj) {
   const pasek = postep(tt('usunTlo.wczytywanieObrazu'));
   try {
     const blob = await blobZasobu(stan.projekt, zasob);
-    if (!blob) throw new Error('Nie ma oryginału tego obrazu na urządzeniu – otwórz projekt z internetem i spróbuj jeszcze raz.');
+    if (!blob) throw new Error(tt('usunTlo.brakOryginalu'));
     const bitmapa = await window.createImageBitmap(blob);
     const skala = Math.min(1, MAKS_BOK / Math.max(bitmapa.width, bitmapa.height));
     st.szer = Math.max(1, Math.round(bitmapa.width * skala));
