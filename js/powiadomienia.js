@@ -5,7 +5,6 @@
 
 import * as chmura from './chmura.js';
 import { iOS, zainstalowana } from './instalacja.js';
-import { $, $$ } from './ui.js';
 import { t } from './jezyk.js';
 
 export const RODZAJE = ['zaproszenia', 'odpowiedzi', 'dostep', 'komentarze'];
@@ -134,18 +133,23 @@ export async function synchronizuj(uzytkownik) {
 }
 
 // ---------- Ustawienia konta → Powiadomienia ----------
+// Sekcję rysuje React (interfejs/src/ekrany/UstawieniaPowiadomien.tsx); tu stan i czynności (mały magazyn).
+// opis/maile.opis === null – napisy domyślne („Sprawdzam…”, opis e-maili) wybiera widok.
+
+let stanP = { wlaczone: false, dostepne: false, opis: null, uwaga: '', instalacja: false, rodzaje: [], pokazRodzaje: false,
+  maile: { wlaczone: true, dostepne: false, opis: null } };
+const sluchacze = new Set();
+function ustawP(zmiany) {
+  stanP = { ...stanP, ...zmiany };
+  sluchacze.forEach((f) => f());
+}
 
 function pokazUwage(tekst, { instalacja = false } = {}) {
-  const el = $('#powiadomienia-uwaga');
-  el.hidden = !tekst;
-  $('#powiadomienia-uwaga-tekst').textContent = tekst || '';
-  $('#powiadomienia-instaluj').hidden = !instalacja;
+  ustawP({ uwaga: tekst || '', instalacja: Boolean(tekst) && instalacja });
 }
 
 function ustawRodzaje(rodzaje, wlaczone) {
-  const pole = $('#powiadomienia-rodzaje');
-  pole.hidden = !wlaczone;
-  for (const c of $$('input[name="rodzaj"]', pole)) c.checked = rodzaje.includes(c.value);
+  ustawP({ rodzaje: [...rodzaje], pokazRodzaje: wlaczone });
 }
 
 let trwa = false;
@@ -153,8 +157,7 @@ let podsumowanie = '';
 export const podsumowaniePowiadomien = () => podsumowanie;
 
 function ustawStan(wlaczone, opis) {
-  $('#powiadomienia-wlacz').checked = wlaczone;
-  $('#powiadomienia-stan').textContent = opis;
+  ustawP({ wlaczone, opis });
   podsumowanie = wlaczone ? 'Włączone' : 'Wyłączone';
   document.dispatchEvent(new CustomEvent('powiadomienia-stan'));
 }
@@ -162,18 +165,14 @@ function ustawStan(wlaczone, opis) {
 // ---------- E-maile o zaproszeniach (dla całego konta, #206) ----------
 
 async function pokazMaile() {
-  const p = $('#maile-zaproszenia');
-  if (!p) return;
-  p.disabled = true;
+  ustawP({ maile: { ...stanP.maile, dostepne: false } });
   try {
     const u = await rpc('moje_ustawienia_maili');
-    p.checked = u?.zaproszenia !== false;
-    $('#maile-stan').textContent = p.checked
-      ? t('powiadomienia.eMailGdyKtos')
-      : t('powiadomienia.wylaczoneZaproszeniaZobaczyszW');
-    p.disabled = false;
+    const wlaczone = u?.zaproszenia !== false;
+    ustawP({ maile: { wlaczone, dostepne: true,
+      opis: wlaczone ? t('powiadomienia.eMailGdyKtos') : t('powiadomienia.wylaczoneZaproszeniaZobaczyszW') } });
   } catch {
-    $('#maile-stan').textContent = t('powiadomienia.nieUdaloSieSprawdzic');
+    ustawP({ maile: { ...stanP.maile, dostepne: false, opis: t('powiadomienia.nieUdaloSieSprawdzic') } });
   }
 }
 
@@ -181,8 +180,7 @@ async function pokazMaile() {
 export async function pokazPowiadomienia() {
   pokazMaile();
   const w = wsparcie();
-  const przelacznik = $('#powiadomienia-wlacz');
-  przelacznik.disabled = w !== 'ok';
+  ustawP({ dostepne: w === 'ok' });
   if (w === 'ios-instalacja') {
     ustawStan(false, 'Niedostępne w przeglądarce');
     pokazUwage('Na iPhonie i iPadzie powiadomienia działają w zainstalowanej aplikacji. Zainstaluj Makietkę, otwórz ją z ekranu początkowego i włącz je tutaj.', { instalacja: true });
@@ -213,37 +211,34 @@ export async function pokazPowiadomienia() {
   }
 }
 
-export function inicjujPowiadomienia() {
-  const przelacznik = $('#powiadomienia-wlacz');
-  if (!przelacznik) return;
-  przelacznik.addEventListener('change', async () => {
+export const akcjePowiadomien = {
+  sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
+  stan: () => stanP,
+  async przelacz(wlaczyc) {
     if (trwa) return;
     trwa = true;
-    przelacznik.disabled = true;
+    ustawP({ dostepne: false, wlaczone: wlaczyc, opis: t(wlaczyc ? 'powiadomienia.wlaczam' : 'powiadomienia.wylaczam') });
     pokazUwage('');
     try {
-      if (przelacznik.checked) {
-        $('#powiadomienia-stan').textContent = t('powiadomienia.wlaczam');
-        await wlacz(RODZAJE);
-      } else {
-        $('#powiadomienia-stan').textContent = t('powiadomienia.wylaczam');
-        await wylacz();
-      }
+      if (wlaczyc) await wlacz(RODZAJE);
+      else await wylacz();
     } catch (e) {
       pokazUwage(e.message);
     } finally {
       trwa = false;
       await pokazPowiadomienia();
     }
-  });
-  $('#maile-zaproszenia')?.addEventListener('change', async (e) => {
-    const p = e.target;
-    p.disabled = true;
-    try { await rpc('zapisz_ustawienia_maili', { p_zaproszenia: p.checked }); } catch (b) { pokazUwage(b.message); }
+  },
+  async maile(wlaczone) {
+    ustawP({ maile: { ...stanP.maile, wlaczone, dostepne: false } });
+    try { await rpc('zapisz_ustawienia_maili', { p_zaproszenia: wlaczone }); } catch (b) { pokazUwage(b.message); }
     await pokazMaile();
-  });
-  $('#powiadomienia-rodzaje').addEventListener('change', async () => {
-    const rodzaje = $$('#powiadomienia-rodzaje input[name="rodzaj"]:checked').map((c) => c.value);
+  },
+  async rodzaje(rodzaje) {
+    ustawP({ rodzaje });
     try { await zapiszRodzaje(rodzaje); pokazUwage(''); } catch (e) { pokazUwage(e.message); }
-  });
-}
+  },
+};
+
+/** Zgodność: sekcję podpina React, nic tu nie trzeba robić. */
+export function inicjujPowiadomienia() {}
