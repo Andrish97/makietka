@@ -21,6 +21,8 @@ function przygotuj(kanal = process.env.MAKIETKA_KANAL || 'test') {
   const k = konfiguracjaKanalu(kanal);
   fs.rmSync(CEL, { recursive: true, force: true });
   fs.mkdirSync(CEL, { recursive: true });
+  // Nowy interfejs (React) budowany do js/react/ – jak w scripts/buduj-strone.sh, przed kopiowaniem js/.
+  require('node:child_process').execFileSync('bash', [path.join(KORZEN, 'scripts', 'buduj-interfejs.sh')], { stdio: 'inherit' });
   for (const p of plikiStrony()) fs.cpSync(path.join(KORZEN, p), path.join(CEL, p), { recursive: true });
   let wersja = 'lokalna';
   try { wersja = require('node:child_process').execSync('git rev-parse --short=12 HEAD', { cwd: KORZEN }).toString().trim(); } catch { /* bez gita */ }

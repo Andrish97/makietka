@@ -105,6 +105,16 @@ function atrapaPoczty(stan) {
 
   const funkcje = {
     czy_administrator: (_p, k) => Boolean(k && stan.administratorzy.has(k.id)),
+    // Przerwa techniczna (migracja 20261230170000_przerwa_techniczna.sql) – włącza ją panel administratora.
+    admin_przerwa_ustaw: ({ p_wlaczona, p_koniec = null, p_tresc = '' }, k) => {
+      admin(k);
+      if (p_wlaczona && p_koniec && Date.parse(p_koniec) <= Date.now()) throw blad('Przewidywany koniec przerwy musi być w przyszłości.');
+      const byla = stan.przerwa || { wlaczona: false };
+      stan.przerwa = p_wlaczona
+        ? { wlaczona: true, od: byla.wlaczona ? byla.od : teraz(), koniec: p_koniec || null, tresc: String(p_tresc || '').trim().slice(0, 500) }
+        : { wlaczona: false, od: null, koniec: null, tresc: '' };
+      return { ...stan.przerwa, teraz: teraz() };
+    },
     admin_poczta_watki: ({ p_folder = 'skrzynka', p_szukaj = null, p_limit = 50, p_od = 0, p_filtr = null }, k) => {
       admin(k);
       // Filtry listy (#183) – jak w migracji 20261117120000_skrzynka_filtry.sql.

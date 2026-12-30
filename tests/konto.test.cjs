@@ -11,6 +11,9 @@ async function zaloguj(strona, email = 'anna@test.pl', haslo = HASLO) {
   await strona.click('#przycisk-logowania');
 }
 
+// Koniec wysyłki formularza: przycisk znów aktywny, a pod nim komunikat (w czasie wysyłki komunikat jest pusty).
+const poWysylce = (strona) => strona.waitForFunction(() => !document.querySelector('#przycisk-logowania').disabled && document.querySelector('#komunikat-logowania').textContent);
+
 async function zalogujIZamknijInstrukcje(strona) {
   await zaloguj(strona);
   await strona.waitForFunction(() => document.body.dataset.ekran === 'projekty' && [...document.querySelectorAll('.karta-projektu:not(.szkielet), #pusto-projekty')].some((e) => e.offsetParent));
@@ -54,18 +57,16 @@ test('logowanie nazwą użytkownika: pole „E-mail albo nazwa użytkownika”, 
   await strona.click('[data-akcja="wyloguj"]');
   await strona.waitForFunction(() => document.body.dataset.ekran === 'logowanie');
   // Rejestracja: pole znów tylko na adres e-mail.
-  await strona.click('#tryb-logowania input[value="rejestracja"]').catch(() => strona.evaluate(() => { const r = document.querySelector('#tryb-logowania input[value="rejestracja"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }));
+  await strona.click('#tryb-logowania label:has-text("Nowe konto")');
   assert.equal(await strona.textContent('#pole-email > span'), 'E-mail');
   assert.equal(await strona.getAttribute('#form-logowania input[name=email]', 'type'), 'email');
-  await strona.evaluate(() => { const r = document.querySelector('#tryb-logowania input[value="logowanie"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); });
+  await strona.click('#tryb-logowania label:has-text("Logowanie")');
   for (let i = 0; i < 10; i += 1) {
-    await strona.evaluate(() => { document.querySelector('#komunikat-logowania').textContent = ''; });
     await zaloguj(strona, 'Anna', `zle${i}`);
-    await strona.waitForFunction(() => document.querySelector('#komunikat-logowania').textContent);
+    await poWysylce(strona);
   }
-  await strona.evaluate(() => { document.querySelector('#komunikat-logowania').textContent = ''; });
   await zaloguj(strona, 'Anna', HASLO);
-  await strona.waitForFunction(() => document.querySelector('#komunikat-logowania').textContent);
+  await poWysylce(strona);
   assert.match(await strona.textContent('#komunikat-logowania'), /Za dużo nieudanych prób logowania tą nazwą/);
   await zaloguj(strona, 'anna@test.pl', HASLO);
   await strona.waitForFunction(() => document.body.dataset.ekran === 'projekty');

@@ -52,6 +52,8 @@ test('makieta 3D z linku: ta sama bryła co u właściciela, obrazy linku, kartk
   const gosc = await przegladarka.newContext({ locale: 'pl-PL', viewport: { width: 1100, height: 800 }, serviceWorkers: 'block' });
   await krotkieLinkiGoscia(gosc, baza);
   await gosc.route('**/js/konfiguracja.js', (r) => r.fulfill({ contentType: 'text/javascript', body: Z_ATRAPA }));
+  // Stan przerwy technicznej (js/przerwa.js) – gość też go sprawdza przy starcie.
+  await gosc.route('**/rest/v1/rpc/stan_przerwy', (r) => r.fulfill({ contentType: 'application/json', body: '{"wlaczona":false}' }));
   await gosc.route('https://atrapa.supabase.co/podglady/**', async (r) => {
     const klucz = `podglady/${decodeURIComponent(new URL(r.request().url()).pathname.slice('/podglady/'.length))}`;
     const plik = baza.pliki.get(klucz);

@@ -66,7 +66,6 @@ export async function wejdzBezKonta() {
   if (document.body.dataset.ekran === 'start' || document.body.dataset.ekran === 'logowanie') await pokazProjekty();
   if (plikiDoOtwarcia.length) await otworzOczekujacePliki();
 }
-if (moznaBezKonta()) $('#pracuj-bez-konta').hidden = false;
 
 export async function poZalogowaniu(uzytkownik) {
   stan.uzytkownik = uzytkownik;

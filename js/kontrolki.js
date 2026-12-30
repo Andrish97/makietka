@@ -20,7 +20,7 @@ const wartoscInput = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,
 
 let otwarte = null; // { okienko, zamknij }
 
-function zamknijOkienko() {
+export function zamknijOkienko() {
   if (!otwarte) return;
   const o = otwarte;
   otwarte = null;
@@ -128,7 +128,8 @@ function ustawPod(okienko, przycisk, { szerokoscJakPrzycisk = false, zaslonka = 
   postaw(okienko, nizej ? r.bottom + 4 : r.top - h - 4, Math.max(lewyBrzeg, Math.min(r.left, okno.w - szer - prawyBrzeg)));
 }
 
-function otworzOkienko(okienko, przycisk, opcje = {}) {
+// Wspólne z nowym interfejsem (React, interfejs/src/komponenty/Lista.tsx): to samo położenie i zasłonka na telefonie.
+export function otworzOkienko(okienko, przycisk, opcje = {}) {
   zamknijOkienko();
   (przycisk.closest('dialog') || document.body).append(okienko);
   ustawPod(okienko, przycisk, opcje);

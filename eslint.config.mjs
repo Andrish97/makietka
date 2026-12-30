@@ -10,7 +10,8 @@ const PRZEGLADARKA = [
 ];
 
 export default [
-  { ignores: ['js/zewnetrzne/**'] },
+  // js/react/ – zbudowany nowy interfejs (źródła w interfejs/src, sprawdza je TypeScript: npm run typy).
+  { ignores: ['js/zewnetrzne/**', 'js/react/**'] },
   {
     files: ['js/**/*.js'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: Object.fromEntries(PRZEGLADARKA.map((g) => [g, 'readonly'])) },

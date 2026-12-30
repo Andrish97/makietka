@@ -235,6 +235,14 @@ dialog > .postepy { position: fixed; }
   color: var(--tusz); font-size: 12px; animation: postepWejscie var(--czas) ease-out;
 }
 .postep + .postep { border-top: 1px solid var(--linia); }
+/* Przerwa techniczna (js/przerwa.js): stały pasek w miejscu paska postępu, w kolorze ostrzeżenia. */
+.postep.pasek-przerwy {
+  display: flex; align-items: flex-start; gap: 8px; padding-top: 6px; padding-bottom: 6px;
+  background: var(--uwaga-tlo); color: var(--tusz); line-height: 1.35; animation: none;
+}
+.pasek-przerwy > .ikona { flex: none; color: var(--uwaga); margin-top: 1px; }
+.pasek-przerwy strong { color: var(--uwaga); }
+.pasek-przerwy .przerwa-tresc { font-style: italic; }
 .postep-wiersz { display: flex; align-items: center; gap: 8px; min-height: 18px; }
 .postep-opis { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .postep-licznik { flex: none; color: var(--cichy); font-variant-numeric: tabular-nums; }

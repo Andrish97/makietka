@@ -9,7 +9,9 @@ tests/.pomiary-pdf.txt
 __pycache__/
 zrzuty-robocze/
 
-# Zbudowana strona (scripts/buduj-strone.sh)
+# Zbudowana strona (scripts/buduj-strone.sh) i nowy interfejs (interfejs/ → js/react/)
 _site/
+js/react/
+!interfejs/package-lock.json
 tests/.pomiary-wydajnosci.txt
 .pokaz/

@@ -11,7 +11,10 @@ body[data-ekran="logowanie"] #ekran-logowania { display: grid; grid-template-col
   padding: 56px clamp(32px, 6vw, 88px);
   background: var(--kod-tusz); color: var(--logowanie-tekst);
 }
-.logowanie-bok .marka { position: absolute; top: 32px; left: clamp(32px, 6vw, 88px); }
+/* Górny pas ekranu (header.logowanie-akcje, wysokość --pas-logowania): jeden element nad obiema połowami – logo po
+   lewej (w linii z tekstem lewej połowy) i przyciski po prawej, środki w jednej linii. Położenie: urzadzenia.css. */
+#ekran-logowania { position: relative; --pas-logowania: 64px; --lewy-margines-logowania: clamp(32px, 6vw, 88px); }
+.logowanie-akcje > .marka { margin-right: auto; }
 
 .logowanie-bok h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.12; }
 .logowanie-bok p { max-width: 44ch; color: var(--logowanie-cichy); font-size: 15.5px; line-height: 1.55; }
@@ -46,7 +49,6 @@ body[data-ekran="logowanie"] #ekran-logowania { display: grid; grid-template-col
    rejestracja z wymaganiami hasła), góra – logo i zakładki – zostaje do przewinięcia, a nie ucięta. */
 .logowanie-forma > .karta-logowania { margin-block: auto; }
 .karta-logowania { width: min(400px, 100%); display: flex; flex-direction: column; gap: 14px; }
-.marka-mobilna { display: none; margin-bottom: 6px; }
 #widok-formularz, .widok-wyslano { display: flex; flex-direction: column; gap: 14px; }
 #widok-formularz.wylaczony { opacity: .5; }
 .zakladki-logowania { display: flex; }

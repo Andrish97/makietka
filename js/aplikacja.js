@@ -14,6 +14,7 @@ import { $, powiadom, zamknijMenu, przelaczMenu } from './ui.js';
 import { wlaczWlasneKontrolki } from './kontrolki.js';
 import { wlaczDymki } from './dymki.js';
 import { wlaczStraznikaOkna } from './straznik-okna.js';
+import { wlaczPrzerwe } from './przerwa.js';
 import { wlaczZaslonki } from './zaslonki.js';
 import { wlaczPodpowiedzi } from './podpowiedzi.js';
 import { wlaczPalete, otworzPalete } from './paleta-polecen.js';
@@ -27,6 +28,7 @@ import {
 } from './app/projekty.js';
 import { przejdzDoTrasy } from './app/trasy.js';
 import { wyloguj, konto, odswiezNaglowek, poZalogowaniu, wejdzBezKonta, pamietaBezKonta } from './app/logowanie.js';
+import { zamontuj } from './react/wyspy.js';
 import { wylaczNaZywo } from './app/na-zywo.js';
 import { instrukcja } from './app/instrukcja-leniwa.js';
 import { pokazUdostepniony, podgladZLinku, otworzMakieteLinku } from './app/udostepnione.js';
@@ -225,6 +227,7 @@ async function start() {
   import('./jezyk.js').then((m) => m.ustawJezyk(m.wybranyJezyk(), { zapamietaj: false })).catch(() => {});
   odswiezPelnyEkran();
   konto.inicjuj();
+  zamontuj('logowanie', $('#karta-logowania'), { konto }); // karta logowania w React (stan w js/konto.js)
   pilnujZamknieciaOkna();
 
   // Link do udostępnionego podglądu działa bez logowania i bez edytora.
@@ -430,6 +433,7 @@ wlaczInstalacje();
 if (!OKNO) wlaczMenuProgramu({ obsluga: akcje, zalogowany: () => Boolean(stan.uzytkownik), bezKonta: () => stan.bezKonta });
 // Za małe okno dla edytora: plansza z prośbą o obrót albo większe okno (js/straznik-okna.js).
 wlaczStraznikaOkna();
+wlaczPrzerwe(); // przerwa techniczna: pasek u góry i konto tylko do odczytu (js/przerwa.js)
 
 // Koniec uruchamiania (#170): ekran startowy znika dopiero, gdy pierwszy ekran jest gotowy (lista projektów
 // albo otwarta i narysowana strona) – dwie klatki później, żeby przeglądarka zdążyła go pokazać.

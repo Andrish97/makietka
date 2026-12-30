@@ -6,7 +6,7 @@
 // tekstów), klucze obiektów i pliki składane (ai-narzedzia-rdzen.js) zostają nietknięte. Tłumaczenia kluczy biorą
 // się z istniejących kluczy o tym samym polskim napisie (nowe – do przetłumaczenia), polski tekst – z kodu.
 //
-// Użycie: node scripts/i18n-kod.cjs <pliki…>   (bez plików – wszystkie js/ poza zewnetrzne/ i jezyki/)
+// Użycie: node scripts/i18n-kod.cjs <pliki…>   (bez plików – wszystkie js/ poza zewnetrzne/, jezyki/ i zbudowanym react/)
 // Wymaga parsera acorn (jest w zależnościach eslint).
 
 const fs = require('node:fs');
@@ -127,7 +127,7 @@ function zbierzPliki() {
   const zbierz = (d) => {
     for (const f of fs.readdirSync(d)) {
       const p = path.join(d, f);
-      if (fs.statSync(p).isDirectory()) { if (!/zewnetrzne|jezyki/.test(p)) zbierz(p); } else if (f.endsWith('.js')) wynik.push(p);
+      if (fs.statSync(p).isDirectory()) { if (!/zewnetrzne|jezyki|[\\/]react$/.test(p)) zbierz(p); } else if (f.endsWith('.js')) wynik.push(p);
     }
   };
   zbierz(path.join(KORZEN, 'js'));
