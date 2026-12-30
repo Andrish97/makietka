@@ -1726,32 +1726,8 @@
   <!-- Treść: React (interfejs/src/okna/KoloryDruku.tsx), montuje js/app/kolory-druku-okno.js. -->
   <dialog id="dlg-kolory-druku" class="dialog-szeroki" aria-labelledby="kolory-druku-tytul" data-bez-tlumaczenia></dialog>
 
-  <dialog id="dlg-czcionki" class="dialog-szeroki">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2 data-i18n="dlgCzcionki.czcionki">Czcionki</h2>
-        <button type="button" class="przycisk-ikona" id="czcionki-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="czcionkiZamknij.zamknij"></button>
-      </div>
-      <p class="ciche">Na co dzień korzystasz z oficjalnego zestawu czcionek aplikacji (na dole okna). Jeśli potrzebujesz innej, własne czcionki wgrywasz jako pliki TTF, OTF, WOFF albo WOFF2 – każda odmiana (zwykła, pogrubiona, kursywa) to osobny plik. Pliki są częścią projektu: jadą z nim na konto i do pliku <code data-i18n="dlgCzcionki.makietka">.makietka</code>. Raz wgrana czcionka zostaje też w „Moich czcionkach” i jest pod ręką w każdym następnym projekcie. Wgrywaj czcionki, których licencja pozwala na druk.</p>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgCzcionki.wlasneCzcionkiProjektu">Własne czcionki projektu</legend>
-        <ul class="lista-czcionek" id="czcionki-wlasne"></ul>
-        <p class="podpowiedz" id="czcionki-pusto" data-i18n="czcionkiPusto.nieWgranoJeszczeZadnej">Nie wgrano jeszcze żadnej czcionki.</p>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk glowny" id="czcionki-wgraj" data-ikona="wyslij" data-i18n="czcionkiWgraj.wgrajPlikiCzcionek">Wgraj pliki czcionek</button></div>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgCzcionki.mojeCzcionkiZInnych">Moje czcionki z innych projektów</legend>
-        <ul class="lista-czcionek moje" id="czcionki-moje"></ul>
-        <p class="podpowiedz" id="czcionki-moje-pusto" data-i18n="czcionkiMojePusto.tuPojawiaSieCzcionki">Tu pojawią się czcionki wgrane w innych projektach – dodasz je do tego projektu jednym kliknięciem, bez szukania pliku. Są też na liście czcionek w panelu tekstu.</p>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgCzcionki.zestawCzcionekMakietki">Zestaw czcionek Makietki</legend>
-        <p class="podpowiedz" data-i18n="dlgCzcionki.oficjalnyZestawAplikacjiTen">Oficjalny zestaw aplikacji – ten sam dla wszystkich projektów i wszystkich użytkowników. Te czcionki są na liście w każdym projekcie, trafiają do pliku PDF, a ich pliki można pobrać (np. dla drukarni albo grafika). Wszystkie na licencji SIL Open Font License – wolno ich używać w druku komercyjnym.</p>
-        <ul class="lista-czcionek zestaw" id="czcionki-zestaw"></ul>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="czcionki-pobierz-zestaw" data-ikona="pobierz" data-i18n="czcionkiPobierzZestaw.pobierzCalyZestawZip">Pobierz cały zestaw (ZIP)</button></div>
-      </fieldset>
-    </div>
-  </dialog>
+  <!-- Czcionki. Treść: React (interfejs/src/okna/Czcionki.tsx), montuje js/okno-czcionek.js. -->
+  <dialog id="dlg-czcionki" class="dialog-szeroki" aria-labelledby="czcionki-tytul" data-bez-tlumaczenia></dialog>
   <input type="file" id="pliki-czcionki" multiple hidden>
 
   <dialog id="dlg-obrazy" class="dialog-szeroki dialog-obrazy" aria-labelledby="obrazy-tytul">
