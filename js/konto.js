@@ -67,6 +67,11 @@ function ustawUstawienia(zmiany) {
   stanUstawien = { ...stanUstawien, ...zmiany };
   for (const f of sluchaczeUstawien) f();
 }
+
+/** Podsumowanie zestawu marki dla sekcji „Zestaw marki” (wypełnia js/marka-okno.js). */
+export function ustawMarke(marka) {
+  ustawUstawienia({ marka });
+}
 /** Krótka wartość w wierszu listy ustawień (np. zestaw marki z js/marka-okno.js). */
 export function ustawPodsumowanie(klucz, tekst) {
   if (stanUstawien.podsumowania[klucz] === tekst) return;
@@ -252,7 +257,6 @@ export class Konto {
     // Podsumowania w wierszach listy: wartości wypełniane z opóźnieniem (klucze AI, miejsce) śledzone na bieżąco.
     const sledz = (zrodlo, cel) => new MutationObserver(() => this.podsumuj(cel)).observe($(zrodlo), { childList: true, characterData: true, subtree: true });
     sledz('#ust-ai-opis', 'ai');
-    sledz('#miejsce-konto', 'miejsce');
     // Powiadomienia push (#113): przełącznik urządzenia i rodzaje; podsumowanie „Włączone / Wyłączone” w wierszu listy.
     document.addEventListener('powiadomienia-stan', () => this.podsumuj('powiadomienia'));
     import('./powiadomienia.js').then((m) => { this.powiadomienia = m; this.akcjeUstawien.powiadomienia = m.akcjePowiadomien; ustawUstawienia({}); }).catch(() => {});
@@ -292,7 +296,7 @@ export class Konto {
         if (ile) { const n = Number(ile[1]); return `${n} ${n === 1 ? 'klucz' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'klucze' : 'kluczy')}`; }
         return /Nie masz/.test(t) ? 'Brak kluczy' : '';
       },
-      miejsce: () => { const t = $('#miejsce-konto').textContent.trim(); return /Sprawdzam/.test(t) ? '' : t; },
+      miejsce: () => stanUstawien.podsumowania.miejsce || '',
       powiadomienia: () => this.powiadomienia?.podsumowaniePowiadomien() || '',
     }[klucz]();
     ustawPodsumowanie(klucz, tekst);
@@ -335,7 +339,7 @@ export class Konto {
     ustawUstawienia({ wersja: stanUstawien.wersja + 1 }); // formularze zwinięte, bez dawnych komunikatów
     $('.konto-tresc').scrollTop = 0;
     this.wypelnijUstawienia();
-    import('./miejsce-ustawienia.js').then((m) => m.pokazMiejsce()).catch(() => {}); // sekcja „Miejsce” (#90)
+    import('./miejsce-ustawienia.js').then((m) => { if (!this.akcjeUstawien.miejsce) { this.akcjeUstawien.miejsce = m.akcjeMiejsca; ustawUstawienia({}); } return m.pokazMiejsce(); }).catch(() => {}); // sekcja „Miejsce” (#90)
     import('./app/dostep-ai.js').then((m) => m.podsumowanieKluczy()).catch(() => {}); // podsumowanie na liście ustawień (#94)
     import('./powiadomienia.js').then((m) => m.pokazPowiadomienia()).catch(() => {}); // sekcja „Powiadomienia” (#113)
     import('./marka-okno.js').then((m) => m.odswiezMarkeWUstawieniach()).catch(() => {}); // sekcja „Zestaw marki” (#131D)

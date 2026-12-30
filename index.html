@@ -303,61 +303,9 @@
             </div>
           </section>
 
-          <section class="grupa-ustawien" id="ust-marka">
-            <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustMarka.ustawienia">Ustawienia</span></button>
-            <h2 data-i18n="ustMarka.zestawMarki">Zestaw marki</h2>
-            <p class="ciche" data-i18n="ustMarka.koloryCzcionkiILogo">Kolory, czcionki i logo Twojej marki – pod ręką w każdym projekcie: w wyborze koloru, na liście czcionek i w Bibliotece.</p>
-            <div class="podsumowanie-marki" id="podsumowanie-marki"></div>
-            <div class="rzad-przyciskow"><button type="button" class="przycisk glowny" data-akcja="marka-edytuj" data-ikona="marka" data-i18n="ustMarka.edytujZestawMarki">Edytuj zestaw marki…</button></div>
-          </section>
+          <div class="wyspa-ustawien" id="ustawienia-marka" data-bez-tlumaczenia></div>
 
-          <section class="grupa-ustawien" id="ust-miejsce">
-            <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustMiejsce.ustawienia">Ustawienia</span></button>
-            <h2 data-i18n="ustMiejsce.miejsce">Miejsce</h2>
-            <p class="ciche" data-i18n="ustMiejsce.obrazyCzcionkiIPodglady">Obrazy, czcionki i podglądy linków leżą na koncie. Konto ma limit miejsca na pliki.</p>
-            <div class="wiersze-ustawien">
-              <div class="wiersz-ustawien">
-                <div class="miejsce-aplikacji" id="miejsce-konta" aria-live="polite">
-                  <div class="miejsce-naglowek"><strong data-i18n="miejsceKonta.twojeKonto">Twoje konto</strong><span id="miejsce-konto" data-i18n="miejsceKonto.sprawdzam">Sprawdzam…</span></div>
-                  <div class="miejsce-pasek" role="progressbar" aria-label="Zajęte miejsce na pliki konta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria-label="miejsceKonta.zajeteMiejsceNaPliki"><span id="miejsce-pasek-konta" class="moje"></span></div>
-                  <p class="ciche" id="miejsce-limity"></p>
-                  <p class="miejsce-ostrzezenie" id="miejsce-ostrzezenie" role="alert" hidden></p>
-                </div>
-              </div>
-              <div class="wiersz-ustawien">
-                <dl class="liczby-konta" id="miejsce-szczegoly">
-                  <div><dt data-i18n="miejsceSzczegoly.obrazy">Obrazy</dt><dd id="miejsce-obrazy">—</dd></div>
-                  <div><dt data-i18n="miejsceSzczegoly.czcionki">Czcionki</dt><dd id="miejsce-czcionki">—</dd></div>
-                  <div><dt data-i18n="miejsceSzczegoly.podgladyLinkow">Podglądy linków</dt><dd id="miejsce-podglady">—</dd></div>
-                  <div><dt data-i18n="miejsceSzczegoly.obrazyOdAiW">Obrazy od AI w drodze</dt><dd id="miejsce-od-ai">—</dd></div>
-                </dl>
-              </div>
-              <div class="wiersz-ustawien">
-                <div class="uzycie-projektow" id="uzycie-projektow">
-                  <div class="miejsce-naglowek"><strong data-i18n="uzycieProjektow.twojeProjekty">Twoje projekty</strong>
-                    <label class="uzycie-sortowanie">Sortuj <select id="uzycie-sortuj" aria-label="Sortowanie projektów" data-i18n-aria-label="uzycieSortuj.sortowanieProjektow">
-                      <option value="rozmiar" data-i18n="uzycieSortuj.poRozmiarze">po rozmiarze</option><option value="zmiana" data-i18n="uzycieSortuj.poOstatniejZmianie">po ostatniej zmianie</option><option value="nazwa" data-i18n="uzycieSortuj.poNazwie">po nazwie</option>
-                    </select></label>
-                  </div>
-                  <div class="uzycie-paski" id="uzycie-paski"></div>
-                  <ul class="uzycie-lista" id="uzycie-lista"></ul>
-                  <p class="ciche" id="uzycie-pusto" hidden data-i18n="uzyciePusto.nieMaszJeszczeProjektow">Nie masz jeszcze projektów na koncie.</p>
-                  <p class="ciche" id="uzycie-dodatki"></p>
-                  <details class="uzycie-u-innych" id="uzycie-u-innych" hidden>
-                    <summary>U innych – nie liczy się do Twojego limitu (<span id="uzycie-u-innych-licznik">0</span>)</summary>
-                    <ul class="uzycie-lista" id="uzycie-lista-innych"></ul>
-                  </details>
-                </div>
-              </div>
-              <div class="wiersz-ustawien">
-                <div class="wiersz-glowny">
-                  <div class="wiersz-opis"><strong data-i18n="ustMiejsce.sprzatanie">Sprzątanie</strong><span id="miejsce-sprzatanie-opis" data-i18n="miejsceSprzatanieOpis.usuwaPlikiKtorychZaden">Usuwa pliki, których żaden projekt już nie używa: stare wersje podmienionych i przemianowanych zdjęć, pliki usuniętych projektów, podglądy wyłączonych linków, porzucone wgrania od AI. Aplikacja robi to też sama raz na dobę.</span></div>
-                  <div class="wiersz-akcje"><button type="button" class="przycisk" id="miejsce-posprzataj" data-i18n="miejscePosprzataj.posprzataj">Posprzątaj…</button></div>
-                </div>
-                <p class="komunikat" id="miejsce-komunikat" role="status"></p>
-              </div>
-            </div>
-          </section>
+          <div class="wyspa-ustawien" id="ustawienia-miejsce" data-bez-tlumaczenia></div>
 
           <div class="wyspa-ustawien" id="ustawienia-usun" data-bez-tlumaczenia></div>
         </div>
@@ -675,67 +623,7 @@
 
   <!-- ===================== Dialogi ===================== -->
 
-  <dialog id="dlg-nowy" class="dialog-szeroki">
-    <form method="dialog" class="formularz" id="form-nowy">
-      <div class="naglowek-dialogu">
-        <h2 data-i18n="formNowy.nowyProjekt">Nowy projekt</h2>
-        <button class="przycisk-ikona" value="anuluj" formnovalidate data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="formNowy.zamknij"></button>
-      </div>
-      <label class="pole">
-        <span data-i18n="formNowy.nazwa">Nazwa</span>
-        <input name="nazwa" required maxlength="80" placeholder="np. Kalendarz 2027" data-i18n-placeholder="formNowy.npKalendarz2027">
-      </label>
-      <div class="pole">
-        <span data-i18n="formNowy.zacznijOd">Zacznij od</span>
-        <div class="przelacznik-segmentowy" role="radiogroup">
-          <label><input type="radio" name="start" value="pusty" checked><span data-i18n="formNowy.pustejStrony">Pustej strony</span></label>
-          <label><input type="radio" name="start" value="szablon"><span data-i18n="formNowy.gotowegoSzablonu">Gotowego szablonu</span></label>
-        </div>
-      </div>
-      <!-- Gotowe szablony od razu w tym oknie (#208): tu przenosi się galeria okna „Gotowe sekcje”. -->
-      <div class="nowy-szablony" id="nowy-szablony" hidden></div>
-      <fieldset class="pole tylko-pusty">
-        <legend data-i18n="formNowy.formatStrony">Format strony</legend>
-        <div class="karty-formatu" id="karty-formatu"></div>
-      </fieldset>
-      <div class="rzad tylko-pusty" id="wlasny-format" hidden>
-        <label class="pole"><span data-i18n="wlasnyFormat.szerokoscMm">Szerokość (mm)</span><input name="szerokosc_mm" type="number" min="20" max="1000" step="any" inputmode="decimal"></label>
-        <label class="pole"><span data-i18n="wlasnyFormat.wysokoscMm">Wysokość (mm)</span><input name="wysokosc_mm" type="number" min="20" max="1000" step="any" inputmode="decimal"></label>
-      </div>
-      <div class="rzad tylko-pusty">
-        <div class="pole pole-orientacja">
-          <span data-i18n="formNowy.orientacja">Orientacja</span>
-          <div class="przelacznik-segmentowy" role="radiogroup">
-            <label><input type="radio" name="orientacja" value="pion" checked><span data-i18n="formNowy.pionowo">Pionowo</span></label>
-            <label><input type="radio" name="orientacja" value="poziom"><span data-i18n="formNowy.poziomo">Poziomo</span></label>
-          </div>
-        </div>
-        <label class="pole waskie"><span data-i18n="formNowy.spadMm">Spad (mm)</span><input name="spad_mm" type="number" min="0" max="20" step="any" value="3" inputmode="decimal"></label>
-        <label class="pole waskie"><span data-i18n="formNowy.marginesyMm">Marginesy (mm)</span><input name="marginesy_mm" type="number" min="0" max="100" step="any" value="10" inputmode="decimal"></label>
-      </div>
-      <div class="pole tylko-pusty">
-        <span data-i18n="formNowy.ukladStron">Układ stron</span>
-        <div class="przelacznik-segmentowy" role="radiogroup">
-          <label><input type="radio" name="uklad" value="pojedyncze" checked><span data-i18n="formNowy.pojedynczeStrony">Pojedyncze strony</span></label>
-          <label><input type="radio" name="uklad" value="rozkladowki"><span data-i18n="formNowy.rozkladowkiLewaPrawa">Rozkładówki (lewa + prawa)</span></label>
-        </div>
-      </div>
-      <label class="pole tylko-pusty"><span data-i18n="formNowy.okladka">Okładka</span>
-        <select name="okladka">
-          <option value="" data-i18n="formNowy.bezOsobnejOkladki">Bez osobnej okładki</option>
-          <option value="miekka" data-i18n="formNowy.miekkaKlejonaZGrzbietem">Miękka klejona – z grzbietem liczonym z liczby stron</option>
-          <option value="zeszytowa" data-i18n="formNowy.zeszytowaSzytaZszywkamiBez">Zeszytowa – szyta zszywkami, bez grzbietu</option>
-          <option value="twarda" data-i18n="formNowy.twardaTekturaZZawinieciem">Twarda – tektura z zawinięciem</option>
-        </select>
-      </label>
-      <label class="przelacznik szeroki tylko-pusty"><input type="checkbox" name="komiks"><span data-i18n="formNowy.toKomiks">To komiks – kadry, dymki, scenariusz i postacie</span></label>
-      <p class="podpowiedz tylko-pusty" data-i18n="formNowy.spadToPasZa">Spad to pas za krawędzią strony, który drukarnia odcina – tła i zdjęcia „na spad” sięgają do niego. Rozkładówki wybierz dla publikacji zszywanej lub klejonej jak książka – marginesy będą lustrzane. Wszystko możesz zmienić później.</p>
-      <div class="przyciski-dialogu tylko-pusty">
-        <button class="przycisk" value="anuluj" formnovalidate data-i18n="formNowy.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="ok" data-i18n="formNowy.utworzProjekt">Utwórz projekt</button>
-      </div>
-    </form>
-  </dialog>
+  <dialog id="dlg-nowy" class="dialog-szeroki" data-bez-tlumaczenia></dialog>
 
   <dialog id="dlg-sekcja" class="dialog-szeroki">
     <form method="dialog" class="formularz">
@@ -1493,44 +1381,11 @@
   <!-- Treść okna: React (interfejs/src/ekrany/Kontakt.tsx, montowane w js/app/kontakt.js). -->
   <dialog id="dlg-kontakt" aria-labelledby="kontakt-tytul" data-bez-tlumaczenia></dialog>
 
-  <dialog id="dlg-zaproszenia" class="dialog-szeroki">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2 data-i18n="dlgZaproszenia.zaproszeniaDoProjektow">Zaproszenia do projektów</h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="zaproszenia-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dlgZaproszenia.zamknij"></button>
-      </div>
-      <p class="ciche" data-i18n="dlgZaproszenia.ktosZaprosilCieDo">Ktoś zaprosił Cię do swojego projektu. Po przyjęciu projekt pojawi się na Twojej liście – zmieniasz go razem z właścicielem albo tylko oglądasz, zależnie od roli.</p>
-      <ul class="lista-dostepow lista-osob" id="zaproszenia-lista"></ul>
-      <p class="podpowiedz" id="zaproszenia-pusto" hidden data-i18n="zaproszeniaPusto.nieMaszCzekajacychZaproszen">Nie masz czekających zaproszeń.</p>
-    </div>
-  </dialog>
+  <dialog id="dlg-zaproszenia" class="dialog-szeroki" data-bez-tlumaczenia></dialog>
 
-  <dialog id="dlg-nazwa-uzytkownika">
-    <form class="formularz" id="form-nazwa-uzytkownika" novalidate>
-      <h2 data-i18n="formNazwaUzytkownika.wybierzNazweUzytkownika">Wybierz nazwę użytkownika</h2>
-      <p class="ciche" data-i18n="formNazwaUzytkownika.poTejNazwieInne">Po tej nazwie inne osoby mogą zaprosić Cię do wspólnej pracy nad projektem – bez podawania adresu e-mail. Zmienisz ją później w ustawieniach konta.</p>
-      <label class="pole"><span data-i18n="formNazwaUzytkownika.nazwaUzytkownika">Nazwa użytkownika</span><input id="nazwa-uzytkownika-pole" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required>
-        <small class="podpowiedz-nazwy" id="nazwa-uzytkownika-podpowiedz" aria-live="polite"></small></label>
-      <p class="komunikat" id="nazwa-uzytkownika-komunikat" role="alert"></p>
-      <div class="przyciski-dialogu"><span class="odstep"></span><button type="submit" class="przycisk glowny" data-i18n="formNazwaUzytkownika.zapisz">Zapisz</button></div>
-    </form>
-  </dialog>
+  <dialog id="dlg-nazwa-uzytkownika" data-bez-tlumaczenia></dialog>
 
-  <dialog id="dlg-zaproszenie">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2>Zaproszenie do projektu <span id="zaproszenie-tytul"></span></h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="zaproszenie-pozniej" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dlgZaproszenie.zamknij"></button>
-      </div>
-      <p id="zaproszenie-opis"></p>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk" id="zaproszenie-odrzuc" data-i18n="zaproszenieOdrzuc.odrzuc">Odrzuć</button>
-        <span class="odstep"></span>
-        <button type="button" class="przycisk" data-akcja="zaproszenie-pozniej" data-i18n="dlgZaproszenie.pozniej">Później</button>
-        <button type="button" class="przycisk glowny" id="zaproszenie-przyjmij" data-ikona="ok" autofocus data-i18n="zaproszeniePrzyjmij.przyjmij">Przyjmij</button>
-      </div>
-    </div>
-  </dialog>
+  <dialog id="dlg-zaproszenie" data-bez-tlumaczenia></dialog>
 
   <!-- Podgląd separacji. Treść: React (interfejs/src/okna/Separacje.tsx), montuje js/app/separacje-okno.js. -->
   <dialog id="dlg-separacje" class="dialog-szeroki dialog-separacje" aria-labelledby="separacje-tytul" data-bez-tlumaczenia></dialog>
@@ -1863,20 +1718,7 @@
     </form>
   </dialog>
 
-  <dialog id="dlg-instalacja-ios" aria-labelledby="instalacja-ios-tytul">
-    <form method="dialog" class="formularz">
-      <h2 id="instalacja-ios-tytul" data-i18n="instalacjaIosTytul.zainstalujMakietke">Zainstaluj Makietkę</h2>
-      <p class="ciche" data-i18n="dlgInstalacjaIos.naIphonieIIpadzie">Na iPhonie i iPadzie aplikację dodaje się z menu Safari – potem otwiera się ją z ekranu początkowego, na całym ekranie.</p>
-      <ol class="kroki-instalacji">
-        <li><span class="krok-ikona" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span><span>Stuknij <b data-i18n="dlgInstalacjaIos.udostepnij">Udostępnij</b> na pasku Safari (na dole na iPhonie, u góry na iPadzie).</span></li>
-        <li><span class="krok-ikona" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><span>Wybierz <b data-i18n="dlgInstalacjaIos.doEkranuPoczatkowego">Do ekranu początkowego</b> (przewiń listę w dół, jeśli go nie widać).</span></li>
-        <li><span class="krok-ikona" aria-hidden="true"><span class="znak-logo">M</span></span><span>Stuknij <b data-i18n="dlgInstalacjaIos.dodaj">Dodaj</b> – ikona Makietki pojawi się na ekranie początkowym.</span></li>
-      </ol>
-      <div class="przyciski-dialogu">
-        <button class="przycisk glowny" value="ok" data-i18n="dlgInstalacjaIos.rozumiem">Rozumiem</button>
-      </div>
-    </form>
-  </dialog>
+  <dialog id="dlg-instalacja-ios" aria-labelledby="instalacja-ios-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Seria dla innych programów (#226): szablon z polami + dane dla InDesigna/Affinity, Scribusa, Worda/Publishera. -->
   <dialog id="dlg-seria-programy" aria-labelledby="seria-programy-tytul">

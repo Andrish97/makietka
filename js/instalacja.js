@@ -57,7 +57,13 @@ export async function zainstaluj() {
     return;
   }
   const dlg = document.getElementById('dlg-instalacja-ios');
-  if (dlg && !dlg.open) dlg.showModal();
+  if (!dlg || dlg.open) return;
+  // Treść okna rysuje React (interfejs/src/ekrany/OknaKonta.tsx).
+  import('./react/wyspy.js').then(({ zamontuj, flushSync }) => {
+    if (!dlg.dataset.react) flushSync(() => zamontuj('instalacja-ios', dlg, {}));
+    if (!dlg.open) dlg.showModal();
+    return import('./zaslonki.js').then((z) => z.dodajUchwyt(dlg));
+  }).catch(() => {});
 }
 
 export function odlozInstalacje() {

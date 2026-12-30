@@ -18,6 +18,11 @@ import { OknoZnajdz } from './okna/Znajdz';
 import { ListaUstawien, SekcjaWygladu } from './ekrany/Ustawienia';
 import { SekcjaProfilu, SekcjaLogowania, SekcjaUsuwania } from './ekrany/UstawieniaKonta';
 import { SekcjaPowiadomien } from './ekrany/UstawieniaPowiadomien';
+import { SekcjaMiejsca } from './ekrany/UstawieniaMiejsca';
+import { SekcjaMarki } from './ekrany/UstawieniaMarki';
+import { OknoNazwyUzytkownika, OknoInstalacjiIos } from './ekrany/OknaKonta';
+import { OknoZaproszen, OknoZaproszenia } from './ekrany/Zaproszenia';
+import { OknoNowegoProjektu } from './ekrany/NowyProjekt';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   znajdz: OknoZnajdz,
@@ -38,6 +43,13 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'ustawienia-logowanie': SekcjaLogowania,
   'ustawienia-usun': SekcjaUsuwania,
   'ustawienia-powiadomienia': SekcjaPowiadomien,
+  'ustawienia-miejsce': SekcjaMiejsca,
+  'ustawienia-marka': SekcjaMarki,
+  'nazwa-uzytkownika': OknoNazwyUzytkownika,
+  'instalacja-ios': OknoInstalacjiIos,
+  zaproszenia: OknoZaproszen,
+  zaproszenie: OknoZaproszenia,
+  nowy: OknoNowegoProjektu,
 };
 
 const korzenie = new WeakMap<Element, Root>();
