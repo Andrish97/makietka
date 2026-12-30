@@ -6514,6 +6514,7 @@ export default {
   "warstwy.zwinTabele": "Згорнути таблицю",
   "wartoscZoom.dopasujDoOkna": "Припасувати до вікна",
   "widokFormularz.politykaPrywatnosci": "Політика конфіденційності",
+  "widokFormularz.regulamin": "Умови користування",
   "widokFormularz.pracujBezKonta": "Працювати без облікового запису на цьому комп’ютері",
   "widokFormularz.zobaczJakToDziala": "Подивитися, як це працює",
   "widokKrok.krokSiatkiWMilimetrach": "Крок сітки в міліметрах",
