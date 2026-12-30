@@ -149,6 +149,7 @@ function atrapaSupabase(kontekst, poczatkowe = {}) {
     konflikty: 0, // ile razy baza odmówiła zapisu, bo urządzenie nie znało bieżącej wersji
     wyslane: [], // „e-maile”: { typ, email }
     zadania: [],
+    przerwa: { wlaczona: false }, // przerwa techniczna (stan_przerwy): zapis projektu odrzucony kodem MKP01
     kanaly: { dolaczenia: 0, wyslane: 0, wylaczone: Boolean(poczatkowe.bezKanalu) }, // Realtime: ile dołączeń, ile wiadomości o zmianach
   };
   stan.ai = atrapaAi(stan); // funkcje dostępu dla AI: stan.ai(nazwa funkcji, parametry, konto)
@@ -534,9 +535,11 @@ function atrapaSupabase(kontekst, poczatkowe = {}) {
       return json(r, 200, kopie.cofnij(tresc.p_projekt));
     }
     // Zapis projektu jedną funkcją – ta sama logika co w migracji strony_osobno.
+    if (sc === '/rest/v1/rpc/stan_przerwy') return json(r, 200, { ...stan.przerwa, teraz: new Date().toISOString() });
     if (sc === '/rest/v1/rpc/zapisz_projekt') {
       const k = zTokenu(req);
       if (!k) return blad(r, 401, 'JWT', 'PGRST301');
+      if (stan.przerwa.wlaczona) return blad(r, 400, 'przerwa_techniczna: Trwa przerwa techniczna – zapis na koncie jest chwilowo wstrzymany.', 'MKP01');
       stan.zapisy.push({ strony: (tresc.p_strony || []).map((x) => x.id), wszystkie: tresc.p_dane.strony.length });
       stan.wTrakcieZapisu += 1;
       stan.najwiecejNaraz = Math.max(stan.najwiecejNaraz, stan.wTrakcieZapisu);

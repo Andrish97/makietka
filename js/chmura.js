@@ -122,6 +122,7 @@ const adresPowrotu = () => adresStrony();
 // Klucze komunikatów (#409) – tekst w języku interfejsu dopiero przy pokazaniu (t).
 const KOMUNIKATY = {
   invalid_credentials: 'chmura.bladLogowania',
+  przerwa_techniczna: 'chmura.przerwaTechniczna', // przekaźnik plików w czasie przerwy technicznej
   invalid_credentials_nazwa: 'chmura.bladLogowaniaNazwa',
   email_not_confirmed: 'chmura.kontoNiepotwierdzone',
   user_already_exists: 'chmura.kontoIstnieje',
@@ -142,6 +143,8 @@ const KOMUNIKATY = {
 export function komunikatBledu(e) {
   if (e?.kod && KOMUNIKATY[e.kod]) return t(KOMUNIKATY[e.kod]);
   const m = String(e?.message || e || '');
+  // Przerwa techniczna (migracja 20261230170000_przerwa_techniczna.sql, js/przerwa.js): baza odrzuca zapis kodem MKP01.
+  if (e?.code === 'MKP01' || /przerwa_techniczna/.test(m)) return t('chmura.przerwaTechniczna');
   // Limity z bazy (migracja 20261114180000_pliki_r2_limity.sql): „limit_projektow: Masz już …”.
   // Kod przed dwukropkiem wybiera tekst w języku interfejsu (#409), liczba – z treści bazy.
   const limit = /\b(limit_projektow|limit_osob|za_duzo_prob_logowania):\s*(.+)$/s.exec(m);

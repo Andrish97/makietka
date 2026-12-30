@@ -126,6 +126,20 @@ export function postep(tekst, { razem = null, anuluj = null, opoznienie = OPOZNI
   };
 }
 
+// Stały komunikat w tym samym pasku u góry (przerwa techniczna, js/przerwa.js): ekran i okna robią mu miejsce
+// tak jak kartom postępu. Zostaje, dopóki nie zostanie zdjęty zwróconą funkcją.
+export function stalyKomunikat(el) {
+  el.classList.add('postep', 'postep-staly');
+  dajHost().prepend(el);
+  el.dataset.widoczny = '';
+  miejsce();
+  return () => {
+    el.remove();
+    if (host && !host.children.length) host.remove();
+    miejsce();
+  };
+}
+
 // Czynność bez licznika: karta z ruchomym paskiem, gdy trwa dłużej niż chwilę.
 export async function zPostepem(tekst, fn, opcje = {}) {
   const p = postep(tekst, opcje);

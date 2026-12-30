@@ -23,7 +23,7 @@ Na później (uwagi z 27.12, tylko zapisane – bez realizacji):
 | Komiksy, postacie i wszystko z tym związane – przejrzeć i ulepszyć. Klarownie rozdzielić to, co robimy i wgrywamy sami, od tego, co robi AI, tak żeby jedno z drugim dobrze współpracowało. Wygenerowane ujęcie ma rzeczywiście coś pokazywać, przybliżenia mają działać poprawnie, a postacie mają zachowywać swój wygląd – ustalić, jak to zrobić dobrze | ⏳ |
 | Przejrzeć menu i paski, żeby były prostsze i bardziej zrozumiałe | ⏳ |
 | Eksporty nie są do końca klarowne: zrobić bardziej zaawansowany silnik eksportów i podpiąć pod niego wszystkie eksporty | ⏳ |
-| Tryb przerwy technicznej: włączany przez administratora komunikat w aplikacji (na ekranie i w desktopie) z przewidywanym czasem końca oraz blokada zapisu na koncie na czas prac na serwerze – zmiany zostają na urządzeniu i idą na konto po zakończeniu przerwy | ⏳ |
+| Tryb przerwy technicznej: włączany przez administratora komunikat w aplikacji (na ekranie i w desktopie) z przewidywanym czasem końca oraz blokada zapisu na koncie na czas prac na serwerze – zmiany zostają na urządzeniu i idą na konto po zakończeniu przerwy | 🔄 30.12: aplikacja (pasek u góry, zapis tylko na urządzeniu, baza i przekaźnik plików odmawiają zapisu – migracja 20261230170000, js/przerwa.js, test przerwa-techniczna); przełącznik w panelu administratora |
 | Krótki regulamin serwisu (zasady korzystania, konto, odpowiedzialność, limity) – przed promocją strony; link obok polityki prywatności | ⏳ |
 
 Aplikacja na komputer – uwagi ze zrzutów z 27.12, przy nowym silniku (Tauri i nowy interfejs), tylko zapisane:
