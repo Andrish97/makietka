@@ -228,10 +228,11 @@ async function start() {
   odswiezPelnyEkran();
   konto.inicjuj();
   zamontuj('logowanie', $('#karta-logowania'), { konto }); // karta logowania w React (stan w js/konto.js)
-  // Ustawienia: lista sekcji i „Wygląd i język” w React (stan w js/konto.js).
+  // Ustawienia: lista sekcji, „Wygląd i język” i sekcje konta w React (stan w js/konto.js).
   flushSync(() => {
     zamontuj('ustawienia-lista', $('#ustawienia-lista'), { akcje: konto.akcjeUstawien });
     zamontuj('ustawienia-wyglad', $('#ustawienia-wyglad'), { akcje: konto.akcjeUstawien });
+    for (const w of ['profil', 'logowanie', 'usun']) zamontuj(`ustawienia-${w}`, $(`#ustawienia-${w}`), { akcje: konto.akcjeUstawien });
   });
   pilnujZamknieciaOkna();
 

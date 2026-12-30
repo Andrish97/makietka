@@ -178,95 +178,9 @@
         <div class="wyspa-ustawien" id="ustawienia-lista" data-bez-tlumaczenia></div>
 
         <div class="konto-sekcje">
-          <section class="grupa-ustawien" id="ust-profil">
-            <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustProfil.ustawienia">Ustawienia</span></button>
-            <h2 data-i18n="ustProfil.profil">Profil</h2>
-            <p class="ciche" data-i18n="ustProfil.jakAplikacjaSieDo">Jak aplikacja się do Ciebie zwraca.</p>
-            <div class="wiersze-ustawien">
-              <div class="wiersz-ustawien">
-                <form id="form-nazwa" novalidate>
-                  <div class="wiersz-glowny">
-                    <label class="wiersz-opis" for="konto-nazwa"><strong data-i18n="formNazwa.nazwaUzytkownika">Nazwa użytkownika</strong><span data-i18n="formNazwa.poNiejInniMoga">Po niej inni mogą Cię zaprosić do projektu. Widoczna też w prawym górnym rogu i w wiadomościach od aplikacji.</span></label>
-                    <div class="wiersz-akcje">
-                      <input id="konto-nazwa" name="nazwa" type="text" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false">
-                      <button type="submit" class="przycisk" data-i18n="formNazwa.zapisz">Zapisz</button>
-                    </div>
-                  </div>
-                  <small class="podpowiedz-nazwy" id="konto-nazwa-podpowiedz" aria-live="polite"></small>
-                  <p class="komunikat" role="status"></p>
-                </form>
-              </div>
-              <div class="wiersz-ustawien">
-                <dl class="liczby-konta">
-                  <div><dt data-i18n="ustProfil.kontoOd">Konto od</dt><dd id="konto-od">—</dd></div>
-                  <div><dt data-i18n="ustProfil.projekty">Projekty</dt><dd id="konto-projekty">—</dd></div>
-                </dl>
-              </div>
-            </div>
-          </section>
+          <div class="wyspa-ustawien" id="ustawienia-profil" data-bez-tlumaczenia></div>
 
-          <section class="grupa-ustawien" id="ust-logowanie">
-            <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustLogowanie.ustawienia">Ustawienia</span></button>
-            <h2 data-i18n="ustLogowanie.logowanie">Logowanie</h2>
-            <p class="ciche" data-i18n="ustLogowanie.adresEMailI">Adres e-mail i hasło, którymi wchodzisz do aplikacji, oraz wylogowanie ze wszystkich urządzeń.</p>
-            <div class="wiersze-ustawien">
-              <div class="wiersz-ustawien">
-                <div class="wiersz-glowny">
-                  <div class="wiersz-opis"><strong data-i18n="ustLogowanie.eMail">E-mail</strong><span class="wartosc" id="konto-email-obecny"></span></div>
-                  <div class="wiersz-akcje"><button type="button" class="przycisk" data-rozwin="form-email" data-i18n="ustLogowanie.zmienAdres">Zmień adres</button></div>
-                </div>
-                <div class="oczekuje" id="email-oczekuje" hidden>
-                  <span data-ikona="koperta" data-rozmiar="18"></span>
-                  <div>Nowy adres czeka na potwierdzenie: <strong id="email-oczekuje-adres"></strong><br><small data-i18n="emailOczekuje.kliknijLinkWWiadomosci">Kliknij link w wiadomości wysłanej na ten adres. Do tego czasu logujesz się dotychczasowym.</small>
-                    <br><small id="email-oczekuje-anuluj" data-i18n="emailOczekujeAnuluj.pomylkaZmianyNieDa">Pomyłka? Zmiany nie da się cofnąć z aplikacji, ale bez kliknięcia linku nic się nie stanie: link wygaśnie, a konto zostanie przy obecnym adresie. Możesz też wpisać inny adres – zastąpi ten.</small></div>
-                  <div class="wiersz-akcje">
-                    <button type="button" class="przycisk maly" id="email-ponownie" data-i18n="emailPonownie.wyslijPonownie">Wyślij ponownie</button>
-                    <button type="button" class="przycisk maly" id="email-inny" data-i18n="emailInny.wpiszInnyAdres">Wpisz inny adres</button>
-                  </div>
-                </div>
-                <form id="form-email" class="formularz" novalidate hidden>
-                  <label class="pole"><span data-i18n="formEmail.nowyEMail">Nowy e-mail</span><input name="email" type="email" autocomplete="off" inputmode="email"></label>
-                  <label class="pole"><span data-i18n="formEmail.powtorzNowyEMail">Powtórz nowy e-mail</span><input name="email2" type="email" autocomplete="off" inputmode="email"></label>
-                  <p class="podpowiedz" data-i18n="formEmail.naNowyAdresWyslemy">Na nowy adres wyślemy link. Zmiana nastąpi po jego kliknięciu.</p>
-                  <p class="komunikat" role="status"></p>
-                  <div class="stopka-formularza">
-                    <button type="submit" class="przycisk glowny" data-i18n="formEmail.wyslijLink">Wyślij link</button>
-                    <button type="button" class="przycisk" data-zwin="form-email" data-i18n="formEmail.anuluj">Anuluj</button>
-                  </div>
-                </form>
-              </div>
-              <div class="wiersz-ustawien">
-                <div class="wiersz-glowny">
-                  <div class="wiersz-opis"><strong data-i18n="ustLogowanie.haslo">Hasło</strong><span data-i18n="ustLogowanie.poZmianieZostajeszZalogowany">Po zmianie zostajesz zalogowany na tym urządzeniu.</span></div>
-                  <div class="wiersz-akcje"><button type="button" class="przycisk" data-rozwin="form-haslo" data-i18n="ustLogowanie.zmienHaslo">Zmień hasło</button></div>
-                </div>
-                <form id="form-haslo" class="formularz" novalidate hidden>
-                  <label class="pole"><span data-i18n="formHaslo.obecneHaslo">Obecne hasło</span>
-                    <span class="z-przyciskiem"><input name="obecne" type="password" autocomplete="current-password"><button type="button" class="przycisk-ikona pokaz-haslo" aria-label="Pokaż hasło" data-ikona="oko" data-i18n-aria-label="formHaslo.pokazHaslo"></button></span>
-                  </label>
-                  <label class="pole"><span data-i18n="formHaslo.noweHaslo">Nowe hasło</span>
-                    <span class="z-przyciskiem"><input name="nowe" type="password" autocomplete="new-password"><button type="button" class="przycisk-ikona pokaz-haslo" aria-label="Pokaż hasło" data-ikona="oko" data-i18n-aria-label="formHaslo.pokazHaslo"></button></span>
-                  </label>
-                  <label class="pole"><span data-i18n="formHaslo.powtorzNoweHaslo">Powtórz nowe hasło</span>
-                    <span class="z-przyciskiem"><input name="nowe2" type="password" autocomplete="new-password"><button type="button" class="przycisk-ikona pokaz-haslo" aria-label="Pokaż hasło" data-ikona="oko" data-i18n-aria-label="formHaslo.pokazHaslo"></button></span>
-                  </label>
-                  <ul class="zasady-hasla" id="zasady-hasla-konto" aria-label="Wymagania hasła" data-i18n-aria-label="zasadyHaslaKonto.wymaganiaHasla"></ul>
-                  <p class="komunikat" role="status"></p>
-                  <div class="stopka-formularza">
-                    <button type="submit" class="przycisk glowny" data-i18n="formHaslo.zmienHaslo">Zmień hasło</button>
-                    <button type="button" class="przycisk" data-zwin="form-haslo" data-i18n="formHaslo.anuluj">Anuluj</button>
-                    <button type="button" class="link" id="konto-reset-hasla" data-i18n="kontoResetHasla.niePamietaszHasla">Nie pamiętasz hasła?</button>
-                  </div>
-                </form>
-              </div>
-              <div class="wiersz-ustawien" id="wiersz-wyloguj-wszedzie">
-                <div class="wiersz-glowny">
-                  <div class="wiersz-opis"><strong data-i18n="wierszWylogujWszedzie.wszystkieUrzadzenia">Wszystkie urządzenia</strong><span data-i18n="wierszWylogujWszedzie.jestesZalogowanyDopokiSam">Jesteś zalogowany, dopóki sam się nie wylogujesz. Wylogowanie ze wszystkich urządzeń przydaje się po logowaniu na cudzym albo zgubionym urządzeniu.</span></div>
-                  <div class="wiersz-akcje"><button type="button" class="przycisk" id="wyloguj-wszedzie" data-ikona="wyloguj" data-i18n="wylogujWszedzie.wylogujWszedzie">Wyloguj wszędzie</button></div>
-                </div>
-              </div>
-            </div>
-          </section>
+          <div class="wyspa-ustawien" id="ustawienia-logowanie" data-bez-tlumaczenia></div>
 
           <!-- „Wygląd i język”: React (jak wyżej). -->
           <div class="wyspa-ustawien" id="ustawienia-wyglad" data-bez-tlumaczenia></div>
@@ -474,29 +388,7 @@
             </div>
           </section>
 
-          <section class="grupa-ustawien niebezpieczna" id="ust-usun">
-            <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustUsun.ustawienia">Ustawienia</span></button>
-            <h2 data-i18n="ustUsun.usuwanieKonta">Usuwanie konta</h2>
-            <p class="ciche" data-i18n="ustUsun.usuwaKontoRazemZe">Usuwa konto razem ze wszystkimi projektami i obrazami. Tego nie da się cofnąć – jeśli chcesz zachować projekty, najpierw wyeksportuj je do plików.</p>
-            <div class="wiersze-ustawien">
-              <div class="wiersz-ustawien">
-                <div class="wiersz-glowny">
-                  <div class="wiersz-opis"><strong data-i18n="ustUsun.usunKontoIDane">Usuń konto i dane</strong><span data-i18n="ustUsun.poprosimyOHasloI">Poprosimy o hasło i jeszcze jedno potwierdzenie.</span></div>
-                  <div class="wiersz-akcje"><button type="button" class="przycisk niebezpieczny" data-rozwin="form-usun" data-i18n="ustUsun.usunKonto">Usuń konto…</button></div>
-                </div>
-                <form id="form-usun" class="formularz" novalidate hidden>
-                  <label class="pole"><span data-i18n="formUsun.haslo">Hasło</span>
-                    <span class="z-przyciskiem"><input name="haslo" type="password" autocomplete="current-password"><button type="button" class="przycisk-ikona pokaz-haslo" aria-label="Pokaż hasło" data-ikona="oko" data-i18n-aria-label="formUsun.pokazHaslo"></button></span>
-                  </label>
-                  <p class="komunikat" role="status"></p>
-                  <div class="stopka-formularza">
-                    <button type="submit" class="przycisk niebezpieczny" data-ikona="kosz" data-i18n="formUsun.usunKontoIDane">Usuń konto i dane</button>
-                    <button type="button" class="przycisk" data-zwin="form-usun" data-i18n="formUsun.anuluj">Anuluj</button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </section>
+          <div class="wyspa-ustawien" id="ustawienia-usun" data-bez-tlumaczenia></div>
         </div>
       </div>
     </main>

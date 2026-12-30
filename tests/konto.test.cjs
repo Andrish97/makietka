@@ -223,7 +223,7 @@ test('ustawienia konta: nazwa, e-mail, hasło, usunięcie konta', async (t) => {
   await strona.fill('#form-haslo input[name=nowe]', 'Nowe#Haslo22');
   await strona.fill('#form-haslo input[name=nowe2]', 'Nowe#Haslo22');
   await strona.click('#form-haslo button[type=submit]');
-  await strona.waitForFunction(() => document.querySelector('#form-haslo').hidden);
+  await strona.waitForFunction(() => !document.querySelector('#form-haslo')?.offsetParent); // zwinięty formularz znika (React)
   assert.equal(baza.konta[0].haslo, 'Nowe#Haslo22');
 
   // Odświeżenie zostaje na ustawieniach konta.
