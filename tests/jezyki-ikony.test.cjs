@@ -16,7 +16,7 @@ test('ikony przycisków zostają po angielsku i po ukraińsku; napis przetłumac
   await strona.waitForFunction(() => document.documentElement.lang === 'en');
   assert.deepEqual(await stan(), pl, 'po angielsku');
   const przycisk = await strona.evaluate(() => {
-    const b = document.querySelector('[data-ikona][data-i18n="widokFormularz.zobaczJakToDziala"]');
+    const b = document.querySelector('#ekran-logowania .zobacz-jak'); // ekran logowania jest w React
     return { tekst: b.textContent.trim(), svg: Boolean(b.querySelector('svg')) };
   });
   assert.equal(przycisk.svg, true);
