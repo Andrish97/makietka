@@ -18,6 +18,9 @@ import { OknoCzcionek } from './okna/Czcionki';
 import { OknoDruku } from './okna/Druk';
 import { OknoPdf } from './okna/Pdf';
 import { OknoZnajdz } from './okna/Znajdz';
+import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
+import { OknoZrodlaObrazu } from './okna/ZrodloObrazu';
+import { OknoUsuwaniaTla } from './okna/UsunTlo';
 import { ListaUstawien, SekcjaWygladu } from './ekrany/Ustawienia';
 import { SekcjaProfilu, SekcjaLogowania, SekcjaUsuwania } from './ekrany/UstawieniaKonta';
 import { SekcjaPowiadomien } from './ekrany/UstawieniaPowiadomien';
@@ -37,6 +40,10 @@ const WYSPY: Record<string, ComponentType<any>> = {
   separacje: OknoSeparacji,
   format: OknoFormatu,
   kontrola: OknoKontroli,
+  tabela: OknoTabeli,
+  seriaProgramy: OknoSeriiProgramow,
+  zrodloObrazu: OknoZrodlaObrazu,
+  usunTlo: OknoUsuwaniaTla,
   'katalog-przyciski': PrzykladPrzyciskow,
   'katalog-komponenty': PrzykladKomponentow,
   logowanie: EkranLogowania,

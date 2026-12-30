@@ -17,11 +17,7 @@ import { zamontuj, flushSync } from '../react/wyspy.js';
 import { dodajUchwyt } from '../zaslonki.js';
 
 const dlg = $('#dlg-kolory-druku');
-const OPISY = {
-  pelny: 'Cztery farby CMYK i – jeśli są – kolory dodatkowe na osobnych płytach.',
-  szarosc: 'Wszystko jedną czarną farbą: kolory i zdjęcia idą w PDF jako odcienie czerni.',
-  czb1: 'Czerń i jeden kolor dodatkowy, np. kalendarz czarno-biały z czerwonymi niedzielami. Pozostałe kolory idą odcieniami czerni.',
-};
+const OPISY = { pelny: 'koloryDrukuOkno.opisPelny', szarosc: 'koloryDrukuOkno.opisSzarosc', czb1: 'koloryDrukuOkno.opisCzb1' }; // klucze napisów
 
 // Zakres okna: 'projekt' albo id sekcji.
 let zakres = 'projekt';
@@ -71,11 +67,11 @@ function rysuj() {
       : (sek ? tt('koloryDrukuOkno.naStronachTejSekcji') : tt('koloryDrukuOkno.wProjekcieNieMa')),
     uzyte: uzyte.slice(0, 40).map(({ kolor, ile }) => {
       const spot = spotyMapa.get(kolor);
-      return { kolor, ile: `${ile} ${ile === 1 ? 'raz' : 'razy'}`, nazwa: spot ? `${spot.nazwa}${spot.t < 1 ? ` ${Math.round(spot.t * 100)}%` : ''}` : kolor };
+      return { kolor, ile: tt('koloryDrukuOkno.ileRazy', { n: ile }), nazwa: spot ? `${spot.nazwa}${spot.t < 1 ? ` ${Math.round(spot.t * 100)}%` : ''}` : kolor };
     }),
     wSekcji: Boolean(sek),
     tryb: sek && !wlasny ? 'dziedzicz' : tryb,
-    trybOpis: OPISY[tryb] + dziedziczony,
+    trybOpis: tt(OPISY[tryb]) + dziedziczony,
     pokazSpotTrybu: !(tryb !== 'czb1' || (sek && !wlasny)),
     spotyTrybu: spoty.length ? spoty.map((x) => ({ wartosc: x.id, tekst: x.nazwa })) : [{ wartosc: '', tekst: 'Najpierw dodaj kolor dodatkowy' }],
     spotTrybu: (sek ? sek.kolor_trybu : p.kolor_trybu) || '',

@@ -11,6 +11,9 @@ import { useJezyk } from '../komponenty/jezyk';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
+// Napis ze słownika z pogrubioną nazwą ustawienia (też ze słownika) – stałe teksty, bez danych użytkownika.
+const html = (klucz: string, wartosc: string) => ({ __html: t(klucz, { x: t(wartosc) }) });
+
 export interface OpcjeDruku { uklad: string; papier: string; dopasowanie: string; zakres: string; szarosc: boolean; znaki: boolean; strony: string }
 export interface StanDruku { opcje: OpcjeDruku; opis: string; skala: string; komunikat: string; pomoc: string; trwa: boolean }
 export interface AkcjeDruku {
@@ -57,11 +60,11 @@ export function OknoDruku({ akcje }: { akcje: AkcjeDruku }) {
         { wartosc: 'strony', tekst: t('formDruk.wybraneStrony') },
         { wartosc: 'biezaca', tekst: t('formDruk.tylkoBiezacaStrona') },
       ])}
-      <fieldset className="lista-sekcji-eksportu" id="druk-pole-sekcje" hidden={o.zakres !== 'sekcje'}><legend>Sekcje</legend><div id="druk-lista-sekcji" /></fieldset>
+      <fieldset className="lista-sekcji-eksportu" id="druk-pole-sekcje" hidden={o.zakres !== 'sekcje'}><legend>{t('oknaEksportu.sekcje')}</legend><div id="druk-lista-sekcji" /></fieldset>
       {o.zakres === 'strony' && (
-        <label className="pole" id="druk-pole-strony"><span>Numery stron</span>
+        <label className="pole" id="druk-pole-strony"><span>{t('oknaEksportu.numeryStron')}</span>
           <input name="strony" type="text" inputMode="text" autoComplete="off" placeholder={t('drukPoleStrony.np158')} value={o.strony} onChange={(e) => akcje.ustaw({ strony: e.target.value })} />
-          <small className="ciche">Numery i przedziały po przecinku, jak w Wordzie: 1-5, 8, 11- (od 11 do końca).</small>
+          <small className="ciche">{t('oknaEksportu.numeryPodpowiedz')}</small>
         </label>
       )}
       <label className="przelacznik"><input name="szarosc" type="checkbox" checked={o.szarosc} onChange={(e) => akcje.ustaw({ szarosc: e.target.checked })} /><span>{t('formDruk.wOdcieniachSzarosci')}</span></label>
@@ -72,13 +75,14 @@ export function OknoDruku({ akcje }: { akcje: AkcjeDruku }) {
       {s.skala && <p className="podpowiedz" id="druk-skala">{s.skala}</p>}
       <ol className="plan-arkuszy" id="druk-plan" aria-label={t('drukPlan.ukladKartek')} />
       <div className="druk-ustawienia" id="druk-ustawienia">
-        <p><b>{t('drukUstawienia.wOknieDrukarki')}</b> (plik ma te ustawienia zapisane, ale nie każda przeglądarka ich słucha):</p>
+        {/* Stałe napisy ze słownika z pogrubieniem – bez danych użytkownika. */}
+        <p dangerouslySetInnerHTML={html('drukOkno.ustawieniaZapisane', 'drukUstawienia.wOknieDrukarki')} />
         <ul>
-          <li>Skala: <b>{t('drukUstawienia.100RzeczywistyRozmiar')}</b> – nie „Dopasuj” ani „Zmniejsz do strony”.</li>
-          <li>Marginesy: zostaw <b>{t('drukUstawienia.domyslne')}</b> – plik ma już własne, a strony są ułożone na kartce.</li>
-          <li>Nagłówki i stopki: <b>{t('drukUstawienia.wylaczone')}</b> – drukujemy gotowy PDF, więc data i adres strony nie powinny się pojawić; jeśli widzisz je w podglądzie, odznacz tę opcję.</li>
+          <li dangerouslySetInnerHTML={html('drukOkno.skala', 'drukUstawienia.100RzeczywistyRozmiar')} />
+          <li dangerouslySetInnerHTML={html('drukOkno.marginesy', 'drukUstawienia.domyslne')} />
+          <li dangerouslySetInnerHTML={html('drukOkno.naglowki', 'drukUstawienia.wylaczone')} />
         </ul>
-        <p className="ciche">Najpewniej: <b>{t('drukUstawienia.pobierzPdfDoDruku')}</b> i wydrukuj z programu do PDF. Pierwszy raz? Wydrukuj <button type="button" className="przycisk-tekst" id="druk-probna" onClick={akcje.probna}>{t('drukProbna.stroneProbna')}</button> i przyłóż linijkę – 100 mm ma mieć 100 mm.</p>
+        <p className="ciche"><span dangerouslySetInnerHTML={html('drukOkno.najpewniej', 'drukUstawienia.pobierzPdfDoDruku')} /> <button type="button" className="przycisk-tekst" id="druk-probna" onClick={akcje.probna}>{t('drukProbna.stroneProbna')}</button> {t('drukOkno.przylozLinijke')}</p>
       </div>
       <details className="druk-pomoc" id="druk-pomoc">
         <summary>{t('drukPomoc.jakWydrukowac')}</summary>

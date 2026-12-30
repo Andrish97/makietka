@@ -14,6 +14,11 @@ const OKNA = [
   ['czcionki', async () => { window.seriodruk.oknoCzcionek.otworz(); }, '#dlg-czcionki', '#czcionki-zestaw li'],
   ['drukuj w domu', async () => { (await import('./js/app/edytor-start.js')).akcje.drukuj(); }, '#dlg-druk', '#druk-plan .arkusz-planu'],
   ['eksport do PDF', async () => { (await import('./js/app/edytor-start.js')).akcje.pdf(); }, '#dlg-pdf', '#pdf-eksportuj'],
+  // Oba okna obrazów potrzebują obrazu w projekcie – wystarczy wpis w zasobach (okno usuwania tła pokaże wtedy błąd wczytania).
+  ['skąd wziąć obraz', async () => { const z = window.seriodruk.stan.projekt.zasoby ||= {}; z.uklad = { nazwa: 'a.png', typ: 'image/png' }; (await import('./js/app/zrodlo-obrazu.js')).wybierzZrodloObrazu({ tytul: 'Wstaw obraz', zUrzadzenia() {}, zProjektu() {} }); delete z.uklad; }, '#dlg-zrodlo-obrazu', '#zrodlo-projekt'],
+  ['usuń tło', async () => { const z = window.seriodruk.stan.projekt.zasoby ||= {}; z.uklad = { nazwa: 'a.png', typ: 'image/png' }; await (await import('./js/app/usun-tlo.js')).otworzUsuwanieTla({ zasob: 'uklad' }); delete z.uklad; }, '#dlg-usun-tlo', '#usun-tlo-zapisz'],
+  ['wstaw tabelę', async () => { document.querySelector('#dlg-tabela').showModal(); }, '#dlg-tabela', 'button[value=tak]'],
+  ['seria dla innego programu', async () => { document.querySelector('#dlg-seria-programy').showModal(); }, '#dlg-seria-programy', '#seria-programy-ok'],
   ['sprawdź przed drukiem', async () => { window.seriodruk.oknoKontroli.otworz(); }, '#dlg-kontrola', '#kontrola-kopiuj:not([disabled])'],
 ];
 

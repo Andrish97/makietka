@@ -14,6 +14,9 @@ import { dodajUchwyt } from './zaslonki.js';
 
 const probki = new Map(); // rodzina ze zbioru → nazwa, pod którą przeglądarka zna jej próbkę
 
+// Rodzaje czcionek z js/zestaw-czcionek.js → klucze napisów.
+const RODZAJE = { bezszeryfowa: 'czcionkiOkno.rodzajBezszeryfowa', szeryfowa: 'czcionkiOkno.rodzajSzeryfowa', 'wąska': 'czcionkiOkno.rodzajWaska', 'odręczna': 'czcionkiOkno.rodzajOdreczna', ozdobna: 'czcionkiOkno.rodzajOzdobna', maszynowa: 'czcionkiOkno.rodzajMaszynowa' };
+
 export class OknoCzcionek {
   // projekt() → bieżący projekt; przedZmiana() – płótno oddaje treść do projektu;
   // poZmianie(rodzina) – zapis i ponowne wczytanie strony (tekst trzeba zmierzyć od nowa);
@@ -56,7 +59,7 @@ export class OknoCzcionek {
     const uzyte = uzyteCzcionki(p);
     const wlasne = [...(p.czcionki || [])].sort((a, b) => a.rodzina.localeCompare(b.rodzina, 'pl') || a.waga - b.waga || a.kursywa - b.kursywa);
     flushSync(() => this.ustaw({
-      wlasne: wlasne.map((c) => ({ id: c.id, rodzina: c.rodzina, waga: c.waga, kursywa: Boolean(c.kursywa), opis: `${nazwaOdmiany(c)} · ${p.zasoby[c.id]?.nazwa || 'plik'}${uzyte.has(c.rodzina) ? ' · używana' : ''}` })),
+      wlasne: wlasne.map((c) => ({ id: c.id, rodzina: c.rodzina, waga: c.waga, kursywa: Boolean(c.kursywa), opis: `${nazwaOdmiany(c)} · ${p.zasoby[c.id]?.nazwa || t('czcionkiOkno.plik')}${uzyte.has(c.rodzina) ? ` · ${t('czcionkiOkno.uzywana')}` : ''}` })),
       // Oficjalny zestaw czcionek aplikacji: próbka każdej rodziny i pobieranie jej plików.
       zestaw: CZCIONKI.map((c) => ({ nazwa: c.nazwa, opis: this._opisZestawu(c.nazwa, uzyte) })),
     }));
@@ -65,8 +68,8 @@ export class OknoCzcionek {
 
   _opisZestawu(rodzina, uzyte) {
     const c = CZCIONKI.find((x) => x.nazwa === rodzina);
-    const odmiany = [c.pogrubiona ? 'zwykła i pogrubiona' : 'jedna grubość', c.kursywa ? 'prosta i kursywa' : 'bez kursywy'].join(', ');
-    return `${c.rodzaj} · ${odmiany}${uzyte.has(rodzina) ? ' · używana w tym projekcie' : ''}`;
+    const odmiany = [t(c.pogrubiona ? 'czcionkiOkno.zwyklaIPogrubiona' : 'czcionkiOkno.jednaGrubosc'), t(c.kursywa ? 'czcionkiOkno.prostaIKursywa' : 'czcionkiOkno.bezKursywy')].join(', ');
+    return `${t(RODZAJE[c.rodzaj] || '') || c.rodzaj} · ${odmiany}${uzyte.has(rodzina) ? ` · ${t('czcionkiOkno.uzywanaWTymProjekcie')}` : ''}`;
   }
 
   // Pliki TTF oficjalnego zestawu (całego albo jednej rodziny) jako archiwum ZIP.

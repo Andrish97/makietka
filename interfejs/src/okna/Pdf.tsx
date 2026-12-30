@@ -71,11 +71,11 @@ export function OknoPdf({ akcje }: { akcje: AkcjePdf }) {
       {pole(t('formPdf.rodzajPliku'), 'tryb')}
       {s.wersje && pole(t('formPdf.wersjaKomiksu'), 'wersjaKomiksu', s.wersje, 'pdf-pole-wersja')}
       {pole(t('formPdf.zakres'), 'zakres')}
-      <fieldset className="lista-sekcji-eksportu" id="pdf-pole-sekcje" hidden={o.zakres !== 'sekcje'}><legend>Sekcje</legend><div id="pdf-lista-sekcji" /></fieldset>
+      <fieldset className="lista-sekcji-eksportu" id="pdf-pole-sekcje" hidden={o.zakres !== 'sekcje'}><legend>{t('oknaEksportu.sekcje')}</legend><div id="pdf-lista-sekcji" /></fieldset>
       {o.zakres === 'strony' && (
         <label className="pole" id="pdf-pole-strony"><span>{t('pdfPoleStrony.strony')}</span>
           <input name="strony" type="text" inputMode="text" autoComplete="off" placeholder={t('pdfPoleStrony.np158')} value={o.strony} onChange={(e) => akcje.ustaw({ strony: e.target.value })} />
-          <small className="ciche">Numery i przedziały po przecinku, jak w Wordzie: 1-5, 8, 11- (od 11 do końca). Numery w całym wydruku, z powieleniami serii.</small>
+          <small className="ciche">{t('oknaEksportu.numeryPodpowiedz')} {t('oknaEksportu.numeryWCalymWydruku')}</small>
         </label>
       )}
       {pole(t('formPdf.przeznaczenie'), 'druk')}
@@ -92,7 +92,7 @@ export function OknoPdf({ akcje }: { akcje: AkcjePdf }) {
         <ol className="plan-arkuszy" id="pdf-plan-arkuszy" aria-label={t('pdfPlanArkuszy.ukladArkuszy')} />
       </div>
       <details className="zaawansowane" id="pdf-zaawansowane">
-        <summary>Zaawansowane <span className="ciche" id="pdf-zaawansowane-opis">{s.zaawansowaneOpis}</span></summary>
+        <summary>{t('pdfOkno.zaawansowane')} <span className="ciche" id="pdf-zaawansowane-opis">{s.zaawansowaneOpis}</span></summary>
         <label className="pole"><span id="pdf-etykieta-dpi">{s.etykietaDpi}</span>{wybor('dpi', s.jakosci)}</label>
         <div id="pdf-opcje-wektora" hidden={!wektor}>
           {przelacznik('krzywe', t('pdfOpcjeWektora.zamienTekstNaKrzywe'))}
