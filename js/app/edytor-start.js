@@ -662,7 +662,6 @@ export const akcje = {
 podlaczDokWarstw();
 
 // Okno „Wzorce”: dodawanie do strony i sekcji, edycja, wzorce standardowe.
-$('#wzorce-zamknij').addEventListener('click', () => $('#dlg-wzorce').close());
 $('#lista-wzorcow').addEventListener('click', (e) => {
   const przycisk = e.target.closest('[data-op]');
   const id = przycisk?.closest('li[data-id]')?.dataset.id;

@@ -920,48 +920,8 @@
   <dialog id="dlg-pdf" aria-labelledby="pdf-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Wzorce: szablony wspólnych elementów stron -->
-  <dialog id="dlg-wzorce" class="dialog-wzorce">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2 data-i18n="dlgWzorce.wzorceStron">Wzorce stron</h2>
-        <button type="button" class="przycisk-ikona" id="wzorce-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="wzorceZamknij.zamknij"></button>
-      </div>
-      <!-- Co to jest i po co (#164): rysunek „jeden wzorzec → wiele stron” i trzy krótkie zdania. -->
-      <div class="wzorce-wyjasnienie">
-        <svg class="wzorce-rysunek" viewBox="0 0 220 86" aria-hidden="true">
-          <rect class="wr-kartka wr-wzor" x="4" y="8" width="52" height="70" rx="2"/><rect class="wr-pas" x="10" y="14" width="40" height="3" rx="1"/><text x="30" y="73" class="wr-nr" data-i18n="dlgWzorce.nr">{nr}</text>
-          <text x="30" y="46" class="wr-podpis" data-i18n="dlgWzorce.wzorzec">wzorzec</text>
-          <path class="wr-strzalka" d="M64 43h22m-6-6 6 6-6 6"/>
-          <g><rect class="wr-kartka" x="96" y="8" width="36" height="50" rx="2"/><rect class="wr-pas" x="100" y="12" width="28" height="2.4" rx="1"/><rect class="wr-tresc" x="101" y="18" width="26" height="26" rx="1"/><text x="114" y="54" class="wr-nr">1</text></g>
-          <g><rect class="wr-kartka" x="138" y="16" width="36" height="50" rx="2"/><rect class="wr-pas" x="142" y="20" width="28" height="2.4" rx="1"/><rect class="wr-tresc" x="143" y="26" width="26" height="14" rx="1"/><text x="156" y="62" class="wr-nr">2</text></g>
-          <g><rect class="wr-kartka" x="180" y="24" width="36" height="50" rx="2"/><rect class="wr-pas" x="184" y="28" width="28" height="2.4" rx="1"/><rect class="wr-tresc" x="185" y="34" width="26" height="20" rx="1"/><text x="198" y="70" class="wr-nr">3</text></g>
-        </svg>
-        <ul class="wzorce-punkty">
-          <li><strong data-i18n="dlgWzorce.wzorzecToToCo">Wzorzec to to, co powtarza się na wielu stronach</strong> – numer strony, nagłówek, stopka, tło, ramka, linie do pisania.</li>
-          <li>Leży pod treścią każdej strony, która go ma. Na stronie się go nie przesuwa – zmieniasz go raz, tutaj, a zmieniają się <strong data-i18n="dlgWzorce.wszystkie">wszystkie</strong> te strony.</li>
-          <li>Wybierz gotowy poniżej (trafi od razu na strony sekcji <span id="wzorce-sekcja"></span>) albo narysuj własny.</li>
-        </ul>
-      </div>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgWzorce.wTymProjekcie">W tym projekcie</legend>
-        <ol class="galeria-wzorcow" id="lista-wzorcow"></ol>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" data-akcja="wzorzec-dodaj" data-ikona="plus" data-i18n="dlgWzorce.narysujWlasnyWzorzec">Narysuj własny wzorzec</button></div>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgWzorce.gotoweWzorce">Gotowe wzorce</legend>
-        <p class="podpowiedz" data-i18n="dlgWzorce.dopasowujaSieDoFormatu">Dopasowują się do formatu i marginesów sekcji oraz do kolorów i czcionek z zestawu marki. Kliknij, żeby dodać – potem możesz je zmieniać jak własne.</p>
-        <ul class="galeria-wzorcow standardowe" id="wzorce-standardowe"></ul>
-      </fieldset>
-    </div>
-    <div class="menu menu-strony" id="menu-wzorca" role="menu" hidden>
-      <button role="menuitem" data-akcja="wzorzec-nazwa" data-i18n="menuWzorca.zmienNazwe">Zmień nazwę</button>
-      <button role="menuitem" data-akcja="wzorzec-duplikuj" data-i18n="menuWzorca.duplikuj">Duplikuj</button>
-      <button role="menuitem" data-akcja="wzorzec-gora" title="Wzorzec wyżej na liście leży niżej na stronie" data-i18n-title="menuWzorca.wzorzecWyzejNaLiscie" data-i18n="menuWzorca.przesunWyzej">Przesuń wyżej</button>
-      <button role="menuitem" data-akcja="wzorzec-dol" data-i18n="menuWzorca.przesunNizej">Przesuń niżej</button>
-      <hr>
-      <button role="menuitem" class="niebezpieczny" data-akcja="wzorzec-usun" data-i18n="menuWzorca.usunWzorzec">Usuń wzorzec</button>
-    </div>
-  </dialog>
+  <!-- Treść okna rysuje React: interfejs/src/okna/Wzorce.tsx (stan: js/app/wzorce.js; lista wzorców projektu: js/app/lista-stron.js). -->
+  <dialog id="dlg-wzorce" class="dialog-wzorce" aria-labelledby="wzorce-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Sprawdź przed drukiem. Treść: React (interfejs/src/okna/Kontrola.tsx), montuje js/okno-kontroli.js. -->
   <dialog id="dlg-kontrola" class="dialog-szeroki" aria-labelledby="kontrola-tytul" data-bez-tlumaczenia></dialog>

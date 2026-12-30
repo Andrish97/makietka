@@ -21,6 +21,7 @@ const OKNA = [
   ['seria dla innego programu', async () => { document.querySelector('#dlg-seria-programy').showModal(); }, '#dlg-seria-programy', '#seria-programy-ok'],
   ['konflikt zapisu', async () => { const d = { nazwa: 'Strona „Okładka”: tekst „Kalendarz na rok 2027 – wersja z bardzo długim tytułem”', moje: 'zmieniony tutaj', konto: 'zmieniony na koncie' }; (await import('./js/app/zapis.js')).zapytajOKonflikty(window.seriodruk.stan.projekt, [{ klucz: 'a', ...d }, { klucz: 'b', ...d }]); }, '#dlg-konflikt', '#konflikt-zastosuj'],
   ['zastosuj markę', async () => { const m = await import('./js/zestaw-marki.js'); await m.zapiszMarke({ kolory: [{ nazwa: 'Granat marki', kolor: '#1d3557' }, { nazwa: 'Czerwień', kolor: '#e63946' }], czcionki: { naglowek: 'Lora', tekst: 'Inter' }, style: [{ nazwa: 'Tytuł', czcionka: 'Lora', rozmiar: 24, kolor: '#1d3557' }] }); await (await import('./js/app/marka-zastosuj.js')).otworzZastosowanieMarki(); }, '#dlg-marka-zastosuj', '#marka-zastosuj-ok'],
+  ['wzorce stron', async () => { (await import('./js/app/wzorce.js')).otworzWzorce(); }, '#dlg-wzorce', '#wzorce-standardowe .karta-wzorca'],
   ['sprawdź przed drukiem', async () => { window.seriodruk.oknoKontroli.otworz(); }, '#dlg-kontrola', '#kontrola-kopiuj:not([disabled])'],
 ];
 
