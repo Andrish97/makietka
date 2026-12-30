@@ -1,0 +1,35 @@
+// Okna edytora w React (interfejs/src/okna/): nic nie wychodzi poza okno, nie jest przycięte ani nie nachodzi na inne
+// w czterech rozmiarach okna (tests/uklad.cjs – warunek Andrzeja przy przejściu na React). Kolejne okna dopisywać do OKNA.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { sprawdzUklad, ROZMIARY } = require('./uklad.cjs');
+
+// [nazwa, otwarcie (w przeglądarce), selektor okna, gotowe]
+const OKNA = [
+  ['znajdź i zamień', async () => { (await import('./js/app/znajdz-okno.js')).otworzZnajdz({ zamiana: true }); }, '#dlg-znajdz', '#znajdz-zamien-wszystkie'],
+];
+
+test('okna edytora (React) bez rozjeżdżania w 4 rozmiarach okna', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyProjekt(strona, 'Okna');
+  await strona.evaluate(async () => {
+    window.seriodruk.edytor.dodajTekst('Kalendarz na rok – kalendarz');
+    window.seriodruk.edytor.zatwierdz();
+    await window.seriodruk.zapiszTeraz();
+  });
+  const problemy = [];
+  for (const r of ROZMIARY) {
+    await strona.setViewportSize({ width: r.width, height: r.height });
+    for (const [nazwa, otworzOkno, okno, gotowe] of OKNA) {
+      await strona.evaluate(otworzOkno);
+      await strona.waitForSelector(`${okno}[open] ${gotowe}`);
+      if (okno === '#dlg-znajdz') { await strona.fill('#znajdz-fraza', 'kalendarz'); await strona.waitForSelector('#znajdz-lista .trafienie'); }
+      await strona.waitForTimeout(150);
+      for (const p of await sprawdzUklad(strona, okno)) problemy.push(`${r.nazwa}, ${nazwa}: ${p}`);
+      await strona.evaluate((sel) => document.querySelector(sel).close(), okno);
+    }
+  }
+  assert.deepEqual(problemy, []);
+  assert.deepEqual(bledy, []);
+});

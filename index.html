@@ -2030,31 +2030,8 @@
 
   <!-- Biblioteka (#131A, #134): jedno miejsce na gotowe elementy – kategorie dopisują moduły (js/biblioteka.js). -->
   <!-- Znajdź i zamień (#131C): na komputerze panel obok strony, na telefonie zasłonka. -->
-  <dialog id="dlg-znajdz" class="dialog-znajdz" aria-labelledby="znajdz-tytul">
-    <div class="znajdz">
-      <div class="naglowek-dialogu">
-        <h2 id="znajdz-tytul" data-i18n="znajdzTytul.znajdzIZamien">Znajdź i zamień</h2>
-        <button type="button" class="przycisk-ikona x-okna" id="znajdz-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="znajdzZamknij.zamknij"></button>
-      </div>
-      <label class="szukaj-w-bibliotece"><span data-ikona="szukaj" data-rozmiar="16"></span><input type="search" id="znajdz-fraza" placeholder="Szukaj w tekstach projektu" aria-label="Szukaj" autocomplete="off" spellcheck="false" data-i18n-placeholder="znajdzFraza.szukajWTekstachProjektu" data-i18n-aria-label="znajdzFraza.szukaj"></label>
-      <div class="znajdz-zamiana">
-        <label class="szukaj-w-bibliotece"><span data-ikona="olowek" data-rozmiar="16"></span><input type="text" id="znajdz-zamien" placeholder="Zamień na" aria-label="Zamień na" autocomplete="off" spellcheck="false" data-i18n-placeholder="znajdzZamien.zamienNa" data-i18n-aria-label="znajdzZamien.zamienNa"></label>
-      </div>
-      <div class="znajdz-opcje">
-        <label class="przelacznik maly"><input type="checkbox" id="znajdz-wielkosc"><span data-i18n="dlgZnajdz.wielkoscLiter">Wielkość liter</span></label>
-        <label class="przelacznik maly"><input type="checkbox" id="znajdz-slowa"><span data-i18n="dlgZnajdz.caleSlowa">Całe słowa</span></label>
-        <label class="przelacznik maly"><input type="checkbox" id="znajdz-dane"><span data-i18n="dlgZnajdz.takzeWDanych">Także w danych</span></label>
-        <label class="przelacznik maly"><input type="checkbox" id="znajdz-style"><span data-i18n="dlgZnajdz.wNazwachStylow">W nazwach stylów</span></label>
-      </div>
-      <p class="ciche znajdz-licznik" id="znajdz-licznik" role="status"></p>
-      <ol class="znajdz-lista" id="znajdz-lista" aria-label="Wyniki" data-i18n-aria-label="znajdzLista.wyniki"></ol>
-      <div class="przyciski-dialogu znajdz-przyciski">
-        <button type="button" class="przycisk" id="znajdz-pokaz-zamiane" data-ikona="olowek" data-i18n="znajdzPokazZamiane.zamien">Zamień…</button>
-        <button type="button" class="przycisk" id="znajdz-zamien-jedno" data-i18n="znajdzZamienJedno.zamien">Zamień</button>
-        <button type="button" class="przycisk glowny" id="znajdz-zamien-wszystkie" data-i18n="znajdzZamienWszystkie.zamienWszystkie">Zamień wszystkie</button>
-      </div>
-    </div>
-  </dialog>
+  <!-- Treść: React (interfejs/src/okna/Znajdz.tsx), montuje js/app/znajdz-okno.js. -->
+  <dialog id="dlg-znajdz" class="dialog-znajdz" aria-labelledby="znajdz-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Komentarze (#131D): na komputerze panel obok strony, na telefonie zasłonka. Dane – js/komentarze-chmura.js. -->
   <dialog id="dlg-komentarze" class="dialog-znajdz dialog-komentarzy" aria-labelledby="komentarze-tytul">
