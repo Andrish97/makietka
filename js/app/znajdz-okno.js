@@ -11,6 +11,7 @@ import { przejdzDoStrony, renderujListe } from './lista-stron.js';
 import { edytujWzorzec } from './wzorce.js';
 import { t as tt } from '../jezyk.js';
 import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 const dlg = $('#dlg-znajdz');
 let timer = null;
@@ -95,6 +96,7 @@ flushSync(() => zamontuj('znajdz', dlg, {
     zamknij: () => dlg.close(),
   },
 }));
+dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
 
 export function otworzZnajdz({ zamiana = false } = {}) {
   if (!stan.projekt) return;

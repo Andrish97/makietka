@@ -1346,18 +1346,8 @@
     </div>
   </dialog>
 
-  <dialog id="dlg-kontrola" class="dialog-szeroki">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2 data-i18n="dlgKontrola.sprawdzPrzedDrukiem">Sprawdź przed drukiem</h2>
-        <button type="button" class="przycisk-ikona" id="kontrola-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="kontrolaZamknij.zamknij"></button>
-      </div>
-      <p class="ciche" data-i18n="dlgKontrola.uwagiDoCalegoProjektu">Uwagi do całego projektu, już po powieleniu serii: pola bez wartości, brakujące obrazy, powtórzenia, braki danych i teksty, które nie mieszczą się w ramkach.</p>
-      <ul class="lista-uwag" id="kontrola-lista"></ul>
-      <p class="podpowiedz" id="kontrola-stan" role="status"></p>
-      <div class="przyciski-dialogu"><button type="button" class="przycisk" id="kontrola-kopiuj" data-ikona="kopiuj" hidden data-i18n="dlgKontrola.kopiujRaport">Kopiuj raport</button></div>
-    </div>
-  </dialog>
+  <!-- Sprawdź przed drukiem. Treść: React (interfejs/src/okna/Kontrola.tsx), montuje js/okno-kontroli.js. -->
+  <dialog id="dlg-kontrola" class="dialog-szeroki" aria-labelledby="kontrola-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- #248: nowy klucz – zawsze w okienku, żeby nie mylić z kluczami już dodanymi. -->
   <dialog id="dlg-klucz-ai" class="dialog-szeroki">
