@@ -2527,37 +2527,8 @@
   <!-- Instrukcja – podręcznik aplikacji (decyzja #114): części, rozdziały i podrozdziały (js/instrukcja.js) -->
   <!-- Instrukcja na cały ekran, z „Wróć” do miejsca, z którego się przyszło (27.12). W programie na komputer
        może być osobnym oknem systemu – układ nie zależy od tego, czy to okno przeglądarki, czy własne. -->
-  <dialog id="dlg-instrukcja" class="dialog-instrukcja okno-pelnoekranowe" aria-labelledby="instrukcja-tytul">
-    <div class="instrukcja">
-      <header class="instrukcja-gora">
-        <button type="button" class="przycisk przezroczysty instrukcja-wroc" data-akcja="zamknij-instrukcje" data-ikona="wstecz" title="Wróć (Esc)" data-i18n-title="dlgInstrukcja.wrocEsc"><span data-i18n="dlgInstrukcja.wroc">Wróć</span></button>
-        <div class="separator"></div>
-        <span class="instrukcja-gora-tytul" data-i18n="dlgInstrukcja.instrukcja">Instrukcja</span>
-      </header>
-      <div class="instrukcja-pasek">
-        <button type="button" class="instrukcja-wybor" id="instrukcja-wybor" aria-expanded="false" aria-controls="instrukcja-spis">
-          <span data-ikona="strony" data-rozmiar="18"></span>
-          <span class="instrukcja-wybor-tekst"><small class="instrukcja-wybor-czesc" data-i18n="instrukcjaWybor.instrukcja">Instrukcja</small><span class="instrukcja-wybor-tytul" data-i18n="instrukcjaWybor.spisTresci">Spis treści</span></span>
-          <span class="strzalka" data-ikona="dalej" data-rozmiar="16"></span>
-        </button>
-      </div>
-      <div class="instrukcja-tlo-spisu" aria-hidden="true"></div>
-      <nav class="instrukcja-spis" id="instrukcja-spis" aria-label="Spis treści" data-i18n-aria-label="instrukcjaSpis.spisTresci">
-        <div class="instrukcja-spis-gora">
-          <h2 id="instrukcja-tytul"><a href="#" data-instrukcja-start data-i18n="instrukcjaTytul.instrukcja">Instrukcja</a></h2>
-          <button type="button" class="przycisk-ikona instrukcja-spis-zamknij" data-akcja="instrukcja-spis-zamknij" data-ikona="zamknij" aria-label="Zamknij spis" data-i18n-aria-label="instrukcjaSpis.zamknijSpis"></button>
-        </div>
-        <label class="instrukcja-szukaj"><span data-ikona="szukaj" data-rozmiar="16"></span><input type="search" id="instrukcja-szukaj" placeholder="Szukaj w instrukcji" aria-label="Szukaj w instrukcji" autocomplete="off" spellcheck="false" data-i18n-placeholder="instrukcjaSzukaj.szukajWInstrukcji" data-i18n-aria-label="instrukcjaSzukaj.szukajWInstrukcji"></label>
-        <ol id="instrukcja-rozdzialy" class="spis-czesci"></ol>
-      </nav>
-      <article class="instrukcja-tresc" id="instrukcja-tresc" tabindex="-1"></article>
-      <div class="instrukcja-stopka">
-        <button class="przycisk" id="instrukcja-wstecz" data-ikona="wstecz" data-i18n="instrukcjaWstecz.poprzedni">Poprzedni</button>
-        <span class="ciche" id="instrukcja-numer"></span>
-        <button class="przycisk glowny" id="instrukcja-dalej" data-i18n="instrukcjaDalej.nastepny">Następny</button>
-      </div>
-    </div>
-  </dialog>
+<!-- Treść okna: React (interfejs/src/ekrany/Instrukcja.tsx, montowane w js/instrukcja.js). -->
+  <dialog id="dlg-instrukcja" class="dialog-instrukcja okno-pelnoekranowe" aria-labelledby="instrukcja-tytul" data-bez-tlumaczenia></dialog>
 
   <div class="powiadomienie" id="powiadomienie" role="status" aria-live="polite" hidden></div>
 

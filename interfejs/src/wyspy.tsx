@@ -9,6 +9,7 @@ import { PrzykladKomponentow } from './katalog/PrzykladKomponentow';
 import { EkranLogowania } from './ekrany/Logowanie';
 import { ProjektyGora, ProjektyLista } from './ekrany/Projekty';
 import { OknoKontaktu } from './ekrany/Kontakt';
+import { OknoInstrukcji } from './ekrany/Instrukcja';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   'katalog-przyciski': PrzykladPrzyciskow,
@@ -17,6 +18,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'projekty-gora': ProjektyGora,
   'projekty-lista': ProjektyLista,
   kontakt: OknoKontaktu,
+  instrukcja: OknoInstrukcji,
 };
 
 const korzenie = new WeakMap<Element, Root>();
