@@ -560,27 +560,8 @@
     </header>
 
     <main class="projekty-tresc">
-      <div class="projekty-naglowek">
-        <div>
-          <h1 data-i18n="ekranProjektow.twojeProjekty">Twoje projekty</h1>
-          <p class="ciche" id="podsumowanie-projektow"></p>
-        </div>
-        <div class="przyciski-naglowka">
-          <button class="przycisk-ikona" data-akcja="importuj-projekt" data-ikona="wyslij" title="Importuj projekt z pliku: .makietka, InDesign (.idml), Scribus (.sla), Publisher (.pub)" aria-label="Importuj projekt z pliku" data-i18n-aria-label="ekranProjektow.importujProjektZPliku"></button>
-          <button class="przycisk glowny" data-akcja="nowy-projekt" data-ikona="plus" data-i18n="ekranProjektow.nowyProjekt">Nowy projekt</button>
-        </div>
-      </div>
-
-      <section class="pusto-projekty" id="pusto-projekty" hidden>
-        <h2 data-i18n="pustoProjekty.nieMaszJeszczeProjektow">Nie masz jeszcze projektów</h2>
-        <p class="ciche" data-i18n="pustoProjekty.projektToJednaPublikacja">Projekt to jedna publikacja – książka, kalendarz, planer, zaproszenie. Utwórz pusty, zacznij od gotowego szablonu albo wczytaj projekt z pliku.</p>
-        <div class="przyciski-naglowka">
-          <button class="przycisk glowny" data-akcja="nowy-projekt" data-ikona="plus" data-i18n="pustoProjekty.utworzProjekt">Utwórz projekt</button>
-          <button class="przycisk" data-akcja="nowy-z-szablonu" data-ikona="strony" data-i18n="pustoProjekty.zGotowegoSzablonu">Z gotowego szablonu</button>
-          <button class="przycisk" data-akcja="importuj-projekt" data-ikona="wyslij" data-i18n="pustoProjekty.importujZPliku">Importuj z pliku</button>
-          <button class="przycisk przezroczysty" data-akcja="instrukcja" data-ikona="ksiazka" data-i18n="pustoProjekty.instrukcja">Instrukcja</button>
-        </div>
-      </section>
+      <!-- Nagłówek i pusty stan: React (interfejs/src/ekrany/Projekty.tsx, montowane w js/app/projekty.js). -->
+      <div class="wyspa-projektow" id="projekty-gora" data-bez-tlumaczenia></div>
 
       <aside class="zacheta-instalacji" id="zacheta-instalacji" hidden>
         <span class="zacheta-ikona" aria-hidden="true"><span class="znak-logo">M</span></span>
@@ -594,12 +575,8 @@
         </div>
       </aside>
 
-      <div class="filtry-projektow" id="filtry-projektow" role="group" aria-label="Pokaż projekty" hidden data-i18n-aria-label="filtryProjektow.pokazProjekty">
-        <button type="button" class="filtr" data-filtr="wszystkie" aria-pressed="true" data-i18n="filtryProjektow.wszystkie">Wszystkie</button>
-        <button type="button" class="filtr" data-filtr="moje" aria-pressed="false" data-i18n="filtryProjektow.moje">Moje</button>
-        <button type="button" class="filtr" data-filtr="udostepnione" aria-pressed="false" data-i18n="filtryProjektow.udostepnioneMi">Udostępnione mi</button>
-      </div>
-      <ul class="siatka-projektow" id="siatka-projektow"></ul>
+      <!-- Filtry i karty projektów: React (jak wyżej). -->
+      <div class="wyspa-projektow" id="projekty-lista" data-bez-tlumaczenia></div>
     </main>
   </div>
 

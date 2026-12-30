@@ -7,11 +7,14 @@ import { Przycisk } from './komponenty/Przycisk';
 import { PrzykladPrzyciskow } from './katalog/PrzykladPrzyciskow';
 import { PrzykladKomponentow } from './katalog/PrzykladKomponentow';
 import { EkranLogowania } from './ekrany/Logowanie';
+import { ProjektyGora, ProjektyLista } from './ekrany/Projekty';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   'katalog-przyciski': PrzykladPrzyciskow,
   'katalog-komponenty': PrzykladKomponentow,
   logowanie: EkranLogowania,
+  'projekty-gora': ProjektyGora,
+  'projekty-lista': ProjektyLista,
 };
 
 const korzenie = new WeakMap<Element, Root>();
