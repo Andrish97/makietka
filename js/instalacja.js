@@ -7,6 +7,8 @@
 // • Aplikacja już zainstalowana (otwarta z ekranu początkowego): przycisków nie ma.
 // Zachęta: karta nad listą projektów od drugiej wizyty; „Nie teraz” chowa ją na 30 dni (pamięć urządzenia).
 
+import { ustawPasek } from './pasek.js';
+
 const KLUCZ_ODLOZONE = 'makietka:instalacja-odlozona';
 const KLUCZ_WIZYTY = 'makietka:wizyty';
 const ODLOZENIE_MS = 30 * 24 * 3600 * 1000;
@@ -34,13 +36,11 @@ const mozna = () => !zainstalowana() && (Boolean(monit) || iOS());
 function odswiez() {
   const tak = mozna();
   document.documentElement.toggleAttribute('data-zainstalowana', zainstalowana());
-  for (const b of document.querySelectorAll('[data-akcja="zainstaluj"]')) b.hidden = !tak;
-  const karta = document.getElementById('zacheta-instalacji');
-  if (karta) {
-    const odlozone = Number(czytaj(KLUCZ_ODLOZONE) || 0);
-    const wizyty = Number(czytaj(KLUCZ_WIZYTY) || 0);
-    karta.hidden = !tak || wizyty < 2 || Date.now() - odlozone < ODLOZENIE_MS;
-  }
+  for (const b of document.querySelectorAll('[data-akcja="zainstaluj"]')) if (!b.closest('[data-bez-tlumaczenia]')) b.hidden = !tak;
+  const odlozone = Number(czytaj(KLUCZ_ODLOZONE) || 0);
+  const wizyty = Number(czytaj(KLUCZ_WIZYTY) || 0);
+  // Przyciski w paskach i zachętę rysuje React (interfejs/src/ekrany/Paski.tsx).
+  ustawPasek({ zainstaluj: tak, zacheta: tak && wizyty >= 2 && Date.now() - odlozone >= ODLOZENIE_MS });
 }
 
 /** „Zainstaluj aplikację”: okno instalacji przeglądarki albo instrukcja dla iPhone’a i iPada. */

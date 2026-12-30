@@ -2270,6 +2270,7 @@ export default {
   "ekranLogowania.kontakt": "Контакт",
   "ekranLogowania.motyw": "Тема",
   "ekranLogowania.pelnyEkran": "Повний екран",
+  "ekranLogowania.stopka": "Makietka · редактор видань для друку",
   "ekranLogowania.ustawienia": "Налаштування",
   "ekranLogowania.ustawieniaMotywIJezyk": "Налаштування: тема і мова",
   "ekranPodgladu.edytor": "Редактор",

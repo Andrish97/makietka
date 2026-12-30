@@ -3,7 +3,7 @@
 import { usunLokalneWlasciciela } from '../lokalny.js';
 import { usunHistorieWlasciciela } from '../historia-zapis.js';
 import * as chmura from '../chmura.js';
-import { powiadom, $, zamknijMenu } from '../ui.js';
+import { powiadom, zamknijMenu } from '../ui.js';
 import { Konto } from '../konto.js';
 import { wybranyMotyw, ustawMotyw } from '../motyw.js';
 import { stan, trasa, pokazEkran } from './kontekst.js';
@@ -12,6 +12,7 @@ import { edytorGotowy } from './doczytaj.js';
 import { przejdzDoTrasy } from './trasy.js';
 import { wlaczNaZywo, wylaczNaZywo } from './na-zywo.js';
 import { t } from '../jezyk.js';
+import { ustawPasek } from '../pasek.js';
 
 // ======================================================================
 // Logowanie
@@ -38,12 +39,8 @@ export const konto = new Konto({
 export function odswiezNaglowek() {
   const u = stan.uzytkownik;
   const nazwa = u ? chmura.nazwaUzytkownika(u) : '';
-  $('#awatar').textContent = (nazwa || '?')[0].toUpperCase();
-  $('#awatar').title = u ? t('logowanie.konto', { nazwa }) : t('logowanie.nieZalogowano');
-  $('#nazwa-uzytkownika').textContent = u ? nazwa : t('logowanie.nieZalogowano');
-  $('#email-uzytkownika').textContent = u ? u.email : '';
-  $('#pozycja-konto').hidden = !u;
-  $('[data-akcja="wyloguj"]').lastChild.textContent = u ? t('logowanie.wyloguj') : t('logowanie.przejdzDoLogowania');
+  // Awatar i menu konta rysuje React (interfejs/src/ekrany/Paski.tsx).
+  ustawPasek({ konto: u ? { nazwa, email: u.email || '' } : null });
 }
 
 // ---------- Praca bez konta (program na komputerze) ----------

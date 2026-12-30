@@ -10,7 +10,7 @@ import './urzadzenie.js'; // najpierw: atrybuty urządzenia na <html> (zasłonki
 import { wlaczLadowanieObrazow } from './obrazy-ladowanie.js';
 import * as chmura from './chmura.js';
 import { wstawIkony } from './ikony.js';
-import { $, powiadom, zamknijMenu, przelaczMenu } from './ui.js';
+import { $, powiadom, zamknijMenu } from './ui.js';
 import { wlaczWlasneKontrolki } from './kontrolki.js';
 import { wlaczDymki } from './dymki.js';
 import { wlaczStraznikaOkna } from './straznik-okna.js';
@@ -29,6 +29,7 @@ import {
 import { przejdzDoTrasy } from './app/trasy.js';
 import { wyloguj, konto, odswiezNaglowek, poZalogowaniu, wejdzBezKonta, pamietaBezKonta } from './app/logowanie.js';
 import { zamontuj, flushSync } from './react/wyspy.js';
+import { ustawPasek } from './pasek.js';
 import { wylaczNaZywo } from './app/na-zywo.js';
 import { instrukcja } from './app/instrukcja-leniwa.js';
 import { pokazUdostepniony, podgladZLinku, otworzMakieteLinku } from './app/udostepnione.js';
@@ -64,8 +65,11 @@ function przelaczPelnyEkran() {
 }
 function odswiezPelnyEkran() {
   const wlaczony = Boolean(document.fullscreenElement);
+  const ukryty = !document.fullscreenEnabled || iOS() || (zainstalowana() && !document.fullscreenElement);
+  ustawPasek({ pelnyEkran: { widoczny: !ukryty, wlaczony } }); // paski w React (js/pasek.js)
   document.querySelectorAll('[data-akcja="pelny-ekran"]').forEach((b) => {
-    b.hidden = !document.fullscreenEnabled || iOS() || (zainstalowana() && !document.fullscreenElement);
+    if (b.closest('[data-bez-tlumaczenia]')) return; // rysuje React
+    b.hidden = ukryty;
     b.setAttribute('aria-pressed', String(wlaczony));
     b.title = wlaczony ? t('aplikacja.zamknijPelnyEkranEsc') : t('aplikacja.pelnyEkran');
     if (b.getAttribute('role') === 'menuitem') b.lastChild.textContent = wlaczony ? t('aplikacja.zamknijPelnyEkran') : t('aplikacja.pelnyEkran');
@@ -197,7 +201,6 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') zamknijMenu(); });
 
-$('#awatar').addEventListener('click', (e) => przelaczMenu(e.currentTarget, $('#menu-uzytkownika')));
 $('#plik-projekt').addEventListener('change', async (e) => {
   const plik = e.target.files[0];
   if (plik) await wczytajPlikProjektu(plik);
@@ -225,6 +228,11 @@ async function start() {
   wstawIkony();
   // Język interfejsu (#219): polski bez słownika, inny – słownik i tłumaczenie tego, co widać.
   import('./jezyk.js').then((m) => m.ustawJezyk(m.wybranyJezyk(), { zapamietaj: false })).catch(() => {});
+  // Górne paski ekranów poza edytorem i zachęta do instalacji w React (stan w js/pasek.js).
+  flushSync(() => {
+    for (const w of ['pasek-logowania', 'bok-logowania', 'stopka-logowania', 'pasek-projektow', 'pasek-ustawien']) zamontuj(w, $(`#${w}`), {});
+    zamontuj('zacheta-instalacji', $('#wyspa-zachety'), {});
+  });
   odswiezPelnyEkran();
   konto.inicjuj();
   zamontuj('logowanie', $('#karta-logowania'), { konto }); // karta logowania w React (stan w js/konto.js)
