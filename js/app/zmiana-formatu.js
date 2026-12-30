@@ -1,8 +1,9 @@
 // Okno „Zmień format” (#131D): format sekcji (z okna ustawień sekcji) albo całego projektu (menu ⋯ projektu),
-// sposób postępowania z elementami i podgląd przed/po. Logika w js/format-projektu.js.
+// sposób postępowania z elementami i podgląd przed/po. Logika w js/format-projektu.js. Treść okna rysuje React
+// (interfejs/src/okna/Format.tsx); tu stan i akcje.
 
 import { wymiaryFormatu } from '../projekt.js';
-import { opcjeFormatow, etykietaFormatu } from './formaty-opcje.js';
+import { listaFormatow, etykietaFormatu } from './formaty-opcje.js';
 import { zmienFormat, elementyPozaStrona, nazwaFormatu } from '../format-projektu.js';
 import { przeliczOkladki } from '../okladka.js';
 import { $, powiadom } from '../ui.js';
@@ -11,10 +12,21 @@ import { stan, biezacaStrona, edytor } from './kontekst.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis, cofnijKrok } from './zapis.js';
 import { panel } from './skladniki.js';
 import { t as tt } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 const dlg = $('#dlg-format');
-const f = $('#form-format');
 let zakres = []; // id sekcji
+let stanF = {
+  tytul: '', zakres: '', format: 'A4', formaty: [], szerokosc: '', wysokosc: '', sposob: 'skaluj', dopasowanie: 'zmiesc',
+  przed: null, po: null, uwagi: '',
+};
+const sluchacze = new Set();
+function ustaw(zmiany, podglad = true) {
+  stanF = { ...stanF, ...zmiany };
+  if (podglad) stanF = { ...stanF, ...podgladFormatu() };
+  for (const fn of sluchacze) fn();
+}
 
 const liczba = (v) => Math.max(20, parseFloat(String(v).replace(',', '.')) || 0);
 const sekcjeZakresu = () => stan.projekt.sekcje.filter((s) => zakres.includes(s.id) && !s.okladka);
@@ -27,51 +39,62 @@ function stronaPodgladu() {
   return stan.projekt.strony.find(wZakresie) || null;
 }
 
-const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
-
-// Schemat strony: kartka, marginesy i prostokąty elementów (tekst – paski, reszta – ramki).
+// Schemat strony do rysowania w React: kartka, marginesy i prostokąty elementów (tekst – paski, reszta – ramki).
 function schemat(sekcja, strona) {
   const { szerokosc_mm: W, wysokosc_mm: H, marginesy: m = {} } = sekcja.wydruk;
-  const el = (strona?.obiekty || []).slice(0, 200).map((o) => {
+  const el = [];
+  for (const o of (strona?.obiekty || []).slice(0, 200)) {
     const w = (o.width || 0) * Math.abs(o.scaleX ?? 1);
     const h = (o.height || (o.fontSize ? o.fontSize * 1.3 : 0)) * Math.abs(o.scaleY ?? 1);
-    if (!w || !h) return '';
-    const kl = /text/i.test(o.type) ? 'tekst' : (o.type === 'image' ? 'obraz' : 'ksztalt');
-    return `<rect class="${kl}" x="${o.left || 0}" y="${o.top || 0}" width="${w}" height="${h}" transform="rotate(${o.angle || 0} ${o.left || 0} ${o.top || 0})"/>`;
-  }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(`${W} × ${H} mm`)}">
-    <rect class="fk-kartka" x="0" y="0" width="${W}" height="${H}"/>
-    <rect class="margines" x="${m.wewnetrzny ?? m.lewy ?? 0}" y="${m.gora ?? 0}" width="${Math.max(0, W - (m.wewnetrzny ?? 0) - (m.zewnetrzny ?? 0))}" height="${Math.max(0, H - (m.gora ?? 0) - (m.dol ?? 0))}"/>
-    <g>${el}</g></svg>`;
-}
-
-function opcje() {
+    if (!w || !h) continue;
+    el.push({ kl: /text/i.test(o.type) ? 'tekst' : (o.type === 'image' ? 'obraz' : 'ksztalt'), x: o.left || 0, y: o.top || 0, w, h, kat: o.angle || 0 });
+  }
   return {
-    szerokosc_mm: liczba(f.elements.szerokosc_mm.value),
-    wysokosc_mm: liczba(f.elements.wysokosc_mm.value),
-    sposob: f.elements.sposob.value,
-    dopasowanie: f.elements.dopasowanie.value,
+    W, H, el,
+    m: { x: m.wewnetrzny ?? m.lewy ?? 0, y: m.gora ?? 0, w: Math.max(0, W - (m.wewnetrzny ?? 0) - (m.zewnetrzny ?? 0)), h: Math.max(0, H - (m.gora ?? 0) - (m.dol ?? 0)) },
   };
 }
 
-function odswiezPodglad() {
+function opcje() {
+  return { szerokosc_mm: liczba(stanF.szerokosc), wysokosc_mm: liczba(stanF.wysokosc), sposob: stanF.sposob, dopasowanie: stanF.dopasowanie };
+}
+
+function podgladFormatu() {
+  if (!stan.projekt || !zakres.length) return {};
   const o = opcje();
-  $('#format-dopasowanie-pole').hidden = o.sposob !== 'skaluj';
   const strona = stronaPodgladu();
   const sekcja = strona && stan.projekt.sekcje.find((s) => s.id === strona.sekcja);
-  if (!sekcja) { $('#format-przed').innerHTML = ''; $('#format-po').innerHTML = ''; return; }
-  $('#format-przed').innerHTML = schemat(sekcja, strona);
+  if (!sekcja) return { przed: null, po: null, uwagi: '' };
   // Po: ta sama zmiana na kopii (sekcja + jej strona + wzorce), bez ruszania projektu.
   const kopia = JSON.parse(JSON.stringify({ sekcje: [sekcja], strony: [strona], wzorce: [] }));
   zmienFormat(kopia, [sekcja.id], o, o);
-  $('#format-po').innerHTML = schemat(kopia.sekcje[0], kopia.strony[0]);
   const poza = elementyPozaStrona(kopia, [sekcja.id]).length;
   const uwagi = [];
   if (poza) uwagi.push(tt('zmianaFormatu.naTejStroniePoza', { poza, x: poza === 1 ? tt('zmianaFormatu.elementWyjdzie') : tt('zmianaFormatu.elementyWyjda') }));
   const okl = stan.projekt.sekcje.filter((s) => zakres.includes(s.id) && s.okladka);
   if (okl.length) uwagi.push('Okładka zmieni się sama – liczy się z formatu środka.');
-  $('#format-uwagi').textContent = uwagi.join(' ');
+  return { przed: schemat(sekcja, strona), po: schemat(kopia.sekcje[0], kopia.strony[0]), uwagi: uwagi.join(' ') };
 }
+
+const akcje = {
+  sluchaj: (fn) => { sluchacze.add(fn); return () => sluchacze.delete(fn); },
+  stan: () => stanF,
+  ustawFormat: (format) => {
+    const wym = wymiaryFormatu(format);
+    if (!wym) { ustaw({ format }, false); return; }
+    const poziomo = liczba(stanF.szerokosc) > liczba(stanF.wysokosc);
+    ustaw({ format, szerokosc: String(poziomo ? Math.max(...wym) : wym[0]), wysokosc: String(poziomo ? Math.min(...wym) : wym[1]) });
+  },
+  ustawWymiar: (k, v) => {
+    const z = { ...stanF, [k]: v };
+    ustaw({ [k]: v, format: nazwaFormatu(liczba(z.szerokosc), liczba(z.wysokosc)) });
+  },
+  obroc: () => obrocFormat(),
+  ustaw: (z) => ustaw(z),
+  zamknij: () => dlg.close(),
+};
+flushSync(() => zamontuj('format', dlg, { akcje }));
+dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
 
 // zakresSekcji: lista id sekcji; null – cały projekt.
 export function otworzZmianeFormatu(zakresSekcji = null) {
@@ -80,19 +103,16 @@ export function otworzZmianeFormatu(zakresSekcji = null) {
   const pierwsza = sekcjeZakresu()[0];
   if (!pierwsza) { powiadom(tt('zmianaFormatu.tuJestTylkoOkladka'), true); return; }
   const w = pierwsza.wydruk;
-  const sel = f.elements.format;
-  opcjeFormatow(sel);
-  sel.value = nazwaFormatu(w.szerokosc_mm, w.wysokosc_mm);
-  f.elements.szerokosc_mm.value = w.szerokosc_mm;
-  f.elements.wysokosc_mm.value = w.wysokosc_mm;
-  f.elements.sposob.value = 'skaluj';
-  f.elements.dopasowanie.value = 'zmiesc';
   const ile = sekcjeZakresu().length;
-  $('#format-tytul').textContent = zakresSekcji ? tt('zmianaFormatu.zmienFormatSekcji') : tt('zmianaFormatu.zmienFormatProjektu');
-  $('#format-zakres').textContent = zakresSekcji
-    ? tt('zmianaFormatu.sekcjaStr', { nazwa: pierwsza.nazwa, filterIle: projekt.strony.filter((s) => s.sekcja === pierwsza.id).length })
-    : tt('zmianaFormatu.wszystkieSekcjeProjektu', { ile, x: projekt.sekcje.some((s) => s.okladka) ? tt('zmianaFormatu.okladkaPrzeliczySieSama') : '' });
-  odswiezPodglad();
+  flushSync(() => ustaw({
+    formaty: listaFormatow(),
+    format: nazwaFormatu(w.szerokosc_mm, w.wysokosc_mm),
+    szerokosc: String(w.szerokosc_mm), wysokosc: String(w.wysokosc_mm), sposob: 'skaluj', dopasowanie: 'zmiesc',
+    tytul: zakresSekcji ? tt('zmianaFormatu.zmienFormatSekcji') : tt('zmianaFormatu.zmienFormatProjektu'),
+    zakres: zakresSekcji
+      ? tt('zmianaFormatu.sekcjaStr', { nazwa: pierwsza.nazwa, filterIle: projekt.strony.filter((s) => s.sekcja === pierwsza.id).length })
+      : tt('zmianaFormatu.wszystkieSekcjeProjektu', { ile, x: projekt.sekcje.some((s) => s.okladka) ? tt('zmianaFormatu.okladkaPrzeliczySieSama') : '' }),
+  }));
   if (!dlg.open) dlg.showModal();
 }
 
@@ -117,24 +137,9 @@ async function zastosuj() {
     Boolean(poza), { etykieta: tt('zmianaFormatu.cofnij'), fn: () => cofnijKrok(-1) });
 }
 
-f.elements.format.addEventListener('change', () => {
-  const wym = wymiaryFormatu(f.elements.format.value);
-  if (!wym) return;
-  const poziomo = liczba(f.elements.szerokosc_mm.value) > liczba(f.elements.wysokosc_mm.value);
-  f.elements.szerokosc_mm.value = poziomo ? Math.max(...wym) : wym[0];
-  f.elements.wysokosc_mm.value = poziomo ? Math.min(...wym) : wym[1];
-  odswiezPodglad();
-});
-for (const n of ['szerokosc_mm', 'wysokosc_mm']) {
-  f.elements[n].addEventListener('input', () => {
-    f.elements.format.value = nazwaFormatu(liczba(f.elements.szerokosc_mm.value), liczba(f.elements.wysokosc_mm.value));
-    odswiezPodglad();
-  });
-}
-f.addEventListener('change', (e) => { if (e.target.name === 'sposob' || e.target.name === 'dopasowanie') odswiezPodglad(); });
 dlg.addEventListener('close', () => { if (dlg.returnValue === 'ok') zastosuj(); dlg.returnValue = ''; });
 
 export function obrocFormat() {
-  [f.elements.szerokosc_mm.value, f.elements.wysokosc_mm.value] = [f.elements.wysokosc_mm.value, f.elements.szerokosc_mm.value];
-  f.elements.szerokosc_mm.dispatchEvent(new Event('input', { bubbles: true }));
+  const { szerokosc, wysokosc } = stanF;
+  ustaw({ szerokosc: wysokosc, wysokosc: szerokosc, format: nazwaFormatu(liczba(wysokosc), liczba(szerokosc)) });
 }

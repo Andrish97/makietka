@@ -8,6 +8,7 @@ const { sprawdzUklad, ROZMIARY } = require('./uklad.cjs');
 // [nazwa, otwarcie (w przeglądarce), selektor okna, gotowe]
 const OKNA = [
   ['znajdź i zamień', async () => { (await import('./js/app/znajdz-okno.js')).otworzZnajdz({ zamiana: true }); }, '#dlg-znajdz', '#znajdz-zamien-wszystkie'],
+  ['zmień format', async () => { (await import('./js/app/zmiana-formatu.js')).otworzZmianeFormatu(null); }, '#dlg-format', '#format-po svg'],
   ['sprawdź przed drukiem', async () => { window.seriodruk.oknoKontroli.otworz(); }, '#dlg-kontrola', '#kontrola-kopiuj:not([disabled])'],
 ];
 
