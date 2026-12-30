@@ -623,67 +623,7 @@
 
   <!-- ===================== Dialogi ===================== -->
 
-  <dialog id="dlg-nowy" class="dialog-szeroki">
-    <form method="dialog" class="formularz" id="form-nowy">
-      <div class="naglowek-dialogu">
-        <h2 data-i18n="formNowy.nowyProjekt">Nowy projekt</h2>
-        <button class="przycisk-ikona" value="anuluj" formnovalidate data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="formNowy.zamknij"></button>
-      </div>
-      <label class="pole">
-        <span data-i18n="formNowy.nazwa">Nazwa</span>
-        <input name="nazwa" required maxlength="80" placeholder="np. Kalendarz 2027" data-i18n-placeholder="formNowy.npKalendarz2027">
-      </label>
-      <div class="pole">
-        <span data-i18n="formNowy.zacznijOd">Zacznij od</span>
-        <div class="przelacznik-segmentowy" role="radiogroup">
-          <label><input type="radio" name="start" value="pusty" checked><span data-i18n="formNowy.pustejStrony">Pustej strony</span></label>
-          <label><input type="radio" name="start" value="szablon"><span data-i18n="formNowy.gotowegoSzablonu">Gotowego szablonu</span></label>
-        </div>
-      </div>
-      <!-- Gotowe szablony od razu w tym oknie (#208): tu przenosi się galeria okna „Gotowe sekcje”. -->
-      <div class="nowy-szablony" id="nowy-szablony" hidden></div>
-      <fieldset class="pole tylko-pusty">
-        <legend data-i18n="formNowy.formatStrony">Format strony</legend>
-        <div class="karty-formatu" id="karty-formatu"></div>
-      </fieldset>
-      <div class="rzad tylko-pusty" id="wlasny-format" hidden>
-        <label class="pole"><span data-i18n="wlasnyFormat.szerokoscMm">Szerokość (mm)</span><input name="szerokosc_mm" type="number" min="20" max="1000" step="any" inputmode="decimal"></label>
-        <label class="pole"><span data-i18n="wlasnyFormat.wysokoscMm">Wysokość (mm)</span><input name="wysokosc_mm" type="number" min="20" max="1000" step="any" inputmode="decimal"></label>
-      </div>
-      <div class="rzad tylko-pusty">
-        <div class="pole pole-orientacja">
-          <span data-i18n="formNowy.orientacja">Orientacja</span>
-          <div class="przelacznik-segmentowy" role="radiogroup">
-            <label><input type="radio" name="orientacja" value="pion" checked><span data-i18n="formNowy.pionowo">Pionowo</span></label>
-            <label><input type="radio" name="orientacja" value="poziom"><span data-i18n="formNowy.poziomo">Poziomo</span></label>
-          </div>
-        </div>
-        <label class="pole waskie"><span data-i18n="formNowy.spadMm">Spad (mm)</span><input name="spad_mm" type="number" min="0" max="20" step="any" value="3" inputmode="decimal"></label>
-        <label class="pole waskie"><span data-i18n="formNowy.marginesyMm">Marginesy (mm)</span><input name="marginesy_mm" type="number" min="0" max="100" step="any" value="10" inputmode="decimal"></label>
-      </div>
-      <div class="pole tylko-pusty">
-        <span data-i18n="formNowy.ukladStron">Układ stron</span>
-        <div class="przelacznik-segmentowy" role="radiogroup">
-          <label><input type="radio" name="uklad" value="pojedyncze" checked><span data-i18n="formNowy.pojedynczeStrony">Pojedyncze strony</span></label>
-          <label><input type="radio" name="uklad" value="rozkladowki"><span data-i18n="formNowy.rozkladowkiLewaPrawa">Rozkładówki (lewa + prawa)</span></label>
-        </div>
-      </div>
-      <label class="pole tylko-pusty"><span data-i18n="formNowy.okladka">Okładka</span>
-        <select name="okladka">
-          <option value="" data-i18n="formNowy.bezOsobnejOkladki">Bez osobnej okładki</option>
-          <option value="miekka" data-i18n="formNowy.miekkaKlejonaZGrzbietem">Miękka klejona – z grzbietem liczonym z liczby stron</option>
-          <option value="zeszytowa" data-i18n="formNowy.zeszytowaSzytaZszywkamiBez">Zeszytowa – szyta zszywkami, bez grzbietu</option>
-          <option value="twarda" data-i18n="formNowy.twardaTekturaZZawinieciem">Twarda – tektura z zawinięciem</option>
-        </select>
-      </label>
-      <label class="przelacznik szeroki tylko-pusty"><input type="checkbox" name="komiks"><span data-i18n="formNowy.toKomiks">To komiks – kadry, dymki, scenariusz i postacie</span></label>
-      <p class="podpowiedz tylko-pusty" data-i18n="formNowy.spadToPasZa">Spad to pas za krawędzią strony, który drukarnia odcina – tła i zdjęcia „na spad” sięgają do niego. Rozkładówki wybierz dla publikacji zszywanej lub klejonej jak książka – marginesy będą lustrzane. Wszystko możesz zmienić później.</p>
-      <div class="przyciski-dialogu tylko-pusty">
-        <button class="przycisk" value="anuluj" formnovalidate data-i18n="formNowy.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="ok" data-i18n="formNowy.utworzProjekt">Utwórz projekt</button>
-      </div>
-    </form>
-  </dialog>
+  <dialog id="dlg-nowy" class="dialog-szeroki" data-bez-tlumaczenia></dialog>
 
   <dialog id="dlg-sekcja" class="dialog-szeroki">
     <form method="dialog" class="formularz">

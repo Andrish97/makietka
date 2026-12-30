@@ -18,6 +18,7 @@ import { SekcjaMiejsca } from './ekrany/UstawieniaMiejsca';
 import { SekcjaMarki } from './ekrany/UstawieniaMarki';
 import { OknoNazwyUzytkownika, OknoInstalacjiIos } from './ekrany/OknaKonta';
 import { OknoZaproszen, OknoZaproszenia } from './ekrany/Zaproszenia';
+import { OknoNowegoProjektu } from './ekrany/NowyProjekt';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   znajdz: OknoZnajdz,
@@ -40,6 +41,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'instalacja-ios': OknoInstalacjiIos,
   zaproszenia: OknoZaproszen,
   zaproszenie: OknoZaproszenia,
+  nowy: OknoNowegoProjektu,
 };
 
 const korzenie = new WeakMap<Element, Root>();

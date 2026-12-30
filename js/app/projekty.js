@@ -26,7 +26,8 @@ import {
   otworzWspolprace, opuscProjekt, odswiezZaproszenia, ustawZaleznosci, krotkoRola,
 } from './wspolpraca.js';
 import { t } from '../jezyk.js';
-import { zamontuj } from '../react/wyspy.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 // ======================================================================
 // Lista projektów
@@ -432,24 +433,10 @@ async function ponadLimit() {
 export async function otworzNowyProjekt({ szablon = false } = {}) {
   if (await ponadLimit()) return;
   const dlg = $('#dlg-nowy');
+  // Treść okna rysuje React (interfejs/src/ekrany/NowyProjekt.tsx) – przy każdym otwarciu świeży formularz.
+  flushSync(() => zamontuj('nowy', dlg, { szablon, formaty: FORMATY_KART, wlasny: t('projekty.wlasnyFormat'), onStart: pokazStart, wersja: Date.now() }));
+  dodajUchwyt(dlg);
   const f = $('#form-nowy');
-  f.reset();
-  if (szablon && f.elements.start) f.elements.start.value = 'szablon';
-  const karty = $('#karty-formatu');
-  karty.replaceChildren();
-  for (const [nazwa, wym] of FORMATY_KART) {
-    const label = document.createElement('label');
-    label.className = 'karta-formatu';
-    const [w, h] = wym || [120, 120];
-    const skala = 60 / 297;
-    label.innerHTML = `<input type="radio" name="format" value="${nazwa}"${nazwa === 'A5' ? ' checked' : ''}>
-      <span><i style="width:${Math.round(w * skala)}px;height:${Math.round(h * skala)}px${wym ? '' : ';border-style:dashed'}"></i>
-      <b>${nazwa}</b>${wym ? `${w}×${h}` : 'dowolny'}</span>`;
-    karty.append(label);
-  }
-  f.elements.szerokosc_mm.value = 148;
-  f.elements.wysokosc_mm.value = 210;
-  $('#wlasny-format').hidden = true;
   dlg.returnValue = '';
   dlg.showModal();
   await pokazStart();
@@ -460,9 +447,7 @@ export async function otworzNowyProjekt({ szablon = false } = {}) {
 // (format i sekcje daje szablon). Wybór szablonu tworzy cały projekt.
 async function pokazStart() {
   const f = $('#form-nowy');
-  const szablon = f.elements.start?.value === 'szablon';
-  f.dataset.start = szablon ? 'szablon' : 'pusty';
-  $('#nowy-szablony').hidden = !szablon;
+  const szablon = f.elements.start?.value === 'szablon'; // data-start i widoczność galerii ustawia React
   if (!szablon) {
     // Galeria w tym oknie była tylko, gdy edytor już się wczytał – inaczej nie ma czego chować.
     if (edytorGotowy()) (await import('./gotowe-sekcje-okno.js')).schowajZNowegoProjektu();
@@ -481,10 +466,6 @@ async function pokazStart() {
   });
 }
 
-$('#form-nowy').addEventListener('change', (e) => {
-  if (e.target.name === 'format') $('#wlasny-format').hidden = e.target.value !== 'Własny';
-  if (e.target.name === 'start') pokazStart();
-});
 
 // Pusty projekt z pól okna „Nowy projekt”.
 async function projektZFormularza() {
