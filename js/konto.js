@@ -255,7 +255,7 @@ export class Konto {
     sledz('#miejsce-konto', 'miejsce');
     // Powiadomienia push (#113): przełącznik urządzenia i rodzaje; podsumowanie „Włączone / Wyłączone” w wierszu listy.
     document.addEventListener('powiadomienia-stan', () => this.podsumuj('powiadomienia'));
-    import('./powiadomienia.js').then((m) => { this.powiadomienia = m; m.inicjujPowiadomienia(); }).catch(() => {});
+    import('./powiadomienia.js').then((m) => { this.powiadomienia = m; this.akcjeUstawien.powiadomienia = m.akcjePowiadomien; ustawUstawienia({}); }).catch(() => {});
     document.addEventListener('motyw', () => this.podsumuj('motyw'));
     document.addEventListener('jezyk', () => this.podsumuj('motyw'));
   }

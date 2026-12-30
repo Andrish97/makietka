@@ -185,36 +185,7 @@
           <!-- „Wygląd i język”: React (jak wyżej). -->
           <div class="wyspa-ustawien" id="ustawienia-wyglad" data-bez-tlumaczenia></div>
 
-          <section class="grupa-ustawien" id="ust-powiadomienia">
-            <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustPowiadomienia.ustawienia">Ustawienia</span></button>
-            <h2 data-i18n="ustPowiadomienia.powiadomienia">Powiadomienia</h2>
-            <p class="ciche" data-i18n="ustPowiadomienia.powiadomieniaPrzychodzaNaTo">Powiadomienia przychodzą na to urządzenie od razu – także wtedy, gdy Makietka jest zamknięta. E-maile o zaproszeniach włączasz i wyłączasz dla całego konta.</p>
-            <div class="wiersze-ustawien">
-              <div class="wiersz-ustawien">
-                <div class="wiersz-glowny z-przelacznikiem">
-                  <div class="wiersz-opis"><strong data-i18n="ustPowiadomienia.naTymUrzadzeniu">Na tym urządzeniu</strong><span id="powiadomienia-stan" data-i18n="powiadomieniaStan.sprawdzam">Sprawdzam…</span></div>
-                  <div class="wiersz-akcje"><label class="przelacznik"><input type="checkbox" id="powiadomienia-wlacz" aria-label="Powiadomienia na tym urządzeniu" data-i18n-aria-label="powiadomieniaWlacz.powiadomieniaNaTymUrzadzeniu"><span></span></label></div>
-                </div>
-                <div class="powiadomienia-uwaga" id="powiadomienia-uwaga" hidden>
-                  <p class="ciche" id="powiadomienia-uwaga-tekst"></p>
-                  <button type="button" class="przycisk" data-akcja="zainstaluj" data-ikona="pobierz" id="powiadomienia-instaluj" hidden data-i18n="powiadomieniaInstaluj.zainstalujAplikacje">Zainstaluj aplikację</button>
-                </div>
-              </div>
-              <fieldset class="wiersz-ustawien powiadomienia-rodzaje" id="powiadomienia-rodzaje" hidden>
-                <legend data-i18n="powiadomieniaRodzaje.powiadamiajGdy">Powiadamiaj, gdy</legend>
-                <label class="przelacznik"><input type="checkbox" name="rodzaj" value="zaproszenia"><span data-i18n="powiadomieniaRodzaje.ktosMnieZaprosiAlbo">ktoś mnie zaprosi albo udostępni mi projekt</span></label>
-                <label class="przelacznik"><input type="checkbox" name="rodzaj" value="odpowiedzi"><span data-i18n="powiadomieniaRodzaje.ktosPrzyjmieAlboOdrzuci">ktoś przyjmie albo odrzuci moje zaproszenie</span></label>
-                <label class="przelacznik"><input type="checkbox" name="rodzaj" value="dostep"><span data-i18n="powiadomieniaRodzaje.zmieniSieMojaRola">zmieni się moja rola albo stracę dostęp do projektu</span></label>
-                <label class="przelacznik"><input type="checkbox" name="rodzaj" value="komentarze"><span data-i18n="powiadomieniaRodzaje.ktosSkomentujeMojProjekt">ktoś skomentuje mój projekt, odpowie w moim wątku albo wspomni mnie w komentarzu</span></label>
-              </fieldset>
-              <div class="wiersz-ustawien" id="maile-wiersz">
-                <div class="wiersz-glowny z-przelacznikiem">
-                  <div class="wiersz-opis"><strong data-i18n="maileWiersz.eMailem">E-mailem</strong><span id="maile-stan" data-i18n="maileStan.eMailGdyKtos">E-mail, gdy ktoś zaprosi mnie do projektu albo mi go udostępni</span></div>
-                  <div class="wiersz-akcje"><label class="przelacznik"><input type="checkbox" id="maile-zaproszenia" aria-label="E-maile o zaproszeniach do projektów" data-i18n-aria-label="maileZaproszenia.eMaileOZaproszeniach"><span></span></label></div>
-                </div>
-              </div>
-            </div>
-          </section>
+          <div id="ustawienia-powiadomienia" class="wyspa-ustawien" data-bez-tlumaczenia></div>
 
           <section class="grupa-ustawien" id="ust-ai">
             <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustAi.ustawienia">Ustawienia</span></button>
