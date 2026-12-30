@@ -45,6 +45,8 @@ button:disabled { opacity: .38; cursor: default; pointer-events: none; }
   cursor: pointer;
 }
 .link:hover { text-decoration: underline; }
+/* Odnośniki w treści okien i formularzy (np. adres w „Kontakt”) w kolorze Makietki, nie domyślnym przeglądarki. */
+.formularz a[href] { color: var(--akcent); }
 :focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
 
 /* ---------- Formularze ---------- */

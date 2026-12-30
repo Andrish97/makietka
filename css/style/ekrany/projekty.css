@@ -37,7 +37,7 @@
 .karta-projektu .opis { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .karta-projektu .opis strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .karta-projektu .opis small { color: var(--cichy); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.karta-projektu .stan-wysylki { display: inline-flex; vertical-align: -2px; margin-right: 6px; color: var(--cichy); }
+.karta-projektu .stan-wysylki { display: inline-flex; vertical-align: -2px; margin-right: 6px; padding: 0; border-radius: 0; background: none; color: var(--cichy); } /* bez „pigułki” z admin.css */
 .karta-projektu .stan-wysylki.chmura_ok { color: var(--sukces); }
 .karta-projektu .stan-wysylki.chmura_czeka { color: var(--uwaga); }
 .karta-projektu { position: relative; }
