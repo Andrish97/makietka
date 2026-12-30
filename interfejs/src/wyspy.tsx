@@ -16,6 +16,7 @@ import { OknoSeparacji } from './okna/Separacje';
 import { OknoKolorowDruku } from './okna/KoloryDruku';
 import { OknoCzcionek } from './okna/Czcionki';
 import { OknoDruku } from './okna/Druk';
+import { OknoPdf } from './okna/Pdf';
 import { OknoZnajdz } from './okna/Znajdz';
 import { ListaUstawien, SekcjaWygladu } from './ekrany/Ustawienia';
 import { SekcjaProfilu, SekcjaLogowania, SekcjaUsuwania } from './ekrany/UstawieniaKonta';
@@ -29,6 +30,7 @@ import { OknoUdostepniania } from './ekrany/Udostepnianie';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   znajdz: OknoZnajdz,
+  pdf: OknoPdf,
   druk: OknoDruku,
   czcionki: OknoCzcionek,
   'kolory-druku': OknoKolorowDruku,

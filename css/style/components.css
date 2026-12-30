@@ -435,6 +435,8 @@ dialog:focus { outline: none; }
 .podpowiedz-nazwy.ok { color: var(--sukces); }
 .podpowiedz-nazwy.blad { color: var(--blad); }
 .podpowiedz-nazwy .link { padding: 0; border: 0; background: none; color: var(--akcent); font: inherit; text-decoration: underline; cursor: pointer; }
+/* Pola z komponentów React, w których własny wybór (js/kontrolki.js) obudowuje zwykłe pole poza Reactem (PoleWyboru, PoleKoloru): pojemnik nie zmienia układu. */
+.pole-wyboru, .pole-koloru { display: contents; }
 .pole-z-podpowiedziami { position: relative; }
 .pole-z-podpowiedziami > label { display: block; }
 .lista-podpowiedzi {

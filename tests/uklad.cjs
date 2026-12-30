@@ -2,7 +2,8 @@
 // sprawdzUklad(strona, selektor) zwraca listę problemów z elementami sterującymi w obszarze:
 //   – poza oknem (wystaje w poziomie albo cały jest pod/nad ekranem przy braku przewijania),
 //   – ucięty tekst (treść szersza niż element, chyba że celowo skracana wielokropkiem),
-//   – nachodzenie na siebie dwóch elementów sterujących (żaden nie zawiera drugiego; wyjątek: przycisk w polu, .z-przyciskiem).
+//   – nachodzenie na siebie dwóch elementów sterujących (żaden nie zawiera drugiego; wyjątki: przycisk w polu, .z-przyciskiem,
+//     i pole przewijanej treści pod przyklejoną stopką okna – da się je przewinąć w widok).
 // Pusta lista = układ w porządku. Używa: tests/react-wyspy.test.cjs (i kolejne ekrany w React).
 
 async function sprawdzUklad(strona, selektor) {
@@ -27,6 +28,20 @@ async function sprawdzUklad(strona, selektor) {
         problemy.push(`ucięty tekst: ${opis(el)} (${el.scrollWidth} > ${el.clientWidth})`);
       }
     }
+    const stopka = (el) => el.closest('.przyciski-dialogu');
+    const przewijany = (el) => {
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        const o = getComputedStyle(p).overflowY;
+        if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p;
+      }
+      return null;
+    };
+    const podStopka = (wStopce, inny) => {
+      const st = stopka(wStopce);
+      if (!st || stopka(inny) || getComputedStyle(st).position !== 'sticky') return false;
+      const pojemnik = przewijany(inny);
+      return Boolean(pojemnik && pojemnik.contains(st));
+    };
     const sterujace = elementy.filter((el) => el.matches('button, input:not([type="radio"]):not([type="checkbox"]), textarea, select'));
     for (let i = 0; i < sterujace.length; i++) {
       for (let j = i + 1; j < sterujace.length; j++) {
@@ -35,6 +50,8 @@ async function sprawdzUklad(strona, selektor) {
         if (a.contains(b) || b.contains(a)) continue;
         // Przycisk w polu (oczko przy haśle, .z-przyciskiem) – celowo nad polem.
         if (a.parentElement === b.parentElement && a.parentElement.matches('.z-przyciskiem')) continue;
+        // Przyklejona stopka okna nad przewijaną treścią: pole pod stopką da się przewinąć w widok – to nie nachodzenie.
+        if (podStopka(a, b) || podStopka(b, a)) continue;
         const ra = a.getBoundingClientRect();
         const rb = b.getBoundingClientRect();
         const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);

@@ -13,6 +13,7 @@ const OKNA = [
   ['kolory projektu', async () => { (await import('./js/app/kolory-druku-okno.js')).otworzKoloryDruku(); }, '#dlg-kolory-druku', '#kolory-dodaj'],
   ['czcionki', async () => { window.seriodruk.oknoCzcionek.otworz(); }, '#dlg-czcionki', '#czcionki-zestaw li'],
   ['drukuj w domu', async () => { (await import('./js/app/edytor-start.js')).akcje.drukuj(); }, '#dlg-druk', '#druk-plan .arkusz-planu'],
+  ['eksport do PDF', async () => { (await import('./js/app/edytor-start.js')).akcje.pdf(); }, '#dlg-pdf', '#pdf-eksportuj'],
   ['sprawdź przed drukiem', async () => { window.seriodruk.oknoKontroli.otworz(); }, '#dlg-kontrola', '#kontrola-kopiuj:not([disabled])'],
 ];
 
