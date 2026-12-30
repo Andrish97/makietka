@@ -54,7 +54,7 @@ button:disabled { opacity: .38; cursor: default; pointer-events: none; }
 .pole > span:first-child, .pole > legend { font-size: 13px; font-weight: 500; color: var(--tusz-2); padding: 0; }
 .pole.waskie { flex: 0 1 120px; min-width: 90px; }
 .pole-orientacja { flex: 0 0 auto; }
-input[type="text"], input[type="email"], input[type="password"], input[type="number"], input:not([type]), select, textarea {
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="datetime-local"], input[type="date"], input[type="time"], input:not([type]), select, textarea {
   width: 100%;
   min-height: var(--dotyk);
   padding: 8px 11px;
