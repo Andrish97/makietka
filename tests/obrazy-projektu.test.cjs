@@ -144,7 +144,7 @@ test('obrazy projektu: jedno miejsce, duplikaty, okno z użyciami, zaznaczanie, 
   await strona.waitForSelector('#dlg-obraz-duplikat[open]');
   assert.match(await strona.textContent('#duplikat-opis'), /czerwony\.png/);
   assert.ok(await strona.isHidden('#duplikat-wszystkie'), 'przy jednym pliku nie ma „dla pozostałych”');
-  assert.match(await strona.textContent('#duplikat-oba'), /Czerwony \(2\)\.png/);
+  assert.match(await strona.textContent('#duplikat-nowa-nazwa'), /Czerwony \(2\)\.png/);
   await strona.click('#duplikat-oba');
   await strona.waitForFunction(() => document.querySelectorAll('#obrazy-lista li').length === 3);
   assert.ok((await obrazy(strona)).some((o) => o.nazwa === 'Czerwony (2).png'));

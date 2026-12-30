@@ -21,6 +21,7 @@ import { OknoZnajdz } from './okna/Znajdz';
 import { OknoWzorcow } from './okna/Wzorce';
 import { OknoMarkiZastosuj } from './okna/MarkaZastosuj';
 import { OknoKonfliktu } from './okna/Konflikt';
+import { OknoDuplikatu, OknoListyKolumny } from './okna/Pytania';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
 import { OknoZrodlaObrazu } from './okna/ZrodloObrazu';
 import { OknoUsuwaniaTla } from './okna/UsunTlo';
@@ -47,6 +48,8 @@ const WYSPY: Record<string, ComponentType<any>> = {
   wzorce: OknoWzorcow,
   markaZastosuj: OknoMarkiZastosuj,
   konflikt: OknoKonfliktu,
+  'obraz-duplikat': OknoDuplikatu,
+  'lista-kolumny': OknoListyKolumny,
   tabela: OknoTabeli,
   seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,

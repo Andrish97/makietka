@@ -1010,6 +1010,8 @@ details > summary:focus-visible { outline: 2px solid var(--akcent); outline-offs
 .duplikat-porownanie img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--wypelnienie); border-radius: var(--r-s); }
 .duplikat-porownanie figcaption { font-size: 12px; color: var(--cichy); }
 .duplikat-przyciski { flex-wrap: wrap; }
+.duplikat-opis { display: grid; gap: 6px; }
+.duplikat-opis p { margin: 0; }
 /* Okno obrazów jako zasłonka (telefon, tablet): nagłówek, pasek zaznaczenia i przyciski na dole stoją w miejscu,
    a przewija się tylko siatka obrazów – nic nie ucieka poza ekran. */
 :root[data-zaslonka] .dialog-obrazy > .formularz { display: flex; flex-direction: column; gap: 10px; }
