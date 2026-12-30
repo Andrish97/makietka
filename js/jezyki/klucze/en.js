@@ -4561,7 +4561,7 @@ export default {
   "obrazyOkno.wybierzObraz": "Choose an image",
   "obrazyOkno.wybrany": "Selected: {x}",
   "obrazyOkno.zProjektuZTego": "{x} from the project, this device and your account.",
-  "obrazyOkno.zachowajObaNowyJako": "Keep both (new one as “{wolnaNazwa}”)",
+  "obrazyOkno.zachowajObaNowyJako": "If you keep both, the new file will be named “{wolnaNazwa}”.",
   "obrazyOkno.zamknij": "Close",
   "obrazyOkno.zastapiono": "Replaced {zastapioneIle}.",
   "obrazyOkno.zaznaczObraz": "Select image",

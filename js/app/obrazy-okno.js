@@ -30,6 +30,7 @@ import { generujMiniatury, przejdzDoStrony } from './lista-stron.js';
 import { edytujWzorzec } from './wzorce.js';
 import { panel } from './skladniki.js';
 import { wpiszNazwe, t as tt, jezykDat } from '../jezyk.js';
+import { zapytajODuplikatObrazu } from '../okna-pytan.js';
 
 const okno = $('#dlg-obrazy');
 const lista = $('#obrazy-lista');
@@ -533,23 +534,18 @@ function zatwierdzWybor(id = [...zaznaczone][0]) {
 // ---------- Wgrywanie ----------
 
 // Pytanie o plik, którego nazwa już jest w projekcie (inna treść). Zwraca { wybor: 'zastap'|'oba'|'pomin', dlaWszystkich }.
-function zapytajODuplikat(istniejacy, plik, zostalo) {
-  const dlg = $('#dlg-obraz-duplikat');
+async function zapytajODuplikat(istniejacy, plik, zostalo) {
   const z = stan.projekt.zasoby[istniejacy];
-  $('#duplikat-opis').textContent = tt('obrazyOkno.wProjekcieJestJuz', { nazwa: z.nazwa, name: plik.name });
-  $('#duplikat-stary').src = kopiaRobocza(z) || adresZasobu(z) || '';
   const nowy = URL.createObjectURL(plik);
-  $('#duplikat-nowy').src = nowy;
-  $('#duplikat-oba').textContent = tt('obrazyOkno.zachowajObaNowyJako', { wolnaNazwa: wolnaNazwa(stan.projekt, plik.name) });
-  const pole = $('#duplikat-wszystkie');
-  pole.checked = false;
-  pole.closest('label').hidden = zostalo === 0;
-  dlg.returnValue = '';
-  dlg.showModal();
-  return new Promise((ok) => dlg.addEventListener('close', () => {
-    URL.revokeObjectURL(nowy);
-    ok({ wybor: ['zastap', 'oba'].includes(dlg.returnValue) ? dlg.returnValue : 'pomin', dlaWszystkich: pole.checked });
-  }, { once: true }));
+  try {
+    return await zapytajODuplikatObrazu({
+      opis: tt('obrazyOkno.wProjekcieJestJuz', { nazwa: z.nazwa, name: plik.name }),
+      stary: kopiaRobocza(z) || adresZasobu(z) || '',
+      nowy,
+      nowaNazwa: tt('obrazyOkno.zachowajObaNowyJako', { wolnaNazwa: wolnaNazwa(stan.projekt, plik.name) }),
+      zostalo,
+    });
+  } finally { URL.revokeObjectURL(nowy); }
 }
 
 // Archiwa ZIP: obrazy ze środka jak zwykłe pliki (te same limity i pomijane pliki co w łączniku AI).

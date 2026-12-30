@@ -14,6 +14,7 @@ import { zPostepem } from './postep.js';
 import { przypnijZrodlo, odepnijZrodlo, zmienionaWMakietce, podpisDanych, porownajTabele, opisPorownania, zapamietajUchwyt, uchwytTabeli, plikZUchwytu, moznaZapamietacPlik, wybierzPlikZDostepem, plikZLinku } from './zrodla-danych.js';
 import { dataUrlZasobu } from './zasoby.js';
 import { wpiszNazwe, t as tt, jezykDat } from './jezyk.js';
+import { zapytajOListeKolumny } from './okna-pytan.js';
 
 // Długa tabela rysuje się porcjami: kolejne wiersze dochodzą przy przewijaniu.
 const PORCJA_WIERSZY = 400;
@@ -257,19 +258,7 @@ export class Dane {
 
   // Okno listy dozwolonych wartości kolumny: zwraca listę wartości, [] (usuń listę) albo null (anulowano).
   _zapytajOListe(nazwa, wartosci) {
-    const dlg = $('#dlg-lista-kolumny');
-    $('#lista-kolumny-tytul').textContent = tt('dane.dozwoloneWartosciKolumny', { nazwa });
-    const pole = $('#lista-kolumny-wartosci');
-    pole.value = wartosci.join('\n');
-    $('#lista-kolumny-usun').hidden = !wartosci.length;
-    dlg.returnValue = '';
-    dlg.showModal();
-    pole.focus();
-    return new Promise((ok) => dlg.addEventListener('close', () => {
-      if (dlg.returnValue === 'usun') ok([]);
-      else if (dlg.returnValue === 'tak') ok([...new Set(pole.value.split(/[;\n]/).map((v) => v.trim()).filter(Boolean))]);
-      else ok(null);
-    }, { once: true }));
+    return zapytajOListeKolumny(tt('dane.dozwoloneWartosciKolumny', { nazwa }), wartosci);
   }
 
   _komorka(w, k) {

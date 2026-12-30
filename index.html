@@ -1299,22 +1299,8 @@
   <!-- Treść okna rysuje React: interfejs/src/okna/ZrodloObrazu.tsx (stan i czynności: js/app/zrodlo-obrazu.js). -->
   <dialog id="dlg-zrodlo-obrazu" aria-labelledby="zrodlo-obrazu-tytul" data-bez-tlumaczenia></dialog>
 
-  <dialog id="dlg-obraz-duplikat" class="dialog-szeroki">
-    <form method="dialog" class="formularz">
-      <h2 data-i18n="dlgObrazDuplikat.obrazOTejNazwie">Obraz o tej nazwie już jest</h2>
-      <div class="duplikat-porownanie">
-        <figure><img id="duplikat-stary" alt="Obraz w projekcie"><figcaption data-i18n="dlgObrazDuplikat.wProjekcie">W projekcie</figcaption></figure>
-        <figure><img id="duplikat-nowy" alt="Nowy plik"><figcaption data-i18n="dlgObrazDuplikat.nowyPlik">Nowy plik</figcaption></figure>
-      </div>
-      <p class="ciche" id="duplikat-opis"></p>
-      <label class="przelacznik"><input type="checkbox" id="duplikat-wszystkie"><span data-i18n="dlgObrazDuplikat.takSamoDlaPozostalych">Tak samo dla pozostałych plików o powtórzonych nazwach</span></label>
-      <div class="przyciski-dialogu duplikat-przyciski">
-        <button class="przycisk" value="pomin" data-i18n="dlgObrazDuplikat.pomin">Pomiń</button>
-        <span class="odstep"></span>
-        <button class="przycisk" value="oba" id="duplikat-oba" data-i18n="duplikatOba.zachowajOba">Zachowaj oba</button>
-        <button class="przycisk glowny" value="zastap" id="duplikat-zastap" data-i18n="duplikatZastap.zastap">Zastąp</button>
-      </div>
-    </form>
+  <dialog id="dlg-obraz-duplikat" class="dialog-szeroki" aria-labelledby="duplikat-tytul" data-bez-tlumaczenia>
+    <!-- Treść rysuje React (interfejs/src/okna/Pytania.tsx, js/okna-pytan.js). -->
   </dialog>
 
   <!-- Treść okna rysuje React: interfejs/src/okna/Konflikt.tsx (pytanie i odpowiedzi: js/app/zapis.js). -->
@@ -1451,18 +1437,8 @@
   </dialog>
 
   <!-- Lista dozwolonych wartości kolumny (okno Dane, ☰ przy kolumnie) -->
-  <dialog id="dlg-lista-kolumny">
-    <form method="dialog" class="formularz">
-      <h2 id="lista-kolumny-tytul" data-i18n="listaKolumnyTytul.dozwoloneWartosci">Dozwolone wartości</h2>
-      <label class="pole"><span data-i18n="dlgListaKolumny.wartosciKazdaWOsobnym">Wartości – każda w osobnym wierszu albo po średniku</span><textarea id="lista-kolumny-wartosci" rows="6"></textarea></label>
-      <p class="podpowiedz" data-i18n="dlgListaKolumny.komorkiZInnaWartoscia">Komórki z inną wartością są podświetlone i trafiają na listę „Sprawdź przed drukiem”. W szablonie danych komórki tej kolumny dostaną listę rozwijaną.</p>
-      <div class="przyciski-dialogu">
-        <button class="przycisk niebezpieczny" value="usun" id="lista-kolumny-usun" formnovalidate data-i18n="listaKolumnyUsun.usunListe">Usuń listę</button>
-        <span class="odstep"></span>
-        <button class="przycisk" value="nie" formnovalidate data-i18n="dlgListaKolumny.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="tak" data-i18n="dlgListaKolumny.zapisz">Zapisz</button>
-      </div>
-    </form>
+  <dialog id="dlg-lista-kolumny" aria-labelledby="lista-kolumny-tytul" data-bez-tlumaczenia>
+    <!-- Treść rysuje React (interfejs/src/okna/Pytania.tsx, js/okna-pytan.js). -->
   </dialog>
 
   <!-- Menu kontekstowe strony -->

@@ -4561,7 +4561,7 @@ export default {
   "obrazyOkno.wybierzObraz": "Виберіть зображення",
   "obrazyOkno.wybrany": "Вибрано: {x}",
   "obrazyOkno.zProjektuZTego": "{x} з проєкту, з цього пристрою і з облікового запису.",
-  "obrazyOkno.zachowajObaNowyJako": "Залишити обидва (нове як «{wolnaNazwa}»)",
+  "obrazyOkno.zachowajObaNowyJako": "Якщо залишити обидва, новий файл отримає назву «{wolnaNazwa}».",
   "obrazyOkno.zamknij": "Закрити",
   "obrazyOkno.zastapiono": "Замінено {zastapioneIle}.",
   "obrazyOkno.zaznaczObraz": "Виділити зображення",
