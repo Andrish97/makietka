@@ -66,6 +66,9 @@ test('prezentacja: rozkładówka po rozkładówce, strzałki i Esc', async (t) =
   // (biała kartka z paskiem postępu) albo od razu pokazuje obraz z siatki podglądu.
   const bezZepsutych = () => strona.evaluate(() => [...document.querySelectorAll('.prezentacja-kartka img')]
     .every((i) => i.getAttribute('src') || getComputedStyle(i).visibility === 'hidden'));
+  // Strona 1 musi się narysować, zanim przejdziemy dalej – niżej sprawdzamy, że powrót do niej nie rysuje jej od nowa
+  // (pod obciążeniem nocnego przebiegu przejście następowało przed końcem rysowania i test padał).
+  await strona.waitForFunction(() => [...document.querySelectorAll('.prezentacja-kartka:not(.pusta) img')].every((i) => i.naturalWidth > 0));
   await strona.keyboard.press('ArrowRight');
   assert.match(await licznik(), /str\. 2–3 · 2 z 3/);
   assert.ok(await bezZepsutych(), 'w czasie rysowania nie widać ikonki zepsutego obrazu');
