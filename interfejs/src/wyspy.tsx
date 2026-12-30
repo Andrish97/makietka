@@ -10,6 +10,7 @@ import { EkranLogowania } from './ekrany/Logowanie';
 import { ProjektyGora, ProjektyLista } from './ekrany/Projekty';
 import { OknoKontaktu } from './ekrany/Kontakt';
 import { OknoInstrukcji } from './ekrany/Instrukcja';
+import { OknoKontroli } from './okna/Kontrola';
 import { OknoZnajdz } from './okna/Znajdz';
 import { ListaUstawien, SekcjaWygladu } from './ekrany/Ustawienia';
 import { SekcjaProfilu, SekcjaLogowania, SekcjaUsuwania } from './ekrany/UstawieniaKonta';
@@ -17,6 +18,7 @@ import { SekcjaPowiadomien } from './ekrany/UstawieniaPowiadomien';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   znajdz: OknoZnajdz,
+  kontrola: OknoKontroli,
   'katalog-przyciski': PrzykladPrzyciskow,
   'katalog-komponenty': PrzykladKomponentow,
   logowanie: EkranLogowania,
