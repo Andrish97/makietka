@@ -111,12 +111,14 @@ export function EkranLogowania({ konto }: { konto: Konto }) {
   const stan = useSyncExternalStore(sluchajLogowania, stanLogowania) as StanLogowania;
   const [email, ustawEmail] = useState('');
   const [nazwa, ustawNazwe] = useState('');
-  const [haslo, ustawHaslo] = useState('');
-  const [haslo2, ustawHaslo2] = useState('');
+  // Hasła należą do jednego formularza (numer ze stanu): nowy numer (zmiana trybu, po zalogowaniu) – puste pola od razu.
+  const [hasla, ustawHasla] = useState({ nr: stan.formularz, haslo: '', haslo2: '' });
+  if (hasla.nr !== stan.formularz) ustawHasla({ nr: stan.formularz, haslo: '', haslo2: '' });
+  const { haslo, haslo2 } = hasla.nr === stan.formularz ? hasla : { haslo: '', haslo2: '' };
+  const ustawHaslo = (v: string) => ustawHasla((h) => ({ ...h, haslo: v }));
+  const ustawHaslo2 = (v: string) => ustawHasla((h) => ({ ...h, haslo2: v }));
   const pola = { email: useRef<HTMLInputElement>(null), nazwa: useRef<HTMLInputElement>(null), haslo: useRef<HTMLInputElement>(null), haslo2: useRef<HTMLInputElement>(null) };
 
-  // Nowy formularz (zmiana trybu, po zalogowaniu) – hasła znikają z pól.
-  useEffect(() => { ustawHaslo(''); ustawHaslo2(''); }, [stan.formularz]);
   // Błąd przy polu – kursor do tego pola.
   useEffect(() => { if (stan.fokus) pola[stan.fokus as keyof typeof pola]?.current?.focus(); }, [stan.fokus, stan.komunikat]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -193,7 +195,7 @@ export function EkranLogowania({ konto }: { konto: Konto }) {
             {login && <button type="button" className="link" id="link-reset" data-tryb="reset" disabled={wyl} onClick={() => konto.ustawTryb('reset')}>{t('linkReset.niePamietaszHasla')}</button>}
             {tryb === 'reset' && <button type="button" className="link" id="link-logowanie" data-tryb="logowanie" onClick={() => konto.ustawTryb('logowanie')}>{t('linkLogowanie.wrocDoLogowania')}</button>}
           </div>
-          <button type="button" className="zobacz-jak" data-akcja="instrukcja"><Ikona nazwa="ksiazka" />{t('widokFormularz.zobaczJakToDziala')}</button>
+          <button type="button" className="zobacz-jak" data-akcja="instrukcja" data-ikona="ksiazka"><Ikona nazwa="ksiazka" />{t('widokFormularz.zobaczJakToDziala')}</button>
           {/* Program na komputer: projekty lokalne bez konta (js/app/logowanie.js, wejdzBezKonta). */}
           {bezKonta && (
             <button type="button" className="przycisk pelny bez-konta" id="pracuj-bez-konta" data-akcja="bez-konta">
