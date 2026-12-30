@@ -1,14 +1,16 @@
-// Okno „Czcionki”: własne pliki czcionek projektu i lista czcionek wbudowanych.
+// Okno „Czcionki”: własne pliki czcionek projektu i lista czcionek wbudowanych. Treść okna rysuje React
+// (interfejs/src/okna/Czcionki.tsx); tu stan i akcje.
 
 import { $, powiadom, potwierdz, pobierz } from './ui.js';
 import { uid } from './projekt.js';
-import { wstawIkony } from './ikony.js';
 import { zPostepem } from './postep.js';
 import {
   CZCIONKI, ROZSZERZENIA_CZCIONEK, dodajCzcionkiDoProjektu, zarejestrujCzcionkiProjektu, nazwaOdmiany, uzyteCzcionki,
 } from './czcionki.js';
 import { mojeCzcionki, zapamietaj, zapomnij, dodajRodzineDoProjektu, kluczOdmiany } from './moje-czcionki.js';
-import { wpiszNazwe, t } from './jezyk.js';
+import { t } from './jezyk.js';
+import { zamontuj, flushSync } from './react/wyspy.js';
+import { dodajUchwyt } from './zaslonki.js';
 
 const probki = new Map(); // rodzina ze zbioru → nazwa, pod którą przeglądarka zna jej próbkę
 
@@ -21,17 +23,28 @@ export class OknoCzcionek {
     this.okno = $('#dlg-czcionki');
     this.plik = $('#pliki-czcionki');
     this.plik.accept = ROZSZERZENIA_CZCIONEK.map((r) => `.${r}`).join(',');
-    $('#czcionki-zamknij').addEventListener('click', () => this.okno.close());
-    $('#czcionki-wgraj').addEventListener('click', () => this.wybierzPliki());
-    $('#czcionki-pobierz-zestaw').addEventListener('click', () => this.pobierzZestaw());
     this.plik.addEventListener('change', async (e) => { const pliki = [...e.target.files]; e.target.value = ''; await this.dodaj(pliki); });
-    $('#czcionki-wlasne').addEventListener('click', (e) => { const b = e.target.closest('[data-usun]'); if (b) this.usun(b.dataset.usun); });
-    $('#czcionki-wlasne').addEventListener('change', (e) => { const i = e.target.closest('input[data-rodzina]'); if (i) this.zmienRodzine(i.dataset.rodzina, i.value); });
-    $('#czcionki-moje').addEventListener('click', (e) => {
-      const b = e.target.closest('button');
-      if (b?.dataset.dodaj) this.dodajZMoich(b.dataset.dodaj);
-      else if (b?.dataset.zapomnij) this.usunZMoich(b.dataset.zapomnij);
-    });
+    this.widok = { wlasne: [], moje: [], zestaw: [] };
+    this.sluchacze = new Set();
+    flushSync(() => zamontuj('czcionki', this.okno, {
+      akcje: {
+        sluchaj: (f) => { this.sluchacze.add(f); return () => this.sluchacze.delete(f); },
+        stan: () => this.widok,
+        zamknij: () => this.okno.close(),
+        wgraj: () => this.wybierzPliki(),
+        usun: (id) => this.usun(id),
+        zmienRodzine: (id, nazwa) => this.zmienRodzine(id, nazwa),
+        dodajZMoich: (rodzina) => this.dodajZMoich(rodzina),
+        usunZMoich: (rodzina) => this.usunZMoich(rodzina),
+        pobierzZestaw: (rodziny) => this.pobierzZestaw(rodziny),
+      },
+    }));
+    dodajUchwyt(this.okno); // React wyczyścił okno przy pierwszym rysowaniu
+  }
+
+  ustaw(zmiany) {
+    this.widok = { ...this.widok, ...zmiany };
+    for (const f of this.sluchacze) f();
   }
 
   otworz() { this.rysuj(); this.okno.showModal(); }
@@ -41,48 +54,13 @@ export class OknoCzcionek {
   rysuj() {
     const p = this.zrodlo.projekt();
     const uzyte = uzyteCzcionki(p);
-    const lista = $('#czcionki-wlasne');
-    lista.replaceChildren();
     const wlasne = [...(p.czcionki || [])].sort((a, b) => a.rodzina.localeCompare(b.rodzina, 'pl') || a.waga - b.waga || a.kursywa - b.kursywa);
-    for (const c of wlasne) {
-      const li = document.createElement('li');
-      li.innerHTML = `
-        <span class="probka"></span>
-        <label class="pole"><span>Rodzina</span><input data-rodzina="${c.id}" maxlength="60" aria-label="${t('oknoCzcionek.nazwaRodzinyCzcionki')}"></label>
-        <span class="opis"></span>
-        <button type="button" class="przycisk-ikona" data-usun="${c.id}" data-ikona="kosz" title="Usuń czcionkę z projektu" aria-label="Usuń czcionkę"></button>`;
-      const probka = li.querySelector('.probka');
-      probka.textContent = t('oknoCzcionek.zazolcGeslaJazn0123');
-      Object.assign(probka.style, { fontFamily: `"${c.rodzina}"`, fontWeight: c.waga, fontStyle: c.kursywa ? 'italic' : 'normal' });
-      li.querySelector('input').value = c.rodzina;
-      li.querySelector('.opis').textContent = `${nazwaOdmiany(c)} · ${p.zasoby[c.id]?.nazwa || 'plik'}${uzyte.has(c.rodzina) ? ' · używana' : ''}`;
-      lista.append(li);
-    }
-    $('#czcionki-pusto').hidden = wlasne.length > 0;
+    flushSync(() => this.ustaw({
+      wlasne: wlasne.map((c) => ({ id: c.id, rodzina: c.rodzina, waga: c.waga, kursywa: Boolean(c.kursywa), opis: `${nazwaOdmiany(c)} · ${p.zasoby[c.id]?.nazwa || 'plik'}${uzyte.has(c.rodzina) ? ' · używana' : ''}` })),
+      // Oficjalny zestaw czcionek aplikacji: próbka każdej rodziny i pobieranie jej plików.
+      zestaw: CZCIONKI.map((c) => ({ nazwa: c.nazwa, opis: this._opisZestawu(c.nazwa, uzyte) })),
+    }));
     this.rysujMoje();
-    this.rysujZestaw(uzyte);
-    wstawIkony(this.okno);
-  }
-
-  // Oficjalny zestaw czcionek aplikacji: próbka każdej rodziny i pobieranie jej plików.
-  rysujZestaw(uzyte) {
-    const lista = $('#czcionki-zestaw');
-    if (lista.children.length) { for (const li of lista.children) li.querySelector('.opis').textContent = this._opisZestawu(li.dataset.rodzina, uzyte); return; }
-    for (const c of CZCIONKI) {
-      const li = document.createElement('li');
-      li.dataset.rodzina = c.nazwa;
-      li.innerHTML = '<span class="nazwa-rodziny"></span><span class="probka"></span><span class="opis"></span><button type="button" class="przycisk-ikona" data-ikona="pobierz"></button>';
-      wpiszNazwe(li.querySelector('.nazwa-rodziny'), c.nazwa);
-      const pobierz = li.querySelector('button');
-      pobierz.title = t('oknoCzcionek.pobierzPlikiCzcionki', { nazwa: c.nazwa });
-      pobierz.setAttribute('aria-label', pobierz.title);
-      const probka = li.querySelector('.probka');
-      probka.textContent = t('oknoCzcionek.zazolcGeslaJazn');
-      probka.style.fontFamily = `"${c.nazwa}"`;
-      li.querySelector('.opis').textContent = this._opisZestawu(c.nazwa, uzyte);
-      li.querySelector('button').addEventListener('click', () => this.pobierzZestaw([c.nazwa]));
-      lista.append(li);
-    }
   }
 
   _opisZestawu(rodzina, uzyte) {
@@ -109,27 +87,16 @@ export class OknoCzcionek {
     try { moje = (await mojeCzcionki(this.zrodlo.wlasciciel())).filter((c) => !wProjekcie.has(c.rodzina)); } catch { /* przeglądarka bez pamięci lokalnej */ }
     const rodziny = new Map();
     for (const c of moje) rodziny.set(c.rodzina, [...(rodziny.get(c.rodzina) || []), c]);
-    const lista = $('#czcionki-moje');
-    lista.replaceChildren();
+    const wpisy = [...rodziny].map(([rodzina, odmiany]) => ({ rodzina, styl: null, opis: t('oknoCzcionek.tekst', { join: odmiany.map(nazwaOdmiany).join(', '), odmianyIle: odmiany.length }) }));
+    flushSync(() => this.ustaw({ moje: wpisy }));
     for (const [rodzina, odmiany] of rodziny) {
-      const li = document.createElement('li');
-      li.innerHTML = `
-        <span class="probka"></span>
-        <span class="opis"></span>
-        <button type="button" class="przycisk" data-rola="dodaj">Dodaj do projektu</button>
-        <button type="button" class="przycisk-ikona" data-rola="zapomnij" data-ikona="kosz" title="${t('oknoCzcionek.usunZMoichCzcionek')}" aria-label="${t('oknoCzcionek.usunZMoichCzcionek2')}"></button>`;
-      li.dataset.rodzina = rodzina;
-      const probka = li.querySelector('.probka');
-      probka.textContent = rodzina;
       const wzor = odmiany.find((c) => c.waga === 400 && !c.kursywa) || odmiany[0];
-      this._probka(wzor).then((nazwa) => { if (nazwa) Object.assign(probka.style, { fontFamily: `"${nazwa}"`, fontWeight: wzor.waga, fontStyle: wzor.kursywa ? 'italic' : 'normal' }); });
-      li.querySelector('.opis').textContent = t('oknoCzcionek.tekst', { join: odmiany.map(nazwaOdmiany).join(', '), odmianyIle: odmiany.length });
-      li.querySelector('[data-rola="dodaj"]').dataset.dodaj = rodzina;
-      li.querySelector('[data-rola="zapomnij"]').dataset.zapomnij = rodzina;
-      lista.append(li);
+      this._probka(wzor).then((nazwa) => {
+        if (!nazwa) return;
+        const styl = { fontFamily: `"${nazwa}"`, fontWeight: wzor.waga, fontStyle: wzor.kursywa ? 'italic' : 'normal' };
+        this.ustaw({ moje: this.widok.moje.map((m) => (m.rodzina === rodzina ? { ...m, styl } : m)) });
+      });
     }
-    $('#czcionki-moje-pusto').hidden = rodziny.size > 0;
-    wstawIkony(lista);
   }
 
   // Próbka pisma dla czcionki, której nie ma w projekcie: osobna nazwa, żeby nie mieszała się z czcionkami projektu.

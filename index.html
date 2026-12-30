@@ -913,74 +913,8 @@
   <dialog id="dlg-udostepnij" class="dialog-lista-szczegoly" data-bez-tlumaczenia></dialog>
 
   <!-- Druk w domu (#145): wydruk z przeglądarki – zwykły, broszura do złożenia, kilka stron na kartce – z pomocą. -->
-  <dialog id="dlg-druk" aria-labelledby="druk-tytul">
-    <form class="formularz" id="form-druk">
-      <div class="naglowek-dialogu">
-        <h2 id="druk-tytul" data-i18n="drukTytul.drukujWDomu">Drukuj w domu</h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="druk-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="formDruk.zamknij"></button>
-      </div>
-      <p class="ciche" data-i18n="formDruk.naZwyklejDrukarceStrony">Na zwykłej drukarce: strony ułożone na kartkach, bez spadu. Do drukarni użyj „Eksportuj do PDF”.</p>
-      <label class="pole"><span data-i18n="formDruk.coWydrukowac">Co wydrukować</span>
-        <select name="uklad">
-          <option value="jedna" selected data-i18n="formDruk.zwyklyWydrukStronaNa">Zwykły wydruk – strona na kartce</option>
-          <option value="broszura" data-i18n="formDruk.broszuraDoZlozeniaZszywana">Broszura do złożenia (zszywana w środku)</option>
-          <option value="dwie" data-i18n="formDruk.2StronyNaKartce">2 strony na kartce</option>
-          <option value="cztery" data-i18n="formDruk.4StronyNaKartce">4 strony na kartce</option>
-        </select>
-      </label>
-      <div class="rzad">
-        <label class="pole"><span data-i18n="formDruk.papier">Papier</span>
-          <select name="papier">
-            <option value="A4" selected data-i18n="formDruk.a4">A4</option>
-            <option value="A3" data-i18n="formDruk.a3">A3</option>
-            <option value="Letter" data-i18n="formDruk.letter">Letter</option>
-          </select>
-        </label>
-        <label class="pole"><span data-i18n="formDruk.rozmiarStron">Rozmiar stron</span>
-          <select name="dopasowanie">
-            <option value="rzeczywisty" selected data-i18n="formDruk.rzeczywistyRozmiar">Rzeczywisty rozmiar</option>
-            <option value="dopasuj" data-i18n="formDruk.dopasujDoKartki">Dopasuj do kartki</option>
-          </select>
-        </label>
-      </div>
-      <label class="pole"><span data-i18n="formDruk.strony">Strony</span>
-        <select name="zakres">
-          <option value="wszystko" selected data-i18n="formDruk.wszystkie">Wszystkie</option>
-          <option value="sekcje">Wybrane sekcje</option>
-          <option value="strony" data-i18n="formDruk.wybraneStrony">Wybrane strony</option>
-          <option value="biezaca" data-i18n="formDruk.tylkoBiezacaStrona">Tylko bieżąca strona</option>
-        </select>
-      </label>
-      <fieldset class="lista-sekcji-eksportu" id="druk-pole-sekcje" hidden><legend>Sekcje</legend><div id="druk-lista-sekcji"></div></fieldset>
-      <label class="pole" id="druk-pole-strony" hidden><span>Numery stron</span>
-        <input name="strony" type="text" inputmode="text" autocomplete="off" placeholder="np. 1-5, 8, 11-" data-i18n-placeholder="drukPoleStrony.np158">
-        <small class="ciche">Numery i przedziały po przecinku, jak w Wordzie: 1-5, 8, 11- (od 11 do końca).</small>
-      </label>
-      <label class="przelacznik"><input name="szarosc" type="checkbox"><span data-i18n="formDruk.wOdcieniachSzarosci">W odcieniach szarości</span></label>
-      <label class="przelacznik" id="druk-pole-znaki" hidden><input name="znaki" type="checkbox"><span data-i18n="drukPoleZnaki.znakiCieciaIZlamu">Znaki cięcia i złamu (broszura do przycięcia)</span></label>
-      <p class="podpowiedz" id="druk-opis"></p>
-      <p class="podpowiedz" id="druk-skala"></p>
-      <ol class="plan-arkuszy" id="druk-plan" aria-label="Układ kartek" data-i18n-aria-label="drukPlan.ukladKartek"></ol>
-      <div class="druk-ustawienia" id="druk-ustawienia">
-        <p><b data-i18n="drukUstawienia.wOknieDrukarki">W oknie drukarki</b> (plik ma te ustawienia zapisane, ale nie każda przeglądarka ich słucha):</p>
-        <ul>
-          <li>Skala: <b data-i18n="drukUstawienia.100RzeczywistyRozmiar">100% / Rzeczywisty rozmiar</b> – nie „Dopasuj” ani „Zmniejsz do strony”.</li>
-          <li>Marginesy: zostaw <b data-i18n="drukUstawienia.domyslne">domyślne</b> – plik ma już własne, a strony są ułożone na kartce.</li>
-          <li>Nagłówki i stopki: <b data-i18n="drukUstawienia.wylaczone">wyłączone</b> – drukujemy gotowy PDF, więc data i adres strony nie powinny się pojawić; jeśli widzisz je w podglądzie, odznacz tę opcję.</li>
-        </ul>
-        <p class="ciche">Najpewniej: <b data-i18n="drukUstawienia.pobierzPdfDoDruku">Pobierz PDF do druku</b> i wydrukuj z programu do PDF. Pierwszy raz? Wydrukuj <button type="button" class="przycisk-tekst" id="druk-probna" data-i18n="drukProbna.stroneProbna">stronę próbną</button> i przyłóż linijkę – 100 mm ma mieć 100 mm.</p>
-      </div>
-      <details class="druk-pomoc" id="druk-pomoc">
-        <summary data-i18n="drukPomoc.jakWydrukowac">Jak wydrukować</summary>
-        <div id="druk-pomoc-tresc"></div>
-      </details>
-      <p class="komunikat" role="status" id="druk-komunikat"></p>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk" id="druk-pobierz" data-ikona="pobierz" data-i18n="drukPobierz.pobierzPdfDoDruku">Pobierz PDF do druku</button>
-        <button type="submit" class="przycisk glowny" id="druk-drukuj" data-ikona="drukarka" data-i18n="drukDrukuj.drukuj">Drukuj</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Drukuj w domu. Treść: React (interfejs/src/okna/Druk.tsx), montuje js/okno-druku.js. -->
+  <dialog id="dlg-druk" aria-labelledby="druk-tytul" data-bez-tlumaczenia></dialog>
 
   <dialog id="dlg-pdf">
     <form class="formularz" id="form-pdf">
@@ -1498,32 +1432,8 @@
   <!-- Treść: React (interfejs/src/okna/KoloryDruku.tsx), montuje js/app/kolory-druku-okno.js. -->
   <dialog id="dlg-kolory-druku" class="dialog-szeroki" aria-labelledby="kolory-druku-tytul" data-bez-tlumaczenia></dialog>
 
-  <dialog id="dlg-czcionki" class="dialog-szeroki">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2 data-i18n="dlgCzcionki.czcionki">Czcionki</h2>
-        <button type="button" class="przycisk-ikona" id="czcionki-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="czcionkiZamknij.zamknij"></button>
-      </div>
-      <p class="ciche">Na co dzień korzystasz z oficjalnego zestawu czcionek aplikacji (na dole okna). Jeśli potrzebujesz innej, własne czcionki wgrywasz jako pliki TTF, OTF, WOFF albo WOFF2 – każda odmiana (zwykła, pogrubiona, kursywa) to osobny plik. Pliki są częścią projektu: jadą z nim na konto i do pliku <code data-i18n="dlgCzcionki.makietka">.makietka</code>. Raz wgrana czcionka zostaje też w „Moich czcionkach” i jest pod ręką w każdym następnym projekcie. Wgrywaj czcionki, których licencja pozwala na druk.</p>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgCzcionki.wlasneCzcionkiProjektu">Własne czcionki projektu</legend>
-        <ul class="lista-czcionek" id="czcionki-wlasne"></ul>
-        <p class="podpowiedz" id="czcionki-pusto" data-i18n="czcionkiPusto.nieWgranoJeszczeZadnej">Nie wgrano jeszcze żadnej czcionki.</p>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk glowny" id="czcionki-wgraj" data-ikona="wyslij" data-i18n="czcionkiWgraj.wgrajPlikiCzcionek">Wgraj pliki czcionek</button></div>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgCzcionki.mojeCzcionkiZInnych">Moje czcionki z innych projektów</legend>
-        <ul class="lista-czcionek moje" id="czcionki-moje"></ul>
-        <p class="podpowiedz" id="czcionki-moje-pusto" data-i18n="czcionkiMojePusto.tuPojawiaSieCzcionki">Tu pojawią się czcionki wgrane w innych projektach – dodasz je do tego projektu jednym kliknięciem, bez szukania pliku. Są też na liście czcionek w panelu tekstu.</p>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgCzcionki.zestawCzcionekMakietki">Zestaw czcionek Makietki</legend>
-        <p class="podpowiedz" data-i18n="dlgCzcionki.oficjalnyZestawAplikacjiTen">Oficjalny zestaw aplikacji – ten sam dla wszystkich projektów i wszystkich użytkowników. Te czcionki są na liście w każdym projekcie, trafiają do pliku PDF, a ich pliki można pobrać (np. dla drukarni albo grafika). Wszystkie na licencji SIL Open Font License – wolno ich używać w druku komercyjnym.</p>
-        <ul class="lista-czcionek zestaw" id="czcionki-zestaw"></ul>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="czcionki-pobierz-zestaw" data-ikona="pobierz" data-i18n="czcionkiPobierzZestaw.pobierzCalyZestawZip">Pobierz cały zestaw (ZIP)</button></div>
-      </fieldset>
-    </div>
-  </dialog>
+  <!-- Czcionki. Treść: React (interfejs/src/okna/Czcionki.tsx), montuje js/okno-czcionek.js. -->
+  <dialog id="dlg-czcionki" class="dialog-szeroki" aria-labelledby="czcionki-tytul" data-bez-tlumaczenia></dialog>
   <input type="file" id="pliki-czcionki" multiple hidden>
 
   <dialog id="dlg-obrazy" class="dialog-szeroki dialog-obrazy" aria-labelledby="obrazy-tytul">
