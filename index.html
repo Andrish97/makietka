@@ -311,53 +311,7 @@
             <div class="rzad-przyciskow"><button type="button" class="przycisk glowny" data-akcja="marka-edytuj" data-ikona="marka" data-i18n="ustMarka.edytujZestawMarki">Edytuj zestaw marki…</button></div>
           </section>
 
-          <section class="grupa-ustawien" id="ust-miejsce">
-            <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustMiejsce.ustawienia">Ustawienia</span></button>
-            <h2 data-i18n="ustMiejsce.miejsce">Miejsce</h2>
-            <p class="ciche" data-i18n="ustMiejsce.obrazyCzcionkiIPodglady">Obrazy, czcionki i podglądy linków leżą na koncie. Konto ma limit miejsca na pliki.</p>
-            <div class="wiersze-ustawien">
-              <div class="wiersz-ustawien">
-                <div class="miejsce-aplikacji" id="miejsce-konta" aria-live="polite">
-                  <div class="miejsce-naglowek"><strong data-i18n="miejsceKonta.twojeKonto">Twoje konto</strong><span id="miejsce-konto" data-i18n="miejsceKonto.sprawdzam">Sprawdzam…</span></div>
-                  <div class="miejsce-pasek" role="progressbar" aria-label="Zajęte miejsce na pliki konta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria-label="miejsceKonta.zajeteMiejsceNaPliki"><span id="miejsce-pasek-konta" class="moje"></span></div>
-                  <p class="ciche" id="miejsce-limity"></p>
-                  <p class="miejsce-ostrzezenie" id="miejsce-ostrzezenie" role="alert" hidden></p>
-                </div>
-              </div>
-              <div class="wiersz-ustawien">
-                <dl class="liczby-konta" id="miejsce-szczegoly">
-                  <div><dt data-i18n="miejsceSzczegoly.obrazy">Obrazy</dt><dd id="miejsce-obrazy">—</dd></div>
-                  <div><dt data-i18n="miejsceSzczegoly.czcionki">Czcionki</dt><dd id="miejsce-czcionki">—</dd></div>
-                  <div><dt data-i18n="miejsceSzczegoly.podgladyLinkow">Podglądy linków</dt><dd id="miejsce-podglady">—</dd></div>
-                  <div><dt data-i18n="miejsceSzczegoly.obrazyOdAiW">Obrazy od AI w drodze</dt><dd id="miejsce-od-ai">—</dd></div>
-                </dl>
-              </div>
-              <div class="wiersz-ustawien">
-                <div class="uzycie-projektow" id="uzycie-projektow">
-                  <div class="miejsce-naglowek"><strong data-i18n="uzycieProjektow.twojeProjekty">Twoje projekty</strong>
-                    <label class="uzycie-sortowanie">Sortuj <select id="uzycie-sortuj" aria-label="Sortowanie projektów" data-i18n-aria-label="uzycieSortuj.sortowanieProjektow">
-                      <option value="rozmiar" data-i18n="uzycieSortuj.poRozmiarze">po rozmiarze</option><option value="zmiana" data-i18n="uzycieSortuj.poOstatniejZmianie">po ostatniej zmianie</option><option value="nazwa" data-i18n="uzycieSortuj.poNazwie">po nazwie</option>
-                    </select></label>
-                  </div>
-                  <div class="uzycie-paski" id="uzycie-paski"></div>
-                  <ul class="uzycie-lista" id="uzycie-lista"></ul>
-                  <p class="ciche" id="uzycie-pusto" hidden data-i18n="uzyciePusto.nieMaszJeszczeProjektow">Nie masz jeszcze projektów na koncie.</p>
-                  <p class="ciche" id="uzycie-dodatki"></p>
-                  <details class="uzycie-u-innych" id="uzycie-u-innych" hidden>
-                    <summary>U innych – nie liczy się do Twojego limitu (<span id="uzycie-u-innych-licznik">0</span>)</summary>
-                    <ul class="uzycie-lista" id="uzycie-lista-innych"></ul>
-                  </details>
-                </div>
-              </div>
-              <div class="wiersz-ustawien">
-                <div class="wiersz-glowny">
-                  <div class="wiersz-opis"><strong data-i18n="ustMiejsce.sprzatanie">Sprzątanie</strong><span id="miejsce-sprzatanie-opis" data-i18n="miejsceSprzatanieOpis.usuwaPlikiKtorychZaden">Usuwa pliki, których żaden projekt już nie używa: stare wersje podmienionych i przemianowanych zdjęć, pliki usuniętych projektów, podglądy wyłączonych linków, porzucone wgrania od AI. Aplikacja robi to też sama raz na dobę.</span></div>
-                  <div class="wiersz-akcje"><button type="button" class="przycisk" id="miejsce-posprzataj" data-i18n="miejscePosprzataj.posprzataj">Posprzątaj…</button></div>
-                </div>
-                <p class="komunikat" id="miejsce-komunikat" role="status"></p>
-              </div>
-            </div>
-          </section>
+          <div class="wyspa-ustawien" id="ustawienia-miejsce" data-bez-tlumaczenia></div>
 
           <div class="wyspa-ustawien" id="ustawienia-usun" data-bez-tlumaczenia></div>
         </div>

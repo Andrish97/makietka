@@ -14,6 +14,7 @@ import { OknoZnajdz } from './okna/Znajdz';
 import { ListaUstawien, SekcjaWygladu } from './ekrany/Ustawienia';
 import { SekcjaProfilu, SekcjaLogowania, SekcjaUsuwania } from './ekrany/UstawieniaKonta';
 import { SekcjaPowiadomien } from './ekrany/UstawieniaPowiadomien';
+import { SekcjaMiejsca } from './ekrany/UstawieniaMiejsca';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   znajdz: OknoZnajdz,
@@ -30,6 +31,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'ustawienia-logowanie': SekcjaLogowania,
   'ustawienia-usun': SekcjaUsuwania,
   'ustawienia-powiadomienia': SekcjaPowiadomien,
+  'ustawienia-miejsce': SekcjaMiejsca,
 };
 
 const korzenie = new WeakMap<Element, Root>();

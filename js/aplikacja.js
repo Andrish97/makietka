@@ -232,7 +232,7 @@ async function start() {
   flushSync(() => {
     zamontuj('ustawienia-lista', $('#ustawienia-lista'), { akcje: konto.akcjeUstawien });
     zamontuj('ustawienia-wyglad', $('#ustawienia-wyglad'), { akcje: konto.akcjeUstawien });
-    for (const w of ['profil', 'logowanie', 'usun', 'powiadomienia']) zamontuj(`ustawienia-${w}`, $(`#ustawienia-${w}`), { akcje: konto.akcjeUstawien });
+    for (const w of ['profil', 'logowanie', 'usun', 'powiadomienia', 'miejsce']) zamontuj(`ustawienia-${w}`, $(`#ustawienia-${w}`), { akcje: konto.akcjeUstawien });
   });
   pilnujZamknieciaOkna();
 
