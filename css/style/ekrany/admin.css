@@ -370,7 +370,7 @@ button.zalacznik:hover { border-color: var(--akcent); color: var(--akcent); }
    bez przewijania w bok i bez obcinania (dawniej na skrzynce same ikony, na innych zakładkach ucięty pasek). */
 @media (max-width: 900px) {
   #ekran-admin .admin-nawigacja {
-    position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
+    position: sticky; top: 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; /* wszystkie zakładki w jednym rzędzie, ile by ich nie było */
     padding: 4px 6px; margin: 0; background: var(--tlo); overflow: visible; flex-direction: row;
   }
   #ekran-admin .admin-nawigacja a {

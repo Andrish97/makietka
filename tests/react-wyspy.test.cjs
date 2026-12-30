@@ -43,6 +43,8 @@ test('nowy interfejs: przycisk React wygląda jak przycisk z katalogu i działa'
   await strona.click('#katalog-react-przyciski .przycisk.glowny');
   assert.equal(await strona.$eval('#katalog-react-przyciski [data-klikniecia]', (el) => el.dataset.klikniecia), '2');
   assert.equal(await strona.$eval('#katalog-react-przyciski [data-akcja="katalog-proba"]', (el) => el.textContent), 'Z rejestru akcji');
+  // React dla innych stron (panel administratora): jedna kopia, hooki i createRoot z tej samej paczki.
+  assert.equal(await strona.evaluate(() => import('./js/react/wyspy.js').then((m) => [m.React.useState, m.React.useEffect, m.createRoot, m.jsx, m.Okno].every((f) => typeof f === 'function'))), true);
   assert.deepEqual(bledy, []);
 });
 

@@ -38,3 +38,12 @@ export { Lista } from './komponenty/Lista';
 export { ListaSzczegoly } from './komponenty/ListaSzczegoly';
 export { Pole, PoleTekstu, PoleWielowierszowe, Przelacznik, Rzad } from './komponenty/Pole';
 export { Segmenty } from './komponenty/Segmenty';
+
+// React dla innych stron Makietki z własnym kodem (panel administratora w repo serwera, admin.makietka.app):
+// jedna kopia Reacta i te same komponenty – ich paczka importuje je stąd (/js/react/wyspy.js) zamiast dołączać swoją.
+import * as ReactWspolny from 'react';
+export const React = ReactWspolny;
+export { jsx, jsxs, Fragment } from 'react/jsx-runtime';
+export { createRoot } from 'react-dom/client';
+export { Ikona } from './komponenty/Ikona';
+export { useJezyk } from './komponenty/jezyk';
