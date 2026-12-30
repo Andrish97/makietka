@@ -258,19 +258,24 @@ dlg.addEventListener('close', async () => {
   }
 });
 
-// Podsumowanie w Ustawieniach konta: próbki kolorów, czcionki, liczba logo.
+// Podsumowanie w Ustawieniach konta: próbki kolorów, czcionki, liczba logo. Sekcję „Zestaw marki” rysuje React
+// (interfejs/src/ekrany/UstawieniaMarki.tsx) z danych przekazanych do js/konto.js.
 export async function pokazPodsumowanieMarki() {
-  const el = $('#podsumowanie-marki');
   const m = biezacaMarka();
   const zestawy = listaZestawow();
   const ile = zestawy.length > 1 ? tt('markaOkno.zestawy', { zestawyIle: zestawy.length }) : '';
-  (await import('./konto.js')).ustawPodsumowanie('marka', (markaPusta(m) ? 'pusty' : `${m.kolory.length} kol. · ${m.style.length} styl. · ${m.loga.length} logo`) + ile);
-  if (!el) return;
-  const naglowek = zestawy.length > 1
-    ? `<p class="ciche">W użyciu: <b>${esc(m.nazwa || '')}</b>. Zestawy: ${zestawy.map((z) => esc(z.nazwa)).join(', ')}.</p>` : '';
-  if (markaPusta(m)) { el.innerHTML = `${naglowek}<p class="ciche">${tt('kod.marka.pusty')}</p>`; return; }
-  el.innerHTML = `${naglowek}<div class="probki-marki">${m.kolory.map((k) => `<span class="probka" style="background:${esc(k.kolor)}" title="${esc(k.nazwa || k.kolor)}"></span>`).join('')}</div>
-    <p class="ciche">${[m.czcionki.naglowek && `Nagłówki: ${esc(m.czcionki.naglowek)}`, m.czcionki.tekst && `Tekst: ${esc(m.czcionki.tekst)}`, m.style.length && `Style tekstu: ${m.style.length}`, m.loga.length && `Logo: ${m.loga.length}`].filter(Boolean).join(' · ')}</p>`;
+  const konto = await import('./konto.js');
+  konto.ustawPodsumowanie('marka', (markaPusta(m) ? 'pusty' : `${m.kolory.length} kol. · ${m.style.length} styl. · ${m.loga.length} logo`) + ile);
+  konto.ustawMarke({
+    pusta: markaPusta(m),
+    wUzyciu: zestawy.length > 1 ? (m.nazwa || '') : null,
+    zestawy: zestawy.map((z) => z.nazwa),
+    kolory: m.kolory.map((k) => ({ kolor: k.kolor, nazwa: k.nazwa || k.kolor })),
+    naglowek: m.czcionki.naglowek || '',
+    tekst: m.czcionki.tekst || '',
+    style: m.style.length,
+    loga: m.loga.length,
+  });
 }
 
 export async function odswiezMarkeWUstawieniach() {

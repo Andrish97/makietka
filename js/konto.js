@@ -67,6 +67,11 @@ function ustawUstawienia(zmiany) {
   stanUstawien = { ...stanUstawien, ...zmiany };
   for (const f of sluchaczeUstawien) f();
 }
+
+/** Podsumowanie zestawu marki dla sekcji „Zestaw marki” (wypełnia js/marka-okno.js). */
+export function ustawMarke(marka) {
+  ustawUstawienia({ marka });
+}
 /** Krótka wartość w wierszu listy ustawień (np. zestaw marki z js/marka-okno.js). */
 export function ustawPodsumowanie(klucz, tekst) {
   if (stanUstawien.podsumowania[klucz] === tekst) return;
