@@ -55,7 +55,7 @@ function Formularz({ szablon, formaty, wlasny, onStart }: Wlasciwosci) {
                 <input type="radio" name="format" value={nazwa} defaultChecked={nazwa === 'A5'} onChange={() => ustawFormat(nazwa)} />
                 <span>
                   <i style={{ width: Math.round(w * skala), height: Math.round(h * skala), ...(wym ? {} : { borderStyle: 'dashed' }) }} />
-                  <b>{nazwa}</b>{wym ? `${w}×${h}` : t('dowolny')}
+                  <b>{t(nazwa)}</b>{wym ? `${w}×${h}` : t('projekty.formatDowolny')}
                 </span>
               </label>
             );

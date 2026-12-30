@@ -32,7 +32,7 @@ function podsumuj(tekst) {
 }
 
 /** Opis zajętości konta: „1,2 MB z 2 GB (0,1%)”. */
-export const opisKonta = (m) => `${rozmiar(m.konto)} z ${rozmiar(m.limit_konta)} (${procent(udzialKonta(m))})`;
+export const opisKonta = (m) => t('miejsceUstawienia.zajeteZLimitu', { zajete: rozmiar(m.konto), limit: rozmiar(m.limit_konta), procent: procent(udzialKonta(m)) });
 
 export async function pokazMiejsce({ swieze = true } = {}) {
   let m;
