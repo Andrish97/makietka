@@ -74,11 +74,8 @@ test('okno „Zmień format projektu”: podgląd przed i po, zastosowanie, cofn
   await strona.waitForSelector('#dlg-format[open]');
   assert.equal(await strona.locator('#format-przed svg').count(), 1);
   assert.equal(await strona.locator('#format-po svg').count(), 1);
-  await strona.evaluate(() => {
-    const f = document.querySelector('#form-format');
-    f.elements.format.value = 'A4';
-    f.elements.format.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  await strona.click('#format-lista .wybor-przycisk');
+  await strona.click('.wybor-lista .wybor-opcja:has-text("A4 (")');
   await strona.click('#format-zastosuj');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje[0].wydruk.szerokosc_mm === 210);
   const po = await strona.evaluate(() => window.seriodruk.stan.projekt.strony[0].obiekty[0]);

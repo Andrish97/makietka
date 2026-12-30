@@ -11,6 +11,8 @@ import { ProjektyGora, ProjektyLista } from './ekrany/Projekty';
 import { OknoKontaktu } from './ekrany/Kontakt';
 import { OknoInstrukcji } from './ekrany/Instrukcja';
 import { OknoKontroli } from './okna/Kontrola';
+import { OknoFormatu } from './okna/Format';
+import { OknoSeparacji } from './okna/Separacje';
 import { OknoZnajdz } from './okna/Znajdz';
 import { ListaUstawien, SekcjaWygladu } from './ekrany/Ustawienia';
 import { SekcjaProfilu, SekcjaLogowania, SekcjaUsuwania } from './ekrany/UstawieniaKonta';
@@ -18,6 +20,8 @@ import { SekcjaPowiadomien } from './ekrany/UstawieniaPowiadomien';
 
 const WYSPY: Record<string, ComponentType<any>> = {
   znajdz: OknoZnajdz,
+  separacje: OknoSeparacji,
+  format: OknoFormatu,
   kontrola: OknoKontroli,
   'katalog-przyciski': PrzykladPrzyciskow,
   'katalog-komponenty': PrzykladKomponentow,

@@ -1533,40 +1533,8 @@
   </dialog>
 
   <!-- Kolory projektu (#127, #167): kolory w projekcie, tryb druku (projekt albo sekcja), kolory dodatkowe (spot) -->
-  <dialog id="dlg-separacje" class="dialog-szeroki dialog-separacje" aria-labelledby="separacje-tytul">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2 id="separacje-tytul" data-i18n="separacjeTytul.podgladSeparacji">Podgląd separacji</h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="separacje-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dlgSeparacje.zamknij"></button>
-      </div>
-      <p class="ciche" data-i18n="dlgSeparacje.plytyKtorymiDrukarniaWydrukuje">Płyty, którymi drukarnia wydrukuje stronę. Odznacz płytę, żeby zobaczyć stronę bez niej; zaznacz jedną i „Jedna płyta w szarości”, żeby zobaczyć samą farbę tej płyty.</p>
-      <div class="separacje-uklad">
-        <div class="separacje-obraz">
-          <div class="separacje-strony">
-            <button type="button" class="przycisk-ikona" id="separacje-poprzednia" data-ikona="wstecz" aria-label="Poprzednia strona" data-i18n-aria-label="separacjePoprzednia.poprzedniaStrona"></button>
-            <span id="separacje-numer" class="ciche"></span>
-            <button type="button" class="przycisk-ikona" id="separacje-nastepna" data-ikona="dalej" aria-label="Następna strona" data-i18n-aria-label="separacjeNastepna.nastepnaStrona"></button>
-          </div>
-          <canvas id="separacje-plotno" aria-label="Strona rozbita na płyty" data-i18n-aria-label="separacjePlotno.stronaRozbitaNaPlyty"></canvas>
-        </div>
-        <div class="separacje-ustawienia">
-          <fieldset class="grupa-pol"><legend data-i18n="dlgSeparacje.plyty">Płyty</legend><div id="separacje-plyty" class="lista-plyt"></div></fieldset>
-          <label class="przelacznik"><input type="checkbox" id="separacje-jedna"><span data-i18n="dlgSeparacje.jednaPlytaWSzarosci">Jedna płyta w szarości</span></label>
-          <label class="przelacznik"><input type="checkbox" id="separacje-nadruk" checked><span data-i18n="dlgSeparacje.pokazNadrukUszlachetnien">Pokaż nadruk uszlachetnień</span></label>
-          <label class="przelacznik"><input type="checkbox" id="separacje-tac"><span data-i18n="dlgSeparacje.zaznaczPokrycieFarbaPonad">Zaznacz pokrycie farbą ponad</span></label>
-          <label class="pole waskie"><span data-i18n="dlgSeparacje.limitPokrycia">Limit pokrycia (%)</span><input id="separacje-limit" type="number" min="200" max="400" step="10" value="300" inputmode="numeric"></label>
-          <label class="pole"><span data-i18n="dlgSeparacje.przeliczanieNaCmyk">Przeliczanie na CMYK</span>
-            <select id="separacje-profil">
-              <option value="" data-i18n="separacjeProfil.prosteJakCmykBez">Proste (jak CMYK bez profilu)</option>
-              <option value="fogra39" data-i18n="separacjeProfil.papierPowlekanyFogra39">Papier powlekany (FOGRA39)</option>
-              <option value="fogra47" data-i18n="separacjeProfil.papierNiepowlekanyFogra47">Papier niepowlekany (FOGRA47)</option>
-            </select>
-          </label>
-          <p class="podpowiedz" id="separacje-wynik" role="status"></p>
-        </div>
-      </div>
-    </div>
-  </dialog>
+  <!-- Podgląd separacji. Treść: React (interfejs/src/okna/Separacje.tsx), montuje js/app/separacje-okno.js. -->
+  <dialog id="dlg-separacje" class="dialog-szeroki dialog-separacje" aria-labelledby="separacje-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Makieta 3D (#131D): projekt jako wydrukowana rzecz – js/app/makieta-okno.js, js/makieta-3d.js. -->
   <dialog id="dlg-makieta" class="dialog-szeroki dialog-makieta" aria-labelledby="makieta-tytul">
@@ -1676,42 +1644,8 @@
   </dialog>
 
   <!-- Zmiana formatu ze skalowaniem (#131D): sekcja albo cały projekt, z podglądem przed i po. -->
-  <dialog id="dlg-format" class="dialog-szeroki" aria-labelledby="format-tytul">
-    <form method="dialog" class="formularz" id="form-format">
-      <div class="naglowek-dialogu">
-        <h2 id="format-tytul" data-i18n="formatTytul.zmienFormat">Zmień format</h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="format-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="formFormat.zamknij"></button>
-      </div>
-      <p class="ciche" id="format-zakres"></p>
-      <label class="pole"><span data-i18n="formFormat.nowyFormat">Nowy format</span><select name="format"></select></label>
-      <div class="rzad">
-        <label class="pole"><span data-i18n="formFormat.szerokoscMm">Szerokość (mm)</span><input name="szerokosc_mm" type="number" min="20" max="3000" step="any" required inputmode="decimal"></label>
-        <label class="pole"><span data-i18n="formFormat.wysokoscMm">Wysokość (mm)</span><input name="wysokosc_mm" type="number" min="20" max="3000" step="any" required inputmode="decimal"></label>
-        <button type="button" class="przycisk-ikona wyrownaj-dol" data-akcja="format-obroc" title="Zamień orientację" aria-label="Zamień orientację" data-ikona="obroc" data-i18n-title="formFormat.zamienOrientacje" data-i18n-aria-label="formFormat.zamienOrientacje"></button>
-      </div>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="formFormat.coZElementami">Co z elementami</legend>
-        <label class="przelacznik-opcja"><input type="radio" name="sposob" value="skaluj" checked><span><strong data-i18n="formFormat.skalujWszystko">Skaluj wszystko</strong><small data-i18n="formFormat.elementyPismoLinieMarginesy">Elementy, pismo, linie, marginesy i wzorce zmieniają się proporcjonalnie.</small></span></label>
-        <label class="pole" id="format-dopasowanie-pole"><span data-i18n="formatDopasowaniePole.skala">Skala</span><select name="dopasowanie">
-          <option value="zmiesc" data-i18n="formatDopasowaniePole.zmiescCalaStroneWysrodkuj">Zmieść całą stronę (wyśrodkuj)</option>
-          <option value="szerokosc" data-i18n="formatDopasowaniePole.dopasujDoSzerokosci">Dopasuj do szerokości</option>
-          <option value="wysokosc" data-i18n="formatDopasowaniePole.dopasujDoWysokosci">Dopasuj do wysokości</option>
-        </select></label>
-        <label class="przelacznik-opcja"><input type="radio" name="sposob" value="przesun"><span><strong data-i18n="formFormat.zostawRozmiaryPrzesunWzgledem">Zostaw rozmiary, przesuń względem krawędzi</strong><small data-i18n="formFormat.elementyTrzymajaSieNajblizszej">Elementy trzymają się najbliższej krawędzi albo środka; tło na całą stronę się rozciąga.</small></span></label>
-        <label class="przelacznik-opcja"><input type="radio" name="sposob" value="format"><span><strong data-i18n="formFormat.tylkoZmienFormat">Tylko zmień format</strong><small data-i18n="formFormat.elementyZostajaTamGdzie">Elementy zostają tam, gdzie są.</small></span></label>
-      </fieldset>
-      <div class="format-podglad" aria-label="Podgląd przed i po" data-i18n-aria-label="formFormat.podgladPrzedIPo">
-        <figure><div class="format-kartka" id="format-przed"></div><figcaption data-i18n="formFormat.teraz">Teraz</figcaption></figure>
-        <span class="format-strzalka" aria-hidden="true">→</span>
-        <figure><div class="format-kartka" id="format-po"></div><figcaption data-i18n="formFormat.poZmianie">Po zmianie</figcaption></figure>
-      </div>
-      <p class="podpowiedz" id="format-uwagi"></p>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk" data-akcja="format-zamknij" data-i18n="formFormat.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="ok" id="format-zastosuj" data-i18n="formatZastosuj.zmienFormat">Zmień format</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Treść: React (interfejs/src/okna/Format.tsx), montuje js/app/zmiana-formatu.js. -->
+  <dialog id="dlg-format" class="dialog-szeroki" aria-labelledby="format-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Zestaw marki (#131D): kolory, czcionki i logo na koncie. -->
   <dialog id="dlg-marka" class="dialog-szeroki" aria-labelledby="marka-tytul">

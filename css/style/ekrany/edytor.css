@@ -1336,6 +1336,7 @@ body.malarz-aktywny .upper-canvas { cursor: copy !important; }
 /* Wymiary z proporcji strony (#154): przy „width: 100%” i ograniczonej wysokości białe tło płótna było szersze od strony. */
 #separacje-plotno { width: auto; height: auto; max-width: 100%; max-height: 68vh; align-self: center; background: var(--kartka); box-shadow: var(--cien-1); border-radius: 2px; }
 .separacje-ustawienia { display: flex; flex-direction: column; gap: 10px; }
+.separacje-ustawienia > .pole { flex: none; } /* w kolumnie „flex: 1” i podstawa .waskie (120px) robiły dziurę między polami */
 .lista-plyt { display: flex; flex-direction: column; gap: 6px; }
 .lista-plyt .plyta { gap: 8px; }
 .probka-plyty { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--linia); flex: none; }
