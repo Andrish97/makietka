@@ -224,7 +224,15 @@ function wybierz(zmienione) {
       } catch { /* bez diffu – tylko nazwy */ }
       const klucze = [...new Set([...nazwy, ...tabele])].filter((n) => n.length >= 4);
       if (!klucze.length) return pelny('zmiana atrapy bez wskazanych nazw: tests/pomoc.cjs');
-      for (const t of testy) if (t !== plik && klucze.some((k) => tresci.get(t).includes(k))) wybrane.add(t);
+      // Funkcja pomocnicza atrapy działa przez funkcje, które ją wywołują (np. stała w miejsceAtrapy) – rozwijamy
+      // nazwy do nich (niższy priorytet niż bezpośrednie użycie); gdy żaden test ich nie używa – pełny zestaw.
+      const rozwiniete = [...nazwyZEksportami(plik, new Set(klucze))];
+      const uzywaja = (t, nazwy) => t !== plik && nazwy.some((k) => tresci.get(t).includes(k));
+      const wprost = testy.filter((t) => uzywaja(t, klucze));
+      const posrednio = testy.filter((t) => !wprost.includes(t) && uzywaja(t, rozwiniete));
+      if (!wprost.length && !posrednio.length) return pelny('zmiana atrapy bez testów używających zmienionych nazw: tests/pomoc.cjs');
+      wprost.forEach((t) => wybrane.add(t));
+      posrednio.forEach((t) => wybrane.add(t, 2));
       continue;
     }
     if (/^tests\//.test(plik)) {
