@@ -82,6 +82,7 @@
   <link rel="modulepreload" href="js/paleta-polecen.js">
   <link rel="modulepreload" href="js/podpowiedzi.js">
   <link rel="modulepreload" href="js/przerwa.js">
+  <link rel="modulepreload" href="js/react/wyspy.js">
   <link rel="modulepreload" href="js/straznik-okna.js">
   <link rel="modulepreload" href="js/ui.js">
   <link rel="modulepreload" href="js/urzadzenie.js">
@@ -157,70 +158,8 @@
         <button class="przycisk-ikona pelny-ekran" data-akcja="pelny-ekran" data-ikona="pelny-ekran" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" hidden data-i18n-title="ekranLogowania.pelnyEkran" data-i18n-aria-label="ekranLogowania.pelnyEkran"></button>
         <button class="przycisk-ikona" data-akcja="ustawienia" data-ikona="suwaki" title="Ustawienia: motyw i język" aria-label="Ustawienia" data-i18n-title="ekranLogowania.ustawieniaMotywIJezyk" data-i18n-aria-label="ekranLogowania.ustawienia"></button>
       </div>
-      <div class="karta-logowania" id="karta-logowania">
-        <div class="marka marka-mobilna"><span class="znak-logo">M</span> Makietka</div>
-
-      <div id="widok-formularz">
-        <div class="przelacznik-segmentowy zakladki-logowania" id="tryb-logowania" role="radiogroup" aria-label="Logowanie albo rejestracja" data-i18n-aria-label="trybLogowania.logowanieAlboRejestracja">
-          <label><input type="radio" name="tryb-logowania" value="logowanie" checked><span data-i18n="trybLogowania.logowanie">Logowanie</span></label>
-          <label><input type="radio" name="tryb-logowania" value="rejestracja"><span data-i18n="trybLogowania.noweKonto">Nowe konto</span></label>
-        </div>
-        <h1 id="tytul-logowania" hidden></h1>
-        <p class="ciche" id="opis-logowania"></p>
-
-        <form id="form-logowania" class="formularz" novalidate>
-          <label class="pole" id="pole-nazwa" hidden>
-            <span data-i18n="poleNazwa.nazwaUzytkownika">Nazwa użytkownika</span>
-            <input name="nazwa" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="np. ola.kowalska" data-i18n-placeholder="poleNazwa.npOlaKowalska">
-            <small class="podpowiedz-nazwy" id="rejestracja-nazwa-podpowiedz" aria-live="polite"></small>
-          </label>
-          <label class="pole" id="pole-email">
-            <span data-i18n="poleEmail.eMail">E-mail</span>
-            <input name="email" type="email" autocomplete="email" inputmode="email" required>
-          </label>
-          <label class="pole" id="pole-haslo">
-            <span data-i18n="poleHaslo.haslo">Hasło</span>
-            <span class="z-przyciskiem">
-              <input name="haslo" type="password" autocomplete="current-password" required>
-              <button type="button" class="przycisk-ikona pokaz-haslo" aria-label="Pokaż hasło" data-ikona="oko" data-i18n-aria-label="poleHaslo.pokazHaslo"></button>
-            </span>
-          </label>
-          <label class="pole" id="pole-haslo2" hidden>
-            <span data-i18n="poleHaslo2.powtorzHaslo">Powtórz hasło</span>
-            <span class="z-przyciskiem">
-              <input name="haslo2" type="password" autocomplete="new-password">
-              <button type="button" class="przycisk-ikona pokaz-haslo" aria-label="Pokaż hasło" data-ikona="oko" data-i18n-aria-label="poleHaslo2.pokazHaslo"></button>
-            </span>
-          </label>
-          <ul class="zasady-hasla" id="zasady-hasla" aria-label="Wymagania hasła" hidden data-i18n-aria-label="zasadyHasla.wymaganiaHasla"></ul>
-          <p class="komunikat" id="komunikat-logowania" role="alert"></p>
-          <button type="submit" class="przycisk glowny pelny duzy" id="przycisk-logowania" data-i18n="przyciskLogowania.zalogujSie">Zaloguj się</button>
-        </form>
-
-        <div class="linki-logowania">
-          <button type="button" class="link" id="link-reset" data-tryb="reset" data-i18n="linkReset.niePamietaszHasla">Nie pamiętasz hasła?</button>
-          <button type="button" class="link" id="link-logowanie" data-tryb="logowanie" hidden data-i18n="linkLogowanie.wrocDoLogowania">Wróć do logowania</button>
-        </div>
-        <button type="button" class="zobacz-jak" data-akcja="instrukcja" data-ikona="ksiazka" data-i18n="widokFormularz.zobaczJakToDziala">Zobacz, jak to działa</button>
-        <!-- Program na komputer: projekty lokalne bez konta (js/app/logowanie.js, wejdzBezKonta). -->
-        <button type="button" class="przycisk pelny bez-konta" id="pracuj-bez-konta" data-akcja="bez-konta" data-ikona="komputer" hidden><span data-i18n="widokFormularz.pracujBezKonta">Pracuj bez konta na tym komputerze</span></button>
-        <a class="link-prywatnosci" href="/prywatnosc" target="_blank" rel="noopener" data-i18n="widokFormularz.politykaPrywatnosci">Polityka prywatności</a>
-      </div>
-
-      <div id="widok-wyslano" class="widok-wyslano" hidden>
-        <div class="ikona-stanu" data-ikona="koperta" data-rozmiar="26"></div>
-        <h1 id="wyslano-tytul" data-i18n="wyslanoTytul.sprawdzSkrzynke">Sprawdź skrzynkę</h1>
-        <p id="wyslano-opis"></p>
-        <p class="komunikat" id="komunikat-wyslano" role="status"></p>
-        <button type="button" class="przycisk pelny" id="wyslij-ponownie" data-i18n="wyslijPonownie.wyslijPonownie">Wyślij ponownie</button>
-        <button type="button" class="link" data-tryb="logowanie" data-i18n="widokWyslano.wrocDoLogowania">Wróć do logowania</button>
-      </div>
-
-      <div class="brak-konfiguracji" id="brak-konfiguracji" hidden>
-        <strong data-i18n="brakKonfiguracji.brakPolaczeniaZBaza">Brak połączenia z bazą.</strong>
-        <p>W pliku <code data-i18n="brakKonfiguracji.jsKonfiguracjaJs">js/konfiguracja.js</code> brakuje adresu projektu Supabase. Aplikacja działa tylko z kontem, więc bez tej konfiguracji nie da się z niej korzystać.</p>
-      </div>
-      </div>
+      <!-- Karta logowania: React (interfejs/src/ekrany/Logowanie.tsx), montowana w js/aplikacja.js. -->
+      <div class="karta-logowania" id="karta-logowania" data-bez-tlumaczenia></div>
       <footer class="stopka-logowania">Makietka · edytor publikacji do druku · <button type="button" class="link-przycisk" data-akcja="kontakt" data-i18n="ekranLogowania.kontakt">Kontakt</button></footer>
     </section>
   </main>

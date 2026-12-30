@@ -6,7 +6,7 @@ import { $, $$, powiadom, potwierdz } from './ui.js';
 import { ikona } from './ikony.js';
 import { NAZWA } from './marka.js';
 import { ustawMotyw, wybranyMotyw } from './motyw.js';
-import { podpowiedzNazwy, poprawnaNazwa, ustawNazwe, ZASADY_NAZWY } from './nazwa-uzytkownika.js';
+import { nazwaWolna, podpowiedzNazwy, poprawnaNazwa, ustawNazwe, ZASADY_NAZWY } from './nazwa-uzytkownika.js';
 import { t as tt, jezykDat, JEZYKI, biezacyJezyk, odswiezWyborJezyka } from './jezyk.js';
 import { adresEkranu } from './app/mapa-ekranow.js';
 
@@ -73,55 +73,42 @@ function odliczaj(przycisk, etykieta, sekundy = ODSTEP_WYSYLKI) {
   przycisk._odliczanie = setInterval(tik, 1000);
 }
 
-const TRYBY = {
-  logowanie: {
-    opis: tt('konto.zalogujSieAbyWrocic'),
-    przycisk: tt('konto.zalogujSie'),
-  },
-  rejestracja: {
-    opis: tt('konto.zalozKontoProjektyBeda'),
-    przycisk: tt('konto.zalozKonto'),
-  },
-  reset: {
-    tytul: tt('konto.niePamietaszHasla'),
-    opis: tt('konto.podajAdresEMail2'),
-    przycisk: tt('konto.wyslijLink'),
-  },
-  'nowe-haslo': {
-    tytul: tt('konto.ustawNoweHaslo'),
-    opis: tt('konto.wpiszNoweHasloDo'),
-    przycisk: tt('konto.zapiszHaslo'),
-  },
+// Stan ekranu logowania (wygląd: React, interfejs/src/ekrany/Logowanie.tsx). Jedna niezmienna wartość na raz –
+// każda zmiana tworzy nową, a ekran odświeża się przez sluchajLogowania (useSyncExternalStore).
+//   tryb        – logowanie | rejestracja | reset | nowe-haslo;  formularz – numer: zmiana czyści pola haseł;
+//   komunikat, sukces – komunikat pod formularzem;  fokus – pole do zaznaczenia po błędzie;  zajety – trwa wysyłka;
+//   wyslano     – { rodzaj, email } po wysłaniu linku;  komunikatWyslano, sukcesWyslano;  ponownieOd – kiedy można ponowić;
+//   brakKonfiguracji – brak adresu bazy (js/konfiguracja.js).
+let stanLogowaniaTeraz = {
+  tryb: 'logowanie', formularz: 0, komunikat: '', sukces: false, fokus: null, zajety: false,
+  wyslano: null, komunikatWyslano: '', sukcesWyslano: false, ponownieOd: 0, brakKonfiguracji: false,
 };
+const sluchaczeLogowania = new Set();
+function zmienLogowanie(zmiany) {
+  stanLogowaniaTeraz = { ...stanLogowaniaTeraz, ...zmiany };
+  for (const f of sluchaczeLogowania) f();
+}
+export const stanLogowania = () => stanLogowaniaTeraz;
+export function sluchajLogowania(f) {
+  sluchaczeLogowania.add(f);
+  return () => sluchaczeLogowania.delete(f);
+}
+
 
 export class Konto {
   // opcje: stan, poZalogowaniu(u), poWylogowaniu(), doProjektow(),
   //        liczbaProjektow(), usunDaneLokalne(idUzytkownika)
   constructor(opcje) {
     this.o = opcje;
-    this.tryb = 'logowanie';
-    this.ostatniEmail = '';
   }
 
   // ====================================================================
-  // Ekran logowania
+  // Ekran logowania – wygląd w React (interfejs/src/ekrany/Logowanie.tsx), stan i działanie tutaj.
+  // Ekran czyta stan przez stanLogowania()/sluchajLogowania() i woła wyslij(dane), wyslijPonownie(), ustawTryb().
   // ====================================================================
 
   inicjuj() {
-    const f = $('#form-logowania');
-    f.addEventListener('submit', (e) => { e.preventDefault(); this.wyslij(); });
-    $$('#ekran-logowania [data-tryb]').forEach((b) => b.addEventListener('click', () => this.ustawTryb(b.dataset.tryb)));
-    $('#tryb-logowania').addEventListener('change', (e) => this.ustawTryb(e.target.value));
-    this.odswiezZasady = listaZasad($('#zasady-hasla'), f.elements.haslo);
-    this.sprawdzNazweRejestracji = podpowiedzNazwy(f.elements.nazwa, $('#rejestracja-nazwa-podpowiedz'));
-    $('#wyslij-ponownie').addEventListener('click', () => this.wyslijPonownie());
-
-    if (!chmura.chmuraSkonfigurowana()) {
-      $('#brak-konfiguracji').hidden = false;
-      $('#widok-formularz').classList.add('wylaczony');
-      f.querySelectorAll('input, button').forEach((el) => { el.disabled = true; });
-      $$('#tryb-logowania input, #ekran-logowania .link').forEach((el) => { el.disabled = true; });
-    }
+    if (!chmura.chmuraSkonfigurowana()) zmienLogowanie({ brakKonfiguracji: true });
     this.ustawTryb('logowanie');
     this.inicjujUstawienia();
   }
@@ -148,119 +135,66 @@ export class Konto {
     return wynik;
   }
 
+  get tryb() { return stanLogowaniaTeraz.tryb; }
+
   komunikat(tekst, sukces = false) {
-    const k = $('#komunikat-logowania');
-    k.textContent = tekst;
-    k.classList.toggle('sukces', sukces);
+    zmienLogowanie({ komunikat: tekst, sukces });
   }
 
+  // Zmiana trybu czyści hasła (nowy numer formularza) i komunikat.
   ustawTryb(tryb) {
-    this.tryb = tryb;
-    const t = TRYBY[tryb];
-    const f = $('#form-logowania');
-    const rej = tryb === 'rejestracja';
-    const nowe = tryb === 'nowe-haslo';
-    $('#widok-formularz').hidden = false;
-    $('#widok-wyslano').hidden = true;
-    $('#tryb-logowania').hidden = !(tryb === 'logowanie' || rej);
-    $$('#tryb-logowania input').forEach((r) => { r.checked = r.value === tryb; });
-    $('#tytul-logowania').hidden = !t.tytul;
-    $('#tytul-logowania').textContent = t.tytul || '';
-    $('#opis-logowania').textContent = t.opis;
-    $('#przycisk-logowania').textContent = t.przycisk;
-    $('#pole-nazwa').hidden = !rej;
-    $('#pole-email').hidden = nowe;
-    // Logowanie przyjmuje też nazwę użytkownika (#192): pole tekstowe z podpowiedzią menedżera haseł „username”.
-    const login = tryb === 'logowanie';
-    $('#pole-email > span').textContent = login ? tt('konto.eMailAlboNazwa') : tt('konto.eMail');
-    f.elements.email.type = login ? 'text' : 'email';
-    f.elements.email.autocomplete = login ? 'username' : 'email';
-    f.elements.email.inputMode = login ? 'text' : 'email';
-    f.elements.email.autocapitalize = 'none';
-    f.elements.email.spellcheck = false;
-    $('#pole-haslo').hidden = tryb === 'reset';
-    $('#pole-haslo > span:first-child').textContent = nowe ? tt('konto.noweHaslo') : tt('konto.haslo');
-    $('#pole-haslo2').hidden = !(rej || nowe);
-    $('#zasady-hasla').hidden = !(rej || nowe);
-    f.elements.haslo.autocomplete = rej || nowe ? 'new-password' : 'current-password';
-    $('#link-reset').hidden = tryb !== 'logowanie';
-    $('#link-logowanie').hidden = tryb !== 'reset';
-    f.elements.haslo.value = '';
-    f.elements.haslo2.value = '';
-    this.odswiezZasady?.();
-    this.komunikat('');
+    zmienLogowanie({ tryb, wyslano: null, komunikat: '', sukces: false, formularz: stanLogowaniaTeraz.formularz + 1, fokus: null });
   }
 
   pokazWyslano(rodzaj, email) {
-    this.ostatniEmail = email;
-    this.rodzajWyslanego = rodzaj;
-    $('#widok-formularz').hidden = true;
-    $('#widok-wyslano').hidden = false;
-    $('#wyslano-tytul').textContent = tt('konto.sprawdzSkrzynke');
-    const opis = $('#wyslano-opis');
-    opis.replaceChildren();
-    const b = document.createElement('strong');
-    b.textContent = email;
-    if (rodzaj === 'rejestracja') {
-      opis.append(tt('konto.wyslanoLinkPrzed'), b, tt('konto.wyslanoLinkPo'));
-    } else {
-      opis.append(tt('konto.resetPrzed'), b, tt('konto.resetPo'));
-    }
-    $('#komunikat-wyslano').textContent = '';
-    odliczaj($('#wyslij-ponownie'), tt('konto.wyslijPonownie'));
+    zmienLogowanie({ wyslano: { rodzaj, email }, komunikatWyslano: '', sukcesWyslano: false, ponownieOd: Date.now() + ODSTEP_WYSYLKI * 1000 });
   }
 
   async wyslijPonownie() {
-    const k = $('#komunikat-wyslano');
-    k.classList.remove('sukces');
+    const { wyslano } = stanLogowaniaTeraz;
+    if (!wyslano) return;
+    zmienLogowanie({ komunikatWyslano: '', sukcesWyslano: false });
     try {
-      if (this.rodzajWyslanego === 'rejestracja') await chmura.wyslijPotwierdzeniePonownie(this.ostatniEmail);
-      else await chmura.wyslijResetHasla(this.ostatniEmail);
-      k.textContent = tt('konto.wyslanoPonownieZajrzyjTez');
-      k.classList.add('sukces');
-      odliczaj($('#wyslij-ponownie'), tt('konto.wyslijPonownie'));
+      if (wyslano.rodzaj === 'rejestracja') await chmura.wyslijPotwierdzeniePonownie(wyslano.email);
+      else await chmura.wyslijResetHasla(wyslano.email);
+      zmienLogowanie({ komunikatWyslano: tt('konto.wyslanoPonownieZajrzyjTez'), sukcesWyslano: true, ponownieOd: Date.now() + ODSTEP_WYSYLKI * 1000 });
     } catch (e) {
-      k.textContent = chmura.komunikatBledu(e);
+      zmienLogowanie({ komunikatWyslano: chmura.komunikatBledu(e) });
     }
   }
 
-  async wyslij() {
-    const f = $('#form-logowania');
-    const email = f.elements.email.value.trim();
-    const haslo = f.elements.haslo.value;
+  // dane: { email, haslo, haslo2, nazwa } z formularza. Błąd → komunikat (i pole do zaznaczenia w `fokus`).
+  async wyslij({ email: e = '', haslo = '', haslo2 = '', nazwa: n = '' } = {}) {
+    const email = e.trim();
+    const nazwa = n.trim();
     const { tryb } = this;
+    const blad = (tekst, fokus = null) => { zmienLogowanie({ komunikat: tekst, sukces: false, fokus }); };
     // Logowanie: adres e-mail albo nazwa użytkownika (#192).
-    if (tryb === 'logowanie' && !email) { this.komunikat(tt('konto.podajAdresEMail')); return; }
-    if (tryb === 'logowanie' && !email.includes('@') && !poprawnaNazwa(email)) { this.komunikat(tt('konto.podajPoprawnyAdresE2')); return; }
-    if (tryb !== 'nowe-haslo' && tryb !== 'logowanie' && !poprawnyEmail(email)) { this.komunikat(tt('konto.podajPoprawnyAdresE')); return; }
-    if (tryb === 'logowanie' && email.includes('@') && !poprawnyEmail(email)) { this.komunikat(tt('konto.podajPoprawnyAdresE')); return; }
-    if (tryb === 'logowanie' && !haslo) { this.komunikat(tt('konto.podajHaslo')); return; }
-    if (tryb === 'rejestracja' && !poprawnaNazwa(f.elements.nazwa.value.trim())) {
-      this.komunikat(tt('konto.nazwaUzytkownika', { ZASADY_NAZWY }));
-      f.elements.nazwa.focus();
-      return;
-    }
+    if (tryb === 'logowanie' && !email) { blad(tt('konto.podajAdresEMail'), 'email'); return; }
+    if (tryb === 'logowanie' && !email.includes('@') && !poprawnaNazwa(email)) { blad(tt('konto.podajPoprawnyAdresE2'), 'email'); return; }
+    if (tryb !== 'nowe-haslo' && tryb !== 'logowanie' && !poprawnyEmail(email)) { blad(tt('konto.podajPoprawnyAdresE'), 'email'); return; }
+    if (tryb === 'logowanie' && email.includes('@') && !poprawnyEmail(email)) { blad(tt('konto.podajPoprawnyAdresE'), 'email'); return; }
+    if (tryb === 'logowanie' && !haslo) { blad(tt('konto.podajHaslo'), 'haslo'); return; }
+    if (tryb === 'rejestracja' && !poprawnaNazwa(nazwa)) { blad(tt('konto.nazwaUzytkownika', { ZASADY_NAZWY }), 'nazwa'); return; }
     if (tryb === 'rejestracja' || tryb === 'nowe-haslo') {
       const braki = brakiHasla(haslo);
-      if (braki.length) { this.komunikat(tt('konto.wHasleBrakuje', { join: braki.join(', ') })); return; }
-      if (haslo !== f.elements.haslo2.value) { this.komunikat(tt('konto.haslaNieSaTakie')); return; }
+      if (braki.length) { blad(tt('konto.wHasleBrakuje', { join: braki.join(', ') }), 'haslo'); return; }
+      if (haslo !== haslo2) { blad(tt('konto.haslaNieSaTakie'), 'haslo2'); return; }
     }
     // Wolna nazwa – sprawdzana na końcu (zapytanie do bazy), żeby błędy formularza były od razu.
-    if (tryb === 'rejestracja' && !await this.sprawdzNazweRejestracji()) {
-      this.komunikat(tt('konto.taNazwaUzytkownikaJest'));
-      f.elements.nazwa.focus();
-      return;
+    if (tryb === 'rejestracja') {
+      let wolna = true;
+      try { wolna = Boolean((await nazwaWolna(nazwa))?.wolna); } catch { /* bez sieci albo bez migracji – sprawdzi baza przy zakładaniu */ }
+      if (!wolna) { blad(tt('konto.taNazwaUzytkownikaJest'), 'nazwa'); return; }
     }
-    const przycisk = $('#przycisk-logowania');
-    przycisk.disabled = true;
-    this.komunikat('');
+    zmienLogowanie({ zajety: true, komunikat: '', sukces: false, fokus: null });
     try {
       if (tryb === 'logowanie') {
         const u = await chmura.zalogujHaslem(email, haslo);
-        f.elements.haslo.value = '';
+        zmienLogowanie({ formularz: stanLogowaniaTeraz.formularz + 1 }); // hasło znika z pola
         await this.o.poZalogowaniu(u);
       } else if (tryb === 'rejestracja') {
-        const wynik = await chmura.zarejestruj(email, haslo, f.elements.nazwa.value.trim());
+        const wynik = await chmura.zarejestruj(email, haslo, nazwa);
         if (wynik === 'zalogowano') await this.o.poZalogowaniu(await chmura.biezacyUzytkownik());
         else this.pokazWyslano('rejestracja', email);
       } else if (tryb === 'reset') {
@@ -272,19 +206,16 @@ export class Konto {
         this.ustawTryb('logowanie');
         await this.o.poZalogowaniu(u);
       }
-    } catch (e) {
-      if (e.kod === 'email_not_confirmed') {
-        // Konto istnieje, ale adres nie jest potwierdzony – pokaż ekran z ponowną wysyłką.
+    } catch (err) {
+      if (err.kod === 'email_not_confirmed') {
+        // Konto istnieje, ale adres nie jest potwierdzony – ekran z ponowną wysyłką, dostępną od razu.
         this.pokazWyslano('rejestracja', email);
-        $('#komunikat-wyslano').textContent = chmura.komunikatBledu(e);
-        $('#wyslij-ponownie').disabled = false;
-        clearInterval($('#wyslij-ponownie')._odliczanie);
-        $('#wyslij-ponownie').textContent = tt('konto.wyslijPonownie');
+        zmienLogowanie({ komunikatWyslano: chmura.komunikatBledu(err), ponownieOd: 0 });
       } else {
-        this.komunikat(chmura.komunikatBledu(e));
+        blad(chmura.komunikatBledu(err));
       }
     } finally {
-      przycisk.disabled = false;
+      zmienLogowanie({ zajety: false });
     }
   }
 

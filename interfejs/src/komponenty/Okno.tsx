@@ -3,6 +3,7 @@
 // .przyciski-dialogu). Esc i ✕ wołają onZamknij. Na telefonie okno staje się zasłonką (js/zaslonki.js).
 import { useEffect, useRef, type ReactNode } from 'react';
 import { t } from '../../../js/jezyk.js';
+import { Ikona } from './Ikona';
 
 export interface OknoProps {
   tytul: ReactNode;
@@ -34,7 +35,7 @@ export function Okno({ tytul, otwarte, onZamknij, przyciski, id, className, chil
       <form method="dialog" className="formularz" onSubmit={(e) => e.preventDefault()}>
         <div className="naglowek-dialogu">
           <h2>{tytul}</h2>
-          <button type="button" className="przycisk-ikona x-okna" data-ikona="zamknij" aria-label={t('kontrolki.zamknij')} onClick={onZamknij} />
+          <button type="button" className="przycisk-ikona x-okna" aria-label={t('kontrolki.zamknij')} onClick={onZamknij}><Ikona nazwa="zamknij" /></button>
         </div>
         {children}
         {przyciski && <div className="przyciski-dialogu">{przyciski}</div>}

@@ -2,6 +2,7 @@
 // po prawej; nagłówek mówi, czy to istniejąca pozycja, czy nowa; „Nowy …” to osobna pozycja pod listą.
 // Na wąskim ekranie układ przełącza sam CSS (lista, potem szczegóły z powrotem).
 import type { ReactNode } from 'react';
+import { Ikona } from './Ikona';
 
 export interface PozycjaListy { id: string; tytul: ReactNode; opis?: ReactNode[] }
 
@@ -31,7 +32,7 @@ export function ListaSzczegoly({ tytulListy, pozycje, wybrana, onWybierz, dodaj,
           ))}
           {dodaj && (
             <li className="nowy">
-              <button type="button" className="link-wybor ls-dodaj" data-ikona="plus" onClick={dodaj.onDodaj}><span>{dodaj.tekst}</span></button>
+              <button type="button" className="link-wybor ls-dodaj" onClick={dodaj.onDodaj}><Ikona nazwa="plus" /><span>{dodaj.tekst}</span></button>
             </li>
           )}
         </ul>

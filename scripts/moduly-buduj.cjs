@@ -12,7 +12,12 @@ const path = require('path');
 const KAT = path.join(__dirname, '..');
 const wzgl = (p) => path.relative(KAT, p).split(path.sep).join('/');
 
+// js/react/ – paczka nowego interfejsu, budowana (scripts/buduj-interfejs.sh), nie w repo: na liście jest zawsze,
+// a jej importy (te same stare moduły) się pomija, żeby lista nie zależała od tego, czy paczka jest zbudowana.
+const REACT = path.join(KAT, 'js', 'react') + path.sep;
+
 function importy(plik) {
+  if (plik.startsWith(REACT)) return [];
   const t = fs.readFileSync(plik, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const w = [];
   for (const m of t.matchAll(/^\s*(?:import|export)\s[^'"`;]*?from\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm)) w.push(m[1] || m[2]);
@@ -26,7 +31,7 @@ function domkniecie(start) {
   while (kolejka.length) {
     const [p, g] = kolejka.shift();
     if (glebokosc.has(p) && glebokosc.get(p) <= g) continue;
-    if (!fs.existsSync(p)) throw new Error(`Brak pliku ${wzgl(p)} (import)`);
+    if (!p.startsWith(REACT) && !fs.existsSync(p)) throw new Error(`Brak pliku ${wzgl(p)} (import)`);
     glebokosc.set(p, g);
     for (const d of importy(p)) kolejka.push([d, g + 1]);
   }

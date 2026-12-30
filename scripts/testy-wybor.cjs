@@ -250,6 +250,9 @@ function wybierz(zmienione) {
     if (/^interfejs\//.test(plik)) {
       // Nowy interfejs (React, budowany do js/react/): testy wysp i katalogu komponentów.
       INTERFEJS.filter((t) => tresci.has(t)).forEach((t) => wybrane.add(t));
+      // Ekran albo komponent: też testy, które wprost go wymieniają (np. „interfejs/src/ekrany/Logowanie.tsx”).
+      const wzgl = plik.replace(/^interfejs\/src\//, '').replace(/\.tsx?$/, '');
+      if (wzgl !== plik) testy.filter((t) => tresci.get(t).includes(`${wzgl}.ts`)).forEach((t) => wybrane.add(t));
       continue;
     }
     if (/^supabase\/migrations\//.test(plik) || plik === 'sw.js') {
