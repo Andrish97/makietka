@@ -1392,22 +1392,7 @@
   <dialog id="dlg-instalacja-ios" aria-labelledby="instalacja-ios-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Seria dla innych programów (#226): szablon z polami + dane dla InDesigna/Affinity, Scribusa, Worda/Publishera. -->
-  <dialog id="dlg-seria-programy" aria-labelledby="seria-programy-tytul">
-    <form method="dialog" class="formularz">
-      <h2 id="seria-programy-tytul" data-i18n="seriaProgramyTytul.seriaDlaInnegoProgramu">Seria dla innego programu</h2>
-      <p class="ciche">Strony projektu raz, z polami w miejscu danych, i dane obok – do korespondencji seryjnej w innym programie. Gotowe, powielone strony zapiszesz zwykłym zapisem dla Scribusa albo InDesigna.</p>
-      <div class="lista-wyboru" id="seria-programy-lista">
-        <label class="karta-typu"><input type="radio" name="program" value="indesign" checked><span><strong>InDesign / Affinity Publisher</strong><small>Szablon IDML z polami &lt;&lt;pole&gt;&gt;, dane.csv, obrazy z danych (kolumny @).</small></span></label>
-        <label class="karta-typu"><input type="radio" name="program" value="scribus"><span><strong>Scribus (ScribusGenerator)</strong><small>Szablon SLA ze zmiennymi %VAR_pole%, dane.csv.</small></span></label>
-        <label class="karta-typu"><input type="radio" name="program" value="word"><span><strong>Word / Publisher</strong><small>DOCX z układem stron i polami scalania, dane.xlsx i dane.csv.</small></span></label>
-      </div>
-      <p class="podpowiedz" id="seria-programy-uwaga"></p>
-      <div class="przyciski-dialogu">
-        <button class="przycisk" value="anuluj" data-i18n="dlgSeriaProgramy.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="ok" id="seria-programy-ok" data-i18n="seriaProgramyOk.pobierzZip">Pobierz ZIP</button>
-      </div>
-    </form>
-  </dialog>
+  <dialog id="dlg-seria-programy" aria-labelledby="seria-programy-tytul" data-bez-tlumaczenia></dialog>
 
   <dialog id="dlg-potwierdz">
     <form method="dialog" class="formularz">
@@ -1520,22 +1505,8 @@
     </div>
   </dialog>
 
-  <dialog id="dlg-tabela">
-    <form method="dialog" class="formularz">
-      <h2 data-i18n="dlgTabela.wstawTabele">Wstaw tabelę</h2>
-      <p class="ciche" data-i18n="dlgTabela.tabelePrzesuwaszIPowiekszasz">Tabelę przesuwasz i powiększasz w całości, jak zdjęcie czy ramkę tekstu. Żeby pisać w komórce, kliknij ją dwa razy. W komórkach możesz wstawiać pola z danych, tak jak w zwykłym tekście. Wiersze i kolumny dodasz albo usuniesz później we właściwościach tabeli.</p>
-      <div class="rzad">
-        <label class="pole"><span data-i18n="dlgTabela.wiersze">Wiersze</span><input name="wiersze" type="number" min="1" max="60" step="1" value="4" required inputmode="numeric"></label>
-        <label class="pole"><span data-i18n="dlgTabela.kolumny">Kolumny</span><input name="kolumny" type="number" min="1" max="12" step="1" value="3" required inputmode="numeric"></label>
-        <label class="pole"><span data-i18n="dlgTabela.najmniejszaWysokoscWierszaMm">Najmniejsza wysokość wiersza (mm)</span><input name="wysokosc" type="number" min="3" max="100" step="any" value="9" required inputmode="decimal"></label>
-      </div>
-      <label class="przelacznik"><input name="naglowek" type="checkbox" checked><span data-i18n="dlgTabela.pierwszyWierszToNaglowek">Pierwszy wiersz to nagłówek</span></label>
-      <div class="przyciski-dialogu">
-        <button class="przycisk" value="nie" formnovalidate data-i18n="dlgTabela.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="tak" data-i18n="dlgTabela.wstaw">Wstaw</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Treść okien „Wstaw tabelę” i „Seria dla innego programu” rysuje React: interfejs/src/okna/Tabela.tsx. -->
+  <dialog id="dlg-tabela" aria-labelledby="tabela-tytul" data-bez-tlumaczenia></dialog>
 
   <dialog id="dlg-nazwa">
     <form method="dialog" class="formularz">
