@@ -82,6 +82,8 @@ import {
   dodajWzorzec, zmienNazweWzorca, duplikujWzorzecZ, usunWzorzec, przesunWzorzec, wrocDoStron, edytujWzorzec, otworzWzorce, dodajWzorzecStandardowy, przelaczWzorzecNaStronie, przelaczWzorzecWSekcji,
 } from './wzorce.js';
 import { t } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 const OPIS_OSTRZEZEN = {
   poza_strona: 'Poza stroną – nie będzie widoczny w druku.',
@@ -349,6 +351,15 @@ window.addEventListener('keydown', (e) => {
 }, true);
 Object.defineProperty(window.seriodruk, 'oknoDruku', { get: () => oknoDruku, configurable: true });
 
+// Okna „Wstaw tabelę” i „Seria dla innego programu” rysuje React (interfejs/src/okna/Tabela.tsx) – od razu, bo
+// testy i kod sięgają do ich formularzy jeszcze przed otwarciem.
+flushSync(() => {
+  zamontuj('tabela', $('#dlg-tabela'));
+  zamontuj('seriaProgramy', $('#dlg-seria-programy'), { akcje: { pobierz: pobierzSerieProgramow } });
+});
+dodajUchwyt($('#dlg-tabela'));
+dodajUchwyt($('#dlg-seria-programy'));
+
 $('#dlg-tabela').addEventListener('close', (e) => {
   if (e.target.returnValue !== 'tak') return;
   const f = e.target.querySelector('form').elements;
@@ -460,7 +471,6 @@ export const akcje = {
     zapiszBiezacyCel();
     const { daneSerii } = await import('../eksport-serii.js');
     if (!daneSerii(stan.projekt).length) { powiadom(t('edytorStart.projektNieMaSerii'), true); return; }
-    $('#seria-programy-uwaga').textContent = '';
     $('#dlg-seria-programy').showModal();
   },
   // Scribus (#220): cały projekt jako plik .sla – teksty edytowalne, kształty wektorowe, reszta jako obrazy w pliku.
@@ -1212,8 +1222,7 @@ function otworzWyborWielokata() {
 }
 new MutationObserver(() => { odswiezWiecejNarzedzi(); odswiezKsztalty(); }).observe($('#pasek-narzedzi'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
 
-$('#seria-programy-ok').addEventListener('click', async (e) => {
-  e.preventDefault();
+async function pobierzSerieProgramow() {
   const dlg = $('#dlg-seria-programy');
   dlg.close();
   const program = dlg.querySelector('input[name="program"]:checked')?.value || 'indesign';
@@ -1226,4 +1235,4 @@ $('#seria-programy-ok').addEventListener('click', async (e) => {
     pobierz(w.nazwa, URL.createObjectURL(w.blob));
     powiadom(t('edytorStart.pobranoSzablonIDane', { x: w.pola.map((p) => `{${p}}`).join(', ') || '–', wierszy: w.wierszy, x2: w.obrazow ? t('edytorStart.obrazow', { obrazow: w.obrazow }) : '' }));
   } catch (e) { powiadom(t('edytorStart.nieUdaloSiePrzygotowac2', { message: e.message }), true); }
-});
+}

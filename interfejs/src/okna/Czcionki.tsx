@@ -35,19 +35,20 @@ export function OknoCzcionek({ akcje }: { akcje: AkcjeCzcionek }) {
         <h2 id="czcionki-tytul">{t('dlgCzcionki.czcionki')}</h2>
         <button type="button" className="przycisk-ikona x-okna" id="czcionki-zamknij" data-ikona="zamknij" aria-label={t('czcionkiZamknij.zamknij')} onClick={akcje.zamknij}><Ikona nazwa="zamknij" /></button>
       </div>
-      <p className="ciche">Na co dzień korzystasz z oficjalnego zestawu czcionek aplikacji (na dole okna). Jeśli potrzebujesz innej, własne czcionki wgrywasz jako pliki TTF, OTF, WOFF albo WOFF2 – każda odmiana (zwykła, pogrubiona, kursywa) to osobny plik. Pliki są częścią projektu: jadą z nim na konto i do pliku <code>.makietka</code>. Raz wgrana czcionka zostaje też w „Moich czcionkach” i jest pod ręką w każdym następnym projekcie. Wgrywaj czcionki, których licencja pozwala na druk.</p>
+      {/* Stały napis ze słownika (z <code>) – bez danych użytkownika. */}
+      <p className="ciche" dangerouslySetInnerHTML={{ __html: t('czcionkiOkno.wstep') }} />
       <fieldset className="grupa-pol">
         <legend>{t('dlgCzcionki.wlasneCzcionkiProjektu')}</legend>
         {s.wlasne.length > 0 && <ul className="lista-czcionek" id="czcionki-wlasne">
           {s.wlasne.map((c) => (
             <li key={c.id}>
               <span className="probka" style={{ fontFamily: `"${c.rodzina}"`, fontWeight: c.waga, fontStyle: c.kursywa ? 'italic' : 'normal' }}>{t('oknoCzcionek.zazolcGeslaJazn0123')}</span>
-              <label className="pole"><span>Rodzina</span>
+              <label className="pole"><span>{t('czcionkiOkno.rodzina')}</span>
                 <input key={c.rodzina} data-rodzina={c.id} maxLength={60} aria-label={t('oknoCzcionek.nazwaRodzinyCzcionki')} defaultValue={c.rodzina}
                   onBlur={(e) => { if (e.target.value !== c.rodzina) akcje.zmienRodzine(c.id, e.target.value); }} onKeyDown={zatwierdz} />
               </label>
               <span className="opis">{c.opis}</span>
-              <button type="button" className="przycisk-ikona" data-usun={c.id} data-ikona="kosz" title="Usuń czcionkę z projektu" aria-label="Usuń czcionkę" onClick={() => akcje.usun(c.id)}><Ikona nazwa="kosz" /></button>
+              <button type="button" className="przycisk-ikona" data-usun={c.id} data-ikona="kosz" title={t('czcionkiOkno.usunCzcionkeZProjektu')} aria-label={t('czcionkiOkno.usunCzcionke')} onClick={() => akcje.usun(c.id)}><Ikona nazwa="kosz" /></button>
             </li>
           ))}
         </ul>}
@@ -61,7 +62,7 @@ export function OknoCzcionek({ akcje }: { akcje: AkcjeCzcionek }) {
             <li key={c.rodzina} data-rodzina={c.rodzina}>
               <span className="probka" style={c.styl ?? undefined}>{c.rodzina}</span>
               <span className="opis">{c.opis}</span>
-              <Przycisk data-dodaj={c.rodzina} onClick={() => akcje.dodajZMoich(c.rodzina)}>Dodaj do projektu</Przycisk>
+              <Przycisk data-dodaj={c.rodzina} onClick={() => akcje.dodajZMoich(c.rodzina)}>{t('czcionkiOkno.dodajDoProjektu')}</Przycisk>
               <button type="button" className="przycisk-ikona" data-zapomnij={c.rodzina} data-ikona="kosz" title={t('oknoCzcionek.usunZMoichCzcionek')} aria-label={t('oknoCzcionek.usunZMoichCzcionek2')} onClick={() => akcje.usunZMoich(c.rodzina)}><Ikona nazwa="kosz" /></button>
             </li>
           ))}

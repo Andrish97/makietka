@@ -102,7 +102,7 @@ function pokazListe() {
   const { rozbite, kolory, uszl } = stan;
   ustaw({
     plyty: [...rozbite.plyty.keys()].map((id) => {
-      const nazwa = PLYTY_CMYK.find((p) => p.id === id)?.nazwa || id;
+      const nazwa = PLYTY_CMYK.some((p) => p.id === id) ? tt(`separacjeOkno.plyta${id}`) : id;
       return { id, kolor: kolory.get(id) || [0, 0, 0], napis: uszl.has(id) ? tt('separacjeOkno.uszlachetnienieNadruk', { nazwa }) : nazwa, wlaczona: stan.wlaczone.has(id) };
     }),
   });
