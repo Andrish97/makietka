@@ -432,6 +432,7 @@ dialog:focus { outline: none; }
 /* ---------- Nazwa użytkownika (js/nazwa-uzytkownika.js, #100) ---------- */
 .podpowiedz-nazwy { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--cichy); }
 .podpowiedz-nazwy:empty { display: none; }
+.formularz .podpowiedz:empty { display: none; } /* opis liczony przez kod (np. składki) bez treści nie zostawia dziury */
 .podpowiedz-nazwy.ok { color: var(--sukces); }
 .podpowiedz-nazwy.blad { color: var(--blad); }
 .podpowiedz-nazwy .link { padding: 0; border: 0; background: none; color: var(--akcent); font: inherit; text-decoration: underline; cursor: pointer; }
