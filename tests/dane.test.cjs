@@ -662,7 +662,7 @@ test('zwykłe klamry, obraz wypełniający ramkę, sprawdzenie tekstów na wszys
   // Okno PDF dopisuje tę uwagę po chwili.
   await strona.click('#przycisk-wiecej');
   await strona.click('[data-akcja="pdf"]');
-  await strona.waitForFunction(() => /1 uwaga/.test(document.querySelector('#pdf-uwagi summary').textContent));
+  await strona.waitForFunction(() => /1 uwaga/.test(document.querySelector('#pdf-uwagi summary')?.textContent));
   await strona.click('#pdf-anuluj');
 
   // Długa tabela: wiersze dorysowują się przy przewijaniu, a przejście do dalekiej komórki ją pokazuje.
