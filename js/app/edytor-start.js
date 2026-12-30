@@ -1032,6 +1032,11 @@ window.addEventListener('blur', () => edytor.ustawReke(false));
 
 // Po powrocie sieci najpierw zmiany z konta (np. od AI), potem wysyłka tego, co zostało na urządzeniu (#138).
 window.addEventListener('online', () => { sprawdzKonto().finally(() => zaplanujChmure(500)); });
+// Koniec przerwy technicznej (js/przerwa.js) – jak po powrocie sieci; początek – napis stanu zapisu od razu.
+document.addEventListener('makietka:przerwa', (e) => {
+  if (!e.detail?.wlaczona) sprawdzKonto().finally(() => zaplanujChmure(500));
+  else if (stan.projekt && stan.uzytkownik) zaplanujChmure(0);
+});
 window.addEventListener('offline', () => { if (stan.projekt && stan.uzytkownik) stanZapisu('offline', 'Offline – zapisano na urządzeniu'); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && stan.projekt) zapiszTeraz();

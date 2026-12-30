@@ -26,6 +26,7 @@ import { odswiezPasekEdytora } from './panel-strony.js';
 import { panel, linijki, panelWarstw, odswiezMojeCzcionki } from './skladniki.js';
 import { ustawZakladke, generujMiniatury, renderujListe, oznaczBiezacaWLiscie, odswiezMiniature, odrysujMiniaturyWTle, odswiezTresciZTabel } from './lista-stron.js';
 import { wpiszNazwe, t } from '../jezyk.js';
+import { trwaPrzerwa, bladPrzerwy, zgloszonaPrzerwa } from '../przerwa.js';
 
 // Nazwa projektu w górnym pasku; pełna także w dymku – na wąskim ekranie pole bywa ucięte.
 const pokazNazwe = (nazwa) => { const pole = $('#nazwa-projektu'); pole.value = nazwa; pole.title = nazwa; };
@@ -764,6 +765,11 @@ async function wyslijNaKonto({ wymus = false, projekt = null } = {}) {
     if (otwarty) stanZapisu('offline', 'Offline – zapisano na urządzeniu');
     return;
   }
+  // Przerwa techniczna (js/przerwa.js): konto tylko do odczytu – zmiany czekają na urządzeniu, po przerwie idą same.
+  if (trwaPrzerwa()) {
+    if (otwarty) stanZapisu('offline', t('przerwa.zapisanoNaUrzadzeniu'));
+    return;
+  }
   if (stan.konflikt === p.id && !wymus) { pominietaWysylka = true; return; } // trwa łączenie albo czekamy na decyzję użytkownika
   // Rola „może oglądać” (współpraca): projekt jest tylko do podglądu, nic stąd nie idzie na konto.
   if (p.wspolpraca_chmury?.rola === 'odczyt') return;
@@ -791,6 +797,12 @@ async function wyslijNaKonto({ wymus = false, projekt = null } = {}) {
     // Zamknięty już projekt z konfliktem zostaje z niewysłanymi zmianami – połączy się przy otwarciu.
     if (!otwarty && stan.projekt !== p) return;
     if (e.konflikt) { polaczZKontem(p, { konflikt: e }); return; }
+    // Przerwa włączona po ostatnim sprawdzeniu – baza (albo przekaźnik plików) odmówiła; zmiany zostają na urządzeniu.
+    if (bladPrzerwy(e)) {
+      zgloszonaPrzerwa();
+      stanZapisu('offline', t('przerwa.zapisanoNaUrzadzeniu'));
+      return;
+    }
     // Właściciel odebrał dostęp albo zmienił rolę na „może oglądać” (współpraca).
     if (e.code === '42501' && p.wspolpraca_chmury) {
       stanZapisu('blad', 'Nie wysłano: nie masz już prawa zmieniać tego projektu');

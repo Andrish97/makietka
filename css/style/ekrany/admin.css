@@ -391,3 +391,11 @@ button.zalacznik:hover { border-color: var(--akcent); color: var(--akcent); }
 .admin-kopie-stan { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--linia); border-radius: var(--r-m); }
 .admin-kopie-stan > .ciche { flex: 1 1 100%; }
 .admin-kopie-stan .pole { margin: 0; }
+/* Przerwa techniczna (panel administratora, js/przerwa.js w aplikacji) */
+.admin-przerwa-stan { padding: 12px; margin-bottom: 12px; border: 1px solid var(--linia); border-radius: var(--r-m); }
+.admin-przerwa-stan.trwa { background: var(--uwaga-tlo); border-color: transparent; }
+.admin-przerwa-stan.trwa strong { color: var(--uwaga); }
+.admin-przerwa-szybkie { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.admin-przerwa-szybkie .chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border: 1px solid var(--linia); border-radius: 999px; background: var(--powierzchnia); color: var(--tusz-2); font: inherit; font-size: 12.5px; cursor: pointer; }
+:root[data-dotyk] .admin-przerwa-szybkie .chip { min-height: 34px; }
+#ekran-admin .admin-nawigacja #admin-przerwa-znacznik { background: var(--uwaga); }
