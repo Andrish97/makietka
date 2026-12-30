@@ -12,6 +12,7 @@ const OKNA = [
   ['podgląd separacji', async () => { (await import('./js/app/separacje-okno.js')).otworzSeparacje(window.seriodruk.stan.projekt); }, '#dlg-separacje', '#separacje-plyty input'],
   ['kolory projektu', async () => { (await import('./js/app/kolory-druku-okno.js')).otworzKoloryDruku(); }, '#dlg-kolory-druku', '#kolory-dodaj'],
   ['czcionki', async () => { window.seriodruk.oknoCzcionek.otworz(); }, '#dlg-czcionki', '#czcionki-zestaw li'],
+  ['drukuj w domu', async () => { (await import('./js/app/edytor-start.js')).akcje.drukuj(); }, '#dlg-druk', '#druk-plan .arkusz-planu'],
   ['sprawdź przed drukiem', async () => { window.seriodruk.oknoKontroli.otworz(); }, '#dlg-kontrola', '#kontrola-kopiuj:not([disabled])'],
 ];
 

@@ -79,7 +79,8 @@ test('zakres jak w Wordzie: parser, wybrane sekcje i strony w oknach PDF i druku
   // Okno druku: te same możliwości.
   await strona.evaluate(() => document.querySelector('[data-akcja="drukuj"]')?.click());
   await strona.waitForSelector('#dlg-druk[open], dialog[open] #druk-lista-sekcji');
-  await strona.selectOption('select[name=zakres]:visible', 'strony');
+  await strona.click('#druk-pole-zakres .wybor-przycisk');
+  await strona.click('.wybor-lista .wybor-opcja:has-text("Wybrane strony")');
   await strona.fill('#druk-pole-strony input[name=strony]', '3-4, 6');
   assert.match(await strona.textContent('#druk-opis'), /^3 stron/);
   assert.deepEqual(bledy, []);
