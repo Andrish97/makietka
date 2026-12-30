@@ -11,7 +11,7 @@ const slownik = (j) => { const t = fs.readFileSync(path.join(KORZEN, 'js', 'jezy
 test('klucze w kodzie: każdy t(…) ma tłumaczenie w pl, en i uk', () => {
   const sl = { pl: slownik('pl'), en: slownik('en'), uk: slownik('uk') };
   const pliki = [];
-  const zbierz = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) { if (!/zewnetrzne|jezyki/.test(p)) zbierz(p); } else if (f.endsWith('.js')) pliki.push(p); } };
+  const zbierz = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) { if (!/zewnetrzne|jezyki|[\\/]react$/.test(p)) zbierz(p); } else if (f.endsWith('.js')) pliki.push(p); } };
   zbierz(path.join(KORZEN, 'js'));
   const braki = [];
   let uzyte = 0;
@@ -97,7 +97,7 @@ test('klucze w kodzie: odmiana po liczbie w pl, en i uk', async (t) => {
   const fs = require('node:fs');
   const path = require('node:path');
   const reczna = [];
-  const zbierz = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) { if (!/zewnetrzne|jezyki/.test(p)) zbierz(p); } else if (f.endsWith('.js') && f !== 'ui.js' && /\bodmiana\(/.test(fs.readFileSync(p, 'utf8'))) reczna.push(f); } };
+  const zbierz = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) { if (!/zewnetrzne|jezyki|[\\/]react$/.test(p)) zbierz(p); } else if (f.endsWith('.js') && f !== 'ui.js' && /\bodmiana\(/.test(fs.readFileSync(p, 'utf8'))) reczna.push(f); } };
   zbierz(path.join(__dirname, '..', 'js'));
   assert.deepEqual(reczna, []);
   assert.deepEqual(bledy, []);

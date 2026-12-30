@@ -22,6 +22,9 @@ const PODSTAWOWE = [
   'importy-kolejnosc', 'moduly-aktualne', 'straznik-stylow',
 ].map((n) => `tests/${n}.test.cjs`);
 
+// Nowy interfejs w React (interfejs/): jego zmiana uruchamia te testy (wyspy React w stronie i katalog komponentów).
+const INTERFEJS = ['react-wyspy', 'katalog-komponentow'].map((n) => `tests/${n}.test.cjs`);
+
 // Zmiana tych plików uruchamia pełny zestaw: atrapa bazy, zależności i biblioteki zewnętrzne.
 const PELNY = [/^package(-lock)?\.json$/, /^js\/zewnetrzne\//];
 // Ustawienia testów i sprawdzania kodu: w PR tylko zestaw podstawowy (i lint), całość sprawdza nocny przebieg.
@@ -61,7 +64,7 @@ function plikiTestow() {
 function wszystkieJs(katalog, wynik = []) {
   for (const f of readdirSync(katalog)) {
     const p = path.join(katalog, f);
-    if (statSync(p).isDirectory()) wszystkieJs(p, wynik);
+    if (statSync(p).isDirectory()) { if (!/^js[\\/]react$/.test(path.relative(KORZEN, p))) wszystkieJs(p, wynik); }
     else if (/\.(m?js)$/.test(f)) wynik.push(path.relative(KORZEN, p).split(path.sep).join('/'));
   }
   return wynik;
@@ -244,6 +247,11 @@ function wybierz(zmienione) {
       continue;
     }
     if (TYLKO_PODSTAWOWE.some((w) => w.test(plik))) continue;
+    if (/^interfejs\//.test(plik)) {
+      // Nowy interfejs (React, budowany do js/react/): testy wysp i katalogu komponentów.
+      INTERFEJS.filter((t) => tresci.has(t)).forEach((t) => wybrane.add(t));
+      continue;
+    }
     if (/^supabase\/migrations\//.test(plik) || plik === 'sw.js') {
       // Migracja bazy (testy używają atrapy bazy) i service worker: testy, które wprost się do nich odwołują.
       const klucz = plik === 'sw.js' ? 'sw.js' : rdzen(plik);

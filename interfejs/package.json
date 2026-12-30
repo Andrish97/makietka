@@ -1,0 +1,21 @@
+{
+  "name": "makietka-interfejs",
+  "private": true,
+  "description": "Nowy interfejs Makietki w React (plan przejścia, etap 1). Budowany do js/react/ – reszta aplikacji zostaje modułami ES bez budowania.",
+  "type": "module",
+  "scripts": {
+    "buduj": "vite build",
+    "typy": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "typescript": "^6.0.0",
+    "vite": "^8.0.0"
+  }
+}
