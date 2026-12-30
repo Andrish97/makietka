@@ -1,10 +1,10 @@
 // Ustawienia → „Miejsce”: pliki konta wobec limitu, rozbicie plików, użycie projektów i „Posprzątaj…”.
 // Stan i czynności są w js/miejsce-ustawienia.js (akcjeMiejsca, ładowane leniwie przez js/konto.js);
-// identyfikatory jak w dawnym HTML (testy). Sortowanie projektów: przełącznik segmentowy zamiast natywnej listy.
+// identyfikatory jak w dawnym HTML (testy). Sortowanie projektów: własna lista (bez systemowej).
 import { useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Ikona } from '../komponenty/Ikona';
-import { Segmenty } from '../komponenty/Segmenty';
+import { Lista } from '../komponenty/Lista';
 import { useJezyk } from '../komponenty/jezyk';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
@@ -103,7 +103,7 @@ function Uzycie({ s, a }: { s: StanMiejsca; a: AkcjeMiejsca }) {
       <div className="miejsce-naglowek">
         <strong>{t('uzycieProjektow.twojeProjekty')}</strong>
         <span className="uzycie-sortowanie" id="uzycie-sortuj">
-          <Segmenty<Sortowanie> etykieta={t('uzycieSortuj.sortowanieProjektow')} wartosc={s.sortowanie} onZmiana={(w) => a.sortuj(w)} opcje={[
+          <Lista<Sortowanie> etykieta={t('uzycieSortuj.sortowanieProjektow')} wartosc={s.sortowanie} onZmiana={(w) => a.sortuj(w)} opcje={[
             { wartosc: 'rozmiar', tekst: t('uzycieSortuj.poRozmiarze') },
             { wartosc: 'zmiana', tekst: t('uzycieSortuj.poOstatniejZmianie') },
             { wartosc: 'nazwa', tekst: t('uzycieSortuj.poNazwie') },
@@ -112,9 +112,9 @@ function Uzycie({ s, a }: { s: StanMiejsca; a: AkcjeMiejsca }) {
       </div>
       <div className="uzycie-paski" id="uzycie-paski">
         {gotowe && <>
-          <Pasek etykieta={t('Projekty')} wartosc={wlasne.length} limit={limitProjektow} opis={`${wlasne.length} z ${limitProjektow}`} />
+          <Pasek etykieta={t('Projekty')} wartosc={wlasne.length} limit={limitProjektow} opis={t('miejsceUstawienia.ileZIlu', { ile: wlasne.length, limit: limitProjektow })} />
           <Pasek etykieta={t('Obrazy w największym projekcie')} wartosc={liczba(najwiecej?.obrazy)} limit={limitObrazow}
-            opis={najwiecej ? `${najwiecej.obrazy} z ${limitObrazow} („${najwiecej.nazwa}”)` : `0 z ${limitObrazow}`} />
+            opis={`${t('miejsceUstawienia.ileZIlu', { ile: najwiecej?.obrazy ?? 0, limit: limitObrazow })}${najwiecej ? ` („${najwiecej.nazwa}”)` : ''}`} />
         </>}
       </div>
       <ul className="uzycie-lista" id="uzycie-lista">
@@ -163,7 +163,7 @@ export function SekcjaMiejsca({ akcje }: { akcje: AkcjeUstawien }) {
             <p className="ciche" id="miejsce-limity">
               {m && a ? t('miejsceUstawienia.projektyZJedenPlik', { liczba: liczba(m.projekty), liczba2: liczba(m.limit_projektow), rozmiar: a.rozmiar(m.limit_pliku), liczba3: liczba(m.obrazy_w_projekcie), liczba4: liczba(m.osoby_w_projekcie) }) : ''}
             </p>
-            <p className="miejsce-ostrzezenie" id="miejsce-ostrzezenie" role="alert" hidden={!ostrz}>{ostrz || ''}</p>
+            <p className="miejsce-ostrzezenie" id="miejsce-ostrzezenie" role="alert" hidden={!ostrz}>{ostrz ? t(ostrz) : ''}</p>
           </div>
         </div>
         <div className="wiersz-ustawien">

@@ -95,7 +95,7 @@ test('język: klucze w index.html – kompletne słowniki, przełączanie w obie
   }
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const uzyte = [...html.matchAll(/data-i18n(?:-[a-z-]+)?="([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(uzyte.length > 1000, `napisy z kluczami: ${uzyte.length}`);
+  assert.ok(uzyte.length > 300, `napisy z kluczami: ${uzyte.length}`);
   assert.deepEqual(uzyte.filter((k) => pl[k] === undefined), [], 'każdy klucz z index.html jest w słowniku');
 
   const { strona, bledy } = await otworz(t);

@@ -382,7 +382,7 @@ dialog:focus { outline: none; }
 .uchwyt-zaslonki:focus-visible { outline: none; }
 .uchwyt-zaslonki:focus-visible::before { background: var(--akcent); }
 :root[data-zaslonka] dialog .x-okna { display: none !important; }
-:root[data-zaslonka] dialog .naglowek-dialogu { touch-action: none; margin-right: 0; }
+:root[data-zaslonka] dialog .naglowek-dialogu { touch-action: none; margin-right: 0; margin-top: 0; } /* bez wejścia na uchwyt zasłonki */
 :root[data-zaslonka] dialog .formularz { padding: 4px 16px 14px; }
 /* Przyciski akcji na dole zasłonki stoją, gdy treść się przewija. */
 :root[data-zaslonka] dialog .formularz:has(> .przyciski-dialogu:last-child) { padding-bottom: 0; }

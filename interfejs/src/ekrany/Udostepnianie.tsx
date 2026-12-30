@@ -1,7 +1,7 @@
 // Okno „Udostępnij podgląd” (wzorzec „lista i szczegóły”): linki projektu po lewej, ustawienia jednego po prawej
 // (nazwa, adres, ochrona, znak wodny, makieta 3D) i jedno „Zapisz zmiany” w stopce. Stan, zapis i publikacja są
 // w js/app/podglad-ekran.js (akcjeUdostepniania); przyciski stopki działają przez data-akcja (js/app/edytor-start.js).
-// Identyfikatory pól jak w dawnym HTML (testy).
+// Identyfikatory pól jak w dawnym HTML (testy). Napisy z modułu idą przez t() – część jest zapisana po polsku.
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Ikona } from '../komponenty/Ikona';
@@ -68,7 +68,7 @@ export function OknoUdostepniania({ akcje }: { akcje: AkcjeUdostepniania }) {
             {o?.linki.map((L) => (
               <li key={L.i} className={L.wybrany ? 'wybrany' : ''}>
                 <button type="button" className="link-wybor" aria-current={L.wybrany ? 'true' : undefined} onClick={() => akcje.wybierz(L.i)}>
-                  <strong>{L.nazwa}</strong><span className="ciche">{L.adres}</span><span className="ciche">{L.cechy}</span>
+                  <strong>{L.nazwa}</strong><span className="ciche">{L.adres}</span><span className="ciche">{t(L.cechy)}</span>
                 </button>
                 {L.kod && (
                   <button type="button" className="przycisk-ikona" data-ikona="kopiuj" title={t('podgladEkran.kopiujLinkTytul')} aria-label={t('podgladEkran.kopiujLinkTytul')} onClick={() => akcje.kopiuj(L.i)}>
@@ -103,7 +103,7 @@ export function OknoUdostepniania({ akcje }: { akcje: AkcjeUdostepniania }) {
                 <button type="button" className="przycisk-ikona" data-akcja="udostepnij-kopiuj" data-ikona="kopiuj" title={t('udostepnijLinkBlok.kopiujLink')} aria-label={t('udostepnijLinkBlok.kopiujLink')}><Ikona nazwa="kopiuj" /></button>
               </span>
             </label>
-            <p className="podpowiedz" id="udostepnij-stan">{o?.stanLinku}</p>
+            <p className="podpowiedz" id="udostepnij-stan">{o?.stanLinku && t(o.stanLinku)}</p>
           </div>
 
           <fieldset className="ochrona-linku" id="udostepnij-ochrona" hidden={!mozna}>
@@ -117,7 +117,7 @@ export function OknoUdostepniania({ akcje }: { akcje: AkcjeUdostepniania }) {
             <label className="pole" id="udostepnij-termin-pole" hidden={!p.terminWl}><span>{t('udostepnijTerminPole.ostatniDzienWaznosci')}</span>
               <input id="udostepnij-termin" type="date" min="dzis" value={p.termin} onChange={(e) => ustaw('termin', e.target.value)} />
             </label>
-            <p className="podpowiedz" id="udostepnij-ochrona-stan">{o?.ochronaStan}</p>
+            <p className="podpowiedz" id="udostepnij-ochrona-stan">{o?.ochronaStan && t(o.ochronaStan)}</p>
           </fieldset>
 
           {/* Znak wodny (#191): napis wtopiony w obrazy stron linku – oglądający nie usunie go z obrazu. */}
@@ -134,7 +134,7 @@ export function OknoUdostepniania({ akcje }: { akcje: AkcjeUdostepniania }) {
               </label>
               {p.znakWl && <PodgladZnaku akcje={akcje} tekst={p.znakTekst} krycie={p.znakKrycie} />}
             </div>
-            <p className="podpowiedz" id="udostepnij-znak-stan">{o?.znakStan}</p>
+            <p className="podpowiedz" id="udostepnij-znak-stan">{o?.znakStan && t(o.znakStan)}</p>
           </fieldset>
 
           {/* Makieta 3D w linku (#325): czy oglądający ją widzi, w jakim rodzaju i ujęciu. */}
@@ -156,11 +156,11 @@ export function OknoUdostepniania({ akcje }: { akcje: AkcjeUdostepniania }) {
                 </select>
               </label>
             </div>
-            <p className="podpowiedz" id="udostepnij-makieta-stan">{o?.makietaStan}</p>
+            <p className="podpowiedz" id="udostepnij-makieta-stan">{o?.makietaStan && t(o.makietaStan)}</p>
           </fieldset>
         </section>
       </div>
-      <p className={`komunikat${s.sukces ? ' sukces' : ''}`} id="udostepnij-komunikat" role="status">{s.komunikat}</p>
+      <p className={`komunikat${s.sukces ? ' sukces' : ''}`} id="udostepnij-komunikat" role="status">{s.komunikat && t(s.komunikat)}</p>
       <div className="przyciski-dialogu">
         <button type="button" className="przycisk niebezpieczny" id="udostepnij-wylacz" data-akcja="udostepnij-wylacz" hidden={!o?.jestLink}>{t('udostepnijWylacz.uniewaznijLink')}</button>
         <span className="odstep" />
