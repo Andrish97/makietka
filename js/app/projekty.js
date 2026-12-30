@@ -726,4 +726,5 @@ async function odswiezStanyWysylki() {
 }
 document.addEventListener('seriodruk:zapisano-na-koncie', () => { odswiezStanyWysylki(); });
 window.addEventListener('online', () => { odswiezStanyWysylki(); });
+document.addEventListener('makietka:przerwa', () => { odswiezStanyWysylki(); });
 window.addEventListener('offline', () => { odswiezStanyWysylki(); });

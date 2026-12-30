@@ -120,6 +120,18 @@ async function rpc(env, token, funkcja, parametry) {
   return odp.json();
 }
 
+// Przerwa techniczna (migracja 20261230170000_przerwa_techniczna.sql): pliki kont tylko do odczytu.
+// Stan z bazy (stan_przerwy) pamiętany 15 s; gdy baza nie odpowiada – bez blokady (zapisy treści i tak pilnuje baza).
+let pamiecPrzerwy = { do: 0, tak: false };
+export const PRZERWA_PAMIEC_MS = 15000;
+async function trwaPrzerwa(env, token) {
+  if (Date.now() < pamiecPrzerwy.do) return pamiecPrzerwy.tak;
+  let tak = false;
+  try { tak = Boolean((await rpc(env, token, 'stan_przerwy', {}))?.wlaczona); } catch { tak = false; }
+  pamiecPrzerwy = { do: Date.now() + PRZERWA_PAMIEC_MS, tak };
+  return tak;
+}
+
 // Czy zalogowany (uid) może czytać albo zapisywać plik projektu właściciela.
 async function dostep(env, token, uid, wlasciciel, projekt, zapis) {
   if (uid === wlasciciel) return true;
@@ -423,6 +435,9 @@ async function obsluzPliki(zapytanie, env, u) {
   const uid = await uzytkownik(env, token);
   if (!uid) return json(401, { blad: 'Zaloguj się ponownie.' }, cors);
   if (reszta === '_miejsce' && zapytanie.method === 'GET') return miejsceKonta(env, uid, cors);
+  if (!['GET', 'HEAD'].includes(zapytanie.method) && !reszta.startsWith('_poczta/') && await trwaPrzerwa(env, token)) {
+    return json(503, { blad: 'Trwa przerwa techniczna – zapis na koncie jest chwilowo wstrzymany.', kod: 'przerwa_techniczna' }, { ...cors, 'retry-after': '300' });
+  }
   // Załączniki skrzynki (cloudflare/poczta.js, panel administratora) – tylko administrator (czy_administrator w bazie).
   if (reszta.startsWith('_poczta/')) {
     if (await rpc(env, token, 'czy_administrator', {}) !== true) return json(403, { blad: 'Tylko dla administratora.' }, cors);
@@ -525,6 +540,7 @@ export default {
 
 // Dla testów: wyczyszczenie pamięci instancji.
 export function wyczyscPamiec() {
+  pamiecPrzerwy = { do: 0, tak: false };
   pamiecTokenow.clear();
   pamiecDostepu.clear();
   pamiecZajetosci.clear();
