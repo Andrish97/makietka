@@ -43,7 +43,8 @@ export function OknoSekcji() {
         <legend>{t('poleTypSekcji.typSekcji')}</legend>
         <div className="lista-typow" id="lista-typow-sekcji"></div>
       </fieldset>
-      <input type="hidden" name="rodzaj" defaultValue="strony" />
+      {/* Bez defaultValue: przy ponownym rysowaniu React nadpisałby rodzaj ustawiony przez js/app/sekcje.js (ustawTyp). */}
+      <input type="hidden" name="rodzaj" />
       <p className="podpowiedz" id="opis-rodzaju-sekcji" hidden></p>
       <div className="rzad" id="pole-papier-wkladki" hidden>
         <label className="pole waskie">
