@@ -22,18 +22,20 @@ const PODSTAWOWE = [
   'importy-kolejnosc', 'moduly-aktualne', 'straznik-stylow',
 ].map((n) => `tests/${n}.test.cjs`);
 
-// Zmiana tych plików uruchamia pełny zestaw: atrapa bazy i uruchamianie testów, zależności, wejście aplikacji.
-const PELNY = [
-  /^package(-lock)?\.json$/, /^tests\/pomoc\.cjs$/, /^scripts\/testy-[^/]+\.cjs$/, /^\.github\/workflows\/testy\.yml$/,
-  /^sw\.js$/, /^eslint\.config\.mjs$/, /^js\/zewnetrzne\//, /^supabase\/migrations\//,
-];
+// Zmiana tych plików uruchamia pełny zestaw: atrapa bazy, zależności i biblioteki zewnętrzne.
+const PELNY = [/^package(-lock)?\.json$/, /^js\/zewnetrzne\//];
+// Ustawienia testów i sprawdzania kodu: w PR tylko zestaw podstawowy (i lint), całość sprawdza nocny przebieg.
+const USTAWIENIA_TESTOW = [/^scripts\/testy-[^/]+\.cjs$/, /^\.github\/workflows\/testy\.yml$/, /^eslint\.config\.mjs$/];
+// Najwyżej tyle plików testów (poza zestawem podstawowym) w jednym PR – najpierw zmienione testy i własne testy
+// modułów, potem testy modułów zależnych. Reszta idzie w nocnym pełnym przebiegu.
+const LIMIT_PR = 24;
 // Bez testów: dokumentacja, zrzuty do instrukcji, aplikacja na komputer (ma własny workflow), inne workflowy.
 const POMIJANE = [
   /^docs\/(?!instrukcja\/)/, /\.md$/, /^img\/instrukcja\//, /^desktop\//, /^\.github\/(?!workflows\/testy\.yml$)/,
   /^\.claude\//, /^LICENSE/,
 ];
 // Pliki pokryte w całości zestawem podstawowym (klucze tłumaczeń sprawdzają i18n-klucze-kodu i tlumaczenia-kodu).
-const TYLKO_PODSTAWOWE = [/^js\/jezyki\//];
+const TYLKO_PODSTAWOWE = [/^js\/jezyki\//, ...USTAWIENIA_TESTOW];
 // Moduł importowany przez więcej plików niż tyle to wspólny kod – pełny zestaw.
 const WSPOLNY_OD = 15;
 
@@ -201,12 +203,36 @@ function wybierz(zmienione) {
 
   const tresci = new Map(testy.map((t) => [t, readFileSync(path.join(KORZEN, t), 'utf8')]));
   const imp = importujacy();
-  const wybrane = new Set(PODSTAWOWE.filter((t) => tresci.has(t)));
+  // Priorytet: 0 – zmieniony test, 1 – własne testy zmienionego pliku, 2 – testy modułów zależnych.
+  const priorytet = new Map();
+  const wybrane = { add: (t, p = 1) => { if (!priorytet.has(t) || priorytet.get(t) > p) priorytet.set(t, p); } };
   const bezTestow = [];
 
   for (const plik of istotne) {
     if (/^tests\/[^/]+\.test\.cjs$/.test(plik)) {
-      if (existsSync(path.join(KORZEN, plik))) wybrane.add(plik);
+      if (existsSync(path.join(KORZEN, plik))) wybrane.add(plik, 0);
+      continue;
+    }
+    if (plik === 'tests/pomoc.cjs') {
+      // Atrapa bazy i przeglądarki, z której korzystają wszystkie testy: testy używające zmienionych funkcji
+      // i adresów atrapy (np. nowej tabeli). Bez wskazanych nazw – pełny zestaw.
+      const nazwy = [...(nazwyZmian(plik) || []), ...znacznikiZmian(plik)];
+      const tabele = [];
+      try {
+        const diff = execFileSync('git', ['diff', '-U0', zakres, '--', plik], { cwd: KORZEN, encoding: 'utf8' });
+        for (const m of diff.matchAll(/^[+-](?![+-]).*?['"`]([a-z_]{4,})['"`]/gm)) tabele.push(m[1]);
+      } catch { /* bez diffu – tylko nazwy */ }
+      const klucze = [...new Set([...nazwy, ...tabele])].filter((n) => n.length >= 4);
+      if (!klucze.length) return pelny('zmiana atrapy bez wskazanych nazw: tests/pomoc.cjs');
+      // Funkcja pomocnicza atrapy działa przez funkcje, które ją wywołują (np. stała w miejsceAtrapy) – rozwijamy
+      // nazwy do nich (niższy priorytet niż bezpośrednie użycie); gdy żaden test ich nie używa – pełny zestaw.
+      const rozwiniete = [...nazwyZEksportami(plik, new Set(klucze))];
+      const uzywaja = (t, nazwy) => t !== plik && nazwy.some((k) => tresci.get(t).includes(k));
+      const wprost = testy.filter((t) => uzywaja(t, klucze));
+      const posrednio = testy.filter((t) => !wprost.includes(t) && uzywaja(t, rozwiniete));
+      if (!wprost.length && !posrednio.length) return pelny('zmiana atrapy bez testów używających zmienionych nazw: tests/pomoc.cjs');
+      wprost.forEach((t) => wybrane.add(t));
+      posrednio.forEach((t) => wybrane.add(t, 2));
       continue;
     }
     if (/^tests\//.test(plik)) {
@@ -218,6 +244,14 @@ function wybierz(zmienione) {
       continue;
     }
     if (TYLKO_PODSTAWOWE.some((w) => w.test(plik))) continue;
+    if (/^supabase\/migrations\//.test(plik) || plik === 'sw.js') {
+      // Migracja bazy (testy używają atrapy bazy) i service worker: testy, które wprost się do nich odwołują.
+      const klucz = plik === 'sw.js' ? 'sw.js' : rdzen(plik);
+      const odwolania = testy.filter((t) => tresci.get(t).includes(klucz) || (klucz !== 'sw.js' && tresci.get(t).includes('supabase/migrations')));
+      if (!odwolania.length) bezTestow.push(plik);
+      odwolania.forEach((t) => wybrane.add(t));
+      continue;
+    }
     if (plik === 'index.html' || plik.endsWith('.css')) {
       const wlasne = plik.endsWith('.css') ? testyDlaPliku(plik, testy, tresci) : [];
       const znaczniki = znacznikiZmian(plik);
@@ -236,16 +270,18 @@ function wybierz(zmienione) {
     }
     let ktoImportuje = [...(imp.get(plik) || [])];
     if (ktoImportuje.length > WSPOLNY_OD) {
-      // Wspólny moduł: tylko pliki, które importują zmienione funkcje. Bez nazw (np. zmiana poza funkcjami) – pełny.
+      // Wspólny moduł: tylko pliki, które importują zmienione funkcje.
       const nazwy = nazwyZmian(plik);
-      if (!nazwy || !nazwy.size) return pelny(`wspólny moduł bez wskazanych funkcji: ${plik}`);
-      // Rozwijamy tylko nazwy, których żaden plik nie importuje (funkcje pomocnicze modułu).
-      const importowane = nazwyImportowane(plik, ktoImportuje);
-      const pomocnicze = new Set([...nazwy].filter((n) => !importowane.has(n)));
-      const rozwiniete = pomocnicze.size ? nazwyZEksportami(plik, pomocnicze) : new Set();
-      ktoImportuje = importujacyNazwy(plik, ktoImportuje, new Set([...nazwy, ...rozwiniete]));
+      // Bez nazw (zmiana poza funkcjami) – wszyscy importujący; limit PR i tak przytnie listę.
+      if (nazwy && nazwy.size) {
+        // Rozwijamy tylko nazwy, których żaden plik nie importuje (funkcje pomocnicze modułu).
+        const importowane = nazwyImportowane(plik, ktoImportuje);
+        const pomocnicze = new Set([...nazwy].filter((n) => !importowane.has(n)));
+        const rozwiniete = pomocnicze.size ? nazwyZEksportami(plik, pomocnicze) : new Set();
+        ktoImportuje = importujacyNazwy(plik, ktoImportuje, new Set([...nazwy, ...rozwiniete]));
+      }
       testyDlaPliku(plik, testy, tresci).forEach((t) => wybrane.add(t));
-      for (const zalezny of ktoImportuje) testyDlaPliku(zalezny, testy, tresci).forEach((t) => wybrane.add(t));
+      for (const zalezny of ktoImportuje) testyDlaPliku(zalezny, testy, tresci).forEach((t) => wybrane.add(t, 2));
       continue;
     }
     // Własne testy modułu i testy modułów, które z niego korzystają bezpośrednio (także gdy własnych brak,
@@ -253,13 +289,18 @@ function wybierz(zmienione) {
     const wlasne = testyDlaPliku(plik, testy, tresci);
     const zZaleznych = ktoImportuje.flatMap((zalezny) => testyDlaPliku(zalezny, testy, tresci));
     if (!wlasne.length && !zZaleznych.length) bezTestow.push(plik);
-    [...wlasne, ...zZaleznych].forEach((t) => wybrane.add(t));
+    wlasne.forEach((t) => wybrane.add(t));
+    zZaleznych.forEach((t) => wybrane.add(t, 2));
   }
 
   // Plik bez własnych testów sprawdza zestaw podstawowy, a całość – nocny pełny przebieg (docs/TESTY.md).
-  const lista = testy.filter((t) => wybrane.has(t));
-  if (lista.length > testy.length * 0.6) return pelny(`zmiana dotyka większości testów (${lista.length} z ${testy.length})`);
-  const uwaga = bezTestow.length ? `; bez własnych testów (tylko podstawowe): ${bezTestow.slice(0, 5).join(', ')}${bezTestow.length > 5 ? ' …' : ''}` : '';
+  const podstawowe = new Set(PODSTAWOWE.filter((t) => tresci.has(t)));
+  const kandydaci = [...priorytet.entries()].filter(([t]) => !podstawowe.has(t)).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
+  const doNocy = Math.max(0, kandydaci.length - LIMIT_PR);
+  const wybrane2 = new Set([...podstawowe, ...kandydaci.slice(0, LIMIT_PR).map(([t]) => t)]);
+  const lista = testy.filter((t) => wybrane2.has(t));
+  const uwaga = (bezTestow.length ? `; bez własnych testów (tylko podstawowe): ${bezTestow.slice(0, 5).join(', ')}${bezTestow.length > 5 ? ' …' : ''}` : '')
+    + (doNocy ? `; ${doNocy} dalszych plików (testy modułów zależnych) w nocnym przebiegu` : '');
   return { pelny: false, powod: `testy punktowe: ${lista.length} z ${testy.length} plików${uwaga}`, testy: lista, czesci: podziel(lista) };
 }
 
