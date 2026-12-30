@@ -34,10 +34,7 @@ export async function pokazPodglad(opcje = null) {
   if (!stan.projekt) return;
   if (stan.projekt.sekcje?.some((x) => x.komiks_wersja === 'slajdy')) (await import('./komiks-narzedzia.js')).synchronizujWersje(); // dymki w obu wersjach (#467)
   const nrStrony = Number.isInteger(opcje?.nrStrony) ? opcje.nrStrony : null;
-  // Zapis rusza od razu; podgląd czeka na niego najwyżej 300 ms. Płótno trafia do projektu synchronicznie na początku
-  // zapiszTeraz, a podgląd rysuje się z projektu w pamięci. Bez limitu na dużym projekcie i słabszym telefonie podgląd
-  // czekał kilka sekund, gdy trwał jeszcze wcześniejszy zapis w przeglądarce i historii (nocny test wydajności).
-  await Promise.race([zapiszTeraz(), czekaj(300)]);
+  await zapiszTeraz();
   const biezaca = stan.tryb === 'strona' ? biezacaStrona().id : null;
   pokazEkran('podglad');
   trasa.idz('projektPodglad', { id: stan.projekt.id });
