@@ -1532,7 +1532,6 @@
     </div>
   </dialog>
 
-  <!-- Kolory projektu (#127, #167): kolory w projekcie, tryb druku (projekt albo sekcja), kolory dodatkowe (spot) -->
   <!-- Podgląd separacji. Treść: React (interfejs/src/okna/Separacje.tsx), montuje js/app/separacje-okno.js. -->
   <dialog id="dlg-separacje" class="dialog-szeroki dialog-separacje" aria-labelledby="separacje-tytul" data-bez-tlumaczenia></dialog>
 
@@ -1723,53 +1722,9 @@
     </form>
   </dialog>
 
-  <dialog id="dlg-kolory-druku" class="dialog-szeroki" aria-labelledby="kolory-druku-tytul">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2 id="kolory-druku-tytul" data-i18n="koloryDrukuTytul.koloryProjektu">Kolory projektu</h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="kolory-druku-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dlgKoloryDruku.zamknij"></button>
-      </div>
-      <!-- #167: wszystko dla całego projektu albo dla jednej sekcji (np. okładka w kolorze, środek czarno-biały). -->
-      <p class="ciche" data-i18n="dlgKoloryDruku.koloryUzyteWProjekcie">Kolory użyte w projekcie i to, jak pójdą do druku. Ustawisz je dla całego projektu albo osobno dla jednej sekcji – np. okładka w pełnym kolorze, a środek czarno-biały.</p>
-      <label class="pole" id="kolory-zakres-pole"><span data-i18n="koloryZakresPole.dotyczy">Dotyczy</span><select id="kolory-zakres"></select></label>
-      <fieldset class="grupa-pol">
-        <legend id="kolory-uzyte-tytul" data-i18n="koloryUzyteTytul.koloryWProjekcie">Kolory w projekcie</legend>
-        <p class="podpowiedz" id="kolory-uzyte-opis" data-i18n="koloryUzyteOpis.kliknijKolorZebyZamienic">Kliknij kolor, żeby zamienić go na inny – wszędzie, gdzie występuje.</p>
-        <ul class="lista-uzytych-kolorow" id="kolory-uzyte"></ul>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgKoloryDruku.drukKolorow">Druk kolorów</legend>
-        <div class="przelacznik-segmentowy" id="kolory-tryb" role="radiogroup" aria-label="Tryb kolorów w druku" data-i18n-aria-label="koloryTryb.trybKolorowWDruku">
-          <label id="kolory-tryb-dziedzicz" hidden><input type="radio" name="tryb-kolorow" value="dziedzicz"><span data-i18n="koloryTrybDziedzicz.jakWProjekcie">Jak w projekcie</span></label>
-          <label><input type="radio" name="tryb-kolorow" value="pelny"><span data-i18n="koloryTryb.pelnyKolor">Pełny kolor</span></label>
-          <label><input type="radio" name="tryb-kolorow" value="szarosc"><span data-i18n="koloryTryb.skalaSzarosci">Skala szarości</span></label>
-          <label><input type="radio" name="tryb-kolorow" value="czb1"><span data-i18n="koloryTryb.czB1Kolor">Cz/b + 1 kolor</span></label>
-        </div>
-        <label class="pole" id="kolory-tryb-spot-pole" hidden><span data-i18n="koloryTrybSpotPole.kolorDodatkowyTrybu">Kolor dodatkowy trybu</span><select id="kolory-tryb-spot"></select></label>
-        <p class="podpowiedz" id="kolory-tryb-opis"></p>
-        <div class="rzad-przyciskow" id="kolory-tryb-zle" hidden>
-          <span class="ciche" id="kolory-tryb-zle-opis"></span>
-          <button type="button" class="przycisk" id="kolory-tryb-zamien" data-i18n="koloryTrybZamien.zamienNaNajblizszeDozwolone">Zamień na najbliższe dozwolone</button>
-        </div>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgKoloryDruku.koloryDodatkoweNpPantone">Kolory dodatkowe (np. Pantone)</legend>
-        <p class="podpowiedz" data-i18n="dlgKoloryDruku.farbaMieszanaOsobnoNp">Farba mieszana osobno, np. Pantone – w PDF to osobna płyta. Wpisz nazwę tak, jak podaje drukarnia albo wzornik; CMYK obok służy tylko do podglądu na ekranie. Nowy kolor dodatkowy możesz też dodać od razu przy elemencie – w wyborze koloru albo we Właściwościach → „Wykończenie druku”.</p>
-        <ul class="lista-spotow" id="kolory-lista"></ul>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="kolory-dodaj" data-ikona="plus" data-i18n="koloryDodaj.dodajKolorDodatkowy">Dodaj kolor dodatkowy</button></div>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgKoloryDruku.wykonczeniaDruku">Wykończenia druku</legend>
-        <p class="podpowiedz" data-i18n="dlgKoloryDruku.lakierZlocenieTloczenieI">Lakier, złocenie, tłoczenie i biel ustawiasz przy elemencie: zaznacz go i wybierz we Właściwościach → „Wykończenie druku”. Tu widać, co jest w projekcie.</p>
-        <ul class="lista-wykonczen" id="kolory-wykonczenia"></ul>
-      </fieldset>
-      <details class="opis-zwiniety">
-        <summary data-i18n="dlgKoloryDruku.rozszerzonyCmykIInne">Rozszerzony CMYK i inne farby</summary>
-        <p class="podpowiedz" data-i18n="dlgKoloryDruku.rozszerzonyCmykNpCmyk">Rozszerzony CMYK (np. CMYK + pomarańczowy, zielony i fioletowy) robi drukarnia sama z Twojego pliku – nie trzeba osobnej palety. Biel, lakier, złocenie i tłoczenie trafiają do PDF jako osobne płyty z nadrukiem (drukarnia widzi, gdzie je położyć).</p>
-      </details>
-      <div class="przyciski-dialogu"><button type="button" class="przycisk glowny" data-akcja="kolory-druku-zamknij" data-i18n="dlgKoloryDruku.gotowe">Gotowe</button></div>
-    </div>
-  </dialog>
+  <!-- Kolory projektu (#127, #167): kolory w projekcie, tryb druku (projekt albo sekcja), kolory dodatkowe (spot) -->
+  <!-- Treść: React (interfejs/src/okna/KoloryDruku.tsx), montuje js/app/kolory-druku-okno.js. -->
+  <dialog id="dlg-kolory-druku" class="dialog-szeroki" aria-labelledby="kolory-druku-tytul" data-bez-tlumaczenia></dialog>
 
   <dialog id="dlg-czcionki" class="dialog-szeroki">
     <div class="formularz">
