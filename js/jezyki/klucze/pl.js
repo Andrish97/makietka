@@ -7380,6 +7380,7 @@ export default {
   "wspolpracaOkno.coMogeIOpuszczenie": "Co możesz i opuszczenie projektu",
   "wspolpracaOkno.cofnij": "Cofnij zaproszenie",
   "wspolpracaOkno.czekajaceZaproszenie": "Czekające zaproszenie",
+  "wspolpracaOkno.gotowe": "Gotowe",
   "wspolpracaOkno.kopiujLink": "Kopiuj link zaproszenia",
   "wspolpracaOkno.noweZaproszenie": "Nowe zaproszenie",
   "wspolpracaOkno.odbierzDostep": "Odbierz dostęp",
