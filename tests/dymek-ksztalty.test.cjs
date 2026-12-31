@@ -53,3 +53,12 @@ test('dymki: stały kształt, tekst w środku, kolce i bąble od wielkości pism
   const mysl = rysuj({ id: 'm', width: 7, height: 4.2, fontSize: 3.2, dymek: { rodzaj: 'mysl', ogonek: { x: 2, y: 4.2 + 6 } } });
   assert.ok(mysl.length >= 2, 'chmurka z ogonkiem z kółek');
 });
+
+test('dymki: kółka ogonka myśli sięgają do odległego czubka', async () => {
+  const { figuryDymka } = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'dymek.js')).href);
+  const c = zbieracz();
+  for (const f of figuryDymka({ id: 'm', width: 20, height: 10, fontSize: 4, dymek: { rodzaj: 'mysl', ogonek: { x: 10, y: 100 } } })) f(c);
+  const kolka = c.figury.slice(0, -1).length ? c.figury.filter((f) => f.length === 26) : [];
+  const najdalej = Math.max(...kolka.map((f) => Math.max(...f.map((p) => p[1]))));
+  assert.ok(najdalej > 85, `ostatnie kółko przy czubku (lokalnie y=95), jest ${najdalej.toFixed(1)}`);
+});

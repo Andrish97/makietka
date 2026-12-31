@@ -225,6 +225,8 @@ export function figuryDymka(o) {
       while (promienie.length > 1 && potrzeba(promienie) * 0.55 > miejsce) promienie = promienie.slice(1);
       const skala = Math.max(0.55, Math.min(1, miejsce / potrzeba(promienie)));
       promienie = promienie.map((r) => r * skala);
+      // przy dłuższym ogonku kółka rozchodzą się aż do czubka (pierwsze przy chmurce, ostatnie przy postaci)
+      const zapas = Math.max(0, miejsce - potrzeba(promienie) * skala) / Math.max(1, promienie.length - 1);
       let droga = odBabli;
       for (const r of promienie) {
         const srodek = droga + r;
@@ -232,7 +234,7 @@ export function figuryDymka(o) {
         const tt = Math.min(1, srodek / (dl || 1));
         const x = b.x + ux * srodek - uy * bok * Math.sin(Math.PI * tt); const y = b.y + uy * srodek + ux * bok * Math.sin(Math.PI * tt);
         figury.push((ctx) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
-        droga = srodek + r + odstep * skala;
+        droga = srodek + r + odstep * skala + zapas;
       }
     }
   }
