@@ -24,6 +24,7 @@ import { typSekcji } from '../typ-sekcji.js';
 import { $, $$, powiadom, pobierz, bezpiecznaNazwa } from '../ui.js';
 import { stan, edytor, biezacaSekcja } from './kontekst.js';
 import { t as tt } from '../jezyk.js';
+import { magazyn, oknoWyspy, flushSync } from '../magazyn-okna.js';
 
 const LUZ_SZCZELINY = 0.2; // mm ponad grubość materiału
 const TOLERANCJA = 3; // mm – kliknięcie „przy krawędzi”
@@ -143,28 +144,22 @@ export function brylaZZaznaczenia({ rodzaj = 'graniastoslup', wysokosc = 40, wys
   }
   return g;
 }
+// Okna składanki rysuje React (interfejs/src/okna/Skladanka.tsx); tu stan i czynności.
+const mBryly = magazyn({ nr: 0 });
+let celBryly = null;
 export function oknoBryly() {
   if (!wSkladance()) return;
-  let dlg = $('#dlg-bryla-skladanki');
-  if (!dlg) {
-    dlg = document.createElement('dialog');
-    dlg.id = 'dlg-bryla-skladanki';
-    dlg.innerHTML = `<form method="dialog" class="formularz"><h2>${tt('skladankaNarzedzia.brylaZKsztaltu')}</h2>
-      <p class="ciche">Zaznaczony kształt to podstawa (rzut) bryły. Makietka zrobi z niego siatkę: ściany na każdym boku, zakładki z numerami par i zgięcia. Kształt wklęsły (np. litera L) też się da – sprawdź tylko, czy ściany na siatce nie nachodzą na siebie.</p>
-      <div class="rzad"><label class="pole"><span>Bryła</span><select name="rodzaj"><option value="graniastoslup">Graniastosłup (ściany prostopadłe, wieko)</option><option value="ostroslup">Ostrosłup (ściany do wierzchołka)</option><option value="z_dachem">Ściany z dachem (dwie części: ściany i dach na zakładkach)</option></select></label>
-      <label class="pole waskie"><span>${tt('skladankaNarzedzia.wysokoscMm')}</span><input type="number" name="wysokosc" min="1" step="any" value="40" inputmode="decimal"></label>
-      <label class="pole waskie"><span>Wysokość dachu (mm)</span><input type="number" name="wysokosc_dachu" min="1" step="any" value="25" inputmode="decimal"></label></div>
-      <div class="przyciski-dialogu"><button class="przycisk" value="nie">${tt('skladankaNarzedzia.anuluj')}</button><button class="przycisk glowny" value="tak">${tt('skladankaNarzedzia.zrobBryle')}</button></div></form>`;
-    document.body.append(dlg);
-  }
-  const f = dlg.querySelector('form');
-  const id = edytor.aktywny?.id || null;
-  dlg.addEventListener('close', () => {
-    if (dlg.returnValue !== 'tak') return;
-    const liczba = (pole, d) => Math.max(1, Number(String(f.elements[pole].value).replace(',', '.')) || d);
-    const g = brylaZZaznaczenia({ id, rodzaj: f.elements.rodzaj.value, wysokosc: liczba('wysokosc', 40), wysokosc_dachu: liczba('wysokosc_dachu', 25) });
-    if (g) powiadom(tt('skladankaNarzedzia.zrobionoGdyNieMiesci', { replace: g.nazwa.replace(/^Część /, 'część ') }));
-  }, { once: true });
+  const dlg = oknoWyspy('dlg-bryla-skladanki', 'brylaSkladanki', {
+    sluchaj: mBryly.sluchaj, stan: mBryly.stan,
+    zamknij: () => $('#dlg-bryla-skladanki').close('nie'),
+    zrob: (p) => {
+      $('#dlg-bryla-skladanki').close('tak');
+      const g = brylaZZaznaczenia({ id: celBryly, ...p });
+      if (g) powiadom(tt('skladankaNarzedzia.zrobionoGdyNieMiesci', { replace: g.nazwa.replace(/^Część /, 'część ') }));
+    },
+  });
+  celBryly = edytor.aktywny?.id || null;
+  flushSync(() => mBryly.ustaw({ nr: mBryly.stan().nr + 1 }));
   dlg.returnValue = '';
   dlg.showModal();
 }
@@ -206,54 +201,43 @@ async function nadrukZTekstury(m, t, cz, plikObrazu) {
 }
 
 // Model 3D z pliku (#264): OBJ albo STL rozłożony na części (js/rozkladanie-3d.js), potem [Rozłóż] na arkusze.
+const mModelu = magazyn({ nr: 0, blad: '', trwa: false });
+async function rozlozModel(pliki, rozmiar) {
+  const dlg = $('#dlg-model-3d');
+  const plik = pliki.find((x) => /\.(obj|stl)$/i.test(x.name)) || pliki[0];
+  const mtl = pliki.find((x) => /\.mtl$/i.test(x.name));
+  if (!plik) { mModelu.ustaw({ blad: tt('skladankaNarzedzia.wybierzPlikObjAlbo') }); return; }
+  mModelu.ustaw({ blad: '', trwa: true });
+  try {
+    const m = await import('../rozkladanie-3d.js');
+    const siatka = /\.obj$/i.test(plik.name) ? m.wczytajOBJ(await plik.text(), mtl ? await mtl.text() : null) : m.wczytajSTL(new Uint8Array(await plik.arrayBuffer()));
+    if (!siatka.sciany.length) throw new Error(tt('W pliku nie ma ścian – czy to na pewno model OBJ albo STL?'));
+    if (siatka.sciany.length > 3000) throw new Error(tt('kod.skladanka.zaDuzoScian', { n: siatka.sciany.length }));
+    const w = m.rozlozSiatke(siatka, { rozmiar, nazwa: plik.name.replace(/\.[^.]+$/, '') });
+    const obrazy = new Map(pliki.filter((x) => x.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(x.name)).map((x) => [x.name.toLowerCase(), x]));
+    const brakObrazow = new Set();
+    for (const cz of w.czesci) {
+      const t = cz.tekstura;
+      delete cz.tekstura;
+      if (!t) continue;
+      const obraz = obrazy.get(t.plik.toLowerCase());
+      if (!obraz) { brakObrazow.add(t.plik); continue; }
+      cz.nadruk = await nadrukZTekstury(m, t, cz, obraz);
+    }
+    const wstawione = wstawCzesci(w.czesci);
+    if (w.czesci.some((c) => c.nadruk)) edytor.dispatchEvent(new Event('zasoby'));
+    dlg.close();
+    powiadom(tt('skladankaNarzedzia.modelRozlozonyTrojkatowUzyj', { trojkatow: w.trojkatow, wstawioneIle: wstawione.length, x: wstawione.length === 1 ? tt('skladankaNarzedzia.czesc2') : tt('skladankaNarzedzia.czesci'), x2: brakObrazow.size ? tt('skladankaNarzedzia.brakujeObrazkaTeksturyWybierz', { join: [...brakObrazow].join(', ') }) : '' }), Boolean(brakObrazow.size));
+  } catch (er) { mModelu.ustaw({ blad: er.message }); } finally { mModelu.ustaw({ trwa: false }); }
+}
 export function oknoModelu3D() {
   if (!wSkladance()) return;
-  let dlg = $('#dlg-model-3d');
-  if (!dlg) {
-    dlg = document.createElement('dialog');
-    dlg.id = 'dlg-model-3d';
-    dlg.innerHTML = `<form method="dialog" class="formularz"><h2>${tt('skladankaNarzedzia.model3dNaSiatke')}</h2>
-      <p class="ciche">Wczytaj bryłę z Blendera albo z sieci (OBJ albo STL). Makietka rozłoży ją na płasko: ściany wzdłuż najbardziej płaskich krawędzi, zgięcia góra i dolina z kątem, zakładki z numerami par; gdy część nachodziłaby na siebie, powstaje następna. Im mniej ścian, tym łatwiej skleić – najlepiej do kilkuset trójkątów.</p>
-      <label class="pole"><span>Plik modelu (OBJ albo STL; do OBJ można dołączyć MTL z kolorami i obrazek tekstury)</span><input type="file" name="plik" accept=".obj,.stl,.mtl,.png,.jpg,.jpeg,.webp,model/obj,model/stl,image/png,image/jpeg,image/webp" multiple></label>
-      <label class="pole waskie"><span>${tt('skladankaNarzedzia.najwiekszyWymiarMm')}</span><input type="number" name="rozmiar" min="10" step="any" value="120" inputmode="decimal"></label>
-      <p class="blad-polaczenia" role="alert" hidden></p>
-      <div class="przyciski-dialogu"><button class="przycisk" value="nie">${tt('skladankaNarzedzia.anuluj')}</button><button class="przycisk glowny" value="tak">${tt('skladankaNarzedzia.rozlozModel')}</button></div></form>`;
-    document.body.append(dlg);
-    const f = dlg.querySelector('form');
-    f.addEventListener('submit', async (e) => {
-      if (e.submitter?.value !== 'tak') return;
-      e.preventDefault();
-      const blad = f.querySelector('.blad-polaczenia');
-      const pliki = [...f.elements.plik.files];
-      const plik = pliki.find((x) => /\.(obj|stl)$/i.test(x.name)) || pliki[0];
-      const mtl = pliki.find((x) => /\.mtl$/i.test(x.name));
-      if (!plik) { blad.textContent = tt('skladankaNarzedzia.wybierzPlikObjAlbo'); blad.hidden = false; return; }
-      try {
-        const m = await import('../rozkladanie-3d.js');
-        const siatka = /\.obj$/i.test(plik.name) ? m.wczytajOBJ(await plik.text(), mtl ? await mtl.text() : null) : m.wczytajSTL(new Uint8Array(await plik.arrayBuffer()));
-        if (!siatka.sciany.length) throw new Error('W pliku nie ma ścian – czy to na pewno model OBJ albo STL?');
-        if (siatka.sciany.length > 3000) throw new Error(tt('kod.skladanka.zaDuzoScian', { n: siatka.sciany.length }));
-        const w = m.rozlozSiatke(siatka, { rozmiar: Math.max(10, Number(String(f.elements.rozmiar.value).replace(',', '.')) || 120), nazwa: plik.name.replace(/\.[^.]+$/, '') });
-        const obrazy = new Map(pliki.filter((x) => x.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(x.name)).map((x) => [x.name.toLowerCase(), x]));
-        const brakObrazow = new Set();
-        for (const cz of w.czesci) {
-          const t = cz.tekstura;
-          delete cz.tekstura;
-          if (!t) continue;
-          const obraz = obrazy.get(t.plik.toLowerCase());
-          if (!obraz) { brakObrazow.add(t.plik); continue; }
-          cz.nadruk = await nadrukZTekstury(m, t, cz, obraz);
-        }
-        const wstawione = wstawCzesci(w.czesci);
-        if (w.czesci.some((c) => c.nadruk)) edytor.dispatchEvent(new Event('zasoby'));
-        dlg.close();
-        powiadom(tt('skladankaNarzedzia.modelRozlozonyTrojkatowUzyj', { trojkatow: w.trojkatow, wstawioneIle: wstawione.length, x: wstawione.length === 1 ? tt('skladankaNarzedzia.czesc2') : tt('skladankaNarzedzia.czesci'), x2: brakObrazow.size ? tt('skladankaNarzedzia.brakujeObrazkaTeksturyWybierz', { join: [...brakObrazow].join(', ') }) : '' }), Boolean(brakObrazow.size));
-      } catch (er) { blad.textContent = er.message; blad.hidden = false; }
-    });
-  }
-  const f = dlg.querySelector('form');
-  f.reset();
-  f.querySelector('.blad-polaczenia').hidden = true;
+  const dlg = oknoWyspy('dlg-model-3d', 'model3d', {
+    sluchaj: mModelu.sluchaj, stan: mModelu.stan,
+    rozloz: rozlozModel,
+    zamknij: () => $('#dlg-model-3d').close('nie'),
+  });
+  flushSync(() => mModelu.ustaw({ nr: mModelu.stan().nr + 1, blad: '', trwa: false }));
   dlg.showModal();
 }
 
@@ -853,47 +837,30 @@ export function wstawCzesci(lokalne) {
   return wstawione;
 }
 
+const mSzablonu = magazyn({
+  nr: 0, szablony: Object.entries(SZABLONY_SKLADANEK).map(([id, v]) => ({ id, nazwa: v.nazwa, opis: v.opis, parametry: v.parametry })),
+  opisyParametrow: OPISY_PARAMETROW, grubosc: 0,
+});
 export function oknoSzablonow() {
   if (!wSkladance()) return;
-  let dlg = $('#dlg-szablon-skladanki');
-  if (!dlg) {
-    dlg = document.createElement('dialog');
-    dlg.id = 'dlg-szablon-skladanki';
-    dlg.innerHTML = `<form method="dialog" class="formularz"><h2>${tt('skladankaNarzedzia.szablonSkladanki')}</h2>
-      <label class="pole"><span>${tt('skladankaNarzedzia.model')}</span><select name="szablon">${Object.entries(SZABLONY_SKLADANEK).map(([k, v]) => `<option value="${k}">${v.nazwa}</option>`).join('')}</select></label>
-      <p class="ciche opis-szablonu"></p><div class="rzad parametry-szablonu"></div><p class="ciche grubosc-szablonu"></p>
-      <div class="przyciski-dialogu"><button class="przycisk" value="nie">${tt('skladankaNarzedzia.anuluj')}</button><button class="przycisk glowny" value="tak">${tt('skladankaNarzedzia.wstaw')}</button></div></form>`;
-    document.body.append(dlg);
-    dlg.querySelector('select').addEventListener('change', () => pola());
-  }
-  const f = dlg.querySelector('form');
-  function pola() {
-    const s = SZABLONY_SKLADANEK[f.elements.szablon.value];
-    f.querySelector('.opis-szablonu').textContent = s.opis;
-    f.querySelector('.parametry-szablonu').replaceChildren(...Object.entries(s.parametry).map(([k, v]) => {
-      const l = document.createElement('label');
-      l.className = 'pole waskie';
-      l.innerHTML = `<span>${OPISY_PARAMETROW[k] || k}</span><input type="number" step="any" min="${k === 'boki' ? 3 : 1}" ${k === 'boki' ? 'max="12"' : ''} inputmode="decimal">`;
-      const i = l.querySelector('input');
-      i.name = `p_${k}`;
-      i.value = v;
-      return l;
-    }));
-  }
-  pola();
-  f.querySelector('.grubosc-szablonu').textContent = tt('skladankaNarzedzia.gruboscMaterialuSekcjiMm', { replace: String(grubosc()).replace('.', ',') });
-  dlg.addEventListener('close', () => {
-    if (dlg.returnValue !== 'tak') return;
-    const parametry = Object.fromEntries([...f.querySelectorAll('.parametry-szablonu input')].map((i) => [i.name.slice(2), Number(String(i.value).replace(',', '.'))]));
-    const w = wstawSzablon(f.elements.szablon.value, parametry);
-    if (w.length) powiadom(tt('skladankaNarzedzia.wstawionoGdyCzesciNie', { join: w.map((g) => g.nazwa.replace(/^Część /, '')).join(', ') }));
-  }, { once: true });
+  const dlg = oknoWyspy('dlg-szablon-skladanki', 'szablonSkladanki', {
+    sluchaj: mSzablonu.sluchaj, stan: mSzablonu.stan,
+    zamknij: () => $('#dlg-szablon-skladanki').close('nie'),
+    wstaw: (id, parametry) => {
+      $('#dlg-szablon-skladanki').close('tak');
+      const w = wstawSzablon(id, parametry);
+      if (w.length) powiadom(tt('skladankaNarzedzia.wstawionoGdyCzesciNie', { join: w.map((g) => g.nazwa.replace(/^Część /, '')).join(', ') }));
+    },
+  });
+  flushSync(() => mSzablonu.ustaw({ nr: mSzablonu.stan().nr + 1, grubosc: grubosc() }));
   dlg.returnValue = '';
   dlg.showModal();
 }
 
 // ---------- Instrukcja montażu (#238) ----------
 
+const mInstrukcji = magazyn({ kroki: [] });
+let biezacaInstrukcja = null;
 export function oknoInstrukcji() {
   if (!wSkladance()) return null;
   zapiszBiezacyCel();
@@ -901,19 +868,17 @@ export function oknoInstrukcji() {
   const strony = stan.projekt.strony.filter((st) => st.sekcja === sekcja.id);
   const ins = instrukcjaMontazu(strony, sekcja.specjalna || {});
   if (!ins.czesci) { powiadom(tt('skladankaNarzedzia.wTejSekcjiNie2'), true); return null; }
-  let dlg = $('#dlg-instrukcja-montazu');
-  if (!dlg) {
-    dlg = document.createElement('dialog');
-    dlg.id = 'dlg-instrukcja-montazu';
-    dlg.className = 'okno-raportu';
-    dlg.innerHTML = `<form method="dialog" class="formularz"><h2>${tt('skladankaNarzedzia.instrukcjaMontazu')}</h2><ol class="kroki-montazu"></ol>
-      <div class="przyciski-dialogu"><button class="przycisk" value="nie">${tt('skladankaNarzedzia.zamknij')}</button><button class="przycisk" type="button" data-rola="pobierz">${tt('skladankaNarzedzia.pobierzTxt')}</button><button class="przycisk glowny" value="strona">${tt('skladankaNarzedzia.wstawJakoStrone')}</button></div></form>`;
-    document.body.append(dlg);
-  }
-  dlg.querySelector('ol').replaceChildren(...ins.kroki.map((k) => Object.assign(document.createElement('li'), { textContent: k })));
-  const tekst = tt('skladankaNarzedzia.instrukcjaMontazu2', { nazwa: stan.projekt.nazwa, join: ins.kroki.map((k, i) => `${i + 1}. ${k}`).join('\n') });
-  dlg.querySelector('[data-rola="pobierz"]').onclick = () => pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'model')} - instrukcja montażu.txt`, URL.createObjectURL(new Blob([tekst], { type: 'text/plain;charset=utf-8' })));
-  dlg.addEventListener('close', async () => { if (dlg.returnValue === 'strona') await wstawInstrukcje(ins.kroki); }, { once: true });
+  const dlg = oknoWyspy('dlg-instrukcja-montazu', 'instrukcjaMontazu', {
+    sluchaj: mInstrukcji.sluchaj, stan: mInstrukcji.stan,
+    zamknij: () => $('#dlg-instrukcja-montazu').close('nie'),
+    pobierz: () => {
+      const tekst = tt('skladankaNarzedzia.instrukcjaMontazu2', { nazwa: stan.projekt.nazwa, join: biezacaInstrukcja.kroki.map((k, i) => `${i + 1}. ${k}`).join('\n') });
+      pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'model')} - instrukcja montażu.txt`, URL.createObjectURL(new Blob([tekst], { type: 'text/plain;charset=utf-8' })));
+    },
+    wstaw: async () => { $('#dlg-instrukcja-montazu').close('strona'); await wstawInstrukcje(biezacaInstrukcja.kroki); },
+  }, { klasa: 'okno-raportu' });
+  biezacaInstrukcja = ins;
+  flushSync(() => mInstrukcji.ustaw({ kroki: ins.kroki }));
   dlg.returnValue = '';
   dlg.showModal();
   return ins;

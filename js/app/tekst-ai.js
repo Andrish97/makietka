@@ -11,8 +11,7 @@ import { zaplanujZapis } from './zapis.js';
 import { $, powiadom } from '../ui.js';
 import { stan, edytor } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
-import { zamontuj, flushSync } from '../react/wyspy.js';
-import { dodajUchwyt } from '../zaslonki.js';
+import { magazyn, oknoWyspy as zamontowane, flushSync } from '../magazyn-okna.js';
 
 const tekstowy = (o) => o && ['textbox', 'i-text', 'text'].includes(o.type) && !o.zWzorca;
 
@@ -27,29 +26,7 @@ export async function przerobIZwroc({ czynnosc, tekst }) {
   return { ...w, zl };
 }
 
-// mały magazyn stanu okna React: sluchaj/stan + ustaw
-function magazyn(poczatek) {
-  const sluchacze = new Set();
-  let stan = poczatek;
-  return {
-    sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
-    stan: () => stan,
-    ustaw: (z) => { stan = { ...stan, ...z }; for (const f of sluchacze) f(); },
-  };
-}
 const opisKosztuTu = (zl) => opisKosztu(zl, biezacyJezyk());
-
-function zamontowane(id, wyspa, akcje) {
-  let dlg = $(`#${id}`);
-  if (dlg?.dataset.wyspa === wyspa) return dlg;
-  if (!dlg) { dlg = document.createElement('dialog'); dlg.id = id; document.body.append(dlg); }
-  dlg.dataset.wyspa = wyspa;
-  dlg.setAttribute('data-bez-tlumaczenia', '');
-  dlg.setAttribute('aria-labelledby', `${id.replace('dlg-', '')}-tytul`);
-  flushSync(() => zamontuj(wyspa, dlg, { akcje }));
-  dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
-  return dlg;
-}
 
 // ---------- Tekst AI ----------
 const mTekstu = magazyn({ czynnosci: Object.keys(CZYNNOSCI), fragment: false, wybrana: '', wynik: '', gotowy: false, trwa: false, blad: '', zl: 0, po: false });

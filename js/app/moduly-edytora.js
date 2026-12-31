@@ -82,6 +82,7 @@ export const MODULY_EDYTORA = [
   'js/kontrola.js',
   'js/ksztalty-biblioteka.js',
   'js/linijki.js',
+  'js/magazyn-okna.js',
   'js/makieta-3d.js',
   'js/makieta-opis.js',
   'js/miekkie-krawedzie.js',
