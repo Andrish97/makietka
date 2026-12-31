@@ -1007,33 +1007,8 @@
   <dialog id="dlg-znajdz" class="dialog-znajdz" aria-labelledby="znajdz-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Komentarze (#131D): na komputerze panel obok strony, na telefonie zasłonka. Dane – js/komentarze-chmura.js. -->
-  <dialog id="dlg-komentarze" class="dialog-znajdz dialog-komentarzy" aria-labelledby="komentarze-tytul">
-    <div class="znajdz komentarze">
-      <div class="naglowek-dialogu">
-        <h2 id="komentarze-tytul" data-i18n="komentarzeTytul.komentarze">Komentarze</h2>
-        <button type="button" class="przycisk-ikona x-okna" id="komentarze-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="komentarzeZamknij.zamknij"></button>
-      </div>
-      <div class="filtry-komentarzy" role="group" aria-label="Pokaż" data-i18n-aria-label="dlgKomentarze.pokaz">
-        <button type="button" class="chip-biblioteki" data-filtr="otwarte" aria-pressed="true" data-i18n="dlgKomentarze.nierozwiazane">Nierozwiązane</button>
-        <button type="button" class="chip-biblioteki" data-filtr="wszystkie" aria-pressed="false" data-i18n="dlgKomentarze.wszystkie">Wszystkie</button>
-        <button type="button" class="chip-biblioteki" data-filtr="moje" aria-pressed="false" data-i18n="dlgKomentarze.moje">Moje</button>
-      </div>
-      <form class="nowy-komentarz" id="nowy-komentarz" hidden>
-        <p class="ciche" id="nowy-komentarz-gdzie"></p>
-        <textarea id="nowy-komentarz-tresc" rows="3" maxlength="4000" placeholder="Napisz komentarz… (@nazwa wspomina osobę)" aria-label="Treść komentarza" data-i18n-placeholder="nowyKomentarzTresc.napiszKomentarzNazwaWspomina" data-i18n-aria-label="nowyKomentarzTresc.trescKomentarza"></textarea>
-        <div class="podpowiedzi-wzmianek" hidden></div>
-        <div class="przyciski-dialogu">
-          <button type="button" class="przycisk" id="nowy-komentarz-anuluj" data-i18n="nowyKomentarzAnuluj.anuluj">Anuluj</button>
-          <button type="submit" class="przycisk glowny" id="nowy-komentarz-dodaj" data-i18n="nowyKomentarzDodaj.dodajKomentarz">Dodaj komentarz</button>
-        </div>
-      </form>
-      <p class="ciche komentarze-pusto" id="komentarze-pusto" hidden></p>
-      <ol class="znajdz-lista lista-komentarzy" id="lista-komentarzy" aria-label="Wątki" data-i18n-aria-label="listaKomentarzy.watki"></ol>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk glowny" id="komentarze-nowy" data-ikona="plus" data-i18n="komentarzeNowy.nowyKomentarz">Nowy komentarz</button>
-      </div>
-    </div>
-  </dialog>
+  <!-- Panel komentarzy: React (interfejs/src/okna/Komentarze.tsx), dane w js/app/komentarze.js. -->
+  <dialog id="dlg-komentarze" class="dialog-znajdz dialog-komentarzy" aria-labelledby="komentarze-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Gotowe sekcje (#166): szablony całych dokumentów – galeria z miniaturami i wstawienie jako nowa sekcja. -->
   <dialog id="dlg-gotowe-sekcje" class="dialog-gotowe" aria-labelledby="gotowe-tytul">
