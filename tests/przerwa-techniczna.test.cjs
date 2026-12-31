@@ -23,7 +23,8 @@ test('przerwa techniczna: pasek, zapis tylko na urządzeniu, wysyłka po przerwi
   const pasek = strona.locator('.pasek-przerwy');
   await pasek.waitFor({ state: 'visible' });
   const tekst = await pasek.textContent();
-  assert.match(tekst, /Przerwa techniczna do \d{2}:\d{2}\./);
+  // Koniec za 90 min może wypaść już jutro – wtedy opis podaje też dzień („do 1 stycznia 01:02”).
+  assert.match(tekst, /Przerwa techniczna do (\d{1,2} \p{L}+ )?\d{2}:\d{2}\./u);
   assert.match(tekst, /Przenosimy dane na nowy serwer\./);
   assert.match(tekst, /zmiany zapisują się na tym urządzeniu/);
   assert.equal(await strona.evaluate(() => document.documentElement.hasAttribute('data-postep')), true, 'ekran robi miejsce paskowi');
