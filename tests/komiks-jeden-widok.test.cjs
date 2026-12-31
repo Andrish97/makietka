@@ -105,6 +105,20 @@ test('wejścia dawnego studia prowadzą do widoku; panel „Komiks” i prosty �
   });
   for (let i = 0; i < 20 && !(await wKadrze()); i++) await strona.waitForTimeout(250);
   assert.equal(await wKadrze(), true, 'ujęcie w kadrze na stronie');
+  // własny obraz w kadrze 3 zostaje, gdy rysuje się ujęcie tego kadru (ochrona pojedynczego kadru)
+  await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const p = window.seriodruk.stan.projekt;
+    p.zasoby.z_wlasny = { ...p.zasoby[K.obrazUjecia(p, 1, 2)], ujecie: undefined, nazwa: 'wlasny.png' };
+    K.stronyKomiksu(p)[0].obiekty.find((o) => o.kadr_nr === 3).zasob = 'z_wlasny';
+    window.seriodruk.edytor.canvas.getObjects().find((o) => o.kadr_nr === 3).set({ zasob: 'z_wlasny' });
+    await (await import('./js/app/komiks-widok.js')).akcjeWidoku.narysujUjecie('1/3');
+  });
+  assert.deepEqual(await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const p = window.seriodruk.stan.projekt;
+    return [Boolean(K.obrazUjecia(p, 1, 3)), K.stronyKomiksu(p)[0].obiekty.find((o) => o.kadr_nr === 3).zasob];
+  }), [true, 'z_wlasny']);
   await strona.waitForTimeout(300);
   await zrzut(strona, 'jeden-widok-kadr-narysowany.png');
   // kadr z obrazem rysuje się od nowa – płatnie, więc przycisk pokazuje koszt, a nie 0 (wycinek byłby darmowy)
