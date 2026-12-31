@@ -25,6 +25,7 @@ const OKNA = [
   ['obraz o tej nazwie', async () => { (await import('./js/okna-pytan.js')).zapytajODuplikatObrazu({ opis: 'W projekcie jest już obraz „Okładka kalendarza na rok 2027 – wersja ostateczna.png”.', stary: '', nowy: '', nowaNazwa: 'Jeśli zachowasz oba, nowy plik dostanie nazwę „Okładka kalendarza na rok 2027 – wersja ostateczna (2).png”.', zostalo: 3 }); }, '#dlg-obraz-duplikat', '#duplikat-zastap'],
   ['lista wartości kolumny', async () => { (await import('./js/okna-pytan.js')).zapytajOListeKolumny('Dozwolone wartości kolumny „Rodzaj dnia”', ['święto', 'wolne', 'zwykły']); }, '#dlg-lista-kolumny', '#lista-kolumny-usun'],
   ['ustawienia sekcji', async () => { (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(window.seriodruk.stan.projekt.sekcje[0].id); }, '#dlg-sekcja', '#lista-typow-sekcji .karta-typu'],
+  ['makieta 3D', async () => { await (await import('./js/app/makieta-okno.js')).otworzMakiete(window.seriodruk.stan.projekt); }, '#dlg-makieta', '#makieta-ujecia .makieta-ujecie'],
   ['sprawdź przed drukiem', async () => { window.seriodruk.oknoKontroli.otworz(); }, '#dlg-kontrola', '#kontrola-kopiuj:not([disabled])'],
 ];
 

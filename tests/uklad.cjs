@@ -13,6 +13,8 @@ async function sprawdzUklad(strona, selektor) {
     const widoczny = (el) => {
       const r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) return false;
+      // checkVisibility: także treść zwiniętego <details> i elementy w ukrytym przodku (mają wymiary, ale ich nie widać).
+      if (el.checkVisibility && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
       const s = getComputedStyle(el);
       return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0;
     };

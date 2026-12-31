@@ -1496,7 +1496,6 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .makieta-ulozenie { min-width: 110px; flex: 0 0 auto; }
 .makieta-kartki { display: flex; align-items: center; gap: 6px; }
 #makieta-polozenie { min-width: 9em; text-align: center; font-variant-numeric: tabular-nums; }
-.makieta-sterowanie [data-akcja="makieta-pobierz"] { margin-left: auto; }
 .makieta-podpowiedz { margin: 0; font-size: 12.5px; }
 /* Gotowe ujęcia, „Ujęcie i światło”, eksport, zapisane ujęcia (#181) */
 .makieta-ujecia { display: flex; flex: 0 0 auto; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; }
@@ -1541,8 +1540,9 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 @media (max-width: 640px) {
   .makieta-scena { height: 52vh; }
   .makieta-model { flex: 1 1 100%; }
-  .makieta-sterowanie [data-akcja="makieta-pobierz"] { margin-left: 0; flex: 1 1 100%; justify-content: center; }
-  .makieta-ujecie { width: 80px; min-height: 58px; font-size: 11.5px; }
+  /* Telefon: wszystkie ujęcia widać od razu (siatka zamiast paska przewijanego w bok, w którym ostatnie się chowały). */
+  .makieta-ujecia { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); overflow: visible; padding: 0; }
+  .makieta-ujecie { width: auto; min-width: 0; min-height: 58px; padding: 6px 4px; font-size: 11px; text-align: center; }
   .makieta-grupy { --etykieta-makiety: 112px; }
   .makieta-suwak { grid-template-columns: var(--etykieta-makiety, 112px) minmax(0, 1fr) 3em; }
 }
@@ -1685,7 +1685,8 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .dialog-makieta.makieta-pelna .makieta-scena { flex: 1 1 auto; height: auto; min-height: 0; }
 .dialog-makieta.makieta-pelna > .formularz > :not(.naglowek-dialogu, .makieta-scena, .makieta-sterowanie) { display: none; }
 .dialog-makieta:fullscreen { background: var(--powierzchnia); }
-.dialog-makieta.makieta-pelna .makieta-model, .dialog-makieta.makieta-pelna [data-akcja="makieta-pobierz"] { display: none; }
+.dialog-makieta .naglowek-dialogu [data-akcja="makieta-pelny-ekran"] { margin-left: auto; } /* obok krzyżyka, nie na środku nagłówka */
+.dialog-makieta.makieta-pelna .makieta-model, .dialog-makieta.makieta-pelna .przyciski-dialogu { display: none; }
 #dlg-ai-obraz .tryb-ai { border: 0; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; } #dlg-ai-obraz .tryb-ai legend { padding: 0; margin-bottom: 4px; }
 .koszty-ai h3 { margin: 0 0 4px; font-size: 1rem; } .tabela-kosztow-ai { border-collapse: collapse; margin: 6px 0; width: 100%; max-width: 520px; font-size: .9rem; } .tabela-kosztow-ai td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--linia); } .tabela-kosztow-ai td:last-child { text-align: right; white-space: nowrap; }
 /* Uwaga E1: z rozwiniętymi dymkami i AI pasek bywa szerszy niż obszar – nie wychodzi poza ekran, przewija się w bok. */
