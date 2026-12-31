@@ -36,6 +36,7 @@ import { OknoNazwyUzytkownika, OknoInstalacjiIos } from './ekrany/OknaKonta';
 import { OknoZaproszen, OknoZaproszenia } from './ekrany/Zaproszenia';
 import { OknoNowegoProjektu } from './ekrany/NowyProjekt';
 import { OknoUdostepniania } from './ekrany/Udostepnianie';
+import { OknoKomentarzy } from './okna/Komentarze';
 import { PasekLogowania, BokLogowania, StopkaLogowania, PasekProjektow, ZachetaInstalacji, PasekUstawien } from './ekrany/Paski';
 
 const WYSPY: Record<string, ComponentType<any>> = {
@@ -62,6 +63,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'katalog-komponenty': PrzykladKomponentow,
   logowanie: EkranLogowania,
   'projekty-gora': ProjektyGora,
+  komentarze: OknoKomentarzy,
   'pasek-logowania': PasekLogowania,
   'bok-logowania': BokLogowania,
   'stopka-logowania': StopkaLogowania,
