@@ -21,6 +21,7 @@ import { bilansSkladki, opisSkladki } from '../okladka.js';
 import { dopelnijSkladke } from './sekcje.js';
 import { opisSchowka } from './schowek-okno.js';
 import { wpiszNazwe, t } from '../jezyk.js';
+import { ustawPasekEdytora } from '../pasek-edytora.js';
 
 // ---------- Lista: strony (pogrupowane w sekcje) i wzorce ----------
 
@@ -192,8 +193,7 @@ function renderujListeWzorcow() {
   const lista = $('#lista-wzorcow');
   lista.replaceChildren();
   const { projekt } = stan;
-  $('#liczba-wzorcow').textContent = projekt.wzorce.length;
-  $('#liczba-wzorcow').hidden = projekt.wzorce.length === 0;
+  ustawPasekEdytora({ wzorce: projekt.wzorce.length });
   const lp = $('#liczba-wzorcow-panel');
   if (lp) { lp.textContent = projekt.wzorce.length; lp.hidden = projekt.wzorce.length === 0; }
   if (!projekt.wzorce.length) {

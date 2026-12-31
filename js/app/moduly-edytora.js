@@ -92,6 +92,7 @@ export const MODULY_EDYTORA = [
   'js/obrazy-wspolne.js',
   'js/obrazy.js',
   'js/okno-czcionek.js',
+  'js/pasek-edytora.js',
   'js/pisownia-rdzen.js',
   'js/postacie.js',
   'js/przyciaganie.js',
