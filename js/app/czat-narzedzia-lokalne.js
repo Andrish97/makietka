@@ -14,6 +14,7 @@ import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiks
 import { postep as pasekPostepu } from '../postep.js';
 import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
 import { stan } from './kontekst.js';
+import { komorkaKarty as komorka } from '../postacie.js';
 import { biezacyJezyk, t } from '../jezyk.js';
 
 const JAKOSC = { type: 'string', enum: ['szkic', 'dokladny', 'pro'], description: 'szkic – najtaniej, płaski rysunek (domyślnie dla zwykłych obrazów), dokladny – do druku (domyślnie dla kadrów komiksu), pro – najlepszy; pro tylko, gdy użytkownik o nią prosi' };
@@ -22,7 +23,7 @@ export const NARZEDZIA_LOKALNE = [
   {
     name: 'generuj_obraz',
     description: 'Generuje obraz z opisu (Google Gemini, klucz użytkownika), wgrywa go do obrazów projektu i wstawia: do ramki (element – id kształtu, kadru albo prostokąta na stronie gdzie; obraz ją wypełnia) albo na środek strony. Kosztuje (szkic ok. 0,14 zł) – użytkownik widzi koszt w rozmowie. Nie umieszczaj tekstu w obrazie; napisy dodaje się w Makietce.',
-    inputSchema: { type: 'object', properties: { opis: { type: 'string', description: 'Co ma być na obrazie – w języku, w którym pisze użytkownik (zobaczy ten opis przy pytaniu o zgodę).' }, gdzie: { type: 'string', description: '„strona:<id strony>” – strona z ramką albo strona, na którą wstawić obraz.' }, element: { type: 'string', description: 'Id ramki na tej stronie (opcjonalnie).' }, jakosc: JAKOSC, proporcja: { type: 'string', description: 'Kształt obrazu, np. 3:4 (pion), 4:3 (poziom), 1:1 – zgodny z ramką.' }, popraw: { type: 'boolean', description: 'true – popraw obraz, który już jest w elemencie (element wymagany): opis to TYLKO zmiana, np. „dodaj kapelusz”; reszta obrazu zostaje.' }, wzor_stylu: { type: 'string', description: 'Obraz projektu (nazwa albo id), którego STYL ma mieć nowy obraz – technika, kreska, kolory, światło (bez kopiowania treści).' }, wzorce: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'Obrazy projektu (nazwy albo id) jako obrazy wzorcowe, np. postać do zachowania wyglądu.' } }, required: ['opis', 'gdzie'] },
+    inputSchema: { type: 'object', properties: { opis: { type: 'string', description: 'Co ma być na obrazie – w języku, w którym pisze użytkownik (zobaczy ten opis przy pytaniu o zgodę).' }, gdzie: { type: 'string', description: '„strona:<id strony>” – strona z ramką albo strona, na którą wstawić obraz.' }, element: { type: 'string', description: 'Id ramki na tej stronie (opcjonalnie).' }, jakosc: JAKOSC, proporcja: { type: 'string', description: 'Kształt obrazu, np. 3:4 (pion), 4:3 (poziom), 1:1 – zgodny z ramką.' }, popraw: { type: 'boolean', description: 'true – popraw obraz, który już jest w elemencie (element wymagany): opis to TYLKO zmiana, np. „dodaj kapelusz”; reszta obrazu zostaje.' }, wzor_stylu: { type: 'string', description: 'Obraz projektu (nazwa albo id), którego STYL ma mieć nowy obraz – technika, kreska, kolory, światło (bez kopiowania treści).' }, wzorce: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'Obrazy projektu (nazwy albo id) jako obrazy wzorcowe, np. postać do zachowania wyglądu.' }, karta: { type: 'string', description: 'Komiks: obraz trafia prosto do karty, nie na stronę – „postacie:<imię>”, „miejsca:<nazwa>”, „rekwizyty:<nazwa>” albo „stroje:<nazwa stroju>” (gdzie wtedy niepotrzebne).' }, pole_karty: { type: 'string', enum: ['obraz', 'twarz'], description: 'Pole karty postaci: obraz (domyślnie; arkusz albo cała postać) albo twarz.' } }, required: ['opis'] },
   },
   {
     name: 'rysuj_kadry',
@@ -93,6 +94,8 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pas
   if (nazwa === 'generuj_obraz') {
     // Cały wynik idzie przez narzędzia łącznika (wolaj) – jak reszta rozmowy, bez wysyłania projektu z edytora,
     // więc nic nie nadpisuje zmian, które AI zrobiło przed chwilą (#380).
+    const cel = a.karta ? komorka(stan.projekt, a.karta, a.pole_karty) : null; // błąd przed wydatkiem
+    if (!cel && !a.gdzie) throw new Error('Podaj gdzie („strona:<id strony>”) albo karta („postacie:<imię>”…).');
     const q = JAKOSCI_OBRAZU[a.jakosc || 'szkic'];
     const zl = szacujObraz({ ...q, znakiOpisu: String(a.opis).length + 200, wzorce: (a.wzorce?.length || 0) + (a.wzor_stylu ? 1 : 0) });
     limit(zl, j);
@@ -117,9 +120,14 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pas
     const tekst = (r) => (r?.content || []).map((c) => c.text || '').join('\n');
     const slowa = String(a.opis).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'obraz';
     const roz = w.typ.includes('jpeg') ? 'jpg' : 'png';
-    const wgrany = tekst(await wolaj('tools/call', { name: 'wgraj_obraz', arguments: { nazwa: `ai-${slowa}.${roz}`, dane_base64: `data:${w.typ};base64,${w.dane}` } }));
+    const wgrany = tekst(await wolaj('tools/call', { name: 'wgraj_obraz', arguments: { nazwa: cel ? `${cel.nazwa}${a.pole_karty === 'twarz' ? ' - twarz' : ''}.${roz}` : `ai-${slowa}.${roz}`, dane_base64: `data:${w.typ};base64,${w.dane}` } }));
     const id = /\(id ([^,)\s]+)/.exec(wgrany)?.[1];
     if (!id) throw new Error(`Nie udało się wgrać obrazu: ${wgrany}`);
+    if (cel) {
+      const r = await wolaj('tools/call', { name: 'zmien_tabele', arguments: { id: cel.tabela, ustaw: [{ wiersz: cel.wiersz, kolumna: cel.kolumna, wartosc: wgrany.match(/„([^”]+)”/)?.[1] || id }] } });
+      if (r?.isError) throw new Error(tekst(r));
+      return `Obraz gotowy (id ${id}) w karcie „${cel.nazwa}” (tabela ${cel.tabela}, kolumna ${cel.kolumna}) – koszt ok. ${opisKosztu(koszt, j)}. Rysunki komiksu biorą go teraz jako wzorzec.`;
+    }
     const r = a.element
       ? await wolaj('tools/call', { name: 'zmien_elementy', arguments: { gdzie: a.gdzie, zmiany: [{ id: a.element, pola: { zasob: id, obraz_kadr: { x: 0, y: 0, skala: 1 } } }] } })
       : await wolaj('tools/call', { name: 'wstaw_obraz', arguments: { obraz: id, gdzie: a.gdzie } });

@@ -48,6 +48,12 @@ function indeksy(tabela, rodzaj) {
   return RODZAJE_KART[rodzaj].warianty.map((w) => nazwy.findIndex((n) => w.includes(n)));
 }
 
+// Nazwa kolumny tabeli dla pola karty (np. 'obraz', 'twarz'); null – brak kolumny.
+export function kolumnaKarty(tabela, rodzaj, pole) {
+  const i = indeksy(tabela, rodzaj)[RODZAJE_KART[rodzaj].pola.indexOf(pole)];
+  return i >= 0 ? tabela.kolumny[i] : null;
+}
+
 // Tabela kart: pierwsza z kolumną nazwy i opisem (wygląd / opis).
 export function tabelaKart(projekt, rodzaj) {
   return (projekt.tabele || []).find((tb) => { const k = indeksy(tb, rodzaj); return k[0] >= 0 && k[1] >= 0; }) || null;
@@ -113,4 +119,22 @@ export function strojPostaci(projekt, imie, ...wybory) {
     if (s) return s;
   }
   return lista[0] || null;
+}
+
+// Komórka obrazu karty komiksu („postacie:Ala”) → { tabela, wiersz, kolumna, nazwa } – rysunek z łącznika idzie
+// prosto do karty, nie na stronę (Andrzej 31.12: „czemu postać się rysuje na głównym arkuszu, a nie w swojej sekcji?”).
+export function komorkaKarty(projekt, opis, pole = 'obraz') {
+  const m = /^\s*(postacie|miejsca|rekwizyty|stroje)\s*:\s*(.+?)\s*$/i.exec(String(opis || ''));
+  if (!m) throw new Error('karta: „postacie:<imię>”, „miejsca:<nazwa>”, „rekwizyty:<nazwa>” albo „stroje:<nazwa stroju>”.');
+  const rodzaj = m[1].toLowerCase();
+  const pp = pole === 'twarz' && rodzaj === 'postacie' ? 'twarz' : 'obraz';
+  const tb = tabelaKart(projekt, rodzaj);
+  const lista = karty(projekt, rodzaj);
+  const pierwsze = rodzaj === 'postacie' ? 'imie' : 'nazwa';
+  const prosty = (x) => String(x).toLocaleLowerCase('pl').trim();
+  const c = lista.find((x) => prosty(x[pierwsze]) === prosty(m[2]));
+  if (!tb || !c) throw new Error(`Nie ma karty „${m[2]}” (${rodzaj}). Karty: ${lista.map((x) => x[pierwsze]).join(', ') || 'brak – dodaj wiersz w tabeli kart (zmien_tabele)'}.`);
+  const kol = kolumnaKarty(tb, rodzaj, pp);
+  if (!kol) throw new Error(`Tabela „${tb.nazwa}” nie ma kolumny „${pp}” – dodaj ją (zmien_tabele, kolumny).`);
+  return { tabela: tb.id, wiersz: c.wiersz, kolumna: kol, nazwa: c[pierwsze] };
 }
