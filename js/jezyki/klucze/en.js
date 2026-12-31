@@ -530,6 +530,7 @@ export default {
   "czatAi.czatWMakietce": "Chat in Makietka",
   "czatAi.czekamNaTwojaZgode": "Waiting for your approval…",
   "czatAi.czytaIZmienia": "reads and changes",
+  "czatAi.dolaczZdjeciaOpis": "Attach photos – the AI will see them and Makietka will upload them to the project",
   "czatAi.dolaczoneZdjeciaMakietkaWgrala": "\n\n[Attached photos – Makietka uploaded them to the project (obrazy_projektu); place them with the wstaw_obraz tool:\n{join}]",
   "czatAi.jakOdpowiadac": "HOW TO REPLY: you have no direct access to Makietka – the user carries the messages. Write briefly (in the user's language) what you will do, then ONE code block with commands:\n```makietka\n[{\"narzedzie\": \"tool_name\", \"parametry\": { … }}]\n```\nThe user will paste it into Makietka; it will run the commands in order and give you the results. When you first need to read something (czytaj, opis_formatu…), send only those commands and wait for the results. Give parameters exactly as in the list (* – required).\n\nTOOLS:\n{narzedzia}\n\nPROJECT STATE (przeglad_projektu):\n{przeglad}\n\nUSER'S TASK:\n{tekst}",
   "czatAi.kluczNieZostalZapisany": "The key wasn't saved – it can't be encrypted without a keys password.",

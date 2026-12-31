@@ -691,25 +691,7 @@
 
   <!-- Czat AI w Makietce (#217): własny klucz dostawcy (Anthropic, OpenAI, Gemini, DeepSeek, Mistral, xAI,
        OpenRouter albo zgodne API), wybór modelu, uprawnienia do projektu – te same narzędzia co łącznik MCP. -->
-  <dialog id="dlg-czat-ai" class="dialog-czatu obok-strony" aria-labelledby="czat-ai-tytul">
-    <div class="czat-ai">
-      <div class="naglowek-dialogu">
-        <div class="czat-ai-tytul"><h2 id="czat-ai-tytul" data-i18n="czatAiTytul.asystentAi">Asystent AI</h2><span class="ciche" id="czat-ai-kto"></span></div>
-        <button type="button" class="przycisk-ikona" id="czat-ai-ustawienia" data-ikona="suwaki" title="Ustawienia AI" aria-label="Ustawienia AI" data-i18n-title="czatAi.ustawieniaAi" data-i18n-aria-label="czatAi.ustawieniaAi"></button>
-        <button type="button" class="przycisk-ikona x-okna" id="czat-ai-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="czatAiZamknij.zamknij"></button>
-      </div>
-      <!-- N1 (23.11): w czacie tylko rozmowa – dostawca, model i uprawnienia są w Ustawieniach → Sztuczna inteligencja. -->
-      <ol class="czat-ai-wiadomosci" id="czat-ai-wiadomosci" aria-live="polite"></ol>
-      <form class="czat-ai-pisz" id="czat-ai-pisz">
-        <ul class="czat-ai-zalaczniki" id="czat-ai-zalaczniki" hidden></ul>
-        <button type="button" class="przycisk-ikona" id="czat-ai-zalacz" data-ikona="spinacz" title="Dołącz zdjęcia – AI je zobaczy, a Makietka wgra je do projektu" aria-label="Dołącz zdjęcia" data-i18n-aria-label="czatAiZalacz.dolaczZdjecia"></button>
-        <input type="file" id="czat-ai-plik" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
-        <textarea id="czat-ai-tekst" rows="1" placeholder="Napisz, co zrobić w projekcie…" aria-label="Wiadomość do asystenta" data-i18n-placeholder="czatAiTekst.napiszCoZrobicW" data-i18n-aria-label="czatAiTekst.wiadomoscDoAsystenta"></textarea>
-        <button type="submit" class="przycisk-ikona glowny" id="czat-ai-wyslij" data-ikona="wyslij" title="Wyślij" aria-label="Wyślij" data-i18n-title="czatAiWyslij.wyslij" data-i18n-aria-label="czatAiWyslij.wyslij"></button>
-        <button type="button" class="przycisk" id="czat-ai-przerwij" hidden data-i18n="czatAiPrzerwij.przerwij">Przerwij</button>
-      </form>
-    </div>
-  </dialog>
+  <dialog id="dlg-czat-ai" class="dialog-czatu obok-strony" aria-labelledby="czat-ai-tytul" data-bez-tlumaczenia></dialog>
 
   <dialog id="dlg-biblioteka" class="dialog-biblioteki" aria-labelledby="biblioteka-tytul">
     <div class="biblioteka">
