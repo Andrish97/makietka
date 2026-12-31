@@ -1648,6 +1648,8 @@ export function podsumowanieUjec(w) {
     w.pominiete.length ? t('komiks.ujeciaPominiete', { n: MAX_BLEDOW_Z_RZEDU, lista: w.pominiete.join(', ') }) : '',
   ].filter(Boolean).join(' ');
 }
+// Ochrona pojedynczego kadru: własny obraz wstawiony do kadru (nie obraz ujęcia) zostaje – nowe ujęcia go nie podmieniają.
+const podmienialny = (p, o) => !o.zasob || Boolean(p.zasoby[o.zasob]?.ujecie);
 // Nowy obraz ujęcia od razu w kadrach złożonych stron (#467) – w każdej wersji ten, który do niej należy (slajdy – obraz
 // dla slajdów, gdy jest). Kadr z innym obrazem dostaje nowy obraz z kadrowaniem od nowa.
 function odswiezObrazyUjec(p = stan.projekt) {
@@ -1659,8 +1661,23 @@ function odswiezObrazyUjec(p = stan.projekt) {
       for (const st of stronyKomiksu(p)) for (const o of st.obiekty || []) {
         if (!o.z_ujecia || o.kadr_nr == null) continue;
         const id = obrazUjecia(p, o.z_ujecia.strona, o.z_ujecia.kadr, slajd);
-        if (id && o.zasob !== id) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); zmiana = true; }
+        if (id && o.zasob !== id && podmienialny(p, o)) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); zmiana = true; }
       }
+      // Strona jeszcze niezłożona z ujęć (kadry z szablonu albo narysowane ręcznie): kadr nr k to kadr k strony
+      // scenariusza o tym numerze (tak jak w widoku komiksu). Narysowane ujęcie od razu w pustym kadrze – Andrzej 31.12:
+      // „jako gotowy obraz musimy widzieć już ujęcie”. Kadry strony dostają znacznik ujęcia (jak po „Złóż strony”).
+      if (slajd) return;
+      stronyKomiksu(p).forEach((st, i) => {
+        const kadry = (st.obiekty || []).filter((o) => o.kadr_nr != null);
+        if (!kadry.length || (st.obiekty || []).some((o) => o.z_ujecia)) return;
+        const obrazy = kadry.map((o) => obrazUjecia(p, i + 1, o.kadr_nr, false));
+        if (!obrazy.some((id, j) => id && !kadry[j].zasob)) return;
+        kadry.forEach((o, j) => {
+          o.z_ujecia = { strona: i + 1, kadr: o.kadr_nr };
+          if (obrazy[j] && !o.zasob) { o.zasob = obrazy[j]; o.obraz_kadr = kadrObrazu(p, obrazy[j]); }
+        });
+        zmiana = true;
+      });
     };
     if (w) wWersjiTeraz(w, zmien); else zmien();
   }
@@ -1853,7 +1870,7 @@ function odswiezRecznaStrone(p, st, e, slajd, nowe, wynik) {
   if (refy.size !== kadry.length || refy.size !== e.ujecia.length || !e.ujecia.every((x) => refy.has(x.ref))) return false;
   for (const o of kadry) {
     const id = obrazUjecia(p, o.z_ujecia.strona, o.z_ujecia.kadr, slajd);
-    if (id && o.zasob !== id) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); }
+    if (id && o.zasob !== id && podmienialny(p, o)) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); }
     if (id) wynik.obrazow += 1;
     nowe.set(refUjecia(o.z_ujecia.strona, o.z_ujecia.kadr), { st, r: prostokat(o), obraz: prostokatObrazu(p, o) });
   }
