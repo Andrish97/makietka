@@ -30,6 +30,8 @@ import { OknoCzatuAi } from './okna/CzatAi';
 import { OknoBiblioteki } from './okna/Biblioteka';
 import { OknoEksportu } from './okna/Eksport';
 import { OknoRaportu } from './okna/Raport';
+import { OknoSejfu } from './okna/SejfAi';
+import { OknoPolaczenia } from './okna/PolaczAi';
 import { PasekPodgladu } from './ekrany/PasekPodgladu';
 import { PasekEdytora } from './ekrany/PasekEdytora';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
@@ -73,6 +75,8 @@ const WYSPY: Record<string, ComponentType<any>> = {
   biblioteka: OknoBiblioteki,
   eksport: OknoEksportu,
   raport: OknoRaportu,
+  sejfAi: OknoSejfu,
+  polaczAi: OknoPolaczenia,
   tabela: OknoTabeli,
   seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,

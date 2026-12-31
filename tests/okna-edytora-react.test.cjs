@@ -9,6 +9,7 @@ const { sprawdzUklad, ROZMIARY } = require('./uklad.cjs');
 const OKNA = [
   ['współpraca', async () => { await (await import('./js/app/wspolpraca.js')).otworzWspolprace(window.seriodruk.stan.projekt); }, '#dlg-wspolpraca', '#wspolpraca-email'], // osoby dochodzą chwilę później – lista sprawdzana w tests/wspolpraca.test.cjs,
   ['asystent AI', async () => { await (await import('./js/app/czat-ai.js')).otworzCzatAi(); }, '#dlg-czat-ai', '#czat-ai-tekst'],
+  ['hasło do kluczy AI', async () => { (await import('./js/app/sejf-ai.js')).otwartySejf(); }, '#dlg-sejf-ai', 'input[name="powtorz"]'],
   ['eksport', async () => { (await import('./js/app/eksport-okno.js')).otworzEksport(); }, '#dlg-eksport', '.lista-formatow'],
   ['raport przeniesienia', async () => {
     const [{ Raport }, { pokazRaport }] = await Promise.all([import('./js/raport-przeniesienia.js'), import('./js/app/raport-okno.js')]);
