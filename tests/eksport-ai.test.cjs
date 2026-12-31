@@ -72,6 +72,14 @@ test('AI zleca plik w formacie ze spisu okna „Eksport”: IDML i specyfikacja;
   const { konto, klucz } = await projektZKluczem(strona, baza);
   const zlec = (ustawienia) => baza.ai('ai_zlec_eksport', { p_klucz: klucz, p_rodzaj: 'plik', p_ustawienia: ustawienia });
   assert.equal(zlec({ format: 'exe' }).blad, 'Nieznany format pliku.');
+  // Sekcja nazwą (jak w eksporcie PDF) i nieznana sekcja – błąd z opisem zamiast pustego pliku.
+  const nazwaSekcji = await strona.evaluate(() => window.seriodruk.stan.projekt.sekcje[0].nazwa);
+  for (const [sekcje, stanZ] of [[[nazwaSekcji], 'gotowe'], [['Nie ma takiej'], 'blad']]) {
+    const z = zlec({ format: 'svg-strony', zakres: 'sekcje', sekcje });
+    const x = await poczekaj(() => { const w = baza.ai('ai_stan_eksportu', { p_klucz: klucz, p_id: z.id }); return w.stan === 'gotowe' || w.stan === 'blad' ? w : null; });
+    assert.equal(x.stan, stanZ, x.blad);
+    if (stanZ === 'gotowe') assert.equal(x.strony, 1);
+  }
   for (const [format, koniec, poczatek] of [['idml', /\.idml$/, 'PK'], ['specyfikacja', /specyfikacja\.txt$/, null]]) {
     const z = zlec({ format });
     assert.equal(z.stan, 'czeka', JSON.stringify(z));

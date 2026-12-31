@@ -18,11 +18,14 @@ const ZIP = async () => {
 };
 
 // Ciąg stron projektu i wybrane egzemplarze (null – cały projekt).
+// Sekcje podaje się id albo nazwą (łącznik AI); nieznana sekcja to błąd, a nie pusty plik.
 export async function ciagZakresu(projekt, z) {
   const ciag = rozwin(projekt);
   if (!z?.zakres || z.zakres === 'wszystko') return { ciag, egzemplarze: null };
+  const znajdz = (x) => { const n = String(x ?? '').trim().toLowerCase(); return n ? projekt.sekcje.find((s) => s.id === x || String(s.nazwa || '').trim().toLowerCase() === n) : null; };
+  const sekcje = (Array.isArray(z.sekcje) ? z.sekcje : []).map((x) => { const s = znajdz(x); if (!s) throw new Error(t('kod.brakSekcji', { sekcja: x })); return s.id; });
   const { wybierzEgzemplarze } = await import('./eksport.js');
-  return { ciag, egzemplarze: wybierzEgzemplarze(ciag, z) };
+  return { ciag, egzemplarze: wybierzEgzemplarze(ciag, { ...z, sekcje }) };
 }
 
 // opcje: { raport (Raport z js/raport-przeniesienia.js – IDML, Scribus, Word z układem), postep(i, n),
