@@ -124,6 +124,7 @@ test('obsada: duży podgląd obrazu karty, polecenie dla AI do poprawienia, str�
   await okno.locator('input[name="nazwa"]').fill('Mundurek');
   await okno.locator('input[name="wiek"]').fill('dorosła, 30 lat');
   await okno.locator('textarea[name="opis"]').fill('granatowy mundur pilotki');
+  if (ZRZUTY) { await okno.locator('[data-pole-obrazu="obraz"] .polecenia-karty summary').click(); await strona.screenshot({ path: path.join(ZRZUTY, 'obsada-stroj-wiek.png') }); await okno.locator('[data-pole-obrazu="obraz"] .polecenia-karty summary').click(); }
   const n0 = zapytania.length;
   await okno.locator('[data-akcja-karty="obraz-ai"]').click();
   await strona.waitForFunction((n) => document.querySelector('#dlg-komiks [data-pole-obrazu="obraz"] .znaczek-obsady'), null, { timeout: 15000 });

@@ -45,10 +45,10 @@ Cena powiększania i edycji maską nie jest osobno podana – do sprawdzenia w p
    obok. Do rysunków idzie tylko to, co zatwierdzone.
 2. **Wzorzec zatwierdzasz raz, potem jest zamrożony.** Propozycje AI (np. 2–3 warianty postaci w szkicu) czekają na
    wybór; wybrany wzorzec dostaje kłódkę i nie zmienia się sam przy zmianie opisu.
-3. **AI ustawia scenę raz, Makietka robi kamerę.** Rysunek sceny (szeroki, w wysokiej rozdzielczości) powstaje raz na
-   scenę. Kadry planu ogólnego, pełnego, średniego i zbliżenia to **wycinki tego rysunku** w Makietce – za darmo, od razu,
-   z identycznym tłem, strojami i ustawieniem. Nowy rysunek AI tylko wtedy, gdy kadr pokazuje coś, czego na rysunku sceny
-   nie ma (inny kąt, inna poza albo mina, inny moment akcji).
+3. **Każde ujęcie ma być dobre; wycinek tylko wtedy, gdy jest tańszy i tak samo dobry** (Andrzej 31.12: „ważne, żeby
+   każde ujęcie było dobre”, „jeśli wycinek będzie tańszy i lepiej powtarzalny, to też jest ok – trzeba zachować
+   bilans”). Ujęcie rysuje się z dopracowanych kart (postacie i ich stroje, miejsca, rekwizyty, styl). Makietka sama
+   wybiera sposób dla każdego kadru i pokazuje powód i koszt; użytkownik może wybrać inaczej. Szczegóły – punkt 4.
 4. **Poprawka poprawia, a nie losuje.** „Zmień minę Ali”, „usuń kubek” = edycja tylko w zaznaczonym obszarze (maska);
    reszta obrazu zostaje co do piksela.
 5. **To samo zlecenie = ten sam obraz.** Makietka pamięta, z czego powstał każdy obraz (opis, wzorce, model); identyczne
@@ -68,27 +68,45 @@ Cena powiększania i edycji maską nie jest osobno podana – do sprawdzenia w p
 - **Stała linijka wyglądu** (imię, wiek, włosy, ubranie, znak rozpoznawczy) zawsze w tej samej kolejności w każdym
   opisie – druga kotwica obok obrazu.
 
-### Sceny i kadry („ujęcie coś pokazuje”, „przybliżenia działają”)
-- Scena = miejsce + postacie + kolejne kadry w tym miejscu (jak dziś grupa kadrów jednej strony w jednym miejscu).
-- Rysunek sceny: AI wstawia postacie w zatwierdzone miejsce (wgrane albo z AI), w 4K. Tu jest cała praca modelu.
-- Kadr: w scenariuszu wybierasz ujęcie (ogólny, pełny, średni, zbliżenie, detal) i **na co patrzy kamera** (postać albo
-  rekwizyt). Makietka sama ustawia ramkę wycinka na tej postaci w odpowiedniej skali; ramkę możesz przesunąć ręką.
-- Zbliżenie twarzy z wycinka ma mało pikseli – wtedy „Wyostrz” (powiększenie AI, tanie) albo „Dopracuj twarz” (edycja
-  maską tylko tej twarzy, np. z inną miną).
-- Kąt z góry, z dołu, zza pleców albo inna akcja: nowy rysunek z rysunkiem sceny jako wzorem; opis zaczyna się od tematu
-  kadru (kto, co robi, na co patrzymy), a zastrzeżenia techniczne idą na koniec i są krótkie.
+### Sceny i kadry („każde ujęcie dobre”, bilans kosztu)
+- **Opis ujęcia krok po kroku** w zakładce „Kadr”: ujęcie (plan ogólny, pełny, średni, zbliżenie, detal albo kąt: z góry,
+  z dołu, zza pleców), przy każdej postaci emocja i co robi, potem „co się dzieje”. Z tych pól (i kart) Makietka składa
+  polecenie dla AI – temat kadru na początku, zastrzeżenia techniczne krótko na końcu.
+- **Sposób kadru** (`sposobUjecia`, js/komiks-wycinki.js), widoczny przy kadrze z powodem i kosztem:
+  - **wycinek rysunku sceny** – tylko plan ogólny, pełny albo średni bez emocji, działań i własnego opisu (ta sama chwila
+    z innej odległości). Bez kosztu, identyczne tło, stroje i ustawienie;
+  - **nowy rysunek z kart** – inny kąt (inny punkt widzenia), zbliżenie i detal (wycinek miałby za mało pikseli do
+    druku), emocje albo działanie, własny opis (treść, której na rysunku sceny nie ma).
+- **Rysunek sceny powstaje tylko wtedy, gdy się opłaca** – gdy co najmniej 2 kadry sceny będą z niego wycięte (rysunek
+  4K ≈ 0,60 zł, dwa osobne kadry ≈ 0,84 zł). Tło i tak trzyma obraz karty miejsca (próba 31.12: tło praktycznie
+  identyczne w obu scenach), więc dla rysowanych kadrów scena jako sam wzór nie jest warta dopłaty.
+- **Zmiana karty niczego nie rysuje sama.** Ujęcie pamięta obrazy kart, z których powstało; po wymianie obrazu karty
+  dostaje znaczek „starszy wygląd” i odświeża się tylko to, co użytkownik wybierze. Nad „Narysuj brakujące” uwaga:
+  najpierw dopracuj karty, bo późniejsza zmiana to ponowne, płatne rysowanie.
+- „Wyostrz” zostaje jako opcja przy wycinku wybranym ręcznie.
 
-### Oszczędność – przykład
-Komiks 10 stron, po 5 kadrów, 2 sceny na stronę (50 kadrów, 20 scen), 3 postacie i 4 miejsca.
+### Karty (Andrzej 31.12)
+- Rysunki kart powstają w swoich miejscach (Postacie, Miejsca, Rekwizyty w prawym panelu; łącznik: `generuj_obraz`
+  z parametrem `karta`), nigdy na stronie. Obraz karty – klik: duży podgląd.
+- Przy obrazie karty **polecenie dla AI** – domyślne z pól karty, do poprawienia; poprawione zostaje przy karcie.
+- **Strój rysuje się z obrazu postaci** (ta sama osoba, zmienia się ubranie, fryzura, dodatki).
+- **Wersje wiekowe**: strój ma pole „wiek”; wersja wiekowa rysuje się z obrazów pozostałych wersji tej postaci.
+  W ujęciu wybiera się strój (a z nim wiek). Bez wieku karta działa jak dotąd.
 
-| | Dziś | Po przebudowie | Po przebudowie, w tle |
+### Koszt – przykład (ceny zmierzone 31.12: rysunek „Dokładny” 2K ≈ 0,42 zł)
+Komiks 10 stron, 50 kadrów w 20 scenach, 3 postacie, 2 dodatkowe stroje, 4 miejsca, 3 rekwizyty. Założenie: ok. 30%
+kadrów to spokojne plany z tej samej chwili (wycinki, w 6 scenach).
+
+| | Obecny model | Nano Banana 3 (2K 0,20 zł, 4K 0,45 zł) | Nano Banana 3 w tle (Batch) |
 |---|---|---|---|
-| Wzorce (3 arkusze, 4 miejsca, z wariantami) | ok. 2 zł | ok. 1,20 zł | ok. 0,60 zł |
-| Kadry | 50 × 2K „Dokładny” ≈ 20 zł | 20 rysunków scen 4K ≈ 9 zł + ok. 15 kadrów z innym kątem ≈ 3 zł | ok. 6 zł |
-| Poprawki (np. 10) | 10 × losowanie ≈ 4 zł | 10 × edycja maską ≈ 2 zł (do sprawdzenia) | ok. 1 zł |
-| **Razem** | **ok. 26 zł** | **ok. 15 zł** | **ok. 7,50 zł** |
+| Karty (12 obrazów; w kolejnej części historii 0 zł) | ok. 5 zł | ok. 2,40 zł | ok. 1,20 zł |
+| Kadry: 35 rysunków + 6 rysunków scen (15 wycinków bez kosztu) | ok. 18 zł | ok. 9,70 zł | ok. 4,90 zł |
+| Poprawki: 10 kadrów narysowanych jeszcze raz | ok. 4,20 zł | ok. 2 zł | ok. 1 zł |
+| **Razem** | **ok. 27 zł** | **ok. 14 zł** | **ok. 7 zł** |
 
-Kurs 4 zł/$ jak w js/ai-koszty.js. Liczby po próbie zastąpimy zmierzonymi.
+Dla porównania „kadr po kadrze bez scen” na obecnym modelu: 50 × 0,42 ≈ 21 zł za kadry. Główna oszczędność to nie
+wycinki, tylko: tańszy model, tryb w tle, pamięć wyników (to samo zlecenie nie płaci drugi raz), odświeżanie tylko
+wybranych ujęć i karty używane w kolejnych częściach. Kurs 4 zł/$ jak w js/ai-koszty.js.
 
 ## 5. Okna (od razu w React, interfejs/src/komiks/)
 
@@ -122,7 +140,7 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
 
 ## 7. Decyzje i stan
 
-- 31.12: przybliżenia **wycinkami jednego rysunku sceny** (wybór koordynatora pod nieobecność Andrzeja, zgodny z jego
+- 31.12 (nieaktualne – patrz zmiana kierunku niżej): przybliżenia **wycinkami jednego rysunku sceny** (wybór koordynatora pod nieobecność Andrzeja, zgodny z jego
   prośbą o oszczędność i powtarzalność; do zmiany, jeśli Andrzej zechce inaczej). Kadr z innym kątem, pozą albo miną
   użytkownik może zawsze narysować osobno.
 - Piksele do druku (js/komiks-wycinki.js, test komiks-wycinki): rysunek sceny 4K (4096 px wszerz) wystarcza na plan
@@ -153,3 +171,12 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
   (obecny model vs Nano Banana 3 z trybem powiększania).
 - Próba z etapu 1 wymaga klucza Gemini: sekret `GEMINI_TEST_KEY` w prywatnym repo makietka-server (Settings → Secrets
   and variables → Actions); próbę uruchomię przebiegiem na serwerze, a obrazy pokażę w wątku.
+- 31.12, 12:41–12:50 – **zmiana kierunku (Andrzej)**: każde ujęcie ma być dobre; wycinek, gdy tańszy i powtarzalny
+  („bilans”); cel: „jak najbardziej powtarzalne rzeczy, łatwo edytowalne i jak najmniejszym kosztem”. Zastępuje
+  nocną decyzję o wycinkach jako domyślnej drodze. Zrobione: reguła sposobu kadru z wyborem użytkownika
+  (`komiks_ai.sposoby`), opis ujęcia krok po kroku, rysunek sceny tylko gdy się opłaca, polecenia kart do edycji
+  (`komiks_ai.polecenia`), strój z obrazu postaci, kolumna „wiek” w Strojach, „starszy wygląd” (`zasob.wzorceKart`).
+- Próba 31.12 przez łącznik (6 rysunków, ok. 2,50 zł): miejsce z obrazu karty praktycznie identyczne w scenach,
+  stroje i rekwizyt spójne, arkusz postaci trzyma wygląd lepiej niż opis; w szerokiej scenie postacie małe.
+- Dalej: sekcja komiksu jako osobny komiks (własny scenariusz i ujęcia, wspólne karty); potem „Nowa część historii”
+  (nowy projekt albo nowa sekcja z wybranymi kartami i stylem, bez ujęć i scenariusza).

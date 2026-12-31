@@ -1240,8 +1240,10 @@ export function planBazowych(pozycje, p = stan.projekt) {
   if (!maUjecieBazowe(p)) return [];
   const grupy = new Map();
   for (const x of pozycje) { const k = kluczSceny(x); if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(x); }
-  // rysunek sceny w 4K tylko wtedy, gdy któryś kadr będzie z niego wycięty; inaczej to sam wzór tła i ustawienia (2K)
-  return [...grupy.entries()].filter(([, g]) => g.length >= 2 && !obrazBazowy(p, g[0])).map(([klucz, grupa]) => ({ klucz, grupa, rozdzielczosc: grupa.some((x) => wycinanyZeSceny(x, p)) ? ROZDZIELCZOSC_SCENY : '2K', ...opisUjeciaBazowego(p, grupa, biezacyJezyk()) }));
+  // rysunek sceny tylko wtedy, gdy się opłaca: co najmniej 2 kadry sceny będą z niego wycięte (rysunek 4K kosztuje mniej
+  // niż dwa osobne kadry). Tło trzyma i tak obraz karty miejsca (próba 31.12: tło praktycznie identyczne), więc scena
+  // jako sam wzór dla rysowanych kadrów nie jest warta dopłaty – takie kadry rysują się z kart.
+  return [...grupy.entries()].filter(([, g]) => g.filter((x) => wycinanyZeSceny(x, p)).length >= 2 && !obrazBazowy(p, g[0])).map(([klucz, grupa]) => ({ klucz, grupa, rozdzielczosc: ROZDZIELCZOSC_SCENY, ...opisUjeciaBazowego(p, grupa, biezacyJezyk()) }));
 }
 // Kadry wycinane z rysunku sceny (decyzja 31.12, docs/PLAN-KOMIKS-AI-2.md) nie kosztują – płaci się za rysunek sceny
 // (w 4K, żeby wycinki miały dość pikseli) i za kadry z innym punktem widzenia kamery.
