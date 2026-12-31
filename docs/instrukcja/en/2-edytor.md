@@ -1466,6 +1466,9 @@ On a comic page the editor itself becomes the comic view – no separate windows
   [Panel layout…], [Draw this page's panels…] and [Upload ready pages…]), **Speech bubbles** ([Place bubbles] and the
   look of all bubbles) and **Finished comic** ([Preview], [PDF…], [Webtoon]).
 
+A drawn shot goes straight into its panel on the page. A panel where you put your own picture is protected: new shots,
+[Draw missing panels] and [Compose pages] don't replace it.
+
 On a phone the script is in the **Pages** sheet, and the panel, the cards and the **Comic** panel – in the **Panel**
 sheet of the bottom menu.
 

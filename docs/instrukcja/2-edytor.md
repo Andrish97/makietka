@@ -1459,6 +1459,9 @@ Na stronie komiksu edytor sam staje się widokiem komiksu – bez osobnych okien
   [Rysuj kadry tej strony…] i [Wgraj gotowe strony…]), **Dymki** ([Ustaw dymki] i wygląd wszystkich dymków) oraz
   **Gotowy komiks** ([Podgląd], [PDF…], [Webtoon]).
 
+Narysowane ujęcie od razu staje w swoim kadrze na stronie. Kadr, do którego wstawisz własny obraz, jest chroniony: nowe
+ujęcia, [Narysuj brakujące kadry] ani [Złóż strony] go nie podmienią.
+
 Na telefonie scenariusz jest w arkuszu **Strony**, a kadr, karty i panel **Komiks** – w arkuszu **Kadr** dolnego menu.
 
 ![Panel Komiks w prawej kolumnie](k-komiks-okno.png)
