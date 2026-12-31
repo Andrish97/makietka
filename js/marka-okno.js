@@ -265,7 +265,7 @@ export async function pokazPodsumowanieMarki() {
   const zestawy = listaZestawow();
   const ile = zestawy.length > 1 ? tt('markaOkno.zestawy', { zestawyIle: zestawy.length }) : '';
   const konto = await import('./konto.js');
-  konto.ustawPodsumowanie('marka', (markaPusta(m) ? 'pusty' : `${m.kolory.length} kol. · ${m.style.length} styl. · ${m.loga.length} logo`) + ile);
+  konto.ustawPodsumowanie('marka', (markaPusta(m) ? tt('markaOkno.pusty') : tt('markaOkno.podsumowanie', { kolory: m.kolory.length, style: m.style.length, loga: m.loga.length })) + ile);
   konto.ustawMarke({
     pusta: markaPusta(m),
     wUzyciu: zestawy.length > 1 ? (m.nazwa || '') : null,
@@ -282,3 +282,6 @@ export async function odswiezMarkeWUstawieniach() {
   try { await wczytajMarke(); } catch { /* bez konta – pusto */ }
   pokazPodsumowanieMarki();
 }
+
+// Podsumowanie w wierszu listy Ustawień w nowym języku.
+document.addEventListener('jezyk', () => { pokazPodsumowanieMarki().catch(() => {}); });

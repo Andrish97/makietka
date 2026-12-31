@@ -41,6 +41,7 @@ import { t } from './jezyk.js';
 import { TYP_MIME as TYP_MIME_PROJEKTU } from './marka.js';
 import { wlaczMenuProgramu } from './menu-programu.js';
 import { OKNO, wOsobnymOknie, zamknijOkno, pilnujZamknieciaOkna } from './okno-osobne.js';
+import './dopisek-ekranu.js'; // podpowiedź „wygodniej na większym ekranie” w cięższych oknach na telefonie
 
 window.addEventListener('popstate', () => przejdzDoTrasy());
 

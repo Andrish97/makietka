@@ -43,6 +43,7 @@ import { OknoUdostepniania } from './ekrany/Udostepnianie';
 import { OknoKomentarzy } from './okna/Komentarze';
 import { OknoObrazow } from './okna/Obrazy';
 import { OknoSerii } from './okna/Seria';
+import { OknoDanych } from './okna/Dane';
 import { PasekLogowania, BokLogowania, StopkaLogowania, PasekProjektow, ZachetaInstalacji, PasekUstawien } from './ekrany/Paski';
 
 const WYSPY: Record<string, ComponentType<any>> = {
@@ -77,6 +78,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   komentarze: OknoKomentarzy,
   obrazy: OknoObrazow,
   seria: OknoSerii,
+  dane: OknoDanych,
   'pasek-logowania': PasekLogowania,
   'bok-logowania': BokLogowania,
   'stopka-logowania': StopkaLogowania,
