@@ -2,12 +2,13 @@
 // braki i potrzebne kolumny liczy js/dane.js (akcjeSerii.oblicz) z formy jeszcze przed zapisaniem. Tam też jest
 // zapis, usuwanie, dopisywanie kolumn i szablon Excela. Listy rozwijane to PoleWyboru (własny wygląd na <select>,
 // po który sięgają testy). Identyfikatory i nazwy pól jak w dawnym HTML.
-import { Fragment, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Ikona } from '../komponenty/Ikona';
 import { useJezyk } from '../komponenty/jezyk';
 import { PoleWyboru, type OpcjaWyboru } from '../komponenty/PoleWyboru';
 import { Segmenty } from '../komponenty/Segmenty';
+import { zZnacznikami } from '../komponenty/Znaczniki';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
@@ -31,15 +32,6 @@ export interface AkcjeSerii {
   usun: () => void;
   zapisz: (f: Forma) => void;
   anuluj: () => void;
-}
-
-// **pogrubienie** i `kod` w tłumaczeniu (opisy z wyróżnionymi nazwami przycisków i znacznikami).
-function zZnacznikami(tekst: string): ReactNode {
-  return tekst.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((c, i) => {
-    if (c.startsWith('**')) return <b key={i}>{c.slice(2, -2)}</b>;
-    if (c.startsWith('`')) return <code key={i}>{c.slice(1, -1)}</code>;
-    return <Fragment key={i}>{c}</Fragment>;
-  });
 }
 
 function Dodatkowa({ w, tabele, kolumny, zmien, usun }: {
@@ -97,7 +89,7 @@ function FormularzSerii({ akcje, poczatek, tabele, znacznik }: { akcje: AkcjeSer
     <form className="formularz" onSubmit={(e) => { e.preventDefault(); akcje.zapisz(f); }}>
       <div className="naglowek-dialogu">
         <h2 id="seria-tytul">{t('dlgSeria.seria')}</h2>
-        <button type="button" className="przycisk-ikona" value="anuluj" aria-label={t('dlgSeria.zamknij')} onClick={akcje.anuluj}><Ikona nazwa="zamknij" /></button>
+        <button type="button" className="przycisk-ikona x-okna" value="anuluj" aria-label={t('dlgSeria.zamknij')} onClick={akcje.anuluj}><Ikona nazwa="zamknij" /></button>
       </div>
       <p className="podpowiedz">{t('dlgSeria.stronyZTaSama')}</p>
       <div className="rzad">
