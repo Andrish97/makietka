@@ -35,6 +35,7 @@ import { OknoNazwyUzytkownika, OknoInstalacjiIos } from './ekrany/OknaKonta';
 import { OknoZaproszen, OknoZaproszenia } from './ekrany/Zaproszenia';
 import { OknoNowegoProjektu } from './ekrany/NowyProjekt';
 import { OknoUdostepniania } from './ekrany/Udostepnianie';
+import { ScenyKomiksu } from './komiks/Sceny';
 import { PasekLogowania, BokLogowania, StopkaLogowania, PasekProjektow, ZachetaInstalacji, PasekUstawien } from './ekrany/Paski';
 
 const WYSPY: Record<string, ComponentType<any>> = {
@@ -83,6 +84,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   zaproszenie: OknoZaproszenia,
   nowy: OknoNowegoProjektu,
   udostepnianie: OknoUdostepniania,
+  'komiks-sceny': ScenyKomiksu,
 };
 
 const korzenie = new WeakMap<Element, Root>();

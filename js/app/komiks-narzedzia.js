@@ -1224,7 +1224,7 @@ export function pozycjeUjec(wybrane, { slajd = null } = {}) {
 // każdy kadr z tym obrazem jako pierwszym wzorcem – to samo tło, ustawienie i światło, kamera według ujęcia.
 // Nowe ujęcie bazowe powstaje, gdy rysuje się naraz co najmniej 2 kadry sceny; pojedynczy kadr korzysta z istniejącego.
 export const maUjecieBazowe = (p = stan.projekt) => Boolean(p?.komiks_ai?.ujecie_bazowe);
-const kluczSceny = (x) => `${x.strona}|${bezOgonkowDialogu(x.miejsce?.nazwa || '')}`;
+export const kluczSceny = (x) => `${x.strona}|${bezOgonkowDialogu(x.miejsce?.nazwa || '')}`;
 export const obrazBazowy = (p, x) => Object.keys(p.zasoby || {}).filter((id) => p.zasoby[id]?.bazowe?.klucz === kluczSceny(x)).at(-1) || null;
 export function planBazowych(pozycje, p = stan.projekt) {
   if (!maUjecieBazowe(p)) return [];
@@ -1267,6 +1267,7 @@ export async function polozeniePostaci(idSceny, postacie, p = stan.projekt) {
 // Kadr jako wycinek rysunku sceny: nowy obraz projektu (wycięty w przeglądarce, bez AI) przypisany do ujęcia;
 // zasob.zeSceny = { id, x, y, w, h } – skąd pochodzi, żeby ramkę dało się później przesunąć i wyciąć jeszcze raz.
 export async function wytnijZeSceny(idSceny, x, { wycinek = null, p = stan.projekt } = {}) {
+  // wycinek null – położenie samo, według ujęcia i postaci
   const z = p.zasoby[idSceny];
   const url = await dataUrlZasobu(p, idSceny);
   const img = await wczytajObrazUrl(url);
@@ -1296,7 +1297,9 @@ export const bledyUjec = {
   delete: (ref, p = stan.projekt) => bledy.delete(`${p?.id}|${ref}`),
 };
 export const MAX_BLEDOW_Z_RZEDU = 2;
-export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, poKazdym = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
+// osobno – refy ujęć („strona/kadr”), które AI ma narysować osobno, choć dałoby się je wyciąć z rysunku sceny
+// (użytkownik chce innej pozy, miny albo kompozycji).
+export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, poKazdym = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt), osobno = new Set() } = {}) {
   const wynik = { zl: 0, gotowe: 0, ile: pozycje.length, puste: [], pasy: [], bledy: [], pominiete: [] };
   let zRzedu = 0;
   // ujęcia bazowe scen (#482) – przed kadrami; nieudane: kadry tej sceny rysują się jak zwykle
@@ -1318,7 +1321,7 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
       krok('wzorce');
       const baza = maUjecieBazowe() ? obrazBazowy(stan.projekt, x) : null;
       // kadr z tym samym punktem widzenia co rysunek sceny – wycinek zamiast nowego rysunku (bez kosztu)
-      if (baza && wycinanyZeSceny(x)) {
+      if (baza && wycinanyZeSceny(x) && !osobno.has(ref)) {
         krok('wycina');
         const id = await wytnijZeSceny(baza, x);
         if (id) { zaplanujZapis(); bledyUjec.delete(ref); zRzedu = 0; wynik.gotowe += 1; wynik.wyciete = (wynik.wyciete || 0) + 1; continue; }
@@ -1352,6 +1355,8 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
   if (!wynik.gotowe && wynik.bledy.length) throw new Error(wynik.bledy[0].blad);
   return wynik;
 }
+// Po wycięciu kadru poza rysowaniem ujęć (ramka przesunięta w oknie Sceny): obraz od razu na stronach, zapis.
+export async function poWycieciu() { if (odswiezObrazyUjec()) await zaladujCel(); zaplanujZapis(); }
 const KROKI_UJEC = { wzorce: 'komiks.krokWzorce', rysuje: 'komiks.krokRysuje', sprawdza: 'komiks.krokSprawdza', bazowe: 'komiks.krokBazowe', wycina: 'komiks.krokWycina' };
 // Tekst postępu (#459): które ujęcie, który krok i ile trwa (od startu ujęcia).
 export function opisPostepuUjec({ nr, ile, ref, krok }, startMs, teraz = Date.now()) {

@@ -133,5 +133,9 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
   pikseli; przy włączonym „ujęciu bazowym” rysunek sceny powstaje w 4K, położenie postaci odczytuje raz tani model
   tekstowy (ułamek grosza), a kadry z tym samym punktem widzenia są wycinkami (nowy obraz projektu z polem `zeSceny`
   – skąd i który prostokąt); kadry z góry, z dołu i zza pleców rysuje AI jak dotąd, z rysunkiem sceny jako wzorem.
+- Okno „Sceny i kadry” w studiu (React, interfejs/src/komiks/Sceny.tsx, magazyn js/app/komiks-sceny.js, test
+  komiks-sceny): lista scen i rysunek sceny z ramkami kadrów; ramkę się przesuwa, róg ją powiększa – kadr wycina się
+  od nowa bez AI; przy kadrze znaczek „wycinek sceny / narysowany osobno” i ocena pikseli do druku; „Narysuj osobno”
+  i „Wróć do wycinka”. Bez włączonego rysowania scen okno zachęca do włączenia (dotychczasowa opcja zostaje).
 - Próba z etapu 1 wymaga klucza Gemini: sekret `GEMINI_TEST_KEY` w prywatnym repo makietka-server (Settings → Secrets
   and variables → Actions); próbę uruchomię przebiegiem na serwerze, a obrazy pokażę w wątku.
