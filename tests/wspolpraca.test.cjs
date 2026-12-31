@@ -162,7 +162,8 @@ test('link z zaproszeniem przed zalogowaniem; rola „może oglądać” – tyl
   await anna.strona.click('#przycisk-wiecej');
   await anna.strona.click('#menu-wiecej [data-akcja="wspolpraca"]');
   await anna.strona.waitForFunction(() => /Celina[\s\S]*może oglądać/.test(document.querySelector('#wspolpraca-osoby')?.textContent || ''));
-  await anna.strona.click('#wspolpraca-osoby li.osoba-wspolpracownik button.niebezpieczny');
+  await anna.strona.click('#wspolpraca-osoby li.osoba-wspolpracownik button');
+  await anna.strona.click('#wspolpraca-odbierz');
   await anna.strona.click('#potwierdz-tak');
   await anna.strona.waitForFunction(() => !/Celina/.test(document.querySelector('#wspolpraca-osoby')?.textContent || ''), null, { timeout: 10000 });
   assert.equal(baza.wspolpracownicy.length, 0);
