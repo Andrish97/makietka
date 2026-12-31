@@ -105,7 +105,7 @@ export class OknoPdf {
     flushSync(() => this.ustaw({ opcje, komunikat: '' }));
     // Komiks w dwóch wersjach (#468): skrót „Wersja komiksu” – na start wersja bieżącej sekcji.
     const slajdy = this.sekcjaSlajdow();
-    if (slajdy && zap.zakres !== 'wszystko') this.dopasujWersjeKomiksu();
+    if (slajdy && zap.zapisany) this.dopasujWersjeKomiksu(); // także zapisany „cały projekt” (obie wersje)
     else if (slajdy) this.ustawWersjeKomiksu(this.zrodlo.sekcja()?.id === slajdy.id || !this.zrodlo.wersjeKomiksu()?.druk ? 'slajdy' : 'druk');
     // Rzeczy do sprawdzenia przed drukiem – nie blokują eksportu.
     const pokazUwagi = (wszystkie) => {

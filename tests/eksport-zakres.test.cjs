@@ -1,5 +1,5 @@
 // Silnik eksportów, krok 2: wspólny zakres w oknie „Eksport” (cały projekt, wybrane sekcje, strony jak w Wordzie)
-// dla formatów stron, zapamiętany w projekcie (projekt.eksport) razem z formatem i wspólny z oknem PDF.
+// dla formatów stron, zapamiętany w projekcie (projekt.eksport) razem z formatem i wspólny z oknami PDF i druku.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,7 +10,7 @@ const wybierz = async (strona, tekst) => {
   await strona.click(`.wybor-lista .wybor-opcja:has-text("${tekst}")`);
 };
 
-test('eksport: zakres sekcji i stron, zapamiętany w projekcie i w oknie PDF', async (t) => {
+test('eksport: zakres sekcji i stron, zapamiętany w projekcie, w oknach PDF i druku', async (t) => {
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Zakres eksportu');
   const druga = await strona.evaluate(async () => {
@@ -33,6 +33,9 @@ test('eksport: zakres sekcji i stron, zapamiętany w projekcie i w oknie PDF', a
   assert.equal(await strona.textContent('#eksport-obejmuje'), '2 strony do eksportu');
   // Strony jak w Wordzie: zły numer – uwaga i wyłączony przycisk; dobry – liczba stron.
   await wybierz(strona, 'Wybrane strony');
+  await strona.fill('#eksport-pole-strony input', '');
+  assert.equal(await strona.textContent('#eksport-obejmuje'), '–'); // puste pole – nic, nie cały projekt
+  assert.equal(await strona.isDisabled('#eksport-wykonaj'), true);
   await strona.fill('#eksport-pole-strony input', '9');
   assert.ok(await strona.isVisible('#eksport-uwaga'));
   assert.equal(await strona.isDisabled('#eksport-wykonaj'), true);
@@ -51,6 +54,11 @@ test('eksport: zakres sekcji i stron, zapamiętany w projekcie i w oknie PDF', a
   await strona.evaluate(() => { const b = document.createElement('button'); b.dataset.akcja = 'pdf'; document.body.append(b); b.click(); b.remove(); });
   await strona.waitForSelector('#dlg-pdf[open]');
   assert.equal(await strona.inputValue('#pdf-pole-strony input'), '1, 3');
+  // Druk w domu też zaczyna od zakresu projektu.
+  await strona.evaluate(() => document.querySelector('#dlg-pdf').close());
+  await strona.evaluate(() => { const b = document.createElement('button'); b.dataset.akcja = 'drukuj'; document.body.append(b); b.click(); b.remove(); });
+  await strona.waitForSelector('#dlg-druk[open]');
+  assert.equal(await strona.inputValue('#druk-pole-strony input'), '1, 3');
   // Projekt po zapisie i wczytaniu zachowuje ustawienia; nieznane pola wypadają.
   assert.deepEqual(await strona.evaluate(async () => {
     const { normalizuj } = await import('./js/projekt.js');
@@ -58,5 +66,16 @@ test('eksport: zakres sekcji i stron, zapamiętany w projekcie i w oknie PDF', a
     p.eksport.obce = 1;
     return [normalizuj(p).eksport, normalizuj({ ...p, eksport: { zakres: 'sekcje', sekcje: [] } }).eksport];
   }), [{ format: 'svg-strony', zakres: 'strony', strony: '1, 3' }, undefined]);
+  // Tekst do Worda z zakresem: ramki połączonego tekstu tylko z wybranych stron.
+  assert.deepEqual(await strona.evaluate(async () => {
+    const { akapityProjektu } = await import('./js/eksport-tekstu.js');
+    const { rozwin } = await import('./js/serie.js');
+    const p = window.seriodruk.stan.projekt;
+    p.strony[0].obiekty.push({ type: 'textbox', id: 'w1', watek: 'w', watek_nr: 0, left: 10, top: 10, width: 50, text: 'Pierwsza' });
+    p.strony[1].obiekty.push({ type: 'textbox', id: 'w2', watek: 'w', watek_nr: 1, left: 10, top: 10, width: 50, text: 'Druga' });
+    const ciag = rozwin(p);
+    const tekst = (a) => a.map((x) => x.fragmenty.map((f) => f.t).join('')).join('|');
+    return [tekst(akapityProjektu(p, ciag)), tekst(akapityProjektu(p, { ...ciag, egzemplarze: ciag.egzemplarze.slice(0, 1) }, { tylkoTeStrony: true }))];
+  }), ['Pierwsza|Druga', 'Pierwsza']);
   assert.deepEqual(bledy, []);
 });

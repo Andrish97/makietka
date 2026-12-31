@@ -28,7 +28,9 @@ const ustaw = (zmiany) => { widok = { ...widok, ...zmiany }; for (const f of slu
 // Ile stron obejmie zakres (napisy i uwagi składa okno – po zmianie języka od razu w nowym).
 function przeliczZakres(z) {
   const nowy = { ...widok.zakres, ...z };
-  nowy.ile = ciag ? wybierzEgzemplarze(ciag, { zakres: nowy.tryb, sekcje: nowy.wybrane, strony: nowy.strony }).length : 0;
+  // Puste pole stron = nic do eksportu (wybierzEgzemplarze dałby wtedy całość – dawny zapis od–do).
+  const pusteStrony = nowy.tryb === 'strony' && !String(nowy.strony || '').trim();
+  nowy.ile = ciag && !pusteStrony ? wybierzEgzemplarze(ciag, { zakres: nowy.tryb, sekcje: nowy.wybrane, strony: nowy.strony }).length : 0;
   ustaw({ zakres: nowy });
 }
 
