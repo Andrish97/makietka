@@ -3178,6 +3178,7 @@ export default {
   "komiks.krokBazowe": "AI rysuje ujęcie bazowe sceny…",
   "komiks.krokRysuje": "AI rysuje obraz (zwykle 20–60 s)…",
   "komiks.krokSprawdza": "sprawdzam obraz…",
+  "komiks.krokWycina": "wycinam kadr z rysunku sceny…",
   "komiks.krokWzorce": "przygotowuję obrazy wzorcowe…",
   "komiks.ktoraKolumna": "Z której kolumny scenariusza wziąć teksty dymków? (np. inny język)",
   "komiks.liniaNieTnie": "Linia nie przecina żadnego kadru – narysuj ją przez kadr.",

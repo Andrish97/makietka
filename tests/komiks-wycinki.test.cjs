@@ -67,3 +67,13 @@ test('wzorce: najwyżej 4 obrazy postaci – najpierw po jednym na postać', asy
   // dwie postacie – oba obrazy każdej
   assert.equal(m.wybierzWzorce(lista.filter((x) => x.kto !== c), 8).length, 5);
 });
+
+test('wycinki: położenie postaci z odpowiedzi modelu', async () => {
+  const m = await modul('komiks-wycinki.js');
+  const z = m.zapytaniePolozenia({ obraz: { typ: 'image/png', dane: 'AAAA' }, postacie: [{ imie: 'Ala', wyglad: 'rude warkocze' }, { imie: 'Ola' }] });
+  assert.match(z.contents[0].parts[1].text, /- Ala: rude warkocze\n- Ola$/);
+  assert.equal(z.generationConfig.responseMimeType, 'application/json');
+  const odp = { candidates: [{ content: { parts: [{ text: JSON.stringify([{ imie: 'ala', box_2d: [300, 300, 950, 400] }, { imie: 'Kot', box_2d: [0, 0, 10, 10] }, { imie: 'Ola', box_2d: [1, 2, 3] }]) }] } }] };
+  assert.deepEqual(m.polozenieZOdpowiedzi(odp, ['Ala', 'Ola']), [{ imie: 'Ala', x: 0.3, y: 0.3, w: 0.1, h: 0.65 }]);
+  assert.deepEqual(m.polozenieZOdpowiedzi({ candidates: [{ content: { parts: [{ text: 'nie wiem' }] } }] }, ['Ala']), []);
+});

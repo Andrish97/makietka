@@ -1,5 +1,6 @@
 // Ujęcie bazowe sceny (#482): z opcją w Przeglądzie AI najpierw rysuje szeroki obraz sceny (postacie na tle z obrazu
-// miejsca), a potem kadry tej sceny z nim jako pierwszym wzorcem; bez opcji – kadry jak dotąd.
+// miejsca) w 4K, a kadry tej sceny z tym samym punktem widzenia to jego wycinki (docs/PLAN-KOMIKS-AI-2.md – bez nowych
+// rysunków); kadry z innym kątem rysuje AI z obrazem sceny jako pierwszym wzorcem. Bez opcji – kadry jak dotąd.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const zlib = require('node:zlib');
@@ -55,22 +56,24 @@ test('ujęcie bazowe: najpierw szeroki obraz sceny, potem kadry z nim jako wzorc
     const wieleKadrow = [...sceny].filter((s) => poz.filter((x) => `${x.strona}|${x.miejsce?.nazwa || ''}` === s).length >= 2).length;
     const plan = M.planBazowych(poz).length;
     const koszt = [M.szacujUjecia(poz)];
-    await M.rysujUjecia(poz);
+    const wynik = await M.rysujUjecia(poz);
     const bazowe = Object.values(p.zasoby).filter((z) => z.bazowe).length;
-    return { kadrow: poz.length, wieleKadrow, plan, bazowe, opcja: p.komiks_ai.ujecie_bazowe, koszt };
+    const wyciete = Object.values(p.zasoby).filter((z) => z.zeSceny && z.ujecie).length;
+    return { kadrow: poz.length, wieleKadrow, plan, bazowe, opcja: p.komiks_ai.ujecie_bazowe, koszt, wyciete, gotowe: wynik.gotowe };
   });
   assert.equal(w.opcja, true);
   assert.ok(w.plan >= 1 && w.plan === w.wieleKadrow, `ujęcia bazowe dla scen z kilkoma kadrami: ${w.plan}`);
   assert.equal(w.bazowe, w.plan);
-  assert.equal(zapytania.length, w.kadrow + w.plan, 'kadry + ujęcia bazowe');
+  assert.ok(w.wyciete >= 2, `kadry wycięte z rysunku sceny: ${w.wyciete}`);
+  assert.equal(w.gotowe, w.kadrow);
+  const rysunki = zapytania.filter((z) => z.generationConfig?.imageConfig);
+  assert.equal(rysunki.length, w.kadrow - w.wyciete + w.plan, 'rysunki scen + kadry spoza scen, wycinki bez AI');
   const tekst = (z) => z.contents[0].parts.map((x) => x.text || '').join(' ');
-  const obrazy = (z) => z.contents[0].parts.filter((x) => x.inlineData || x.inline_data).map((x) => (x.inlineData || x.inline_data).data);
-  assert.match(tekst(zapytania[0]), /Ujęcie bazowe sceny: szeroki widok/);
-  assert.equal(zapytania[0].generationConfig.imageConfig.aspectRatio, '16:9');
-  // kadr sceny: pierwszy wzorzec to ujęcie bazowe (odpowiedź na pierwsze zapytanie), polecenie „ta sama scena”
-  const kadr = zapytania[w.plan];
-  assert.match(tekst(kadr), /Pierwszy obraz wzorcowy \(przed listą niżej\) to ujęcie bazowe tej sceny/);
-  assert.ok(obrazy(kadr).length >= 1);
+  assert.match(tekst(rysunki[0]), /Ujęcie bazowe sceny: szeroki widok/);
+  assert.equal(rysunki[0].generationConfig.imageConfig.aspectRatio, '16:9');
+  assert.equal(rysunki[0].generationConfig.imageConfig.imageSize, '4K', 'rysunek sceny w 4K – wycinki mają dość pikseli');
+  // położenie postaci na rysunku sceny – tani model tekstowy, raz na scenę
+  assert.ok(zapytania.some((z) => !z.generationConfig?.imageConfig && /Find these characters/.test(tekst(z))));
   // bez opcji – bez ujęć bazowych i bez dopisku
   const n0 = zapytania.length;
   await K(async () => { const M = await import('./js/app/komiks-narzedzia.js'); const p = window.seriodruk.stan.projekt; p.komiks_ai.ujecie_bazowe = false; await M.rysujUjecia(M.pozycjeUjec([{ strona: 1, kadr: 1 }, { strona: 1, kadr: 2 }])); });

@@ -130,6 +130,8 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
   240 dpi), więc takie kadry dostają „Wyostrz” (powiększenie AI 2×) – Makietka sama to wykrywa i proponuje. Na slajdach
   zbliżenie na cały ekran też wymaga powiększenia.
 - Zrobione bez kosztów: limit 4 obrazów postaci w zapytaniu (najpierw po jednym na postać), moduł wycinków z oceną
-  pikseli.
+  pikseli; przy włączonym „ujęciu bazowym” rysunek sceny powstaje w 4K, położenie postaci odczytuje raz tani model
+  tekstowy (ułamek grosza), a kadry z tym samym punktem widzenia są wycinkami (nowy obraz projektu z polem `zeSceny`
+  – skąd i który prostokąt); kadry z góry, z dołu i zza pleców rysuje AI jak dotąd, z rysunkiem sceny jako wzorem.
 - Próba z etapu 1 wymaga klucza Gemini: sekret `GEMINI_TEST_KEY` w prywatnym repo makietka-server (Settings → Secrets
   and variables → Actions); próbę uruchomię przebiegiem na serwerze, a obrazy pokażę w wątku.

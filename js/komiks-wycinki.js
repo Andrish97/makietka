@@ -105,3 +105,39 @@ export function potrzebnePowiekszenie({ wycinek, obraz, szerMm }) {
   if (dpi >= PROG_DRUKU.dobrze) return 1;
   return PROG_DRUKU.dobrze / dpi <= 2 ? 2 : 4;
 }
+
+// ── Położenie postaci na rysunku sceny (tani model tekstowy, ułamek grosza) ─────────────────────────────────────────
+// Model dostaje rysunek sceny i listę postaci (imię + krótki wygląd) i zwraca ramki całych postaci w skali 0–1000
+// ([ymin, xmin, ymax, xmax] – zapis Gemini). Postać, której nie widać, nie ma ramki.
+export function zapytaniePolozenia({ obraz, postacie }) {
+  const lista = postacie.map((p) => `- ${p.imie}${p.wyglad ? `: ${p.wyglad}` : ''}`).join('\n');
+  return {
+    contents: [{ role: 'user', parts: [
+      { inline_data: { mime_type: obraz.typ, data: obraz.dane } },
+      { text: `Find these characters in the picture. For each one that is visible, return the bounding box of the whole figure from the top of the head to the feet (or to the bottom edge of the picture if cut off). Skip characters that are not visible.\n${lista}` },
+    ] }],
+    generationConfig: {
+      temperature: 0,
+      responseMimeType: 'application/json',
+      responseSchema: { type: 'ARRAY', items: { type: 'OBJECT', properties: { imie: { type: 'STRING' }, box_2d: { type: 'ARRAY', items: { type: 'INTEGER' } } }, required: ['imie', 'box_2d'] } },
+    },
+  };
+}
+// Odpowiedź → [{ imie, x, y, w, h }] w częściach obrazu; tylko imiona z listy, ramki poprawne.
+export function polozenieZOdpowiedzi(odp, imiona) {
+  const tekst = (odp?.candidates?.[0]?.content?.parts || []).filter((c) => c.text && !c.thought).map((c) => c.text).join('').trim();
+  let lista;
+  try { lista = JSON.parse(tekst.replace(/^```[a-z]*\n?|\n?```$/g, '')); } catch { return []; }
+  if (!Array.isArray(lista)) return [];
+  const wynik = [];
+  for (const e of lista) {
+    const imie = imiona.find((n) => bez(n) === bez(e?.imie));
+    const b = Array.isArray(e?.box_2d) ? e.box_2d.map(Number) : [];
+    if (!imie || b.length !== 4 || b.some((v) => !Number.isFinite(v))) continue;
+    const [y1, x1, y2, x2] = b.map((v) => ogr(v / 1000, 0, 1));
+    if (x2 - x1 < 0.01 || y2 - y1 < 0.01 || wynik.some((r) => r.imie === imie)) continue;
+    const z = (v) => Math.round(v * 1e4) / 1e4;
+    wynik.push({ imie, x: z(x1), y: z(y1), w: z(x2 - x1), h: z(y2 - y1) });
+  }
+  return wynik;
+}

@@ -4,7 +4,7 @@
 // zawsze w obrazach projektu z opisem, modelem i kosztem (pole zasobu `ai`) – „Jeszcze raz” jednym kliknięciem.
 
 import { generujObraz, proporcjaRamki, blobZBase64 } from '../ai-obrazy.js';
-import { JAKOSCI_OBRAZU, szacujObraz, kosztZUzycia, opisKosztu, wydatki, zapiszWydatek, wLimicie } from '../ai-koszty.js';
+import { JAKOSCI_OBRAZU, CENY, szacujObraz, kosztZUzycia, opisKosztu, wydatki, zapiszWydatek, wLimicie } from '../ai-koszty.js';
 import { zadanie } from '../ai-dostawcy.js';
 import { przyjmijPlik, poNazwie } from '../obrazy-projektu.js';
 import { dataUrlZasobu } from '../zasoby.js';
@@ -47,8 +47,10 @@ async function wstaw(id, nazwa, cel) {
 
 // Generowanie z gotowych ustawień (okno, „Jeszcze raz”, czat, komiks). naStrone=false – tylko do obrazów projektu
 // (np. obraz wzorcowy karty postaci). Zwraca { id, nazwa, zl }.
-export async function generujIWstaw({ opis, jakosc = 'szkic', proporcja, cel = null, wzorce = [], styl = '', wzorStylu = null, dopisek = '', potwierdzono = false, naStrone = true, poprawka = null }) {
-  const { model, rozdzielczosc } = JAKOSCI_OBRAZU[jakosc] || JAKOSCI_OBRAZU.szkic;
+export async function generujIWstaw({ opis, jakosc = 'szkic', rozdzielczosc: rozdzielczoscWymuszona = null, proporcja, cel = null, wzorce = [], styl = '', wzorStylu = null, dopisek = '', potwierdzono = false, naStrone = true, poprawka = null }) {
+  const { model, rozdzielczosc: rozdzielczoscJakosci } = JAKOSCI_OBRAZU[jakosc] || JAKOSCI_OBRAZU.szkic;
+  // rysunek sceny komiksu w 4K (wycinki kadrów), gdy model to umie; inaczej rozdzielczość jakości
+  const rozdzielczosc = rozdzielczoscWymuszona && CENY[model]?.tokenyObrazu?.[rozdzielczoscWymuszona] ? rozdzielczoscWymuszona : rozdzielczoscJakosci;
   let opisZapisu = opis;
   if (poprawka) {
     // obraz do poprawy jako jedyny wzorzec; w obrazach projektu zostaje opis całości (pierwotny + zmiana)

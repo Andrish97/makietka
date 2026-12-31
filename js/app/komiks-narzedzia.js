@@ -36,6 +36,7 @@ import { generujIWstaw } from './generuj-obraz.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu } from '../ai-koszty.js';
 import { proporcjaRamki } from '../ai-obrazy.js';
 import { dataUrlZasobu, adresZasobu } from '../zasoby.js';
+import { wycinekKadru, wymagaOsobnegoRysunku, zapytaniePolozenia, polozenieZOdpowiedzi } from '../komiks-wycinki.js';
 
 export const wKomiksie = () => stan.tryb === 'strona' && typSekcji(biezacaSekcja()) === 'komiks';
 
@@ -1231,8 +1232,58 @@ export function planBazowych(pozycje, p = stan.projekt) {
   for (const x of pozycje) { const k = kluczSceny(x); if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(x); }
   return [...grupy.entries()].filter(([, g]) => g.length >= 2 && !obrazBazowy(p, g[0])).map(([klucz, grupa]) => ({ klucz, grupa, ...opisUjeciaBazowego(p, grupa, biezacyJezyk()) }));
 }
-export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() + (maUjecieBazowe() ? 1 : 0) }), 0)
-  + planBazowych(pozycje).reduce((a, b) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: b.opis.length + 300, wzorce: b.obrazy.length + zWzoremStylu() }), 0);
+// Kadry wycinane z rysunku sceny (decyzja 31.12, docs/PLAN-KOMIKS-AI-2.md) nie kosztują – płaci się za rysunek sceny
+// (w 4K, żeby wycinki miały dość pikseli) i za kadry z innym punktem widzenia kamery.
+export const ROZDZIELCZOSC_SCENY = '4K';
+const wycinanyZeSceny = (x, p = stan.projekt) => maUjecieBazowe(p) && !wymagaOsobnegoRysunku(x.ujecie);
+export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => {
+  const sceny = planBazowych(pozycje);
+  const zeScen = new Set(sceny.flatMap((b) => b.grupa));
+  const maScene = (x) => zeScen.has(x) || Boolean(maUjecieBazowe() && obrazBazowy(stan.projekt, x));
+  return pozycje.filter((x) => !(maScene(x) && wycinanyZeSceny(x))).reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() + (maUjecieBazowe() ? 1 : 0) }), 0)
+    + sceny.reduce((a, b) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], rozdzielczosc: ROZDZIELCZOSC_SCENY, znakiOpisu: b.opis.length + 300, wzorce: b.obrazy.length + zWzoremStylu() }), 0);
+};
+const wczytajObrazUrl = (url) => new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = zle; i.src = url; });
+// Położenie postaci na rysunku sceny (zasob.bazowe.postacie) – odczytane raz tanim modelem tekstowym i zapamiętane;
+// bez klucza albo przy błędzie – pusta lista (wycinek celuje wtedy w środek obrazu, ramkę można przesunąć ręką).
+export async function polozeniePostaci(idSceny, postacie, p = stan.projekt) {
+  const z = p.zasoby[idSceny];
+  if (Array.isArray(z?.bazowe?.postacie)) return z.bazowe.postacie;
+  if (!postacie.length) return [];
+  try {
+    const m = /^data:([^;]+);base64,(.*)$/.exec(await dataUrlZasobu(p, idSceny));
+    const klucz = (await otwartySejf())?.klucz('gemini');
+    if (!m || !klucz) return [];
+    const odp = await zadanie(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL_TEKSTU}:generateContent`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': klucz },
+      body: JSON.stringify(zapytaniePolozenia({ obraz: { typ: m[1], dane: m[2] }, postacie: postacie.map((x) => ({ imie: x.imie, wyglad: x.wyglad })) })),
+    });
+    zapiszWydatek(kosztZUzycia(MODEL_TEKSTU, odp?.usageMetadata) || 0, { projekt: p, model: MODEL_TEKSTU, rodzaj: 'polozenie' });
+    const ramki = polozenieZOdpowiedzi(odp, postacie.map((x) => x.imie));
+    z.bazowe = { ...(z.bazowe || {}), postacie: ramki };
+    return ramki;
+  } catch { return []; }
+}
+// Kadr jako wycinek rysunku sceny: nowy obraz projektu (wycięty w przeglądarce, bez AI) przypisany do ujęcia;
+// zasob.zeSceny = { id, x, y, w, h } – skąd pochodzi, żeby ramkę dało się później przesunąć i wyciąć jeszcze raz.
+export async function wytnijZeSceny(idSceny, x, { wycinek = null, p = stan.projekt } = {}) {
+  const z = p.zasoby[idSceny];
+  const url = await dataUrlZasobu(p, idSceny);
+  const img = await wczytajObrazUrl(url);
+  const obraz = { szer: img.naturalWidth, wys: img.naturalHeight };
+  const ramki = wycinek ? [] : await polozeniePostaci(idSceny, x.postacie || [], p);
+  const naKogo = (x.postacie || []).map((q) => q.imie);
+  const w = wycinek || wycinekKadru({ obraz, ramki, ujecie: x.ujecie, naKogo, proporcja: x.ksztalt });
+  if (w.osobny) return null;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w.w * obraz.szer)); c.height = Math.max(1, Math.round(w.h * obraz.wys));
+  c.getContext('2d').drawImage(img, w.x * obraz.szer, w.y * obraz.wys, c.width, c.height, 0, 0, c.width, c.height);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.93));
+  const { id } = await przyjmijPlik(p, blob, `${(z?.nazwa || 'scena').replace(/\.[a-z0-9]+$/i, '')}-${x.strona}-${x.kadr}.jpg`);
+  p.zasoby[id].zeSceny = { id: idSceny, x: w.x, y: w.y, w: w.w, h: w.h };
+  p.zasoby[id].ujecie = { strona: x.strona, kadr: x.kadr, ...(x.slajd ? { wersja: 'slajdy' } : {}) };
+  return id;
+}
 // Rysowanie ujęć bez stron: obraz w kształcie ujęcia trafia do obrazów projektu z przypisaniem do kadru scenariusza
 // (obraz dla slajdów – z wersja: 'slajdy').
 // Postęp i błędy rysowania ujęć (#459): postep({ nr, ile, ref, krok }) przy każdym kroku, poKazdym(wynik) po każdym
@@ -1253,7 +1304,7 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
     try {
       postep({ nr: 0, ile: pozycje.length, ref: `${b.grupa[0].strona}/*`, krok: 'bazowe' });
       const wz = (await Promise.all(b.obrazy.map(wzorzecKarty))).filter(Boolean);
-      const w = await generujIWstaw({ opis: b.opis, jakosc, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
+      const w = await generujIWstaw({ opis: b.opis, jakosc, rozdzielczosc: ROZDZIELCZOSC_SCENY, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
       wynik.zl += w.zl;
       stan.projekt.zasoby[w.id].bazowe = { klucz: b.klucz, strona: b.grupa[0].strona, miejsce: b.grupa[0].miejsce?.nazwa || '' };
       zaplanujZapis();
@@ -1266,6 +1317,12 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
     try {
       krok('wzorce');
       const baza = maUjecieBazowe() ? obrazBazowy(stan.projekt, x) : null;
+      // kadr z tym samym punktem widzenia co rysunek sceny – wycinek zamiast nowego rysunku (bez kosztu)
+      if (baza && wycinanyZeSceny(x)) {
+        krok('wycina');
+        const id = await wytnijZeSceny(baza, x);
+        if (id) { zaplanujZapis(); bledyUjec.delete(ref); zRzedu = 0; wynik.gotowe += 1; wynik.wyciete = (wynik.wyciete || 0) + 1; continue; }
+      }
       const wzorce = (await Promise.all([...(baza ? [stan.projekt.zasoby[baza].nazwa] : []), ...x.obrazy].map(wzorzecKarty))).filter(Boolean);
       krok('rysuje');
       const w = await generujIWstaw({ opis: baza ? `${x.opis} ${tekstZBazowego(biezacyJezyk())}` : x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
@@ -1295,7 +1352,7 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
   if (!wynik.gotowe && wynik.bledy.length) throw new Error(wynik.bledy[0].blad);
   return wynik;
 }
-const KROKI_UJEC = { wzorce: 'komiks.krokWzorce', rysuje: 'komiks.krokRysuje', sprawdza: 'komiks.krokSprawdza', bazowe: 'komiks.krokBazowe' };
+const KROKI_UJEC = { wzorce: 'komiks.krokWzorce', rysuje: 'komiks.krokRysuje', sprawdza: 'komiks.krokSprawdza', bazowe: 'komiks.krokBazowe', wycina: 'komiks.krokWycina' };
 // Tekst postępu (#459): które ujęcie, który krok i ile trwa (od startu ujęcia).
 export function opisPostepuUjec({ nr, ile, ref, krok }, startMs, teraz = Date.now()) {
   const s = Math.max(0, Math.round((teraz - startMs) / 1000));

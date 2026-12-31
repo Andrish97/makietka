@@ -3178,6 +3178,7 @@ export default {
   "komiks.krokBazowe": "AI is drawing the master shot of the scene…",
   "komiks.krokRysuje": "the AI is drawing the picture (usually 20–60 s)…",
   "komiks.krokSprawdza": "checking the picture…",
+  "komiks.krokWycina": "cutting the panel from the scene picture…",
   "komiks.krokWzorce": "preparing reference images…",
   "komiks.ktoraKolumna": "Which script column should the bubble texts come from? (e.g. another language)",
   "komiks.liniaNieTnie": "The line doesn't cross any panel – draw it across a panel.",

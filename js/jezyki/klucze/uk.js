@@ -3178,6 +3178,7 @@ export default {
   "komiks.krokBazowe": "ШІ малює базовий кадр сцени…",
   "komiks.krokRysuje": "ШІ малює зображення (зазвичай 20–60 с)…",
   "komiks.krokSprawdza": "перевіряю зображення…",
+  "komiks.krokWycina": "вирізаю кадр з малюнка сцени…",
   "komiks.krokWzorce": "готую еталонні зображення…",
   "komiks.ktoraKolumna": "З якого стовпця сценарію брати тексти бульбашок? (напр. інша мова)",
   "komiks.liniaNieTnie": "Лінія не перетинає жодного кадру – проведіть її через кадр.",
