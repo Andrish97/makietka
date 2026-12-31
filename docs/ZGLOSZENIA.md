@@ -38,7 +38,7 @@ Aplikacja na komputer – uwagi ze zrzutów z 27.12, przy nowym silniku (Tauri i
 | Instrukcja na Macu: przyciski okna zasłaniają „Wróć” w lewym górnym rogu | ✅ 31.12 (reguły desktopu celowały w ukryty pasek spisu; górny pas Instrukcji robi miejsce na przyciski okna, w osobnym oknie bez „Wróć”) |
 | Ikona programu na Macu jest za duża (w Docku i Launchpadzie większa niż ikony innych programów) – dodać standardowy margines ikony macOS | ⏳ przy nowym silniku |
 | „Nowy projekt”: miniatury formatów mają złe proporcje (np. A4 i B5 wyglądają prawie jak kwadrat) – mają odpowiadać wymiarom i orientacji | ✅ 31.12 (miniatury w proporcjach i orientacji, React) |
-| Panel administratora: własne listy wyboru zamiast natywnych (jak w reszcie aplikacji) | ⏳ przy nowym silniku |
+| Panel administratora: własne listy wyboru zamiast natywnych (jak w reszcie aplikacji) | ✅ 30.12 cały panel w React, własne listy i wybór koloru (także „Akapit” w edytorze maili; makietka-server #16–#20) |
 
 | Uwaga | Stan |
 |---|---|
