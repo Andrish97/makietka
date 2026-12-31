@@ -238,7 +238,7 @@ async function pobierzPng() {
 // Raport przeniesienia (#232): przed pobraniem pliku dla innego programu – co przejdzie jako obraz, co uproszczone,
 // co się nie przeniesie. „Pokaż” prowadzi do elementu w edytorze (pobieranie wtedy się nie odbywa).
 async function zRaportem(program, zapisz) {
-  const { Raport, pokazRaport } = await import('../raport-przeniesienia.js');
+  const [{ Raport }, { pokazRaport }] = await Promise.all([import('../raport-przeniesienia.js'), import('./raport-okno.js')]);
   const raport = new Raport();
   const w = await zapisz(raport);
   const ok = await pokazRaport({

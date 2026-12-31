@@ -10,6 +10,14 @@ const OKNA = [
   ['współpraca', async () => { await (await import('./js/app/wspolpraca.js')).otworzWspolprace(window.seriodruk.stan.projekt); }, '#dlg-wspolpraca', '#wspolpraca-email'], // osoby dochodzą chwilę później – lista sprawdzana w tests/wspolpraca.test.cjs,
   ['asystent AI', async () => { await (await import('./js/app/czat-ai.js')).otworzCzatAi(); }, '#dlg-czat-ai', '#czat-ai-tekst'],
   ['eksport', async () => { (await import('./js/app/eksport-okno.js')).otworzEksport(); }, '#dlg-eksport', '.lista-formatow'],
+  ['raport przeniesienia', async () => {
+    const [{ Raport }, { pokazRaport }] = await Promise.all([import('./js/raport-przeniesienia.js'), import('./js/app/raport-okno.js')]);
+    const r = new Raport(); r.bezZmian(12);
+    const id = window.seriodruk.stan.projekt.strony[0].id;
+    r.dodaj('obraz', 'element z cieniem', { idStrony: id, idObiektu: 'x', nr: 1 }); r.dodaj('uproszczone', 'style tekstu zapisane jako zwykłe formatowanie (bez nazwanych stylów)');
+    r.dodaj('pominiete', 'przypisy dolne (zostają jako numery w tekście)', { idStrony: id, nr: 1 }); r.dodaj('uwaga', 'dzielenie wyrazów – włącz je w programie (łamanie wierszy może wyjść inaczej)');
+    pokazRaport({ tytul: 'Co przejdzie do programu Scribus', wstep: 'Nie wszystko ma odpowiednik w innym programie. Tak zapiszemy elementy projektu – „Pokaż” otwiera pierwszy taki element.', raport: r, pokaz: () => {} });
+  }, '#dlg-raport-przeniesienia', '.raport-lista li'],
   ['biblioteka', async () => { (await import('./js/app/biblioteka-okno.js')).otworzBiblioteke(); }, '#dlg-biblioteka', '#elementy-biblioteki .kafel-biblioteki'],
   ['znajdź i zamień', async () => { (await import('./js/app/znajdz-okno.js')).otworzZnajdz({ zamiana: true }); }, '#dlg-znajdz', '#znajdz-zamien-wszystkie'],
   ['zmień format', async () => { (await import('./js/app/zmiana-formatu.js')).otworzZmianeFormatu(null); }, '#dlg-format', '#format-po svg'],
