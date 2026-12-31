@@ -15,7 +15,7 @@ import { kolorPostaci } from '../postacie.js';
 import { domyslnyDymek } from '../dymek.js';
 import { oknoPostaci } from './komiks-postacie.js';
 import { planImportu, wstawStrone, wstawDoKadru, pusteKadry } from '../import-stron.js';
-import { przyjmijPlik, wymiaryPliku, poNazwie } from '../obrazy-projektu.js';
+import { przyjmijPlik, wymiaryPliku, poNazwie, usunObraz } from '../obrazy-projektu.js';
 import { nowaStrona, nowaSekcja, uid, uporzadkujStrony, wymiaryFormatu } from '../projekt.js';
 import { zmienFormat } from '../format-projektu.js';
 import { wygladDymka, maWygladDymkow, zastosujWygladDymkow } from '../dymki-wyglad.js';
@@ -1284,6 +1284,41 @@ export async function wytnijZeSceny(idSceny, x, { wycinek = null, p = stan.proje
   p.zasoby[id].zeSceny = { id: idSceny, x: w.x, y: w.y, w: w.w, h: w.h };
   p.zasoby[id].ujecie = { strona: x.strona, kadr: x.kadr, ...(x.slajd ? { wersja: 'slajdy' } : {}) };
   return id;
+}
+// „Wyostrz” (docs/PLAN-KOMIKS-AI-2.md): wycinek ma za mało pikseli do druku (zbliżenie z rysunku sceny) – AI rysuje
+// ten sam obraz w większej rozdzielczości jako poprawkę obrazu (treść, kadr i styl bez zmian). Wynik docięty do proporcji
+// wycinka trafia do kadru; ramka wycinka zostaje (przesunięcie ramki wycina od nowa zwykły wycinek).
+export const OPIS_WYOSTRZENIA = 'Upscale this image: redraw it at a higher resolution with crisp, clean lines and fine detail. Do not change the content, framing, characters, faces, colours or style – only make it sharper and more detailed.';
+export async function wyostrzWycinek(idKadru, x, { skala = 2, jakosc = JAKOSC_KOMIKSU, p = stan.projekt } = {}) {
+  const z = p.zasoby[idKadru];
+  if (!z) return null;
+  const img = await wczytajObrazUrl(await dataUrlZasobu(p, idKadru));
+  const szer = img.naturalWidth; const wys = img.naturalHeight;
+  const rozdzielczosc = Math.max(szer, wys) * skala > 2048 ? '4K' : '2K';
+  const w = await generujIWstaw({ opis: OPIS_WYOSTRZENIA, jakosc, rozdzielczosc, proporcja: proporcjaRamki(szer, wys), poprawka: idKadru, naStrone: false, potwierdzono: true });
+  // docięcie do dokładnych proporcji wycinka (model rysuje w najbliższych, które zna)
+  const wynik = await wczytajObrazUrl(await dataUrlZasobu(p, w.id));
+  const W = wynik.naturalWidth; const H = wynik.naturalHeight;
+  const cel = szer / wys;
+  const cw = W / H > cel ? Math.round(H * cel) : W;
+  const ch = W / H > cel ? H : Math.round(W / cel);
+  let id = w.id;
+  if (Math.abs(cw - W) > 1 || Math.abs(ch - H) > 1) {
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    c.getContext('2d').drawImage(wynik, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, cw, ch);
+    const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.93));
+    ({ id } = await przyjmijPlik(p, blob, `${(z.nazwa || 'kadr').replace(/\.[a-z0-9]+$/i, '')}-ostry.jpg`));
+    p.zasoby[id].ai = { ...p.zasoby[w.id].ai };
+    if (id !== w.id) await usunObraz(p, w.id);
+  }
+  const n = p.zasoby[id];
+  if (z.zeSceny) n.zeSceny = { ...z.zeSceny };
+  n.wyostrzony = { z: idKadru, skala };
+  n.ujecie = { strona: x.strona, kadr: x.kadr, ...(x.slajd ? { wersja: 'slajdy' } : {}) };
+  delete z.ujecie; // poprzedni wycinek zostaje w obrazach projektu, ale nie jest już obrazem kadru
+  zaplanujZapis();
+  return { id, zl: w.zl };
 }
 // Rysowanie ujęć bez stron: obraz w kształcie ujęcia trafia do obrazów projektu z przypisaniem do kadru scenariusza
 // (obraz dla slajdów – z wersja: 'slajdy').

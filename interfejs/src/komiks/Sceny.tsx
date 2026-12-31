@@ -15,6 +15,9 @@ export interface KadrSceny {
   ref: string; strona: number; kadr: number; ujecie: string; ksztalt: string; opis: string; postacie: string[];
   osobny: boolean; idObrazu: string | null; adresObrazu: string | null; wycinek: Wycinek | null; rysowanyOsobno: boolean;
   jakosc: { dpi: number; ocena: 'dobrze' | 'slabo' | 'za-malo' } | null;
+  wyostrzony: boolean;
+  skala: number;
+  kosztWyostrzenia: string | null;
 }
 export interface Scena {
   klucz: string; strona: number; miejsce: string; idSceny: string | null; adres: string | null;
@@ -29,6 +32,7 @@ export interface AkcjeScen {
   ustawWycinek: (ref: string, w: Wycinek) => void;
   narysujOsobno: (ref: string) => void;
   wrocDoWycinka: (ref: string) => void;
+  wyostrz: (ref: string) => void;
 }
 
 const proporcja = (k: string) => { const [a, b] = k.split(':').map(Number); return a > 0 && b > 0 ? a / b : 4 / 3; };
@@ -116,9 +120,16 @@ function WierszKadru({ k, nr, wybrany, zajety, akcje, onWybierz }: {
           <span className={`znaczek-zrodla${k.wycinek ? ' wycinek' : ''}`}>{zrodlo}</span>
           {k.osobny && <span className="znaczek-zrodla">{t('komiksSceny.innyKat')}</span>}
           {k.jakosc && <span className={`znaczek-pikseli ${k.jakosc.ocena}`} title={t('komiksSceny.dpi', { dpi: k.jakosc.dpi })}>{t(OCENY[k.jakosc.ocena])}</span>}
+          {k.wyostrzony && <span className="znaczek-zrodla wycinek">{t('komiksSceny.wyostrzony')}</span>}
         </span>
+        {k.skala > 1 && <span className="uwaga-wyostrzenia">{t('komiksSceny.wyostrzOpis', { dpi: k.jakosc?.dpi ?? 0 })}</span>}
       </div>
       <div className="przyciski-kadru-sceny">
+        {k.skala > 1 && (
+          <Przycisk maly ikona="iskry" disabled={zajety} data-akcja-sceny="wyostrz" title={t('komiksSceny.wyostrzKoszt', { zl: k.kosztWyostrzenia || '' })} onClick={() => akcje.wyostrz(k.ref)}>
+            {zajety && akcje.stan().rysuje === k.ref ? t('aiObraz.trwa') : t('komiksSceny.wyostrz')}
+          </Przycisk>
+        )}
         {!k.osobny && k.rysowanyOsobno && <Przycisk maly disabled={zajety} onClick={() => akcje.wrocDoWycinka(k.ref)}>{t('komiksSceny.wrocDoWycinka')}</Przycisk>}
         <Przycisk maly ikona="iskry" disabled={zajety} onClick={() => akcje.narysujOsobno(k.ref)}>{t(k.idObrazu && !k.wycinek ? 'komiksSceny.narysujJeszczeRaz' : 'komiksSceny.narysujOsobno')}</Przycisk>
       </div>

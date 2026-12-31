@@ -619,6 +619,7 @@ button.obraz-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-of
 .miniatura-wycinka img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .opis-kadru-sceny { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
 .opis-kadru-sceny .ciche { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.uwaga-wyostrzenia { color: var(--tusz-2); font-size: 12px; }
 .znaczki-kadru { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
 .znaczek-zrodla, .znaczek-pikseli { padding: 1px 8px; border-radius: 10px; font-size: 12px; background: var(--wypelnienie); color: var(--tusz-2); }
 .znaczek-zrodla.wycinek { background: var(--akcent-tlo); color: var(--akcent); }

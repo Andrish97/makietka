@@ -143,5 +143,13 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
   Arkusz postaci ma teraz z lewej duży portret twarzy, więc liczy się jako jeden obraz: przy arkuszu (`zasob.arkusz`)
   osobna twarz nie idzie do zapytania, a w jednym kadrze mieszczą się cztery postacie. Stare projekty bez zmian
   (ich arkusze nie mają znacznika, twarz nadal idzie osobno).
+- Pamięć wyników: każdy obraz z AI ma odcisk zapytania (`zasob.ai.odcisk`, SHA-256 modelu, rozdzielczości, proporcji,
+  pełnego opisu i obrazów wzorcowych). Ujęcie bez obrazu i scena bez rysunku biorą obraz o tym samym odcisku bez nowego
+  zapytania (np. rysowanie przerwane przed przypisaniem, ponowne zlecenie z łącznika). „Jeszcze raz” rysuje zawsze od
+  nowa, a zastąpiony obraz (i stary rysunek sceny) dostaje `ai.odrzucony` i z pamięci nie wraca. Test komiks-pamiec-wynikow.
+- „Wyostrz do druku” w oknie „Sceny i kadry”: przy wycinku, który w druku ma mniej niż 240 dpi, uwaga z liczbą dpi
+  i przycisk z kosztem. AI rysuje ten wycinek jeszcze raz w 2K/4K jako poprawkę obrazu (bez zmiany treści), wynik
+  docięty do proporcji kadru (`zasob.wyostrzony`); ramka wycinka zostaje. Jakość wyniku do sprawdzenia w płatnej próbie
+  (obecny model vs Nano Banana 3 z trybem powiększania).
 - Próba z etapu 1 wymaga klucza Gemini: sekret `GEMINI_TEST_KEY` w prywatnym repo makietka-server (Settings → Secrets
   and variables → Actions); próbę uruchomię przebiegiem na serwerze, a obrazy pokażę w wątku.

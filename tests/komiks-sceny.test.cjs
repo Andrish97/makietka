@@ -26,7 +26,10 @@ async function projekt(strona, licznik) {
     if (z.generationConfig?.imageConfig) {
       licznik.obrazy += 1;
       // rysunek sceny (szeroki, 16:9) – obraz z postaciami; kadr narysowany osobno – jednolity kolor
-      const dane = z.generationConfig.imageConfig.aspectRatio === '16:9' ? SCENA : png(64, 48, [40 + licznik.obrazy * 20, 120, 90]);
+      const tekst = (z.contents?.[0]?.parts || []).map((x) => x.text || '').join(' ');
+      // wyostrzenie wycinka – większy obraz; rysunek sceny (szeroki, 16:9) – obraz z postaciami; kadr osobno – jednolity kolor
+      const dane = /Upscale this image/.test(tekst) ? png(1280, 960, [200, 60 + licznik.obrazy * 10, 60])
+        : z.generationConfig.imageConfig.aspectRatio === '16:9' ? SCENA : png(64, 48, [40 + licznik.obrazy * 20, 120, 90]);
       await r.fulfill({ json: { candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: dane.toString('base64') } }] } }] } });
       return;
     }
@@ -102,6 +105,46 @@ test('sceny: rysunek sceny, kadry-wycinki, przesunięcie ramki bez AI, narysuj o
   await pierwszy.getByRole('button', { name: 'Wróć do wycinka' }).click();
   await pierwszy.getByText('wycinek sceny').waitFor();
   assert.equal(licznik.obrazy, obrazyPo + 1, 'powrót do wycinka bez AI');
+  assert.deepEqual(bledy, []);
+});
+
+test('sceny: „Wyostrz do druku” – wycinek z za małą liczbą pikseli rysowany w większej rozdzielczości', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  const licznik = { obrazy: 0, teksty: 0 };
+  await projekt(strona, licznik);
+  const okno = strona.locator('#dlg-komiks .sceny-studio');
+  await okno.getByRole('button', { name: 'Rysuj sceny i wycinaj kadry' }).click();
+  const kadrow = await strona.evaluate(async () => (await import('./js/app/komiks-sceny.js')).akcjeScen.stan().sceny.map((s) => s.kadry.length));
+  await okno.locator('.ls-lista li:not(.nowy) button').nth(kadrow.findIndex((n) => n >= 2)).click();
+  await okno.getByRole('button', { name: /^Narysuj scenę \(ok\./ }).click();
+  await okno.locator('.rysunek-sceny img').waitFor();
+  await strona.waitForFunction(() => !document.querySelector('.szczegoly-sceny[aria-busy]'));
+  // strony złożone z ujęć – kadry mają szerokość w mm, więc widać ocenę pikseli do druku
+  await strona.evaluate(async () => { await (await import('./js/app/czat-narzedzia-lokalne.js')).wykonajLokalne('zloz_strony', {}, {}); (await import('./js/app/komiks-sceny.js')).akcjeScen.odswiez(); });
+  const kadr = okno.locator('.kadr-sceny').filter({ has: strona.locator('[data-akcja-sceny="wyostrz"]') }).first();
+  await kadr.waitFor();
+  const ref = await kadr.getAttribute('data-ref');
+  const przed = await strona.evaluate(async (r) => (await import('./js/app/komiks-sceny.js')).akcjeScen.stan().sceny.flatMap((s) => s.kadry).find((k) => k.ref === r), ref);
+  assert.ok(przed.jakosc && przed.jakosc.ocena !== 'dobrze' && przed.skala > 1, JSON.stringify(przed.jakosc));
+  assert.match(await kadr.textContent(), /może wyjść nieostro/);
+  if (ZRZUTY) { await kadr.scrollIntoViewIfNeeded(); await strona.screenshot({ path: path.join(ZRZUTY, 'sceny-przed-wyostrzeniem.png') }); }
+  const obrazyPrzed = licznik.obrazy;
+  await kadr.locator('[data-akcja-sceny="wyostrz"]').click();
+  await okno.locator(`.kadr-sceny[data-ref="${ref}"]`).getByText('wyostrzony').waitFor();
+  assert.equal(licznik.obrazy, obrazyPrzed + 1, 'jeden rysunek AI');
+  const po = await strona.evaluate(async (r) => {
+    const k = (await import('./js/app/komiks-sceny.js')).akcjeScen.stan().sceny.flatMap((s) => s.kadry).find((x) => x.ref === r);
+    const z = window.seriodruk.stan.projekt.zasoby[k.idObrazu];
+    return { id: k.idObrazu, wycinek: Boolean(k.wycinek), dpi: k.jakosc?.dpi, szer: z.szer, wys: z.wys, z: z.wyostrzony?.z };
+  }, ref);
+  assert.equal(po.z, przed.idObrazu, 'wyostrzony z poprzedniego wycinka');
+  assert.ok(po.wycinek, 'ramka wycinka zostaje');
+  assert.ok(po.dpi > przed.jakosc.dpi, `więcej pikseli: ${przed.jakosc.dpi} → ${po.dpi}`);
+  // proporcje wycinka zachowane (wynik AI docięty)
+  const [a, b] = przed.ksztalt.split(':').map(Number);
+  assert.ok(Math.abs(po.szer / po.wys - a / b) < 0.02, `${po.szer}×${po.wys} ≠ ${przed.ksztalt}`);
+  assert.equal(await okno.locator(`.kadr-sceny[data-ref="${ref}"] [data-akcja-sceny="wyostrz"]`).count(), 0);
+  if (ZRZUTY) await okno.locator(`.kadr-sceny[data-ref="${ref}"]`).screenshot({ path: path.join(ZRZUTY, 'sceny-wyostrz.png') });
   assert.deepEqual(bledy, []);
 });
 

@@ -5,8 +5,9 @@
 import { stan } from './kontekst.js';
 import { adresZasobu } from '../zasoby.js';
 import { t, biezacyJezyk } from '../jezyk.js';
-import { opisKosztu } from '../ai-koszty.js';
-import { wymagaOsobnegoRysunku, jakoscWycinka } from '../komiks-wycinki.js';
+import { opisKosztu, szacujObraz, JAKOSCI_OBRAZU } from '../ai-koszty.js';
+import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
+import { wymagaOsobnegoRysunku, jakoscWycinka, potrzebnePowiekszenie, PROG_DRUKU } from '../komiks-wycinki.js';
 import * as K from './komiks-narzedzia.js';
 
 let biezacy = null;
@@ -41,10 +42,17 @@ function policz() {
       const zk = id ? p.zasoby[id] : null;
       const wycinek = zk?.zeSceny?.id === idSceny ? { x: zk.zeSceny.x, y: zk.zeSceny.y, w: zk.zeSceny.w, h: zk.zeSceny.h } : null;
       const szerMm = szerokoscKadru(p, x.strona, x.kadr);
-      const jakosc = wycinek && obraz && szerMm ? jakoscWycinka({ wycinek, obraz, szerMm }) : null;
+      // wyostrzony wycinek (AI w większej rozdzielczości) – piksele samego obrazu kadru
+      const wyostrzony = Boolean(wycinek && zk?.wyostrzony);
+      const dpiObrazu = wyostrzony && Number(zk.szer) > 0 && szerMm ? Math.round(Number(zk.szer) / (szerMm / 25.4)) : null;
+      const jakosc = dpiObrazu ? { dpi: dpiObrazu, ocena: dpiObrazu >= PROG_DRUKU.dobrze ? 'dobrze' : dpiObrazu >= PROG_DRUKU.slabo ? 'slabo' : 'za-malo' }
+        : wycinek && obraz && szerMm ? jakoscWycinka({ wycinek, obraz, szerMm }) : null;
+      const skala = !wyostrzony && wycinek && obraz && szerMm && jakosc?.ocena !== 'dobrze' ? potrzebnePowiekszenie({ wycinek, obraz, szerMm }) : 1;
+      const pxKadru = wycinek && obraz ? Math.max(wycinek.w * obraz.szer, wycinek.h * obraz.wys) : 0;
+      const kosztWyostrzenia = skala > 1 ? opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[JAKOSC_KOMIKSU], rozdzielczosc: pxKadru * skala > 2048 ? '4K' : '2K', znakiOpisu: 400, wzorce: 1 }), biezacyJezyk()) : null;
       return { ref, strona: x.strona, kadr: x.kadr, ujecie: x.ujecie || '', ksztalt: x.ksztalt, opis: x.scena || '',
         postacie: (x.postacie || []).map((q) => q.imie), osobny: wymagaOsobnegoRysunku(x.ujecie), idObrazu: id,
-        adresObrazu: zk ? adresZasobu(zk) : null, wycinek, rysowanyOsobno: Boolean(id && !wycinek), jakosc };
+        adresObrazu: zk ? adresZasobu(zk) : null, wycinek, rysowanyOsobno: Boolean(id && !wycinek), jakosc, wyostrzony, skala, kosztWyostrzenia };
     });
     return { klucz, strona: grupa[0].strona, miejsce: grupa[0].miejsce?.nazwa || '', idSceny, adres: z ? adresZasobu(z) : null, obraz,
       kadry, koszt: opisKosztu(K.szacujUjecia(grupa), biezacyJezyk()) };
@@ -84,6 +92,15 @@ export const akcjeScen = {
   narysujOsobno: (ref) => wykonaj(ref, async () => {
     const [strona, kadr] = ref.split('/').map(Number);
     await K.rysujUjecia(K.pozycjeUjec([{ strona, kadr }]), { osobno: new Set([ref]) });
+  }),
+  // „Wyostrz”: wycinek z za małą liczbą pikseli do druku – AI rysuje go jeszcze raz w większej rozdzielczości.
+  wyostrz: (ref) => wykonaj(ref, async () => {
+    const [strona, kadr] = ref.split('/').map(Number);
+    const x = K.pozycjeUjec([{ strona, kadr }])[0];
+    const k = akcjeScen.stan().sceny.flatMap((sc) => sc.kadry).find((q) => q.ref === ref);
+    if (!k?.idObrazu) return;
+    await K.wyostrzWycinek(k.idObrazu, x, { skala: k.skala > 1 ? k.skala : 2 });
+    await K.poWycieciu();
   }),
   // Powrót do wycinka po osobnym rysunku.
   wrocDoWycinka: (ref) => akcjeScen.ustawWycinek(ref, null),
