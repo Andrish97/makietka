@@ -50,7 +50,7 @@ export async function zlecWTle(pozycje, opcje = {}) {
     const klucze = new Set(czesc.map((c) => c.klucz));
     const nazwa = await zlecWsad({ klucz, model, zadania: czesc, nazwa: `makietka-${p.id || 'projekt'}`, fetchJson: zadanie });
     nowe.push({
-      nazwa, model, zlecono: new Date().toISOString(),
+      nazwa, model, zlecono: new Date().toISOString(), sekcja: K.aktywnyKomiks(p)?.id || null,
       pozycje: zadania.filter((z) => klucze.has(z.klucz)).map((z) => ({ klucz: z.klucz, rodzaj: z.rodzaj, ...z.x, prz: bezWzorcow(z.x.prz) })),
       doWyciecia: [],
     });
@@ -71,6 +71,8 @@ export async function odbierzWTle({ cicho = false } = {}) {
   const wynik = { kadrow: 0, scen: 0, bledy: [], zl: 0 };
   try {
     for (const z of [...czekajace(p)]) {
+      // zlecenie innego komiksu projektu odbierze się, gdy będziemy w nim (ujęcia należą do komiksu)
+      if (z.sekcja && z.sekcja !== K.aktywnyKomiks(p)?.id) continue;
       let s;
       try { s = await sprawdzWsad({ klucz, nazwa: z.nazwa, fetchJson: zadanie }); } catch (e) { wynik.bledy.push(e?.message || String(e)); continue; }
       if (!s.gotowe) continue;
@@ -88,7 +90,7 @@ export async function odbierzWTle({ cicho = false } = {}) {
           else {
             const poprzedni = K.obrazUjecia(stan.projekt, poz.strona, poz.kadr, poz.slajd);
             if (poprzedni && stan.projekt.zasoby[poprzedni]?.ai) stan.projekt.zasoby[poprzedni].ai.odrzucony = true;
-            zas.ujecie = { strona: poz.strona, kadr: poz.kadr, ...(poz.slajd ? { wersja: 'slajdy' } : {}) };
+            zas.ujecie = K.ujecieZasobu(poz.strona, poz.kadr, poz.slajd);
             wynik.kadrow += 1;
           }
         } catch (e) { wynik.bledy.push(e?.message || String(e)); }

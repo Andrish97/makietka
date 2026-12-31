@@ -186,3 +186,11 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
 - Styl → „Model rysunków”: dokładniejszy (dotychczasowy, ok. 0,41 zł za kadr 2K) albo tańszy (ok. 0,22 zł). Wybór w `komiks_ai.jakosc` (`jakoscKomiksu`), używają go historia, okna kart, łącznik (`jakosc: 'oszczedny'`).
 - Przy tańszym modelu w historii jest „W tle za pół ceny” (ok. 0,11 zł za kadr): kadry bez obrazu idą jednym zleceniem wsadowym (Batch API), wynik zwykle po kilku minutach, najpóźniej w 24 h. Zlecenia czekają w `komiks_ai.w_tle`; odbiera je otwarty projekt przy otwarciu, co minutę i przyciskiem „Sprawdź teraz” (klucz Gemini jest tylko w przeglądarce). Wycinki ze scen z tła wycinają się po odebraniu sceny. Kod: `js/app/komiks-w-tle.js`, `js/ai-obrazy.js` (zlecWsad, sprawdzWsad), test `tests/komiks-w-tle.test.cjs`.
 - Jakość tańszego modelu sprawdzimy płatną próbą, gdy Andrzej będzie miał otwartą aplikację.
+
+## Sekcja komiksu = osobny komiks (31.12, zrobione)
+
+- Każda sekcja „Komiks” ma własny scenariusz (`sekcja.komiks_scenariusz`), własne ujęcia i ich obrazy (`zasob.ujecie.sekcja`), rysunki scen (klucz sceny z sekcją), układ, kolejność, dymki i wybory sposobu kadru. Karty i styl są wspólne dla projektu.
+- Komiks aktywny (`p.komiks_aktywny`) = sekcja bieżącej strony; przejście do niej przełącza stan (`ustawAktywnyKomiks`): stan aktywnego jest jak dotąd w `p.komiks_kadry` i `p.komiks_ai.sposoby`, pozostałych w `sekcja.komiks`.
+- Projekty sprzed zmiany: pierwszy komiks przejmuje dotychczasowy scenariusz i obrazy ujęć bez sekcji.
+- Rysowanie w tle: zlecenie pamięta komiks i odbiera się, gdy jesteśmy w nim.
+- Test: `tests/komiks-osobne-sekcje.test.cjs`.
