@@ -91,6 +91,18 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
         )}
       </section>
 
+      {kadrScenariusza.naStronie && (
+        <section className="sekcja-kadru uklad-kadru" aria-label={t('komiksUklad.naglowek')}>
+          <h4>{t('komiksUklad.naglowek')}</h4>
+          <p className="ciche">{t('komiksUklad.rynnaPodpowiedz')}</p>
+          <div className="rzad-przyciskow">
+            <Przycisk maly data-uklad-kadru="polacz" onClick={() => akcje.ukladKadru(kadrScenariusza.ref, 'polacz')}>{t('komiksUklad.polacz')}</Przycisk>
+            <Przycisk maly data-uklad-kadru="podziel" onClick={() => akcje.ukladKadru(kadrScenariusza.ref, 'podziel')}>{t('komiksUklad.podziel')}</Przycisk>
+            <Przycisk maly data-uklad-kadru="spad" onClick={() => akcje.ukladKadru(kadrScenariusza.ref, 'spad')}>{t('komiksUklad.spad')}</Przycisk>
+          </div>
+        </section>
+      )}
+
       <section className="sekcja-kadru" aria-label={t('komiksKadr.dymki')}>
         <h4>{t('komiksKadr.dymki')}</h4>
         {kadrScenariusza.kwestie.length ? (

@@ -31,6 +31,7 @@ export interface AkcjeWidoku {
   wrocDoKadru: () => void;
   narysujBrakujace: () => void;
   narysujWTle?: () => void;
+  ukladKadru: (ref: string, co: 'polacz' | 'spad' | 'podziel') => void;
   nazwyCzesci: () => { sekcja: string; projekt: string };
   utworzCzesc: (o: OpcjeCzesci) => Promise<void>;
   odbierzWTle?: () => void;

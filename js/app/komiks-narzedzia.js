@@ -3,7 +3,7 @@
 // układy z rynną, kadry na spad), podział kadru dwoma kliknięciami (także ukośny), scenariusz (tabela) i „Ustaw dymki”
 // (dymki z tabeli, js/dialogi.js). Działa bez AI; AI korzysta z tych samych kadrów, tabeli i dymków.
 
-import { siatkaKadrow, podzielKadr, naSpad, numerujKadry, UKLADY_KADROW, kawalkiWebtoonu, UKLADY_SLAJDOW, NAJWIECEJ_NA_SLAJDZIE, wygladKadrow as wygladKadrowProjektu, rynnaWygladu, obszarKadrow, stylKadru } from '../kadry.js';
+import { siatkaKadrow, podzielKadr, naSpad, rynnaPodPunktem, przesunRynne, polaczKadry, numerujKadry, UKLADY_KADROW, kawalkiWebtoonu, UKLADY_SLAJDOW, NAJWIECEJ_NA_SLAJDZIE, wygladKadrow as wygladKadrowProjektu, rynnaWygladu, obszarKadrow, stylKadru } from '../kadry.js';
 import { dymkiZTabeli, kolumnyDialogu, kolumnyTekstu, bezOgonkow as bezOgonkowDialogu } from '../dialogi.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis } from './zapis.js';
 import { typSekcji } from '../typ-sekcji.js';
@@ -294,10 +294,123 @@ export function podzielKadryLinia(a, b, rynna = 4) {
   return ile;
 }
 
+// ---------- Swobodny układ kadrów: rynna do przeciągania, łączenie, kadr na spad ----------
+// Punkty kadru (w układzie płótna) ustawione wprost: bez obrotu i skali, położenie z punktów.
+function ustawPunktyKadru(o, punkty) {
+  o.set({ angle: 0, scaleX: 1, scaleY: 1, skewX: 0, skewY: 0, flipX: false, flipY: false, points: punkty.map((p) => ({ x: p.x, y: p.y })) });
+  o.setBoundingBox(true);
+  o.set('dirty', true);
+  o.setCoords();
+}
+const ramkaPunktow = (k) => { const xs = k.map((p) => p.x); const ys = k.map((p) => p.y); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
+// dymki kadru ujęcia idą za nim (to samo miejsce w kadrze)
+function dymkiZaZmiana(o, przed, po, dymki) {
+  for (const { d, left, top } of dymki) {
+    d.set({ left: po.x + (left - przed.x) * (przed.w ? po.w / przed.w : 1), top: po.y + (top - przed.y) * (przed.h ? po.h / przed.h : 1) });
+    d.setCoords();
+  }
+}
+const oznaczRecznie = (o) => { if (o?.z_ujecia && !o.z_ujecia.reczny) o.set({ z_ujecia: { ...o.z_ujecia, reczny: true } }); };
+let laczenie = null;
+// „Połącz z sąsiednim”: kliknięcie następnego kadru łączy go z wybranym (treść i obraz zostają z wybranego).
+export function zacznijLaczenie(o) {
+  if (!o || o.kadr_nr == null) return;
+  laczenie = { o };
+  powiadom(t('komiksUklad.laczeniePodpowiedz'));
+}
+export function polaczZKadrem(a, b) {
+  const c = edytor.canvas;
+  if (!a || !b || a === b || b.kadr_nr == null) return false;
+  const przed = ramkaPunktow(punktyKadru(a));
+  const dymki = a.z_ujecia ? dymkiKadru(a).map((d) => ({ d, left: d.left, top: d.top })) : [];
+  const zB = b.z_ujecia ? `${b.z_ujecia.strona}/${b.z_ujecia.kadr}` : null;
+  ustawPunktyKadru(a, polaczKadry(punktyKadru(a), punktyKadru(b)));
+  c.remove(b);
+  dymkiZaZmiana(a, przed, ramkaPunktow(punktyKadru(a)), dymki);
+  oznaczRecznie(a);
+  przenumeruj();
+  c.setActiveObject(a);
+  c.requestRenderAll();
+  edytor.zatwierdz();
+  powiadom(zB ? t('komiksUklad.polaczonoUjecie', { ujecie: zB }) : t('komiksUklad.polaczono'));
+  return true;
+}
+// Kadr na spad i z powrotem: krawędzie przy brzegu obszaru kadrów idą do krawędzi spadu (albo wracają).
+export function przelaczSpadKadru(o) {
+  if (!o || o.kadr_nr == null) return false;
+  const i = edytor.stronaObiektu ? edytor.stronaObiektu(o) : edytor.aktywna;
+  const a = obszarStrony(i);
+  const lok = obszarKadrow(wygladKadrow(stan.projekt), { wMarginesach: { ...a.obszar, x: a.obszar.x - a.x0 }, strona: a.strona, spad: a.spad });
+  const pk = punktyKadru(o).map((p) => ({ x: p.x - a.x0, y: p.y }));
+  const tol = 0.6;
+  const naSpadzie = pk.some((p) => Math.abs(p.x + a.spad) <= tol || Math.abs(p.x - a.strona.w - a.spad) <= tol || Math.abs(p.y + a.spad) <= tol || Math.abs(p.y - a.strona.h - a.spad) <= tol);
+  const nowe = naSpadzie
+    ? pk.map((p) => ({ x: Math.abs(p.x + a.spad) <= tol ? lok.x : Math.abs(p.x - a.strona.w - a.spad) <= tol ? lok.x + lok.w : p.x, y: Math.abs(p.y + a.spad) <= tol ? lok.y : Math.abs(p.y - a.strona.h - a.spad) <= tol ? lok.y + lok.h : p.y }))
+    : naSpad(pk, lok, a.strona, a.spad, 1);
+  if (JSON.stringify(nowe) === JSON.stringify(pk)) { powiadom(t('komiksUklad.spadNieDotyka'), true); return false; }
+  const przed = ramkaPunktow(punktyKadru(o));
+  const dymki = o.z_ujecia ? dymkiKadru(o).map((d) => ({ d, left: d.left, top: d.top })) : [];
+  ustawPunktyKadru(o, nowe.map((p) => ({ x: p.x + a.x0, y: p.y })));
+  dymkiZaZmiana(o, przed, ramkaPunktow(punktyKadru(o)), dymki);
+  oznaczRecznie(o);
+  edytor.canvas.requestRenderAll();
+  edytor.zatwierdz();
+  return true;
+}
+
 export function podlaczKomiks() {
   const c = edytor.canvas;
   if (!c || c._komiks) return;
   c._komiks = true;
+  // Rynna między kadrami do przeciągania: krawędzie kadrów po obu stronach idą razem, z obrazami i dymkami.
+  let rynna = null;
+  const punkt = (opt) => opt.scenePoint || c.getScenePoint?.(opt.e) || c.getPointer(opt.e);
+  c.on('mouse:down', (opt) => {
+    if (laczenie) {
+      const b = opt.target;
+      const a = laczenie.o;
+      laczenie = null;
+      if (b && b.kadr_nr != null && b !== a) polaczZKadrem(a, b); else powiadom(t('komiksUklad.laczenieAnulowane'));
+      return;
+    }
+    if (podzial || !wKomiksie() || (opt.target && opt.target.kadr_nr == null && !opt.target.zWzorca)) return;
+    const p = punkt(opt);
+    const kadry = kadryNaStronie();
+    const pts = kadry.map(punktyKadru);
+    const r = rynnaPodPunktem(pts, p, { maxRynna: Math.max(8, (stan.projekt.komiks_kadry?.rynna ?? 4) * 2 + 2) });
+    if (!r) return;
+    rynna = { r, start: p, kadry, pts, ramki: pts.map(ramkaPunktow), dymki: kadry.map((o) => (o.z_ujecia ? dymkiKadru(o).map((d) => ({ d, left: d.left, top: d.top })) : [])), zaznaczanie: c.selection };
+    c.selection = false;
+    c.discardActiveObject();
+    opt.e?.preventDefault?.();
+  });
+  c.on('mouse:move', (opt) => {
+    if (!rynna) {
+      if (!wKomiksie() || podzial || opt.target?.kadr_nr == null && opt.target) return;
+      const p = punkt(opt);
+      const r = kadryNaStronie().length > 1 ? rynnaPodPunktem(kadryNaStronie().map(punktyKadru), p) : null;
+      if (r) c.setCursor(r.os === 'x' ? 'col-resize' : 'row-resize');
+      return;
+    }
+    const p = punkt(opt);
+    const { r } = rynna;
+    const { kadry: nowe } = przesunRynne(rynna.pts, r, p[r.os] - rynna.start[r.os]);
+    rynna.kadry.forEach((o, i) => {
+      if (!r.przed.includes(i) && !r.za.includes(i)) return;
+      ustawPunktyKadru(o, nowe[i]);
+      dymkiZaZmiana(o, rynna.ramki[i], ramkaPunktow(nowe[i]), rynna.dymki[i]);
+    });
+    c.setCursor(r.os === 'x' ? 'col-resize' : 'row-resize');
+    c.requestRenderAll();
+  });
+  c.on('mouse:up', () => {
+    if (!rynna) return;
+    const { r, kadry } = rynna;
+    c.selection = rynna.zaznaczanie;
+    kadry.forEach((o, i) => { if (r.przed.includes(i) || r.za.includes(i)) oznaczRecznie(o); });
+    rynna = null;
+    edytor.zatwierdz();
+  });
   c.on('mouse:down', (opt) => {
     if (!podzial) return;
     if (!wKomiksie()) { zakonczPodzial(); return; }

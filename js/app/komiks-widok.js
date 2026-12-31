@@ -138,6 +138,16 @@ export const akcjeWidoku = {
     if (o) { c.setActiveObject(o); c.requestRenderAll(); }
     wybrany = ref; powiadom();
   },
+  // Swobodny układ: połączenie z sąsiednim kadrem, kadr na spad, podział linią (kadr zaznaczony na stronie).
+  ukladKadru: async (ref, co) => {
+    await akcjeWidoku.wybierz(ref);
+    const g = gdzieKadr(ref);
+    const o = g?.id ? edytor.canvas?.getObjects().find((x) => x.id === g.id) : null;
+    if (!o) return;
+    if (co === 'polacz') K.zacznijLaczenie(o);
+    else if (co === 'spad') K.przelaczSpadKadru(o);
+    else if (co === 'podziel') K.zacznijPodzial();
+  },
   ustawZakladke: (z) => {
     zakladka = z;
     document.body.classList.toggle('lewy-scenariusz', z === 'scenariusz');
