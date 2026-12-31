@@ -21,10 +21,10 @@ export const FORMATY_KSIAZKI = [
   ['210x297', 'A4 – 210 × 297 mm'],
   ['210x210', 'Kwadrat – 210 × 210 mm'],
 ];
-const STRONY = (od, krok, ile) => Array.from({ length: ile }, (_, i) => [String(od + i * krok), t('kod.szablony.stron', { n: od + i * krok })]);
+const STRONY = (od, krok, ile) => Array.from({ length: ile }, (_, i) => [String(od + i * krok), () => t('kod.szablony.stron', { n: od + i * krok })]);
 const pytanieFormatu = (domyslny = '148x210', formaty = FORMATY_KSIAZKI) => ({ klucz: 'format', etykieta: t('szablonyProjektow.format'), typ: 'wybor', opcje: formaty, domyslna: domyslny });
 const pytanieKrotnosci = (domyslna = '16', opcje = ['16', '8', '32', '4']) => ({
-  klucz: 'skladka', etykieta: t('szablonyProjektow.krotnoscStronSkladka'), typ: 'wybor', opcje: opcje.map((k) => [k, t('kod.szablony.poStron', { n: k })]), domyslna,
+  klucz: 'skladka', etykieta: t('szablonyProjektow.krotnoscStronSkladka'), typ: 'wybor', opcje: opcje.map((k) => [k, () => t('kod.szablony.poStron', { n: Number(k) })]), domyslna,
 });
 const pytanieStron = (domyslna = '64', opcje = STRONY(16, 16, 30)) => ({ klucz: 'stron', etykieta: t('szablonyProjektow.stronBloku'), typ: 'wybor', opcje, domyslna });
 

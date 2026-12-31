@@ -6,7 +6,6 @@
 // czyli całe zestawy sekcji z js/szablony-projektow.js – to osobna rzecz od szablonów sekcji, #208).
 
 import { $, powiadom } from '../ui.js';
-import { ikona } from '../ikony.js';
 import { normalizuj, nowyProjekt } from '../projekt.js';
 import { rozwin } from '../serie.js';
 import { przeliczOkladki } from '../okladka.js';
@@ -22,46 +21,46 @@ import {
 import { stan, biezacaSekcja } from './kontekst.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis } from './zapis.js';
 import { ustawZakladke, generujMiniatury } from './lista-stron.js';
-import { wpiszNazwe, t as tt } from '../jezyk.js';
+import { t as tt } from '../jezyk.js';
+import { magazyn, flushSync } from '../magazyn-okna.js';
+import { zamontuj } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
+// Galerię rysuje React (interfejs/src/okna/Gotowe.tsx) w pojemniku .gotowe, który wędruje między własnym oknem
+// a oknem „Nowy projekt”.
 const dlgGotowe = $('#dlg-gotowe-sekcje');
 const tresc = dlgGotowe.querySelector('.gotowe');
-// Okno, w którym jest teraz galeria: własne albo „Nowy projekt” (#208).
 const okno = () => tresc.closest('dialog');
-const lista = $('#gotowe-lista');
-const chipy = $('#gotowe-kategorie');
-const pole = $('#gotowe-szukaj');
-const szczegoly = $('#gotowe-szczegoly');
-const galeria = $('#gotowe-galeria');
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const bezOgonkow = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
 
-let kategoria = '';
 // nowy: { nazwa(), utworz(projekt) } – galeria szablonów projektów w oknie „Nowy projekt”.
 let tryb = { zastapPusty: false, nowy: null };
-const miniatury = new Map(); // klucz (szablon|format|paleta) → { url, stron }
+const miniatury = new Map(); // klucz (szablon|format|paleta) → { url, stron, sekcji }
+const m = magazyn({
+  projekty: false, karty: [], kategorie: [], miniatury: {}, kategoria: '', zapytanie: '', szczegol: null, odpowiedzi: {},
+  paleta: '', palety: Object.entries(PALETY).map(([id, v]) => ({ id, nazwa: v.nazwa })), maMarke: false, wlasnyFormat: true, formatCelu: null,
+  podglad: [], trwaPodglad: false, bladPodgladu: '', podsumowanie: null, trwa: false, nr: 0,
+});
 
 // ---------- Kolory, format i budowa próbna ----------
 
-const marka = () => { try { const m = biezacaMarka(); return markaPusta(m) ? null : m; } catch { return null; } };
-function paleta(szablon, wybor = $('#gotowe-paleta').value) {
+const marka = () => { try { const x = biezacaMarka(); return markaPusta(x) ? null : x; } catch { return null; } };
+function paleta(szablon, wybor = m.stan().paleta) {
   if (wybor === 'marka') return paletaZMarki(marka()) || PALETY[szablon.paleta];
   return PALETY[wybor] || PALETY[szablon.paleta] || PALETY.granat;
 }
 const czcionkiMarki = () => {
-  const m = marka();
-  return m ? { tytul: m.czcionki.naglowek || undefined, tekst: m.czcionki.tekst || undefined } : {};
+  const x = marka();
+  return x ? { tytul: x.czcionki.naglowek || undefined, tekst: x.czcionki.tekst || undefined } : {};
 };
 const wydrukCelu = () => (!tryb.nowy && stan.projekt ? biezacaSekcja().wydruk : null);
 // Szablon z karty: w oknie „Nowy projekt” – szablon projektu, w edytorze – szablon sekcji.
 const szablon = (id) => (tryb.nowy ? szablonProjektu(id) : szablonSekcji(id));
-const stronSlowo = (n) => `${n} ${n === 1 ? 'strona' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'strony' : 'stron'}`;
 
 // Projekt próbny z samą sekcją szablonu – do miniatur i podglądu (nie dotyka projektu użytkownika).
-async function projektProbny(szablon, { odpowiedzi, wlasnyFormat, wybor } = {}) {
+async function projektProbny(sz, { odpowiedzi, wlasnyFormat, wybor } = {}) {
   if (tryb.nowy) {
     // Szablon projektu: cały projekt; podgląd – pierwsza strona każdej sekcji.
-    const p = await zbudujProjekt(szablon.id, { nazwa: 'Podgląd', odpowiedzi, paleta: paleta(szablon, wybor), czcionki: czcionkiMarki() });
+    const p = await zbudujProjekt(sz.id, { nazwa: 'Podgląd', odpowiedzi, paleta: paleta(sz, wybor), czcionki: czcionkiMarki() });
     const ciag = rozwin(p);
     const egz = ciag.egzemplarze.filter((e) => !e.pusta);
     const pierwsze = p.sekcje.map((sek) => egz.find((e) => e.strona.sekcja === sek.id)).filter(Boolean);
@@ -69,12 +68,12 @@ async function projektProbny(szablon, { odpowiedzi, wlasnyFormat, wybor } = {}) 
   }
   const wydruk = wydrukCelu() || { szerokosc_mm: 148, wysokosc_mm: 210, spad_mm: 3, marginesy: { gora: 12, dol: 12, wewnetrzny: 12, zewnetrzny: 12 } };
   const p = normalizuj(nowyProjekt('Podgląd', wydruk));
-  if (szablon.okladka) {
+  if (sz.okladka) {
     // Okładka potrzebuje środka – próbny blok 120 stron, żeby grzbiet był widoczny.
     p.strony[0].seria = undefined;
     for (let i = 1; i < 120; i += 1) p.strony.push({ ...p.strony[0], id: `s_pr${i}`, obiekty: [] });
   }
-  const { sekcja } = await wstawGotowaSekcje(p, szablon.id, { wydruk, wlasnyFormat, odpowiedzi, paleta: paleta(szablon, wybor), czcionki: czcionkiMarki() });
+  const { sekcja } = await wstawGotowaSekcje(p, sz.id, { wydruk, wlasnyFormat, odpowiedzi, paleta: paleta(sz, wybor), czcionki: czcionkiMarki() });
   przeliczOkladki(p);
   const ciag = rozwin(p);
   const egz = ciag.egzemplarze.filter((e) => e.strona.sekcja === sekcja.id && !e.pusta);
@@ -83,27 +82,12 @@ async function projektProbny(szablon, { odpowiedzi, wlasnyFormat, wybor } = {}) 
 
 // ---------- Galeria ----------
 
-function pokazChipy() {
-  chipy.innerHTML = [{ id: '', nazwa: 'Wszystkie' }, ...(tryb.nowy ? KATEGORIE_PROJEKTOW : KATEGORIE_SEKCJI)].map((k) => `<button type="button" class="chip-biblioteki" data-kategoria="${k.id}" aria-pressed="${k.id === kategoria}"><span>${esc(k.nazwa)}</span></button>`).join('');
+function karty() {
+  const zrodlo = tryb.nowy ? SZABLONY_PROJEKTOW : SZABLONY_SEKCJI;
+  return zrodlo.map((x) => ({ id: x.id, nazwa: x.nazwa, opis: x.opis, slowa: x.slowa, kategoria: x.kategoria, dane: Boolean(x.dane), svg: svgSchematu(tryb.nowy ? szablonSekcji(x.blok || 'okladka-ksiazki') : x) }));
 }
-
-function pokazListe() {
-  const rodzaj = tryb.nowy ? 'projekty' : 'sekcje';
-  if (!lista.childElementCount || lista.dataset.rodzaj !== rodzaj) {
-    lista.dataset.rodzaj = rodzaj;
-    const zrodlo = tryb.nowy ? SZABLONY_PROJEKTOW : SZABLONY_SEKCJI;
-    lista.innerHTML = zrodlo.map((s) => `<button type="button" class="karta-szablonu" data-id="${s.id}" data-kategoria="${s.kategoria}">
-      <span class="miniatura-szablonu">${svgSchematu(tryb.nowy ? szablonSekcji(s.blok || 'okladka-ksiazki') : s)}</span>
-      <strong>${esc(s.nazwa)}</strong><small>${esc(s.opis)}</small>${s.dane ? '<span class="plakietka-danych">z danymi</span>' : ''}</button>`).join('');
-    for (const k of lista.children) obserwator.observe(k);
-  }
-  const slowa = bezOgonkow(pole.value).split(/\s+/).filter(Boolean);
-  for (const k of lista.children) {
-    const s = szablon(k.dataset.id);
-    const tekst = bezOgonkow(`${s.nazwa} ${s.slowa} ${s.opis}`);
-    k.hidden = Boolean((kategoria && s.kategoria !== kategoria) || !slowa.every((x) => tekst.includes(x)));
-  }
-}
+const kluczMiniatury = (sz) => `${tryb.nowy ? 'projekt:' : ''}${sz.id}|${wydrukCelu()?.szerokosc_mm}x${wydrukCelu()?.wysokosc_mm}|${marka() ? 'marka' : ''}`;
+const zapisaneMiniatury = () => Object.fromEntries(karty().map((k) => [k.id, miniatury.get(kluczMiniatury(szablon(k.id)))]).filter(([, v]) => v));
 
 // Miniatury rysowane po kolei, gdy karta jest widoczna.
 const kolejka = [];
@@ -112,21 +96,18 @@ async function rysujKolejke() {
   if (rysuje) return;
   rysuje = true;
   while (kolejka.length && okno()?.open) {
-    const karta = kolejka.shift();
-    const s = szablon(karta.dataset.id);
-    const klucz = `${tryb.nowy ? 'projekt:' : ''}${s.id}|${wydrukCelu()?.szerokosc_mm}x${wydrukCelu()?.wysokosc_mm}|${marka() ? 'marka' : ''}`;
+    const id = kolejka.shift();
+    const sz = szablon(id);
+    if (!sz) continue;
+    const klucz = kluczMiniatury(sz);
     try {
-      let m = miniatury.get(klucz);
-      if (!m) {
-        const { p, ciag, egz } = await projektProbny(s, { wlasnyFormat: true, wybor: marka() ? 'marka' : '' });
-        m = { url: await renderujCel(p, egz[0], { szerokoscPx: 220, spad: false, ciag, format: 'jpeg', jakosc: 0.8 }), stron: egz.length, sekcji: p.sekcje.length };
-        miniatury.set(klucz, m);
+      let x = miniatury.get(klucz);
+      if (!x) {
+        const { p, ciag, egz } = await projektProbny(sz, { wlasnyFormat: true, wybor: marka() ? 'marka' : '' });
+        x = { url: await renderujCel(p, egz[0], { szerokoscPx: 220, spad: false, ciag, format: 'jpeg', jakosc: 0.8 }), stron: egz.length, sekcji: p.sekcje.length };
+        miniatury.set(klucz, x);
       }
-      const ramka = karta.querySelector('.miniatura-szablonu');
-      ramka.innerHTML = `<img src="${m.url}" alt="">`;
-      ramka.classList.add('gotowa');
-      const meta = karta.querySelector('.meta-szablonu') || karta.appendChild(Object.assign(document.createElement('span'), { className: 'meta-szablonu' }));
-      meta.textContent = tryb.nowy ? `${m.sekcji} ${m.sekcji < 5 ? 'sekcje' : 'sekcji'} · ${stronSlowo(m.stron)}` : stronSlowo(m.stron);
+      if (szablon(id)) m.ustaw({ miniatury: { ...m.stan().miniatury, [id]: x } });
     } catch (e) { console.error(e); }
     await new Promise((r) => setTimeout(r, 0));
   }
@@ -134,9 +115,9 @@ async function rysujKolejke() {
 }
 const obserwator = new IntersectionObserver((wpisy) => {
   for (const w of wpisy) {
-    if (!w.isIntersecting || w.target.querySelector('.miniatura-szablonu.gotowa')) continue;
+    if (!w.isIntersecting) continue;
     obserwator.unobserve(w.target);
-    kolejka.push(w.target);
+    if (!kolejka.includes(w.target.dataset.id)) kolejka.push(w.target.dataset.id);
   }
   rysujKolejke();
 }, { root: null, rootMargin: '200px' });
@@ -145,96 +126,76 @@ const obserwator = new IntersectionObserver((wpisy) => {
 
 let czasPodgladu = null;
 function pokazSzczegoly(id) {
-  const s = szablon(id);
-  if (!s) return;
-  szczegoly.dataset.id = id;
-  galeria.hidden = true;
-  szczegoly.hidden = false;
-  wpiszNazwe($('#gotowe-nazwa'), s.nazwa);
-  $('#gotowe-opis').textContent = s.opis;
-  const pyt = $('#gotowe-pytania');
-  const odp = tryb.nowy ? domyslneOpcjeProjektu(s) : domyslneOpcje(s);
-  pyt.innerHTML = (s.pytania || []).map((p) => (p.typ === 'wybor'
-    ? `<label class="pole"><span>${esc(p.etykieta)}</span><select name="${p.klucz}">${p.opcje.map(([v, n]) => `<option value="${v}"${v === odp[p.klucz] ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`
-    : `<label class="pole waskie"><span>${esc(p.etykieta)}</span><input name="${p.klucz}" type="number" min="${p.min}" max="${p.max}" step="1" inputmode="numeric" value="${odp[p.klucz]}"></label>`)).join('');
-  const wp = $('#gotowe-format-pole');
-  wp.hidden = !s.format || Boolean(tryb.nowy); // nowy projekt: zawsze w formacie szablonu
-  if (s.format) {
-    const cel = wydrukCelu();
-    $('#gotowe-format-opis').textContent = tt('gotoweSekcjeOkno.formatSzablonuMm', { x: s.format[0], x2: s.format[1], x3: cel ? tt('gotoweSekcjeOkno.bezZaznaczeniaFormatSekcji', { szerokosc_mm: cel.szerokosc_mm, wysokosc_mm: cel.wysokosc_mm }) : '' });
-    $('#gotowe-wlasny-format').checked = true;
-  }
-  if (!$('#gotowe-paleta').value) $('#gotowe-paleta').value = marka() ? 'marka' : '';
-  $('#gotowe-paleta').querySelector('option[value=""]').textContent = tt('gotoweSekcjeOkno.kolorySzablonu', { x: PALETY[s.paleta]?.nazwa || tt('gotoweSekcjeOkno.domyslne') });
+  const sz = szablon(id);
+  if (!sz) return;
+  const cel = wydrukCelu();
+  m.ustaw({
+    szczegol: { id, nazwa: sz.nazwa, opis: sz.opis, dane: Boolean(sz.dane), pytania: sz.pytania || [], format: sz.format || undefined, paletaSzablonu: sz.paleta },
+    odpowiedzi: tryb.nowy ? domyslneOpcjeProjektu(sz) : domyslneOpcje(sz),
+    wlasnyFormat: true, formatCelu: cel ? { szerokosc_mm: cel.szerokosc_mm, wysokosc_mm: cel.wysokosc_mm } : null,
+    podglad: [], bladPodgladu: '', podsumowanie: null,
+  });
   odswiezPodglad();
-  $('#gotowe-wstaw').focus();
 }
 
-const wlasnyFormat = (s) => Boolean(tryb.nowy) || $('#gotowe-wlasny-format').checked || !s.format;
-
-function odpowiedzi() {
-  const o = {};
-  for (const el of $('#gotowe-pytania').querySelectorAll('input, select')) o[el.name] = el.type === 'number' ? Number(el.value) : el.value;
-  return o;
-}
+const wlasnyFormat = (sz) => Boolean(tryb.nowy) || m.stan().wlasnyFormat || !sz.format;
 
 function odswiezPodglad() {
   clearTimeout(czasPodgladu);
   czasPodgladu = setTimeout(async () => {
-    const s = szablon(szczegoly.dataset.id);
-    const box = $('#gotowe-podglad');
-    box.setAttribute('aria-busy', 'true');
+    const id = m.stan().szczegol?.id;
+    const sz = id && szablon(id);
+    if (!sz) return;
+    const odpowiedzi = m.stan().odpowiedzi;
+    m.ustaw({ trwaPodglad: true });
     try {
-      const { p, ciag, egz, pierwsze } = await projektProbny(s, { odpowiedzi: odpowiedzi(), wlasnyFormat: wlasnyFormat(s) });
+      const { p, ciag, egz, pierwsze } = await projektProbny(sz, { odpowiedzi, wlasnyFormat: wlasnyFormat(sz) });
       const obrazy = [];
       for (const e of pierwsze.slice(0, 5)) obrazy.push(await renderujCel(p, e, { szerokoscPx: 260, spad: false, ciag, format: 'jpeg', jakosc: 0.85 }).catch(() => null));
-      if (szczegoly.dataset.id !== s.id) return;
-      box.innerHTML = obrazy.filter(Boolean).map((u) => `<img src="${u}" alt="">`).join('');
-      const sek = p.sekcje.at(-1);
-      if (tryb.nowy) {
-        const blok = p.sekcje.find((x) => x.typ === 'blok') || sek;
-        $('#gotowe-podsumowanie').textContent = tt('gotoweSekcjeOkno.razemMm', { join: sekcjeSzablonu(s, odpowiedzi()).join(' · '), stronSlowo: stronSlowo(egz.length), round: Math.round(blok.wydruk.szerokosc_mm), round2: Math.round(blok.wydruk.wysokosc_mm) });
-        return;
-      }
-      $('#gotowe-podsumowanie').textContent = `${egz.length} ${egz.length === 1 ? 'strona' : egz.length < 5 ? 'strony' : 'stron'} · ${Math.round(sek.wydruk.szerokosc_mm)} × ${Math.round(sek.wydruk.wysokosc_mm)} mm${s.dane ? ' · strony z tabeli danych (do zmiany w oknie Dane)' : ''}`;
+      if (m.stan().szczegol?.id !== sz.id) return;
+      const sek = tryb.nowy ? (p.sekcje.find((x) => x.typ === 'blok') || p.sekcje.at(-1)) : p.sekcje.at(-1);
+      m.ustaw({
+        podglad: obrazy.filter(Boolean), bladPodgladu: '',
+        podsumowanie: { stron: egz.length, szer: Math.round(sek.wydruk.szerokosc_mm), wys: Math.round(sek.wydruk.wysokosc_mm), ...(tryb.nowy ? { sekcje: sekcjeSzablonu(sz, odpowiedzi) } : {}) },
+      });
     } catch (e) {
       console.error(e);
-      box.innerHTML = `<p class="ciche">Nie udało się narysować podglądu: ${esc(e.message)}</p>`;
-    } finally { box.removeAttribute('aria-busy'); }
+      m.ustaw({ bladPodgladu: e.message, podglad: [] });
+    } finally { m.ustaw({ trwaPodglad: false }); }
   }, 120);
 }
 
 function pokazGalerie() {
-  szczegoly.hidden = true;
-  galeria.hidden = false;
-  pokazListe();
+  m.ustaw({ szczegol: null });
   rysujKolejke();
 }
 
 // ---------- Wstawienie ----------
 
 async function wstaw() {
-  const s = szablon(szczegoly.dataset.id);
-  if (!s) return;
-  const opcje = { wlasnyFormat: wlasnyFormat(s), odpowiedzi: odpowiedzi(), paleta: paleta(s), czcionki: czcionkiMarki() };
+  const id = m.stan().szczegol?.id;
+  const sz = id && szablon(id);
+  if (!sz) return;
+  const opcje = { wlasnyFormat: wlasnyFormat(sz), odpowiedzi: m.stan().odpowiedzi, paleta: paleta(sz), czcionki: czcionkiMarki() };
   if (tryb.nowy) {
     // Szablon projektu (#208): cały projekt naraz, potem otwarcie go jak każdego nowego projektu.
     const { utworz, nazwa } = tryb.nowy;
-    const przycisk = $('#gotowe-wstaw');
-    przycisk.disabled = true;
+    m.ustaw({ trwa: true });
     try {
-      const projekt = await zbudujProjekt(s.id, { ...opcje, nazwa: nazwa() || s.nazwa });
+      const projekt = await zbudujProjekt(sz.id, { ...opcje, nazwa: nazwa() || sz.nazwa });
       okno().close('szablon');
+      // Galeria wraca do swojego okna od razu, nie dopiero po imporcie w zdarzeniu close okna „Nowy projekt”.
+      schowajZNowegoProjektu();
       await utworz(projekt);
-      powiadom(tt('gotoweSekcjeOkno.utworzonoProjektZSzablonu', { nazwa: s.nazwa, join: sekcjeSzablonu(s, opcje.odpowiedzi).join(', ') }));
+      powiadom(tt('gotoweSekcjeOkno.utworzonoProjektZSzablonu', { nazwa: tt(sz.nazwa), join: sekcjeSzablonu(sz, opcje.odpowiedzi).join(', ') }));
     } catch (e) {
       console.error(e);
       powiadom(tt('gotoweSekcjeOkno.nieUdaloSieUtworzyc', { message: e.message }), true);
-    } finally { przycisk.disabled = false; }
+    } finally { m.ustaw({ trwa: false }); }
     return;
   }
   if (!stan.projekt) return;
-  if (s.okladka && stan.projekt.sekcje.some((x) => x.okladka)) {
+  if (sz.okladka && stan.projekt.sekcje.some((x) => x.okladka)) {
     powiadom(tt('gotoweSekcjeOkno.projektMaJuzOkladke'), true);
     return;
   }
@@ -242,7 +203,7 @@ async function wstaw() {
   const p = stan.projekt;
   const pusty = tryb.zastapPusty && projektPusty(p);
   const indeks = p.sekcje.indexOf(biezacaSekcja());
-  const { sekcja, strony } = await wstawGotowaSekcje(p, s.id, { wydruk: biezacaSekcja().wydruk, ...opcje, poIndeksie: indeks });
+  const { sekcja, strony } = await wstawGotowaSekcje(p, sz.id, { wydruk: biezacaSekcja().wydruk, ...opcje, poIndeksie: indeks });
   if (pusty) usunPustyStart(p, sekcja);
   przeliczOkladki(p);
   if (dlgGotowe.open) dlgGotowe.close();
@@ -253,21 +214,49 @@ async function wstaw() {
   await zaladujCel({ dopasuj: true });
   generujMiniatury();
   zaplanujZapis();
-  const zDanymi = s.dane ? ' Treść stron bierze się z tabeli danych – zmienisz ją w oknie Dane.' : '';
+  const zDanymi = sz.dane ? ` ${tt('gotowe.trescZDanych')}` : '';
   powiadom(tt('gotoweSekcjeOkno.wstawionoSekcjeCofnijCtrl', { nazwa: sekcja.nazwa, zDanymi }));
 }
 
 // ---------- Otwieranie ----------
 
+let zamontowane = false;
+function zamontujGalerie() {
+  if (zamontowane) return;
+  zamontowane = true;
+  flushSync(() => zamontuj('gotowe', tresc, {
+    akcje: {
+      sluchaj: m.sluchaj, stan: m.stan,
+      ustaw: (z) => { m.ustaw(z); if ('paleta' in z || 'wlasnyFormat' in z) odswiezPodglad(); },
+      obserwuj: (el) => { if (el) obserwator.observe(el); },
+      pokaz: pokazSzczegoly,
+      doGalerii: pokazGalerie,
+      odpowiedz: (klucz, wartosc) => { m.ustaw({ odpowiedzi: { ...m.stan().odpowiedzi, [klucz]: wartosc } }); odswiezPodglad(); },
+      wstaw,
+      zamknij: () => okno()?.close(),
+    },
+  }));
+  dodajUchwyt(dlgGotowe);
+  // Enter w szukaniu i pytaniach nie wysyła formularza „Nowy projekt”.
+  tresc.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) e.preventDefault(); });
+}
+
+function przygotuj() {
+  zamontujGalerie();
+  kolejka.length = 0;
+  flushSync(() => m.ustaw({
+    projekty: Boolean(tryb.nowy), karty: karty(), kategorie: tryb.nowy ? KATEGORIE_PROJEKTOW : KATEGORIE_SEKCJI, miniatury: zapisaneMiniatury(),
+    kategoria: '', zapytanie: '', szczegol: null, maMarke: Boolean(marka()), paleta: marka() ? 'marka' : '', nr: m.stan().nr + 1,
+  }));
+}
+
 // Galeria szablonów projektów w oknie „Nowy projekt” (#208): miejsce – element w tym oknie; nazwa() – nazwa
 // z formularza; utworz(projekt) – otwiera i zapisuje zbudowany projekt.
 export function pokazWNowymProjekcie(miejsce, { nazwa, utworz }) {
   tryb = { zastapPusty: false, nowy: { nazwa, utworz } };
-  kategoria = '';
-  if (tresc.parentElement !== miejsce) { miejsce.append(tresc); lista.replaceChildren(); }
+  if (tresc.parentElement !== miejsce) miejsce.append(tresc);
   przygotuj();
-  pole.value = '';
-  pokazGalerie();
+  rysujKolejke();
 }
 
 // Powrót galerii do jej własnego okna (wybrany „Pustej strony” albo zamknięte „Nowy projekt”).
@@ -278,47 +267,14 @@ export function schowajZNowegoProjektu() {
   if (tryb.nowy) tryb = { zastapPusty: false, nowy: null };
 }
 
-function przygotuj() {
-  const sel = $('#gotowe-paleta');
-  sel.innerHTML = `${marka() ? `<option value="marka">${tt('gotoweSekcjeOkno.koloryMarki')}</option>` : ''}<option value="">Kolory szablonu</option>${Object.entries(PALETY).map(([k, v]) => `<option value="${k}">${esc(v.nazwa)}</option>`).join('')}`;
-  sel.value = marka() ? 'marka' : '';
-  pokazChipy();
-  pole.placeholder = tryb.nowy ? tt('gotoweSekcjeOkno.szukajKsiazkaPlanerKalendarz') : tt('gotoweSekcjeOkno.szukajKalendarzDyplomMenu');
-  $('#gotowe-wstaw').textContent = tryb.nowy ? tt('gotoweSekcjeOkno.utworzProjektZTym') : tt('gotoweSekcjeOkno.wstawJakoNowaSekcje');
-  galeria.querySelector('.gotowe-wstep').textContent = tryb.nowy
-    ? tt('gotoweSekcjeOkno.szablonyCalychProjektowOd')
-    : tt('gotoweSekcjeOkno.caleGotoweDokumentyKalendarze');
-}
-
-export function otworzGotoweSekcje({ szablon = null, zastapPusty = false } = {}) {
+export function otworzGotoweSekcje({ szablon: id = null, zastapPusty = false } = {}) {
   if (!stan.projekt) return;
   schowajZNowegoProjektu();
   tryb = { zastapPusty, nowy: null };
-  kategoria = '';
   przygotuj();
   if (!dlgGotowe.open) dlgGotowe.showModal();
-  if (szablon) pokazSzczegoly(szablon);
-  else { pole.value = ''; pokazGalerie(); }
+  if (id) pokazSzczegoly(id);
+  else rysujKolejke();
 }
 
-chipy.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-kategoria]');
-  if (!b) return;
-  kategoria = b.dataset.kategoria;
-  pokazChipy();
-  pokazListe();
-});
-pole.addEventListener('input', pokazListe);
-lista.addEventListener('click', (e) => {
-  const k = e.target.closest('.karta-szablonu');
-  if (k) pokazSzczegoly(k.dataset.id);
-});
-$('#gotowe-wroc').addEventListener('click', pokazGalerie);
-$('#gotowe-wstaw').addEventListener('click', wstaw);
-$('#gotowe-zamknij').addEventListener('click', () => okno()?.close());
-// Enter w szukaniu i pytaniach nie wysyła formularza „Nowy projekt”.
-tresc.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) e.preventDefault(); });
-for (const id of ['#gotowe-paleta', '#gotowe-wlasny-format']) $(id).addEventListener('change', odswiezPodglad);
-$('#gotowe-pytania').addEventListener('change', odswiezPodglad);
-$('#gotowe-wroc').insertAdjacentHTML('afterbegin', ikona('wstecz', { rozmiar: 16 }));
 dlgGotowe.addEventListener('close', () => { kolejka.length = 0; });

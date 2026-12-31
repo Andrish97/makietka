@@ -18,6 +18,8 @@ const OKNA = [
     (await import('./js/app/tekst-ai.js')).oknoKolumnyAi({ kolumny: ['dzien', 'mysl'], wiersze: [['poniedziałek', ''], ['wtorek', 'Już jest.']] }, 1);
   }, '#dlg-ai-kolumna', 'textarea[name="polecenie"]'],
   ['paleta poleceń', async () => { (await import('./js/paleta-polecen.js')).otworzPalete(); }, '#paleta-polecen', '.paleta-lista li'],
+  ['gotowe sekcje', async () => { (await import('./js/app/gotowe-sekcje-okno.js')).otworzGotoweSekcje(); }, '#dlg-gotowe-sekcje', '#gotowe-lista .karta-szablonu'],
+  ['gotowe sekcje – szczegóły', async () => { (await import('./js/app/gotowe-sekcje-okno.js')).otworzGotoweSekcje({ szablon: 'kalendarz-scienny' }); }, '#dlg-gotowe-sekcje', '#gotowe-podglad img'],
   ['eksport', async () => { (await import('./js/app/eksport-okno.js')).otworzEksport(); }, '#dlg-eksport', '.lista-formatow'],
   ['raport przeniesienia', async () => {
     const [{ Raport }, { pokazRaport }] = await Promise.all([import('./js/raport-przeniesienia.js'), import('./js/app/raport-okno.js')]);

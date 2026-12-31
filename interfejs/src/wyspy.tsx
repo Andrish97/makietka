@@ -37,6 +37,7 @@ import { OknoObrazuAi } from './okna/ObrazAi';
 import { OknoBryly, OknoModelu, OknoSzablonu, OknoInstrukcji as OknoInstrukcjiMontazu } from './okna/Skladanka';
 import { Paleta } from './okna/Paleta';
 import { OknoMarki } from './okna/Marka';
+import { Gotowe } from './okna/Gotowe';
 import { PasekPodgladu } from './ekrany/PasekPodgladu';
 import { PasekEdytora } from './ekrany/PasekEdytora';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
@@ -95,6 +96,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   instrukcjaMontazu: OknoInstrukcjiMontazu,
   paleta: Paleta,
   marka: OknoMarki,
+  gotowe: Gotowe,
   tabela: OknoTabeli,
   seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,
