@@ -718,7 +718,8 @@ export class Dane {
   async rysujZrodlo(t) {
     this._zmianaDanych();
     const uchwyt = t?.zrodlo?.rodzaj === 'plik' ? await uchwytTabeli(this.projekt().id, t.id) : null;
-    const id = uchwyt && this.tabela() === t ? t.id : null;
+    if (this.tabela() !== t) return; // spóźniona odpowiedź dla innej tabeli – nie ruszać stanu bieżącej
+    const id = uchwyt ? t.id : null;
     if (id !== this._uchwytZrodla) { this._uchwytZrodla = id; this._zmianaDanych(); }
   }
 
