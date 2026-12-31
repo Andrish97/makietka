@@ -7424,6 +7424,7 @@ export default {
   "wspolpracaOkno.coMogeIOpuszczenie": "What you can do and leaving the project",
   "wspolpracaOkno.cofnij": "Withdraw invitation",
   "wspolpracaOkno.czekajaceZaproszenie": "Pending invitation",
+  "wspolpracaOkno.gotowe": "Done",
   "wspolpracaOkno.kopiujLink": "Copy invitation link",
   "wspolpracaOkno.noweZaproszenie": "New invitation",
   "wspolpracaOkno.odbierzDostep": "Remove access",

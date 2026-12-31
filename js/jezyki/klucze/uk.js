@@ -7424,6 +7424,7 @@ export default {
   "wspolpracaOkno.coMogeIOpuszczenie": "Що ви можете і вихід із проєкту",
   "wspolpracaOkno.cofnij": "Відкликати запрошення",
   "wspolpracaOkno.czekajaceZaproszenie": "Запрошення, що очікує",
+  "wspolpracaOkno.gotowe": "Готово",
   "wspolpracaOkno.kopiujLink": "Копіювати посилання на запрошення",
   "wspolpracaOkno.noweZaproszenie": "Нове запрошення",
   "wspolpracaOkno.odbierzDostep": "Забрати доступ",
