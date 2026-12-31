@@ -173,7 +173,9 @@ test('okna: kosz w Serii, gumka w Danych, „+” przy wzorcach standardowych; t
   const dane = await strona.evaluate(() => { const b = document.querySelector('#dane-bez-wygladu'); return { tekst: b.textContent.trim(), aria: b.getAttribute('aria-label'), ikona: Boolean(b.querySelector('svg')), pasek: document.querySelector('.dane-wyglad-pasek').textContent }; });
   assert.deepEqual([dane.tekst, dane.aria, dane.ikona], ['', 'Wyczyść wygląd', true]);
   assert.doesNotMatch(dane.pasek, /Wygląd komórki/);
-  // Seria: kosz zamiast „Usuń serię”.
+  // Seria: kosz zamiast „Usuń serię” (okno rysuje treść dopiero przy otwarciu).
+  await strona.evaluate(async () => { const { dane } = await import('./js/app/skladniki.js'); dane.otworzSerie(dane.nowaSeria().id); });
+  await strona.waitForSelector('#dlg-seria[open] #seria-usun');
   const kosz = await strona.evaluate(() => { const b = document.querySelector('#seria-usun'); return { tekst: b.textContent.trim(), aria: b.getAttribute('aria-label'), ikona: Boolean(b.querySelector('svg')) }; });
   assert.deepEqual([kosz.tekst, kosz.aria, kosz.ikona], ['', 'Usuń serię', true]);
   assert.deepEqual(bledy, []);
