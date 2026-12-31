@@ -2300,6 +2300,7 @@ export default {
   "ekranPodgladu.wersjaKomiksu": "Версія коміксу",
   "ekranPodgladu.wersjaKomiksuOpis": "Ті самі кадри як сторінки для друку або слайди на екран",
   "ekranPodgladu.wersjaSlajdy": "Слайди",
+  "ekranPodgladu.wiecej": "Більше: сепарації, 3D-макет",
   "ekranPodgladu.wrocDoEdycji": "Повернутися до редагування",
   "ekranPodgladu.wrocDoListyProjektow": "Повернутися до списку проєктів",
   "ekranProjektow.importujProjektZPliku": "Імпортувати проєкт із файлу",

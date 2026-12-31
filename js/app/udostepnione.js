@@ -8,6 +8,7 @@ import { NAZWA } from '../marka.js';
 import { Podglad } from '../podglad.js';
 import { pokazEkran } from './kontekst.js';
 import { t as tt, jezykDat } from '../jezyk.js';
+import { ustawPasekPodgladu } from '../pasek-podgladu.js';
 
 let podgladPubliczny = null;
 let daneLinku = null; // ostatni manifest i adresy obrazów – do makiety 3D (#188)
@@ -133,8 +134,7 @@ document.addEventListener('visibilitychange', () => {
 
 function pokazBladLinku(e) {
   document.title = NAZWA;
-  $('#podglad-tytul').textContent = tt('udostepnione.podgladNiedostepny');
-  $('#podglad-opis').textContent = '';
+  ustawPasekPodgladu({ tytul: tt('udostepnione.podgladNiedostepny'), opis: '' });
   const el = $('#podglad-tresc');
   const tytul = { wygasl: 'Link wygasł' }[e.stanLinku] || 'Ten link nie działa';
   el.innerHTML = `<div class="podglad-pusto"><h2>${tytul}</h2><p class="ciche"></p><a class="przycisk" href="./">Przejdź do Makietki</a></div>`;
@@ -144,8 +144,7 @@ function pokazBladLinku(e) {
 // Link chroniony hasłem: pole hasła; dopiero poprawne hasło pokazuje strony.
 function pokazPoleHasla(t) {
   document.title = NAZWA;
-  $('#podglad-tytul').textContent = tt('udostepnione.podgladChronionyHaslem');
-  $('#podglad-opis').textContent = '';
+  ustawPasekPodgladu({ tytul: tt('udostepnione.podgladChronionyHaslem'), opis: '' });
   const el = $('#podglad-tresc');
   el.innerHTML = `<div class="podglad-pusto" id="podglad-haslo"><h2>${tt('udostepnione.podgladChronionyHaslem')}</h2>
     <p class="ciche">Osoba, która udostępniła ten podgląd, ustawiła hasło. Wpisz je, żeby zobaczyć strony.</p>
