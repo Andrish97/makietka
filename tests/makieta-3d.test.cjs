@@ -320,7 +320,9 @@ test('makieta 3D (#161): telefon – płótno w proporcjach widoku, okładka A5 
   });
   await strona.click('[data-akcja="podglad"]');
   await strona.waitForSelector('.podglad-strona[data-id]');
-  await strona.click('[data-akcja="podglad-makieta"]');
+  // Na telefonie Makieta 3D jest w menu „⋯” paska podglądu (pasek uproszczony na wąskim ekranie).
+  await strona.click('#podglad-wiecej');
+  await strona.click('#menu-podgladu [data-akcja="podglad-makieta"]');
   await strona.waitForFunction(() => document.querySelector('#dlg-makieta')?.open, null, { timeout: 60000 });
   await strona.waitForFunction(() => document.querySelector('#makieta-plotno').dataset.gotowe === 'true', null, { timeout: 60000 });
   await strona.waitForTimeout(800);
