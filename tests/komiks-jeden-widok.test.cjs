@@ -95,6 +95,16 @@ test('wejścia dawnego studia prowadzą do widoku; panel „Komiks” i prosty �
   await strona.locator('.panel-kadru .narysuj-ujecie').click();
   await strona.waitForFunction(async () => { const K = await import('./js/app/komiks-narzedzia.js'); return Boolean(K.obrazUjecia(window.seriodruk.stan.projekt, 1, 2)); }, null, { timeout: 20000 });
   await strona.locator('.panel-kadru .podglad-ujecia img').waitFor();
+  // narysowane ujęcie od razu w kadrze na stronie (strona niezłożona z ujęć – kadr 2 strony 1)
+  const wKadrze = () => strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const p = window.seriodruk.stan.projekt;
+    const id = K.obrazUjecia(p, 1, 2);
+    return Boolean(id) && K.stronyKomiksu(p)[0].obiekty.some((o) => o.kadr_nr === 2 && o.zasob === id)
+      && window.seriodruk.edytor.canvas.getObjects().some((o) => o.kadr_nr === 2 && o.zasob === id);
+  });
+  for (let i = 0; i < 20 && !(await wKadrze()); i++) await strona.waitForTimeout(250);
+  assert.equal(await wKadrze(), true, 'ujęcie w kadrze na stronie');
   await strona.waitForTimeout(300);
   await zrzut(strona, 'jeden-widok-kadr-narysowany.png');
   // kadr z obrazem rysuje się od nowa – płatnie, więc przycisk pokazuje koszt, a nie 0 (wycinek byłby darmowy)

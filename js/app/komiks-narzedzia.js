@@ -1661,6 +1661,21 @@ function odswiezObrazyUjec(p = stan.projekt) {
         const id = obrazUjecia(p, o.z_ujecia.strona, o.z_ujecia.kadr, slajd);
         if (id && o.zasob !== id) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); zmiana = true; }
       }
+      // Strona jeszcze niezłożona z ujęć (kadry z szablonu albo narysowane ręcznie): kadr nr k to kadr k strony
+      // scenariusza o tym numerze (tak jak w widoku komiksu). Narysowane ujęcie od razu w pustym kadrze – Andrzej 31.12:
+      // „jako gotowy obraz musimy widzieć już ujęcie”. Kadry strony dostają znacznik ujęcia (jak po „Złóż strony”).
+      if (slajd) return;
+      stronyKomiksu(p).forEach((st, i) => {
+        const kadry = (st.obiekty || []).filter((o) => o.kadr_nr != null);
+        if (!kadry.length || (st.obiekty || []).some((o) => o.z_ujecia)) return;
+        const obrazy = kadry.map((o) => obrazUjecia(p, i + 1, o.kadr_nr, false));
+        if (!obrazy.some((id, j) => id && !kadry[j].zasob)) return;
+        kadry.forEach((o, j) => {
+          o.z_ujecia = { strona: i + 1, kadr: o.kadr_nr };
+          if (obrazy[j] && !o.zasob) { o.zasob = obrazy[j]; o.obraz_kadr = kadrObrazu(p, obrazy[j]); }
+        });
+        zmiana = true;
+      });
     };
     if (w) wWersjiTeraz(w, zmien); else zmien();
   }
