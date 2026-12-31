@@ -6,6 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { sprawdzUklad, ROZMIARY } = require('./uklad.cjs');
 
 test('strona zgody łącznika: kto prosi, wybór projektu, Zezwól → powrót z kodem; Odmów → access_denied', async (t) => {
   const { strona, kontekst, baza, bledy } = await otworz(t);
@@ -21,6 +22,14 @@ test('strona zgody łącznika: kto prosi, wybór projektu, Zezwól → powrót z
   assert.match(await strona.textContent('#dlg-polacz-ai .polacz-kto'), /„Claude” \(claude\.ai\) prosi o dostęp/);
   await strona.waitForSelector('#dlg-polacz-ai .polacz-projekty input');
   await strona.check('#dlg-polacz-ai .polacz-projekty input');
+  const problemy = []; // okno zgody (React) bez rozjeżdżania w 4 rozmiarach
+  for (const r of ROZMIARY) {
+    await strona.setViewportSize({ width: r.width, height: r.height });
+    await strona.waitForTimeout(150);
+    for (const p of await sprawdzUklad(strona, '#dlg-polacz-ai')) problemy.push(`${r.nazwa}: ${p}`);
+  }
+  assert.deepEqual(problemy, []);
+  await strona.setViewportSize({ width: 1280, height: 800 });
   await Promise.all([strona.waitForURL(/^https:\/\/claude\.ai\//), strona.click('#dlg-polacz-ai button[value="tak"]')]);
   const powrot = new URL(strona.url());
   assert.equal(powrot.searchParams.get('state'), 'xyz');

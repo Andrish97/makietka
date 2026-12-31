@@ -51,12 +51,12 @@ test('obraz AI: koszt, klucz z sejfu, ramka, obrazy projektu, licznik i limit', 
   await strona.evaluate(() => { const o = window.seriodruk.edytor.aktywny; o.set({ width: 60, height: 80, scaleX: 1, scaleY: 1 }); o.setCoords(); });
   await zMenu(strona, 'ai-menu', 'obraz');
   await dlg.waitFor();
-  assert.equal(await dlg.locator('select[name="proporcja"]').inputValue(), '3:4');
+  assert.match(await dlg.locator('#ai-obraz-pole-proporcja .wybor-tekst').textContent(), /\(3:4\)/);
   assert.match(await dlg.locator('p.ciche').textContent(), /wypełni zaznaczoną ramkę/);
   await dlg.locator('textarea[name="opis"]').fill('Kot w kapeluszu na dachu');
-  await dlg.locator('select[name="jakosc"]').selectOption('dokladny');
+  await dlg.locator('#ai-obraz-pole-jakosc .wybor-przycisk').click(); await strona.click('.wybor-lista [data-wartosc="dokladny"]');
   assert.match(await dlg.locator('.koszt-ai').textContent(), /Koszt: ok\. 0,41 zł/);
-  await dlg.locator('select[name="jakosc"]').selectOption('szkic');
+  await dlg.locator('#ai-obraz-pole-jakosc .wybor-przycisk').click(); await strona.click('.wybor-lista [data-wartosc="szkic"]');
   await dlg.locator('button[value="tak"]').click();
   await strona.waitForFunction(() => !document.querySelector('#dlg-ai-obraz').open);
   assert.match(await strona.textContent('#powiadomienie'), /Obraz gotowy \(koszt ok\. 0,14 zł\)/);
