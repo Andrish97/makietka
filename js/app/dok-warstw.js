@@ -13,8 +13,13 @@ import { panelWarstw } from './skladniki.js';
 const KLUCZ = 'makietka.prawy-panel';
 const waski = window.matchMedia('(max-width: 860px)');
 
+// „Kadr” (jeden widok komiksu) – trzecia zakładka, widoczna tylko w sekcji komiksu; poza nią – właściwości.
+const ZAKLADKI = ['wlasciwosci', 'warstwy', 'kadr'];
 export function zakladkaPrawa() {
-  try { return localStorage.getItem(KLUCZ) === 'warstwy' ? 'warstwy' : 'wlasciwosci'; } catch { return 'wlasciwosci'; }
+  let z = 'wlasciwosci';
+  try { z = localStorage.getItem(KLUCZ) || z; } catch { /* tryb prywatny */ }
+  if (z === 'kadr' && !document.body.classList.contains('w-komiksie')) return 'wlasciwosci';
+  return ZAKLADKI.includes(z) ? z : 'wlasciwosci';
 }
 
 // Lista warstw przebudowuje się tylko wtedy, gdy ją widać (przy każdej zmianie strony – #83).
@@ -26,7 +31,7 @@ export function odswiezWidocznoscWarstw() {
 }
 
 export function ustawZakladkePrawa(z) {
-  try { localStorage.setItem(KLUCZ, z === 'warstwy' ? 'warstwy' : 'wlasciwosci'); } catch { /* tryb prywatny */ }
+  try { localStorage.setItem(KLUCZ, ZAKLADKI.includes(z) ? z : 'wlasciwosci'); } catch { /* tryb prywatny */ }
   odswiezWidocznoscWarstw();
 }
 
@@ -92,6 +97,9 @@ export function podlaczDokWarstw() {
   window.addEventListener('resize', ustawOknoOstrzezen);
   waski.addEventListener('change', () => { if (waski.matches) przelaczOstrzezenia(false); odswiezWidocznoscWarstw(); });
   new MutationObserver(odswiezWidocznoscWarstw).observe(document.body, { attributes: true, attributeFilter: ['data-panel'] });
+  // wejście do sekcji komiksu i wyjście z niej – zakładka „Kadr” pojawia się albo znika
+  let wKomiksie = document.body.classList.contains('w-komiksie');
+  new MutationObserver(() => { const w = document.body.classList.contains('w-komiksie'); if (w !== wKomiksie) { wKomiksie = w; odswiezWidocznoscWarstw(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   for (const z of ['zmiana', 'historia', 'zaznaczenie']) edytor.addEventListener(z, odswiezLicznik);
   odswiezWidocznoscWarstw();
 }

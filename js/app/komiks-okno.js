@@ -12,7 +12,6 @@ import { ikona } from '../ikony.js';
 import { stan, edytor } from './kontekst.js';
 import { t } from '../jezyk.js';
 import * as K from './komiks-narzedzia.js';
-import { postacieW } from './komiks-postacie.js';
 import { edytorScenariusza } from './komiks-scenariusz-okno.js';
 import { galeriaUjec } from './komiks-ujecia-okno.js';
 import { blokTrybu, opisTrybu } from './komiks-tryb.js';
@@ -50,8 +49,8 @@ function miniatury(lista) {
   return w;
 }
 
-const SEKCJE = ['przeglad', 'historia', 'postacie', 'obrazy', 'dymki', 'gotowe'];
-const IKONY = { przeglad: 'komiks', historia: 'tabela', postacie: 'uzytkownik', obrazy: 'kadry', dymki: 'dymek', gotowe: 'oko' };
+const SEKCJE = ['przeglad', 'historia', 'postacie', 'sceny', 'obrazy', 'dymki', 'gotowe'];
+const IKONY = { przeglad: 'komiks', historia: 'tabela', postacie: 'uzytkownik', sceny: 'iskry', obrazy: 'kadry', dymki: 'dymek', gotowe: 'oko' };
 
 let biezaca = 'przeglad';
 let zamknijSekcje = null; // zapis bieżącej sekcji (scenariusz) przy zmianie sekcji i zamknięciu studia
@@ -96,6 +95,7 @@ export async function oknoKomiksu(sekcja = null, opcje = {}) {
       przeglad: '',
       historia: s.kwestii ? t('komiksOkno.znacznikHistoria', { kwestii: s.kwestii }) : '',
       postacie: s.postacie.length || s.miejsca.length ? t('komiksOkno.znacznikPostacie', { postaci: s.postacie.length, miejsc: s.miejsca.length }) : '',
+      sceny: '',
       obrazy: s.kadrow ? `${s.zObrazem}/${s.kadrow}` : '',
       dymki: s.dymki ? String(s.dymki) : '',
       gotowe: '',
@@ -159,7 +159,7 @@ export async function oknoKomiksu(sekcja = null, opcje = {}) {
     return strony.length ? siatka : null;
   };
 
-  async function pokaz(id, { doKadru = null } = {}) {
+  async function pokaz(id, { doKadru = null, karta = null } = {}) {
     await domknijSekcje();
     biezaca = id;
     rysujMenu();
@@ -176,10 +176,24 @@ export async function oknoKomiksu(sekcja = null, opcje = {}) {
       tresc.append(kontener);
       const ed = await edytorScenariusza(kontener, { poZmianie: rysujMenu, doKadru, rysujStrone: (nr) => wykonaj(() => rysujStroneKomiksu(nr))() });
       zamknijSekcje = ed.zapisz;
-    } else if (id === 'postacie') {
-      const kontener = el('div', { class: 'postacie-studio' });
+    } else if (id === 'sceny') {
+      // Sceny i kadry (docs/PLAN-KOMIKS-AI-2.md) – okno React; wycinki i rysowanie robi js/app/komiks-sceny.js
+      tresc.append(el('h3', { class: 'tytul-sekcji', tekst: t('komiksOkno.sekcja_sceny') }));
+      const kontener = el('div', { class: 'sceny-studio', 'data-bez-tlumaczenia': '' });
       tresc.append(kontener);
-      postacieW(kontener, { zaznaczony, poZmianie: rysujMenu });
+      const [{ zamontuj, odmontuj, flushSync }, { akcjeScen }] = await Promise.all([import('../react/wyspy.js'), import('./komiks-sceny.js')]);
+      akcjeScen.odswiez();
+      flushSync(() => zamontuj('komiks-sceny', kontener, { akcje: akcjeScen }));
+      const odpnij = akcjeScen.sluchaj(rysujMenu);
+      zamknijSekcje = async () => { odpnij(); odmontuj(kontener); };
+    } else if (id === 'postacie') {
+      // Postacie i świat (docs/PLAN-KOMIKS-AI-2.md) – okno React; dane i czynności w js/app/komiks-obsada.js
+      const kontener = el('div', { class: 'postacie-studio', 'data-bez-tlumaczenia': '' });
+      tresc.append(kontener);
+      const [{ zamontuj, odmontuj, flushSync }, { akcjeObsady }] = await Promise.all([import('../react/wyspy.js'), import('./komiks-obsada.js')]);
+      akcjeObsady.start({ zaznaczony, poZmianie: rysujMenu });
+      flushSync(() => zamontuj('komiks-obsada', kontener, { akcje: akcjeObsady, poczatek: karta })); // karty od razu w oknie (kod i testy sięgają do pól)
+      zamknijSekcje = async () => { odmontuj(kontener); };
     } else {
       tresc.append(el('h3', { class: 'tytul-sekcji', tekst: t(`komiksOkno.sekcja_${id}`) }));
       // Kadry i obrazy (#451): najpierw ujęcia (galeria), niżej druga droga – najpierw układ kadrów, potem obrazy w ramkach.

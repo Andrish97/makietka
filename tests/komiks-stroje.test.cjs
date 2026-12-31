@@ -125,17 +125,18 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
   });
   assert.deepEqual(wiersz, { stroje: [], kadr2: 'piżama' });
 
-  // Rysuj kadry: kadr z Alą dostaje twarz i piżamę jako dwa obrazy wzorcowe.
+  // Rysuj kadry: piżama narysowana jako arkusz ma już twarz z bliska (docs/PLAN-KOMIKS-AI-2.md: arkusz = 1 obraz
+  // postaci), więc kadr z Alą dostaje sam arkusz stroju – bez osobnej twarzy.
   await zMenu(strona, 'ai-menu', 'rysuj');
   const r = strona.locator('#dlg-rysuj-kadry');
   await r.waitFor();
   const opis2 = await r.locator('textarea[name="o1"]').inputValue();
-  assert.match(opis2, /W kadrze: Ala – strój: piżama\..*Obrazy wzorcowe pokazują po kolei: Ala – twarz, Ala w stroju „piżama”/);
+  assert.match(opis2, /W kadrze: Ala – strój: piżama\..*Obrazy wzorcowe pokazują po kolei: Ala w stroju „piżama” – /);
   for (const i of [0, 2]) await r.locator(`input[name="k${i}"]`).uncheck({ force: true });
   await r.locator('button[value="tak"]').click();
   await strona.waitForFunction(() => !document.querySelector('#dlg-rysuj-kadry').open, null, { timeout: 15000 });
   const kadr = zapytania.at(-1);
-  assert.equal(kadr.contents[0].parts.filter((x) => x.inline_data).length, 2, 'twarz + strój');
+  assert.equal(kadr.contents[0].parts.filter((x) => x.inline_data).length, 1, 'arkusz stroju zamiast twarzy + stroju');
   assert.deepEqual(bledy, []);
 });
 

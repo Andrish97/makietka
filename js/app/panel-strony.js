@@ -61,6 +61,12 @@ export function odswiezPasekEdytora() {
   document.body.classList.toggle('tryb-wzorca', wz);
   document.body.classList.toggle('w-skladance', !wz && typSekcji(biezacaSekcja()) === 'skladanka'); // narzędzia składanki (#233)
   document.body.classList.toggle('w-komiksie', !wz && typSekcji(biezacaSekcja()) === 'komiks'); // narzędzia komiksu (#364)
+  if (stan.projekt?.komiks_kadry?.tryb === 'ksiazka-slajdy') import('./komiks-narzedzia.js').then((m) => m.porzucDwieWersje()).catch(() => {}); // dawny tryb – na same slajdy
+  // jeden widok komiksu; sekcja komiksu = osobny komiks – narzędzia przechodzą do komiksu bieżącej sekcji
+  if (document.body.classList.contains('w-komiksie')) {
+    const sek = biezacaSekcja();
+    import('./komiks-narzedzia.js').then((K) => { K.ustawAktywnyKomiks(sek?.id); return import('./komiks-widok.js'); }).then((m) => m.pokazWidokKomiksu()).catch(() => {});
+  }
   // slajdy w trybie rozkładanym (#472): bez [Kadry] – wygląd slajdów wynika z trybu, układ – ze składania
   import('./komiks-narzedzia.js').then((K) => document.body.classList.toggle('komiks-bez-kadrow', K.bezOknaKadrow())).catch(() => {});
   // komiks książka + slajdy (#462): przełącznik Druk / Slajdy także w edytorze

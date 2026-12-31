@@ -4,7 +4,7 @@
 // zawsze w obrazach projektu z opisem, modelem i kosztem (pole zasobu `ai`) – „Jeszcze raz” jednym kliknięciem.
 
 import { generujObraz, proporcjaRamki, blobZBase64 } from '../ai-obrazy.js';
-import { JAKOSCI_OBRAZU, szacujObraz, kosztZUzycia, opisKosztu, wydatki, zapiszWydatek, wLimicie } from '../ai-koszty.js';
+import { JAKOSCI_OBRAZU, CENY, szacujObraz, kosztZUzycia, opisKosztu, wydatki, zapiszWydatek, wLimicie } from '../ai-koszty.js';
 import { zadanie } from '../ai-dostawcy.js';
 import { przyjmijPlik, poNazwie } from '../obrazy-projektu.js';
 import { dataUrlZasobu } from '../zasoby.js';
@@ -49,8 +49,32 @@ async function wstaw(id, nazwa, cel) {
 
 // Generowanie z gotowych ustawień (okno, „Jeszcze raz”, czat, komiks). naStrone=false – tylko do obrazów projektu
 // (np. obraz wzorcowy karty postaci). Zwraca { id, nazwa, zl }.
-export async function generujIWstaw({ opis, jakosc = 'szkic', proporcja, cel = null, wzorce = [], styl = '', wzorStylu = null, dopisek = '', potwierdzono = false, naStrone = true, poprawka = null }) {
-  const { model, rozdzielczosc } = JAKOSCI_OBRAZU[jakosc] || JAKOSCI_OBRAZU.szkic;
+// Pamięć wyników (docs/PLAN-KOMIKS-AI-2.md): odcisk zapytania – model, rozdzielczość, proporcje, pełny opis i treść
+// obrazów wzorcowych (SHA-256). Zapisany przy każdym obrazie z AI (zasob.ai.odcisk); przy pamiec != null obraz o tym
+// samym odcisku, który nie jest nigdzie przypisany, nie został odrzucony (narysowany jeszcze raz) ani nie ma pustego
+// pasa, wraca bez nowego zapytania i bez kosztu – np. po przerwanym rysowaniu albo ponownym zleceniu tego samego.
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+export async function odciskZapytania({ model, rozdzielczosc, proporcja, opis, wzorce = [] }) {
+  const sha = globalThis.crypto?.subtle;
+  if (!sha) return null;
+  const skrot = async (tekst) => hex(await sha.digest('SHA-256', new TextEncoder().encode(tekst)));
+  const obrazy = await Promise.all(wzorce.map((w) => skrot(`${w.typ}|${w.dane}`)));
+  return skrot(JSON.stringify({ model, rozdzielczosc, proporcja, opis, obrazy }));
+}
+export function zPamieciWynikow(p, odcisk, { pomin = null } = {}) {
+  if (!odcisk) return null;
+  return Object.keys(p?.zasoby || {}).find((id) => {
+    const z = p.zasoby[id];
+    return z?.ai?.odcisk === odcisk && !z.ai.odrzucony && !z.ai.pustyPas && !z.ujecie && !z.bazowe && !pomin?.has(id);
+  }) || null;
+}
+
+// doWsadu – tablica: zamiast rysować od razu, zapytanie trafia tam do rysowania w tle (Batch API, js/app/komiks-w-tle.js);
+// zwraca wtedy { wsad: przygotowanie }. Wynik z tła zapisuje zapiszWynik(przygotowanie, obraz, { wTle: true }).
+export async function generujIWstaw({ opis, jakosc = 'szkic', rozdzielczosc: rozdzielczoscWymuszona = null, proporcja, cel = null, wzorce = [], styl = '', wzorStylu = null, dopisek = '', potwierdzono = false, naStrone = true, poprawka = null, pamiec = null, doWsadu = null }) {
+  const { model, rozdzielczosc: rozdzielczoscJakosci } = JAKOSCI_OBRAZU[jakosc] || JAKOSCI_OBRAZU.szkic;
+  // rysunek sceny komiksu w 4K (wycinki kadrów), gdy model to umie; inaczej rozdzielczość jakości
+  const rozdzielczosc = rozdzielczoscWymuszona && CENY[model]?.tokenyObrazu?.[rozdzielczoscWymuszona] ? rozdzielczoscWymuszona : rozdzielczoscJakosci;
   let opisZapisu = opis;
   if (poprawka) {
     // obraz do poprawy jako jedyny wzorzec; w obrazach projektu zostaje opis całości (pierwotny + zmiana)
@@ -68,19 +92,34 @@ export async function generujIWstaw({ opis, jakosc = 'szkic', proporcja, cel = n
     const m = idW ? /^data:([^;]+);base64,(.*)$/.exec(await dataUrlZasobu(stan.projekt, idW).catch(() => '') || '') : null;
     if (m) { wzorce = [{ typ: m[1], dane: m[2] }, ...wzorce]; zWzoremStylu = true; }
   }
-  const szac = szacujObraz({ model, rozdzielczosc, znakiOpisu: opis.length + 200, wzorce: wzorce.length });
-  if (!wLimicie(szac)) throw new Error(t('aiObraz.ponadLimit', { limit: opisKosztu(wydatki().limit) }));
+  const pelny = pelnyOpis(opis, { styl, dopisek, wzorStylu: zWzoremStylu });
+  const odcisk = await odciskZapytania({ model, rozdzielczosc, proporcja, opis: pelny, wzorce }).catch(() => null);
+  const zPamieci = pamiec ? zPamieciWynikow(stan.projekt, odcisk, pamiec) : null;
+  if (zPamieci && await dataUrlZasobu(stan.projekt, zPamieci).then(Boolean, () => false)) {
+    const nazwa = stan.projekt.zasoby[zPamieci].nazwa;
+    if (naStrone) await wstaw(zPamieci, nazwa, cel);
+    return { id: zPamieci, nazwa, zl: 0, zPamieci: true };
+  }
+  const prz = { opis, opisZapisu, jakosc, model, proporcja, rozdzielczosc, styl, potwierdzono, odcisk, poprawka, pelny, wzorce,
+    szac: szacujObraz({ model, rozdzielczosc, znakiOpisu: opis.length + 200, wzorce: wzorce.length, wTle: Boolean(doWsadu) }) };
+  if (!wLimicie(prz.szac)) throw new Error(t('aiObraz.ponadLimit', { limit: opisKosztu(wydatki().limit) }));
+  if (doWsadu) { doWsadu.push(prz); return { wsad: prz }; }
   const sejf = await otwartySejf();
   const klucz = sejf?.klucz('gemini');
   if (!klucz) throw new Error(t('aiObraz.brakKlucza'));
-  const w = await generujObraz({ klucz, model, fetchJson: zadanie, opis: pelnyOpis(opis, { styl, dopisek, wzorStylu: zWzoremStylu }), proporcja, rozdzielczosc, wzorce });
-  const zl = kosztZUzycia(model, w.uzycie) ?? szac;
-  zapiszWydatek(zl, { projekt: stan.projekt, model, rodzaj: 'obraz' });
-  const roz = w.typ.includes('jpeg') ? 'jpg' : (w.typ.split('/')[1] || 'png');
-  const slowa = opis.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'obraz';
-  const { id, nazwa } = await przyjmijPlik(stan.projekt, blobZBase64(w.dane, w.typ), `ai-${slowa}.${roz}`);
-  stan.projekt.zasoby[id].ai = { opis: opisZapisu, jakosc, model, proporcja, rozdzielczosc, styl, zl: Math.round(zl * 10000) / 10000, data: new Date().toISOString(), potwierdzono, ...(poprawka ? { poprawka: opis, z: poprawka } : {}) };
+  const w = await generujObraz({ klucz, model, fetchJson: zadanie, opis: pelny, proporcja, rozdzielczosc, wzorce });
+  const { id, nazwa, zl } = await zapiszWynik(prz, w);
   if (naStrone) await wstaw(id, nazwa, cel);
+  return { id, nazwa, zl };
+}
+// Obraz z modelu (od razu albo z tła) → obraz projektu z opisem, modelem i kosztem; wydatek zapisany.
+export async function zapiszWynik(prz, w, { wTle = false } = {}) {
+  const zl = kosztZUzycia(prz.model, w.uzycie, { wTle }) ?? prz.szac;
+  zapiszWydatek(zl, { projekt: stan.projekt, model: prz.model, rodzaj: 'obraz' });
+  const roz = w.typ.includes('jpeg') ? 'jpg' : (w.typ.split('/')[1] || 'png');
+  const slowa = prz.opis.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'obraz';
+  const { id, nazwa } = await przyjmijPlik(stan.projekt, blobZBase64(w.dane, w.typ), `ai-${slowa}.${roz}`);
+  stan.projekt.zasoby[id].ai = { opis: prz.opisZapisu, jakosc: prz.jakosc, model: prz.model, proporcja: prz.proporcja, rozdzielczosc: prz.rozdzielczosc, styl: prz.styl, zl: Math.round(zl * 10000) / 10000, data: new Date().toISOString(), potwierdzono: prz.potwierdzono, ...(wTle ? { wTle: true } : {}), ...(prz.odcisk ? { odcisk: prz.odcisk } : {}), ...(prz.poprawka ? { poprawka: prz.opis, z: prz.poprawka } : {}) };
   zaplanujZapis();
   return { id, nazwa, zl };
 }
