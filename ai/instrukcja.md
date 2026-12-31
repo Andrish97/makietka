@@ -1331,6 +1331,8 @@ Na stronie komiksu edytor sam staje się widokiem komiksu – bez osobnych okien
 - **Z prawej – Kadr**: wszystko o zaznaczonym kadrze. Na górze obraz ujęcia i jeden przycisk **Narysuj ujęcie** z kosztem (Makietka sama wybiera, czy wyciąć kadr z rysunku sceny, czy narysować go osobno). Pod nim trzy rzeczy: **Kto i gdzie** – miniatury kart w kadrze; klik w postać pokazuje jej **emocję**, **strój** i **co robi**, klik w miejsce albo rekwizyt otwiera kartę; **Przybliżenie i kąt** – kafelki z rysunkiem (widok ogólny, plan pełny, średni, zbliżenie, detal, z góry, z dołu, zza pleców albo „Dobierz samo”); **Co się dzieje** – jedno pole. Niżej krótko **Dymki** kadru. Reszta – rysunek sceny z ramką wycinka, sposób (wycinek albo nowy rysunek), **Wyostrz do druku**, **Narysuj osobno** i układ na stronie – jest zwinięta w **Więcej**.
 - **Na pasku**: **Postacie**, **Miejsca**, **Rekwizyty** i **Styl** otwierają karty w prawym panelu (na górze obraz i to, co najważniejsze; reszta – znak rozpoznawczy, twarz, kolor dymka – w **Więcej**). **Komiks** otwiera panel **Komiks**: **Tryb i format**, **Strony z ujęć** (układanie ujęć na stronach; w trybie ręcznym także **Układ kadrów…**, **Rysuj kadry tej strony…** i **Wgraj gotowe strony…**), **Dymki** (**Ustaw dymki** i wygląd wszystkich dymków) oraz **Gotowy komiks** (**Podgląd**, **PDF…**, **Webtoon**).
 
+Narysowane ujęcie od razu staje w swoim kadrze na stronie. Kadr, do którego wstawisz własny obraz, jest chroniony: nowe ujęcia, **Narysuj brakujące kadry** ani **Złóż strony** go nie podmienią.
+
 Na telefonie scenariusz jest w arkuszu **Strony**, a kadr, karty i panel **Komiks** – w arkuszu **Kadr** dolnego menu.
 
 ![Panel Komiks w prawej kolumnie](https://makietka.app/img/instrukcja/k-komiks-okno.png)
