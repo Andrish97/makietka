@@ -4410,7 +4410,7 @@ export default {
   "markaOkno.usunKolor": "Remove color",
   "markaOkno.usunLogo": "Remove logo",
   "markaOkno.usunStyl": "Delete style",
-  "markaOkno.waga": "Scale",
+  "markaOkno.waga": "Weight",
   "markaOkno.wielkoscLiter": "Letter case",
   "markaOkno.wysylanie": "Uploading “{name}”…",
   "markaOkno.zestawWUzyciuMarka": "Set in use: the brand for projects that don't have their own set. Each project can have its own – choose it here with the project open.",

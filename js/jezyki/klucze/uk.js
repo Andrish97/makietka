@@ -4410,7 +4410,7 @@ export default {
   "markaOkno.usunKolor": "Видалити колір",
   "markaOkno.usunLogo": "Видалити логотип",
   "markaOkno.usunStyl": "Видалити стиль",
-  "markaOkno.waga": "Ваги",
+  "markaOkno.waga": "Насиченість",
   "markaOkno.wielkoscLiter": "Регістр літер",
   "markaOkno.wysylanie": "Надсилання «{name}»…",
   "markaOkno.zestawWUzyciuMarka": "Набір у використанні: бренд проєктів, які не мають власного набору. Кожен проєкт може мати свій – вибери його тут, коли проєкт відкрито.",
