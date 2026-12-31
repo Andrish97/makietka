@@ -503,6 +503,7 @@ export default {
   "chmura.plikNiedostepny": "Файл недоступний (помилка {status}).",
   "chmura.podgladNiedostepny": "Попередній перегляд недоступний.",
   "chmura.przerwaTechniczna": "Тривають технічні роботи – збереження в обліковому записі тимчасово призупинено. Спробуйте ще раз після перерви.",
+  "chmura.kontoZablokowane": "Цей обліковий запис заблоковано. Якщо вважаєте це помилкою, напишіть на kontakt@makietka.app.",
   "chmura.rejestracjaWylaczona": "Створення облікових записів зараз вимкнено.",
   "chmura.rysowanieNiedostepne": "Рендеринг на сервері недоступний ({status}).",
   "chmura.sesjaWygasla": "Сесія завершилася. Увійдіть знову.",

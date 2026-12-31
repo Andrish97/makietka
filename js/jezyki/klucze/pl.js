@@ -503,6 +503,7 @@ export default {
   "chmura.plikNiedostepny": "Plik niedostępny (błąd {status}).",
   "chmura.podgladNiedostepny": "Podgląd jest niedostępny.",
   "chmura.przerwaTechniczna": "Trwa przerwa techniczna – zapis na koncie jest chwilowo wstrzymany. Spróbuj ponownie po przerwie.",
+  "chmura.kontoZablokowane": "To konto jest zablokowane. Jeśli uważasz, że to pomyłka, napisz na kontakt@makietka.app.",
   "chmura.rejestracjaWylaczona": "Zakładanie kont jest teraz wyłączone.",
   "chmura.rysowanieNiedostepne": "Rysowanie na serwerze niedostępne ({status}).",
   "chmura.sesjaWygasla": "Sesja wygasła. Zaloguj się ponownie.",
