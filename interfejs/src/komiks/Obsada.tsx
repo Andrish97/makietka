@@ -269,10 +269,17 @@ function Styl({ s, akcje }: { s: StanObsady; akcje: AkcjeObsady }) {
   );
 }
 
-export function ObsadaKomiksu({ akcje }: { akcje: AkcjeObsady }) {
+// poczatek – karta otwarta od razu (z widoku komiksu: karta kadru); bez wiersza = nowa karta z tą nazwą.
+export function ObsadaKomiksu({ akcje, poczatek = null }: { akcje: AkcjeObsady; poczatek?: { rodzaj: Rodzaj; wiersz: number | null; nazwa?: string; postac?: string } | null }) {
   useJezyk();
   const s = useSyncExternalStore(akcje.sluchaj, akcje.stan);
-  const [widok, ustawWidok] = useState<Widok | null>(null);
+  const [widok, ustawWidok] = useState<Widok | null>(() => {
+    if (!poczatek) return null;
+    if (poczatek.rodzaj === 'stroje') return poczatek.wiersz != null && poczatek.postac ? { rodzaj: 'stroje', wiersz: poczatek.wiersz, rodzic: poczatek.postac } : null;
+    if (poczatek.wiersz != null) return { rodzaj: poczatek.rodzaj, wiersz: poczatek.wiersz };
+    const nazwa = poczatek.nazwa || '';
+    return { rodzaj: poczatek.rodzaj, wiersz: null, nowy: poczatek.rodzaj === 'postacie' ? { imie: nazwa } : { nazwa } };
+  });
   const prawa = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // na wąskim ekranie formularz jest pod listą – przewinięcie do niego

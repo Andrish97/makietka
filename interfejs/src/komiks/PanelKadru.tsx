@@ -7,7 +7,7 @@ import { t as tJs } from '../../../js/jezyk.js';
 import { Przycisk } from '../komponenty/Przycisk';
 import { useJezyk } from '../komponenty/jezyk';
 import { RysunekSceny, OCENY, type AkcjeScen, type StanScen } from './Sceny';
-import { rodzaj, type AkcjeWidoku } from './PanelScenariusza';
+import { rodzaj, ZnaczekKarty, type AkcjeWidoku } from './PanelScenariusza';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
@@ -31,8 +31,15 @@ export function PanelKadru({ akcje, sceny }: { akcje: AkcjeWidoku; sceny: AkcjeS
         <span className="ciche">{kadrScenariusza.miejsce ? t('komiksWidok.stronaMiejsce', { nr: kadrScenariusza.strona, miejsce: kadrScenariusza.miejsce }) : t('komiksWidok.strona', { nr: kadrScenariusza.strona })}</span>
         <h3>{t('komiksWidok.kadr', { nr: kadrScenariusza.nr })}{kadrScenariusza.ujecie ? <span className="ciche"> · {kadrScenariusza.ujecie}</span> : null}</h3>
         {kadrScenariusza.opis && <p>{kadrScenariusza.opis}</p>}
-        {kadrScenariusza.postacie.length > 0 && <p className="ciche">{t('komiksKadr.wKadrze', { kto: kadrScenariusza.postacie.join(', ') })}</p>}
       </header>
+
+      {kadrScenariusza.karty.length > 0 && (
+        <section className="sekcja-kadru" aria-label={t('komiksKadr.karty')}>
+          <h4>{t('komiksKadr.karty')}</h4>
+          <div className="znaczki-swiata">{kadrScenariusza.karty.map((k, i) => <ZnaczekKarty key={i} k={k} akcje={akcje} />)}</div>
+          <p className="ciche podpowiedz-kart">{t('komiksKadr.kartyOpis')}</p>
+        </section>
+      )}
 
       <section className="sekcja-kadru" aria-label={t('komiksKadr.obraz')}>
         <h4>{t('komiksKadr.obraz')}</h4>

@@ -159,7 +159,7 @@ export async function oknoKomiksu(sekcja = null, opcje = {}) {
     return strony.length ? siatka : null;
   };
 
-  async function pokaz(id, { doKadru = null } = {}) {
+  async function pokaz(id, { doKadru = null, karta = null } = {}) {
     await domknijSekcje();
     biezaca = id;
     rysujMenu();
@@ -192,7 +192,7 @@ export async function oknoKomiksu(sekcja = null, opcje = {}) {
       tresc.append(kontener);
       const [{ zamontuj, odmontuj, flushSync }, { akcjeObsady }] = await Promise.all([import('../react/wyspy.js'), import('./komiks-obsada.js')]);
       akcjeObsady.start({ zaznaczony, poZmianie: rysujMenu });
-      flushSync(() => zamontuj('komiks-obsada', kontener, { akcje: akcjeObsady })); // karty od razu w oknie (kod i testy sięgają do pól)
+      flushSync(() => zamontuj('komiks-obsada', kontener, { akcje: akcjeObsady, poczatek: karta })); // karty od razu w oknie (kod i testy sięgają do pól)
       zamknijSekcje = async () => { odmontuj(kontener); };
     } else {
       tresc.append(el('h3', { class: 'tytul-sekcji', tekst: t(`komiksOkno.sekcja_${id}`) }));

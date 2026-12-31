@@ -9,10 +9,15 @@ import { t, biezacyJezyk } from '../jezyk.js';
 import { scenariuszZTabeli } from '../komiks-scenariusz.js';
 import * as K from './komiks-narzedzia.js';
 import { akcjeScen } from './komiks-sceny.js';
+import { karty, strojPostaci } from '../postacie.js';
+import { poNazwie } from '../obrazy-projektu.js';
+import { adresZasobu } from '../zasoby.js';
+import { opisKosztu } from '../ai-koszty.js';
 
 let wybrany = null; // „strona/kadr” scenariusza
 let biezacy = null;
-let zakladka = 'scenariusz'; // lewy panel w komiksie: scenariusz albo strony
+let zakladka = 'scenariusz';
+let rysuje = false; // „Narysuj brakujące” w toku // lewy panel w komiksie: scenariusz albo strony
 const sluchacze = new Set();
 const powiadom = () => { biezacy = null; sluchacze.forEach((f) => f()); };
 
@@ -44,12 +49,42 @@ function gdzieKadr(ref, p = stan.projekt) {
   return st ? { st, id: o?.id || null } : null;
 }
 
+// Karty świata (powtarzalność – Andrzej 31.12: „ubrania, rekwizyty, postacie, miejsca… ma to być powtarzalne”): każda
+// karta to jeden obraz wzorcowy używany we wszystkich kadrach. Karta bez obrazu = AI zgaduje wygląd za każdym razem.
+const bez = (x) => String(x || '').trim().toLowerCase();
+function kartaWidoku(p, rodzaj, k) {
+  const id = k.obraz ? poNazwie(p, k.obraz) : null;
+  return { rodzaj, wiersz: k.wiersz, nazwa: (rodzaj === 'postacie' ? k.imie : k.nazwa) || '', adres: id ? adresZasobu(p.zasoby[id]) : null, postac: k.postac || '' };
+}
+function swiat(p) {
+  const r = Object.fromEntries(['postacie', 'miejsca', 'stroje', 'rekwizyty'].map((x) => [x, karty(p, x).map((k) => kartaWidoku(p, x, k))]));
+  r.bezObrazu = ['postacie', 'miejsca', 'stroje', 'rekwizyty'].reduce((n, x) => n + r[x].filter((k) => !k.adres).length, 0);
+  return r;
+}
+// Karty użyte w kadrze: miejsce, postacie w strojach z tej strony, rekwizyty – te same obrazy w każdym kadrze.
+function kartyKadru(p, s, kd, sw) {
+  const znajdz = (lista, nazwa) => lista.find((k) => bez(k.nazwa) === bez(nazwa));
+  const wynik = [];
+  const m = kd.miejsce && znajdz(sw.miejsca, kd.miejsce);
+  wynik.push(m || (kd.miejsce ? { rodzaj: 'miejsca', wiersz: null, nazwa: kd.miejsce, adres: null } : null));
+  for (const imie of kd.wKadrze || []) {
+    wynik.push(znajdz(sw.postacie, imie) || { rodzaj: 'postacie', wiersz: null, nazwa: imie, adres: null });
+    const wybor = (s.stroje || []).find((x) => bez(x.imie) === bez(imie))?.stroj;
+    const st = strojPostaci(p, imie, wybor);
+    if (st) wynik.push({ ...kartaWidoku(p, 'stroje', st), nazwa: `${imie}: ${st.nazwa}` });
+  }
+  for (const r of kd.rekwizyty || []) wynik.push(znajdz(sw.rekwizyty, r) || { rodzaj: 'rekwizyty', wiersz: null, nazwa: r, adres: null });
+  return wynik.filter(Boolean);
+}
+
 function policz() {
   const p = stan.projekt;
   const tb = p ? K.scenariuszProjektu() : null;
-  if (!tb) return { jest: false, strony: [], wybrany, zakladka };
+  if (!tb) return { jest: false, strony: [], wybrany, zakladka, swiat: null, brakujace: { n: 0, koszt: '' }, rysuje };
   const naStronie = new Set();
   for (const st of K.stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.kadr_nr != null && o.z_ujecia) naStronie.add(`${o.z_ujecia.strona}/${o.z_ujecia.kadr}`);
+  const sw = swiat(p);
+  const brak = [];
   const strony = scenariuszZTabeli(tb).map((s) => ({
     nr: s.nr,
     miejsce: s.kadry.find((kd) => kd.miejsce)?.miejsce || '',
@@ -57,10 +92,13 @@ function policz() {
       const ref = `${s.nr}/${kd.nr}`;
       return { ref, nr: kd.nr, ujecie: kd.ujecie, opis: kd.opis, postacie: kd.wKadrze,
         kwestie: kd.kwestie.map((q) => ({ postac: q.postac, tekst: q.tekst, rodzaj: q.rodzaj })),
-        obraz: Boolean(K.obrazUjecia(p, s.nr, kd.nr)), naStronie: naStronie.has(ref) };
+        obraz: Boolean(K.obrazUjecia(p, s.nr, kd.nr)), naStronie: naStronie.has(ref), karty: kartyKadru(p, s, kd, sw) };
     }),
   }));
-  return { jest: true, strony, wybrany, zakladka };
+  for (const st of strony) for (const kd of st.kadry) if (!kd.obraz) brak.push({ strona: st.nr, kadr: kd.nr });
+  let koszt = '';
+  try { koszt = brak.length ? opisKosztu(K.szacujUjecia(K.pozycjeUjec(brak)), biezacyJezyk()) : ''; } catch { koszt = ''; }
+  return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, rysuje };
 }
 
 export const akcjeWidoku = {
@@ -87,7 +125,17 @@ export const akcjeWidoku = {
   },
   otworzTabele: () => K.otworzScenariusz(),
   napiszZAi: () => K.oknoScenariuszaAi(),
-  studio: (sekcja) => import('./komiks-okno.js').then((m) => m.oknoKomiksu(sekcja)),
+  studio: (sekcja, opcje = {}) => import('./komiks-okno.js').then((m) => m.oknoKomiksu(sekcja, opcje)),
+  // Karta świata otwarta od razu w „Postacie i świat” (nowa karta, gdy kadr wymienia nazwę bez karty).
+  karta: ({ rodzaj, wiersz, nazwa, postac }) => akcjeWidoku.studio('postacie', { karta: { rodzaj, wiersz, nazwa, postac } }),
+  // „Narysuj brakujące”: wszystkie kadry bez obrazu – sceny raz, kadry jako wycinki (gdy rysowanie scen włączone).
+  narysujBrakujace: async () => {
+    const st = akcjeWidoku.stan();
+    const brak = st.strony.flatMap((x) => x.kadry.filter((k) => !k.obraz).map((k) => ({ strona: x.nr, kadr: k.nr })));
+    if (!brak.length || rysuje) return;
+    rysuje = true; powiadom();
+    try { await K.rysujUjecia(K.pozycjeUjec(brak)); } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
+  },
   t: (k, z) => t(k, z),
   jezyk: () => biezacyJezyk(),
 };

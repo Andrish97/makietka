@@ -655,6 +655,22 @@ body.w-komiksie.lewy-scenariusz .panel-strony > :is(.naglowek-panelu, .postep-mi
 .kwestia-scenariusza { font-size: 12.5px; }
 .kwestia-scenariusza b { font-weight: 600; color: var(--tusz-2); }
 .stopka-scenariusza { padding: 8px; border-top: 1px solid var(--linia); }
+/* Karty świata (postacie, miejsca, stroje, rekwizyty) – te same obrazy wzorcowe w każdym kadrze */
+.swiat-komiksu { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 10px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia); }
+.swiat-komiksu h3 { margin: 0; font-size: 13px; }
+.rzad-swiata { display: flex; flex-direction: column; gap: 4px; }
+.rodzaj-swiata { font-size: 12px; }
+.znaczki-swiata { display: flex; flex-wrap: wrap; gap: 6px; }
+.znaczek-karty { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 30px; padding: 2px 10px 2px 2px; border: 1px solid var(--linia); border-radius: 16px; background: var(--powierzchnia); color: var(--tusz); font: inherit; font-size: 12.5px; cursor: pointer; }
+.znaczek-karty:hover { border-color: var(--linia-mocna); }
+.znaczek-karty img, .znaczek-karty .inicjal { flex: none; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.znaczek-karty .inicjal { display: grid; place-items: center; background: var(--wypelnienie); color: var(--tusz-2); font-weight: 600; }
+.znaczek-karty .nazwa-karty { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.znaczek-karty[data-rodzaj="miejsca"] img, .znaczek-karty[data-rodzaj="miejsca"] .inicjal, .znaczek-karty[data-rodzaj="rekwizyty"] img, .znaczek-karty[data-rodzaj="rekwizyty"] .inicjal { border-radius: var(--r-s); }
+.znaczek-karty.bez-karty { border-style: dashed; color: var(--tusz-2); }
+.uwaga-swiata { margin: 0; padding: 6px 8px; border-radius: var(--r-s); background: var(--akcent-tlo); color: var(--tusz); font-size: 12.5px; }
+.podpowiedz-kart { margin: 0; font-size: 12px; }
+.swiat-komiksu .przycisk, .sekcja-kadru .rzad-przyciskow .przycisk { max-width: 100%; height: auto; min-height: 32px; white-space: normal; text-align: left; line-height: 1.3; padding-top: 5px; padding-bottom: 5px; }
 /* Zakładka „Kadr” w prawym panelu – tylko w sekcji komiksu (na telefonie: osobny krok) */
 .kadr-komiksu, body:not(.w-komiksie) .zakladki-inspektora .tylko-komiks { display: none; }
 @media (min-width: 861px) {

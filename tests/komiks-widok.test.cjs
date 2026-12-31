@@ -88,3 +88,26 @@ test('widok komiksu: zakładka „Kadr” w prawym panelu pokazuje zaznaczony ka
   assert.equal(await strona.locator('#kadr-komiksu').isVisible(), false);
   assert.deepEqual(bledy, []);
 });
+
+test('widok komiksu: karty świata w scenariuszu i w kadrze otwierają kartę; „Narysuj brakujące” liczy kadry bez obrazu', async (t) => {
+  const { strona, bledy } = await otworz(t, { widok: { width: 1440, height: 900 } });
+  await komiks(strona);
+  const swiat = strona.locator('#scenariusz-komiksu .swiat-komiksu');
+  await swiat.waitFor();
+  assert.ok(await swiat.locator('.znaczek-karty[data-rodzaj="postacie"]').count() >= 2, 'postacie z szablonu');
+  const brak = swiat.locator('[data-akcja-widoku="brakujace"]');
+  assert.match(await brak.innerText(), /Narysuj brakujące kadry: \d+/);
+  // karty kadru w zakładce Kadr: postać z kadru 2 (Ala)
+  await strona.locator('#zakladka-kadr').click();
+  await strona.locator('#scenariusz-komiksu .kadr-scenariusza').nth(1).click();
+  const karty = strona.locator('#kadr-komiksu .znaczki-swiata .znaczek-karty');
+  await karty.first().waitFor();
+  const nazwy = await karty.allInnerTexts();
+  assert.ok(nazwy.some((x) => /Ala/.test(x)), `karty kadru: ${nazwy.join(', ')}`);
+  if (ZRZUTY) await strona.screenshot({ path: path.join(ZRZUTY, 'widok-swiat.png') });
+  // kliknięcie karty otwiera ją w „Postacie i świat”
+  await strona.locator('#kadr-komiksu .znaczek-karty[data-rodzaj="postacie"]', { hasText: 'Ala' }).first().click();
+  await strona.waitForSelector('#dlg-komiks[open] .postacie-studio .formularz-karty input');
+  assert.equal(await strona.locator('#dlg-komiks .formularz-karty input').first().inputValue(), 'Ala');
+  assert.deepEqual(bledy, []);
+});
