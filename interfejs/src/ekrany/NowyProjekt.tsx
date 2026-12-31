@@ -25,7 +25,9 @@ function Formularz({ szablon, formaty, wlasny, onStart }: Wlasciwosci) {
   const [start, ustawStart] = useState(szablon ? 'szablon' : 'pusty');
   const [format, ustawFormat] = useState('A5');
   const zmienStart = (s: string) => { ustawStart(s); queueMicrotask(onStart); };
-  const skala = 60 / 297;
+  const [poziom, ustawPoziom] = useState(false);
+  // Miniatury w prawdziwych proporcjach i w wybranej orientacji: najdłuższy bok formatu A4 (297 mm) = 56 px.
+  const skala = 56 / 297;
   return (
     <form method="dialog" className="formularz" id="form-nowy" data-start={start}>
       <div className="naglowek-dialogu">
@@ -49,12 +51,13 @@ function Formularz({ szablon, formaty, wlasny, onStart }: Wlasciwosci) {
         <legend>{t('formNowy.formatStrony')}</legend>
         <div className="karty-formatu" id="karty-formatu">
           {formaty.map(([nazwa, wym]) => {
-            const [w, h] = wym || [120, 120];
+            const [a, b] = wym || [120, 120];
+            const [w, h] = poziom ? [Math.max(a, b), Math.min(a, b)] : [Math.min(a, b), Math.max(a, b)];
             return (
               <label className="karta-formatu" key={nazwa}>
                 <input type="radio" name="format" value={nazwa} defaultChecked={nazwa === 'A5'} onChange={() => ustawFormat(nazwa)} />
                 <span>
-                  <i style={{ width: Math.round(w * skala), height: Math.round(h * skala), ...(wym ? {} : { borderStyle: 'dashed' }) }} />
+                  <em className="ramka-formatu"><i style={{ width: Math.round(w * skala), height: Math.round(h * skala), ...(wym ? {} : { borderStyle: 'dashed' }) }} /></em>
                   <b>{t(nazwa)}</b>{wym ? `${w}×${h}` : t('projekty.formatDowolny')}
                 </span>
               </label>
@@ -70,8 +73,8 @@ function Formularz({ szablon, formaty, wlasny, onStart }: Wlasciwosci) {
         <div className="pole pole-orientacja">
           <span>{t('formNowy.orientacja')}</span>
           <div className="przelacznik-segmentowy" role="radiogroup">
-            <Radio nazwa="orientacja" wartosc="pion" domyslny tekst={t('formNowy.pionowo')} />
-            <Radio nazwa="orientacja" wartosc="poziom" domyslny={false} tekst={t('formNowy.poziomo')} />
+            <Radio nazwa="orientacja" wartosc="pion" domyslny tekst={t('formNowy.pionowo')} onZmiana={() => ustawPoziom(false)} />
+            <Radio nazwa="orientacja" wartosc="poziom" domyslny={false} tekst={t('formNowy.poziomo')} onZmiana={() => ustawPoziom(true)} />
           </div>
         </div>
         <label className="pole waskie"><span>{t('formNowy.spadMm')}</span><input name="spad_mm" type="number" min="0" max="20" step="any" defaultValue={3} inputMode="decimal" /></label>

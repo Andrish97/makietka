@@ -37,7 +37,7 @@ Aplikacja na komputer – uwagi ze zrzutów z 27.12, przy nowym silniku (Tauri i
 | Logo i tytuł na pasku okna mają stać w jednej linii z przyciskami okna (na Macu są niżej niż kółka zamykania) | ⏳ przy nowym silniku |
 | Instrukcja na Macu: przyciski okna zasłaniają „Wróć” w lewym górnym rogu | ⏳ przy nowym silniku |
 | Ikona programu na Macu jest za duża (w Docku i Launchpadzie większa niż ikony innych programów) – dodać standardowy margines ikony macOS | ⏳ przy nowym silniku |
-| „Nowy projekt”: miniatury formatów mają złe proporcje (np. A4 i B5 wyglądają prawie jak kwadrat) – mają odpowiadać wymiarom i orientacji | ⏳ przy nowym silniku |
+| „Nowy projekt”: miniatury formatów mają złe proporcje (np. A4 i B5 wyglądają prawie jak kwadrat) – mają odpowiadać wymiarom i orientacji | ✅ 31.12 (miniatury w proporcjach i orientacji, React) |
 | Panel administratora: własne listy wyboru zamiast natywnych (jak w reszcie aplikacji) | ⏳ przy nowym silniku |
 
 | Uwaga | Stan |

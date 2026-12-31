@@ -25,8 +25,21 @@ import { bazaMakiety, bazaZOpisu, domyslnyModel, modeleProjektu, powodNiepasowan
 import { uzyteKoloryDruku, stanUszlachetnien, FOLIE, plytaUszlachetnienia } from '../kolory-druku.js';
 import { maskaZRoznicy } from '../separacje.js';
 import { KoderGif } from '../gif.js';
-import { ikona, wstawIkony } from '../ikony.js';
+import { ikona } from '../ikony.js';
 import { wpiszNazwe, t as tt } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
+
+// Treść okna rysuje React (interfejs/src/okna/Makieta.tsx) – od razu, bo niżej moduł sięga po pola i płótno.
+let widokOkna = { pelny: false };
+const sluchaczeOkna = new Set();
+const ustawWidokOkna = (zmiana) => { widokOkna = { ...widokOkna, ...zmiana }; flushSync(() => { for (const f of sluchaczeOkna) f(); }); };
+{
+  const okno = $('#dlg-makieta');
+  const akcje = { sluchaj: (f) => { sluchaczeOkna.add(f); return () => sluchaczeOkna.delete(f); }, stan: () => widokOkna };
+  flushSync(() => zamontuj('makieta', okno, { akcje }));
+  dodajUchwyt(okno);
+}
 
 const dlg = $('#dlg-makieta');
 const plotno = $('#makieta-plotno');
@@ -71,7 +84,7 @@ let st = null; // { projekt, ciag, strony, okladka, format, model, kartki, u, ce
 let renderer = null;
 let klatka = 0;
 
-const wypelnij = (sel, lista) => sel.replaceChildren(...Object.entries(lista).map(([id, nazwa]) => new Option(nazwa, id)));
+const wypelnij = (sel, lista) => { const v = sel.value; sel.replaceChildren(...Object.entries(lista).map(([id, nazwa]) => new Option(tt(nazwa), id))); if (v && lista[v] !== undefined) sel.value = v; };
 wypelnij($('#makieta-swiatlo'), SWIATLA);
 wypelnij($('#makieta-barwa'), BARWY);
 wypelnij($('#makieta-tlo'), TLA);
@@ -546,7 +559,7 @@ function ustawModel(model, { kamera = true } = {}) {
   // Rodzaj spoza pasujących (#215): co nie pasuje i co zrobić.
   if (renderer?.uproszczony) uwagi.push('To urządzenie nie pokazuje grafiki 3D – makieta jest narysowana w wersji uproszczonej (bez cieni rzucanych i połysku). Obracanie i kartkowanie działają tak samo.');
   if (oszczedny) uwagi.push('Poprzednio makieta zamknęła się nieoczekiwanie (zwykle brakuje pamięci w telefonie) – teraz działa w trybie oszczędnym: mniej stron naraz i mniejsza rozdzielczość stron.');
-  if (st.inne?.includes(model)) uwagi.unshift(tt('makietaOkno.niePasujeDoTego', { x: MODELE[model], powodNiepasowania: powodNiepasowania(model, st.projekt) }));
+  if (st.inne?.includes(model)) uwagi.unshift(tt('makietaOkno.niePasujeDoTego', { x: tt(MODELE[model]), powodNiepasowania: powodNiepasowania(model, st.projekt) }));
   uwaga.replaceChildren();
   for (const t of uwagi) { const p = document.createElement('p'); p.textContent = t; uwaga.append(p); }
   for (const o of obce) {
@@ -694,13 +707,7 @@ function uruchom(baza, { model, ulozenie }, { wTle = false } = {}) {
   };
   dlg.classList.toggle('makieta-z-linku', Boolean(baza.gosc));
   // Pasujące rodzaje (#215) na górze; pozostałe – osobna grupa, z opisem, czego projektowi brakuje.
-  wybor.replaceChildren(...st.modele.map((id) => new Option(MODELE[id], id)));
-  if (st.inne?.length && !st.gosc) {
-    const grupa = document.createElement('optgroup');
-    grupa.label = 'Nie pasuje do projektu';
-    grupa.append(...st.inne.map((id) => new Option(MODELE[id], id)));
-    wybor.append(grupa);
-  }
+  wypelnijModele();
   if (!dlg.open && !wTle) dlg.showModal();
   renderer = nowyRenderer(wTle ? 2048 : MAKS_TEKSTURY);
   if (!wTle) { pokazBrak3D(); pokazZapisane(); }
@@ -929,15 +936,7 @@ let pelnyPrzezApi = false;
 export function przelaczPelnyEkranMakiety(wlacz) {
   const cel = wlacz ?? !dlg.classList.contains('makieta-pelna');
   dlg.classList.toggle('makieta-pelna', cel);
-  const b = dlg.querySelector('[data-akcja="makieta-pelny-ekran"]');
-  if (b) {
-    b.setAttribute('aria-pressed', String(cel));
-    b.title = cel ? tt('makietaOkno.zamknijPelnyEkranEsc') : tt('makietaOkno.pelnyEkran');
-    b.setAttribute('aria-label', b.title);
-    b.querySelector(':scope > svg.ikona')?.remove();
-    b.dataset.ikona = cel ? 'zwin-ekran' : 'pelny-ekran';
-    wstawIkony(b.parentElement);
-  }
+  ustawWidokOkna({ pelny: cel }); // ikona i napis przycisku – React
   if (cel && !document.fullscreenElement && dlg.requestFullscreen) {
     dlg.requestFullscreen({ navigationUI: 'hide' }).then(() => { pelnyPrzezApi = true; }).catch(() => {});
   } else if (!cel && document.fullscreenElement === dlg) {
@@ -998,6 +997,18 @@ export function ustawUjecieMakiety(id) {
   return true;
 }
 
+function wypelnijModele() {
+  const v = wybor.value;
+  wybor.replaceChildren(...st.modele.map((id) => new Option(tt(MODELE[id]), id)));
+  if (st.inne?.length && !st.gosc) {
+    const grupa = document.createElement('optgroup');
+    grupa.label = tt('Nie pasuje do projektu');
+    grupa.append(...st.inne.map((id) => new Option(tt(MODELE[id]), id)));
+    wybor.append(grupa);
+  }
+  if (v && [...wybor.options].some((o) => o.value === v)) wybor.value = v;
+}
+
 function pokazUjecia() {
   $('#makieta-ujecia').replaceChildren(...ujeciaModelu(st.model).map((id) => {
     const b = document.createElement('button');
@@ -1007,7 +1018,7 @@ function pokazUjecia() {
     b.setAttribute('aria-pressed', 'false');
     b.innerHTML = ikona(UJECIA[id].ikona, { rozmiar: 22 });
     const t = document.createElement('span');
-    t.textContent = UJECIA[id].nazwa;
+    t.textContent = tt(UJECIA[id].nazwa);
     b.append(t);
     return b;
   }));
@@ -1069,7 +1080,7 @@ function pokazZapisane() {
     wpiszNazwe(n, u.nazwa);
     const o = document.createElement('span');
     o.className = 'ciche';
-    o.textContent = [MODELE[u.model] || '', TLA[u.opcje?.tlo] || ''].filter(Boolean).join(' · ');
+    o.textContent = [MODELE[u.model] ? tt(MODELE[u.model]) : '', TLA[u.opcje?.tlo] ? tt(TLA[u.opcje.tlo]) : ''].filter(Boolean).join(' · ');
     b.append(n, o);
     const x = document.createElement('button');
     x.type = 'button';
@@ -1323,3 +1334,22 @@ export function niepasujaceSekcje(projekt, ciag) {
   return blok.filter((x) => Math.abs(x.wydruk.szerokosc_mm - f.szerokosc_mm) > 1 || Math.abs(x.wydruk.wysokosc_mm - f.wysokosc_mm) > 1)
     .map((x) => ({ sekcja: x, w: Math.round(x.wydruk.szerokosc_mm), h: Math.round(x.wydruk.wysokosc_mm), wb: Math.round(f.szerokosc_mm), hb: Math.round(f.wysokosc_mm) }));
 }
+
+// Zmiana języka: listy i napisy, które wstawia ten moduł, od nowa (szkielet okna tłumaczy React).
+document.addEventListener('jezyk', () => {
+  wypelnij($('#makieta-swiatlo'), SWIATLA);
+  wypelnij($('#makieta-barwa'), BARWY);
+  wypelnij($('#makieta-tlo'), TLA);
+  wypelnij($('#makieta-wykonczenie'), WYKONCZENIA_OKLADKI);
+  wypelnij($('#makieta-papier'), PAPIERY);
+  wypelnij($('#makieta-ilosc'), ILOSCI);
+  if (!st) return;
+  wypelnijModele();
+  const wcisniete = $('#makieta-ujecia [aria-pressed="true"]')?.dataset.ujecie;
+  pokazUjecia();
+  if (wcisniete) $(`#makieta-ujecia [data-ujecie="${wcisniete}"]`)?.setAttribute('aria-pressed', 'true');
+  $('#makieta-rozkladowka').dataset.model = '';
+  pokazKontrolki();
+  pokazZapisane();
+  rysujPozniej();
+});
