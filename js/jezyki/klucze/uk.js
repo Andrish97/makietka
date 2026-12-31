@@ -1955,6 +1955,7 @@ export default {
   "dodajKluczAi.zamknij": "Закрити",
   "dodajKluczAiTytul.nowyKlucz": "Новий ключ",
   "dokWarstw.warstwy": "Шари",
+  "dopisekEkranu.wygodniej": "Зручніше працювати на більшому екрані.",
   "dostepAi.adresApi": "Адреса API",
   "dostepAi.adresLacznika": "Адреса конектора",
   "dostepAi.aktywneKlucze": "Активні ключі: {aktywneIle} – {join}{x}.",

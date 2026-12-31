@@ -919,12 +919,9 @@ export class Dane {
         for (const s of p.strony) if (s.seria === seria.id) delete s.seria;
         this._dlgSerii.close('usun');
       },
+      // Zapis w chwili zamknięcia (zdarzenie „close”), razem z wczytaniem strony od nowa – jak w dawnym formularzu.
       zapisz: (f) => {
-        const seria = this.projekt()?.serie.find((s) => s.id === this._seria.id);
-        if (seria) {
-          const nowe = this._zFormy(f);
-          Object.assign(seria, nowe, { nazwa: nowe.nazwa || seria.nazwa });
-        }
+        this._seria.doZapisu = this._zFormy(f);
         this._dlgSerii.close('ok');
       },
       anuluj: () => this._dlgSerii.close('anuluj'),
@@ -949,6 +946,10 @@ export class Dane {
     flushSync(() => zamontuj('seria', dlg, { akcje: this.akcjeSerii }));
     dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
     dlg.addEventListener('close', () => {
+      const seria = this.projekt()?.serie.find((s) => s.id === this._seria.id);
+      const nowe = this._seria.doZapisu;
+      this._seria.doZapisu = null;
+      if (dlg.returnValue === 'ok' && seria && nowe) Object.assign(seria, nowe, { nazwa: nowe.nazwa || seria.nazwa });
       if (dlg.returnValue === 'ok' || dlg.returnValue === 'usun') this.poZmianie();
       this.poZamknieciu();
     });

@@ -478,3 +478,9 @@ html:is([data-okno="instrukcja"], [data-okno="kontakt"]) .ekran { visibility: hi
 #pracuj-bez-konta { margin-top: 14px; }
 /* Projekt lokalny albo praca bez konta (js/app/zapis.js, data-projekt-lokalny): czynności wymagające konta znikają. */
 body[data-projekt-lokalny] :is(#ekran-edytora, #ekran-podgladu) :is([data-akcja="udostepnij"], [data-akcja="wspolpraca"], [data-akcja="komentarze"]) { display: none; }
+
+/* dopisek-ekranu: na telefonie cięższe okna mówią pod tytułem, że wygodniej pracuje się na większym ekranie
+   (lista okien i napis: js/dopisek-ekranu.js). Usunięcie tej reguły i tamtego pliku zdejmuje dopisek. */
+:root[data-urzadzenie="telefon"] :is(#dlg-dane, #dlg-wzorce, #dlg-kolory-druku, #dlg-separacje, #dlg-pdf, #dlg-czcionki) h2::after {
+  content: var(--dopisek-ekranu, none); display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--cichy); letter-spacing: 0;
+}

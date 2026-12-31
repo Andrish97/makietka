@@ -1955,6 +1955,7 @@ export default {
   "dodajKluczAi.zamknij": "Zamknij",
   "dodajKluczAiTytul.nowyKlucz": "Nowy klucz",
   "dokWarstw.warstwy": "Warstwy",
+  "dopisekEkranu.wygodniej": "Wygodniej pracuje się na większym ekranie.",
   "dostepAi.adresApi": "Adres API",
   "dostepAi.adresLacznika": "Adres łącznika",
   "dostepAi.aktywneKlucze": "Aktywne klucze: {aktywneIle} – {join}{x}.",
