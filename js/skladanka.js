@@ -964,7 +964,7 @@ export function instrukcjaMontazu(strony, sp = {}) {
     : tt('skladanka.wytnijCzesciPoCiaglej', { join: lista.map((x) => `${nazwa(x)}${ark > 1 ? tt('skladanka.arkusz', { arkusz: x.arkusz }) : ''}`).join(', '), x: lista.some((x) => x.c.szczeliny.some((z) => z.naciecie)) ? tt('skladanka.nacieciaTakzeSkosneI') : tt('skladanka.szczelinyNatnijNozykiem') }));
   const zgiecia = lista.map((x) => ({ x, g: x.c.zgiecia.filter((z) => z.rodzaj === 'gora').length, d: x.c.zgiecia.filter((z) => z.rodzaj === 'dolina').length, z: x.c.krawedzie.filter((k) => k.typ === 'zakladka').length })).filter((y) => y.g + y.d + y.z);
   if (zgiecia.length) {
-    kroki.push('Zegnij wszystkie linie przed klejeniem – przyłóż linijkę i przeciągnij tępą stroną noża. Kreska–kropka („góra”) – zginaj od siebie, nadruk zostaje na zewnątrz; same kreski („dolina”) – do siebie. Zakładki zaginaj pod spód.');
+    kroki.push(tt('Zegnij wszystkie linie przed klejeniem – przyłóż linijkę i przeciągnij tępą stroną noża. Kreska–kropka („góra”) – zginaj od siebie, nadruk zostaje na zewnątrz; same kreski („dolina”) – do siebie. Zakładki zaginaj pod spód.'));
     for (const y of zgiecia) kroki.push(tt('skladanka.czesc', { nazwa: nazwa(y.x), join: [y.g ? `${y.g} ${y.g === 1 ? tt('skladanka.zgiecieOdSiebie') : tt('skladanka.zgieciaOdSiebie')}` : '', y.d ? tt('skladanka.doSiebie', { d: y.d }) : '', y.z ? `${y.z} ${y.z === 1 ? tt('skladanka.zakladka') : tt('skladanka.zakladki')}` : ''].filter(Boolean).join(', ') }));
   }
   const pary = paryWSekcji(strony);
@@ -985,6 +985,6 @@ export function instrukcjaMontazu(strony, sp = {}) {
     } else if (lin) kroki.push(tt('skladanka.sklejLinieNaCzesciach', { para, czesc: w[0].czesc, czesc2: w[1].czesc }));
     else if (zak) { const inna = w.find((x) => x !== zak); kroki.push(tt('skladanka.posmarujKlejemZakladkeCzesc', { para, czesc: zak.czesc, x: inna.rodzaj === 'pole' ? tt('skladanka.wMiejscuNaCzesci', { para, czesc: inna.czesc }) : tt('skladanka.podZNumerem', { opis: opis(inna), para }) })); } else kroki.push(tt('skladanka.sklejZ', { para, opis: opis(w[0]), opis2: opis(w[1]) }));
   }
-  kroki.push('Dociśnij sklejone miejsca i odczekaj, aż klej wyschnie.');
+  kroki.push(tt('Dociśnij sklejone miejsca i odczekaj, aż klej wyschnie.'));
   return { kroki, czesci: lista.length, par: pary.size };
 }

@@ -81,3 +81,38 @@ test('okna edytora (React) bez rozjeżdżania w 4 rozmiarach okna', async (t) =>
   assert.deepEqual(problemy, []);
   assert.deepEqual(bledy, []);
 });
+
+// Okna narzędzi składanki (React, interfejs/src/okna/Skladanka.tsx) – tylko w sekcji składanki.
+const OKNA_SKLADANKI = [
+  ['bryła z kształtu', async () => { const e = window.seriodruk.edytor; e.odznacz(); const r = e.dodajProstokat(); r.set({ left: 150, top: 120, width: 50, height: 30 }); r.setCoords(); e.zaznacz(r.id); (await import('./js/app/skladanka-narzedzia.js')).oknoBryly(); }, '#dlg-bryla-skladanki', '#bryla-pole-rodzaj'],
+  ['model 3D', async () => { (await import('./js/app/skladanka-narzedzia.js')).oknoModelu3D(); }, '#dlg-model-3d', 'input[name="rozmiar"]'],
+  ['szablon składanki', async () => { (await import('./js/app/skladanka-narzedzia.js')).oknoSzablonow(); }, '#dlg-szablon-skladanki', '.parametry-szablonu input'],
+  ['instrukcja montażu', async () => { (await import('./js/app/skladanka-narzedzia.js')).oknoInstrukcji(); }, '#dlg-instrukcja-montazu', '.kroki-montazu li'],
+];
+
+test('okna składanki (React) bez rozjeżdżania w 4 rozmiarach okna', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyProjekt(strona, 'Składanka');
+  await strona.evaluate(async () => {
+    const { przeliczOkladki } = await import('./js/okladka.js');
+    const p = window.seriodruk.stan.projekt;
+    Object.assign(p.sekcje[0], { typ: 'skladanka', specjalna: { rodzaj: 'skladanka', arkusz: 'A4', material: 'karton', gramatura: 300 } });
+    przeliczOkladki(p);
+    await window.seriodruk.przeladuj();
+    (await import('./js/app/skladanka-narzedzia.js')).wstawSzablon('pudelko', {});
+    await window.seriodruk.zapiszTeraz();
+  });
+  const problemy = [];
+  for (const r of ROZMIARY) {
+    await strona.setViewportSize({ width: r.width, height: r.height });
+    for (const [nazwa, otworzOkno, okno, gotowe] of OKNA_SKLADANKI) {
+      await strona.evaluate(otworzOkno);
+      await strona.waitForSelector(`${okno}[open] ${gotowe}`);
+      await strona.waitForTimeout(150);
+      for (const p of await sprawdzUklad(strona, okno)) problemy.push(`${r.nazwa}, ${nazwa}: ${p}`);
+      await strona.evaluate((sel) => document.querySelector(sel).close(), okno);
+    }
+  }
+  assert.deepEqual(problemy, []);
+  assert.deepEqual(bledy, []);
+});
