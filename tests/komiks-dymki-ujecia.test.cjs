@@ -105,7 +105,7 @@ test('dymki przy ujęciu, dymki za kadrem, ręczne strony, panel Ujęcia', async
   // Złóż strony – strona ręczna z tymi samymi ujęciami zostaje w swoim układzie bez pytania (Andrzej 31.12: komiks
   // nie koliduje z edytorem); kadr stoi tam, gdzie go przesunięto.
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
-  const studio = strona.locator('#dlg-komiks');
+  const studio = strona.locator('.panel-komiksu'); // strony z ujęć w panelu „Komiks” (dawne studio usunięte)
   await studio.locator('.strona-ujec [data-reczna]').first().waitFor();
   await studio.locator('[data-ujecia-akcja="zloz"]').click();
   await strona.waitForTimeout(1000);
@@ -115,7 +115,7 @@ test('dymki przy ujęciu, dymki za kadrem, ręczne strony, panel Ujęcia', async
     return null;
   }, ruch.ref);
   assert.ok(poZlozeniu && Math.abs(poZlozeniu.left - ruch.left) < 0.01 && poZlozeniu.reczny, `ręczny układ został (${JSON.stringify(poZlozeniu)})`);
-  await studio.locator('.gora-studia button[value="zamknij"]').click();
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
 
   // Panel Ujęcia: przycisk na pasku, przeciągnięcie ujęcia na wolne miejsce strony – nowy kadr z obrazem ujęcia.
   await strona.evaluate(async () => { const c = window.seriodruk.edytor.canvas; c.remove(...c.getObjects().filter((o) => o.kadr_nr != null)); c.requestRenderAll(); });

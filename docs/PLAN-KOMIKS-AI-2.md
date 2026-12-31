@@ -199,3 +199,10 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
 
 - Na końcu historii (lewy panel) „Nowa część historii…”: okno z wyborem „W tym projekcie – nowa sekcja komiksu” (karty i styl wspólne) albo „Nowy projekt” (kopia z wybranymi postaciami, miejscami i rekwizytami; stroje idą z postaciami). W obu: pusty scenariusz, bez ujęć, rysunków scen i dymków; styl, wygląd kadrów, model rysunków i polecenia kart zostają.
 - Kod: `js/app/komiks-nowa-czesc.js`, `interfejs/src/komiks/NowaCzesc.tsx`; test w `tests/komiks-osobne-sekcje.test.cjs`.
+
+## Bez osobnego okna komiksu (31.12, zrobione)
+
+- Andrzej 31.12 13:39–13:40: dawne okno „Komiks krok po kroku” ma zniknąć, zakładka „Kadr” była zbyt zagmatwana.
+- `js/app/komiks-okno.js` jest już tylko przekierowaniem: każde stare wejście (pasek, Biblioteka, panel strony, czat AI) otwiera właściwe miejsce widoku – karty w prawym panelu, edycję scenariusza w lewym panelu albo panel „Komiks” (`interfejs/src/komiks/PanelKomiksu.tsx`: tryb i format, strony z ujęć, dymki, gotowy komiks).
+- „Kadr”: na górze obraz i jeden przycisk „Narysuj ujęcie” z kosztem (sposób wybiera Makietka), potem kto i gdzie (klik w postać → emocja, strój wg wieku, co robi), przybliżenie i kąt kafelkami, co się dzieje, krótko dymki; scena, sposób, wyostrzanie i układ na stronie w „Więcej”. Karty: obraz i najważniejsze pola, reszta w „Więcej”.
+- Telefon: zakładka „Kadr” w dolnym menu (arkusz z kadrem, kartami i panelem „Komiks”). Test: `tests/komiks-jeden-widok.test.cjs`.

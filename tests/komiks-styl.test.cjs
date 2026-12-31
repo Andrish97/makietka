@@ -38,9 +38,9 @@ test('styl: własny styl i obraz wzorcowy stylu – pierwszy obraz i styl na poc
   });
   await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
 
-  await krokKomiksu(strona, 'postacie');
-  const dlg = strona.locator('#dlg-komiks');
-  await dlg.locator('.styl-rysunkow').first().waitFor(); // okno postaci (React) montuje się po otwarciu studia
+  await krokKomiksu(strona, 'styl');
+  const dlg = strona.locator('.kadr-komiksu'); // styl w prawym panelu (dawne studio usunięte)
+  await dlg.locator('.styl-rysunkow').first().waitFor();
   for (const id of ['polrealizm', 'fotorealizm', 'wlasny']) assert.equal(await dlg.locator(`.styl-rysunkow[data-styl="${id}"]`).count(), 1, id);
   for (const id of ['polrealizm', 'fotorealizm']) assert.equal(await dlg.locator(`.styl-rysunkow[data-styl="${id}"] img[src="img/style/${id}.webp"]`).count(), 1, `${id}: przykładowy obrazek`);
   assert.equal(await dlg.locator('.styl-wlasny').isVisible(), false);
@@ -48,7 +48,6 @@ test('styl: własny styl i obraz wzorcowy stylu – pierwszy obraz i styl na poc
   await dlg.locator('textarea[name="styl_opis"]').fill('gouache illustration, thick brush strokes, muted autumn colours');
   await dlg.locator('input[name="plik-stylu"]').setInputFiles({ name: 'wzor-stylu.png', mimeType: 'image/png', buffer: PNG_2X2 });
   await dlg.locator('.wzor-stylu .obraz-karty img').waitFor();
-  await dlg.locator('button[value="zamknij"]').click();
   const k = await strona.evaluate(() => window.seriodruk.stan.projekt.komiks_ai);
   assert.deepEqual([k.styl, k.styl_opis, k.wzor_stylu], ['wlasny', 'gouache illustration, thick brush strokes, muted autumn colours', 'wzor-stylu.png']);
 

@@ -228,59 +228,68 @@ function Formularz({ s, akcje, widok, ustawWidok }: { s: StanObsady; akcje: Akcj
   const arkusz = rodzaj === 'postacie' && Boolean(k.obraz) && akcje.arkusz(String(k.obraz));
   const kolor = /^#[0-9a-f]{6}$/i.test(String(k.kolor || '')) ? String(k.kolor) : '#ffffff';
   const stroje = rodzaj === 'postacie' && zrodlo ? zrodlo.stroje || [] : [];
+  const glowne = rodzaj === 'stroje' ? POLA[rodzaj] : POLA[rodzaj].slice(0, 2);
+  const reszta = rodzaj === 'stroje' ? [] : POLA[rodzaj].slice(2);
+  const pole1 = ([pole, etykieta, przyklad, dlugie]: [string, string, string, boolean?]) => (
+    <label key={pole} className="pole"><span>{t(etykieta)}</span>
+      {dlugie
+        ? <textarea name={pole} rows={3} placeholder={t(przyklad)} value={String(k[pole] || '')} onChange={(e) => zmien(pole, e.target.value)} />
+        : <input name={pole} type="text" placeholder={t(przyklad)} required={pole === pierwsze} value={String(k[pole] || '')} onChange={(e) => zmien(pole, e.target.value)} />}
+    </label>
+  );
   return (
     <form ref={forma} method="dialog" className="formularz" data-rodzaj={rodzaj} onSubmit={(e: FormEvent) => { e.preventDefault(); if (zapisz() != null) wroc(); }}>
       <h2>{tytul}</h2>
       {rodzaj === 'stroje' && <p className="ciche">{t('komiks.strojPostaci', { imie: widok.rodzic })}</p>}
-      {POLA[rodzaj].map(([pole, etykieta, przyklad, dlugie]) => (
-        <label key={pole} className="pole"><span>{t(etykieta)}</span>
-          {dlugie
-            ? <textarea name={pole} rows={3} placeholder={t(przyklad)} value={String(k[pole] || '')} onChange={(e) => zmien(pole, e.target.value)} />
-            : <input name={pole} type="text" placeholder={t(przyklad)} required={pole === pierwsze} value={String(k[pole] || '')} onChange={(e) => zmien(pole, e.target.value)} />}
-        </label>
-      ))}
-      {rodzaj === 'postacie' && (
-        <>
-          {pod('obraz', [['komiks.narysujArkusz', 'arkusz'], ['komiks.narysujZOpisu', 'obraz-ai']], 'komiks.calaPostac', 'komiksObsada.wygladOpis')}
-          {pod('twarz', [['komiks.narysujZOpisu', 'twarz-ai']], 'komiks.twarz', 'komiks.twarzOpis', arkusz ? <p className="uwaga-obsady">{t('komiksObsada.arkuszMaTwarz')}</p> : null)}
-        </>
-      )}
+      {/* Andrzej 31.12: obraz i najważniejsze na górze, reszta w „Więcej” */}
+      {glowne.slice(0, 1).map(pole1)}
+      {rodzaj === 'postacie' && pod('obraz', [['komiks.narysujArkusz', 'arkusz'], ['komiks.narysujZOpisu', 'obraz-ai']], 'komiks.calaPostac', 'komiksObsada.wygladOpis')}
       {rodzaj === 'stroje' && pod('obraz', [['komiks.narysujArkusz', 'arkusz'], ['komiks.narysujZOpisu', 'obraz-ai']], 'komiks.obrazWzorcowy', NAPISY.stroje.obraz)}
       {(rodzaj === 'miejsca' || rodzaj === 'rekwizyty') && pod('obraz', [['komiks.narysujZOpisu', 'obraz-ai']], 'komiks.obrazWzorcowy', NAPISY[rodzaj].obraz)}
+      {glowne.slice(1).map(pole1)}
       {rodzaj === 'postacie' && (
-        <>
-          <div className="pole"><span>{t('komiks.kolorDymka')}</span>
-            <PoleKoloru nazwa="kolor" wartosc={kolor} etykieta={t('komiks.kolorDymka')} onZmiana={(c) => zmien('kolor', c.toLowerCase() === '#ffffff' ? '' : c.toLowerCase())} />
-            <span className="ciche">{t('komiks.kolorDymkaOpis')}</span>
-          </div>
-          <div className="pole"><span>{t('komiks.stroje')}</span>
-            {zrodlo && (
-              // wersje wiekowe (Andrzej 31.12): stroje pogrupowane wg wieku – każdy wiek ma własny wygląd i stroje
-              grupyWieku(stroje).map(([wiek, lista]) => (
-                <div key={wiek} className="grupa-wieku" data-wiek={wiek}>
-                  {(wiek || grupyWieku(stroje).length > 1) && <h4 className="naglowek-wieku">{wiek ? t('komiks.wiekGrupa', { wiek }) : t('komiks.wiekPodstawowy')}</h4>}
-                  <div className="karty-komiksu stroje-postaci" data-rodzaj="stroje">
-                    {lista.map((st) => (
-                      <button key={st.wiersz} type="button" className="karta-komiksu" data-wiersz={String(st.wiersz)} onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: st.wiersz, rodzic: String(k.imie) }); }}>
-                        <Miniatura adres={st.obrazy?.obraz.adres ?? null} /><b>{String(st.nazwa)}</b>{st.opis ? <span className="ciche">{String(st.opis)}</span> : null}
-                        <ZnaczekZrodla zrodlo={st.obrazy?.obraz.zrodlo ?? null} />
-                      </button>
-                    ))}
-                    <button type="button" className="karta-komiksu dodaj" data-akcja-karty="dodaj-stroje" data-wiek={wiek} onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: null, rodzic: String(k.imie), nowy: { postac: k.imie, ...(wiek ? { wiek } : {}) } }); }}>
-                      <span className="plus" aria-hidden="true">+</span><b>{wiek ? t('komiks.dodajStrojWWieku', { wiek }) : t('komiks.dodajStroj')}</b>
+        <div className="pole"><span>{t('komiks.stroje')}</span>
+          {zrodlo && (
+            // wersje wiekowe (Andrzej 31.12): stroje pogrupowane wg wieku – każdy wiek ma własny wygląd i stroje
+            grupyWieku(stroje).map(([wiek, lista]) => (
+              <div key={wiek} className="grupa-wieku" data-wiek={wiek}>
+                {(wiek || grupyWieku(stroje).length > 1) && <h4 className="naglowek-wieku">{wiek ? t('komiks.wiekGrupa', { wiek }) : t('komiks.wiekPodstawowy')}</h4>}
+                <div className="karty-komiksu stroje-postaci" data-rodzaj="stroje">
+                  {lista.map((st) => (
+                    <button key={st.wiersz} type="button" className="karta-komiksu" data-wiersz={String(st.wiersz)} onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: st.wiersz, rodzic: String(k.imie) }); }}>
+                      <Miniatura adres={st.obrazy?.obraz.adres ?? null} /><b>{String(st.nazwa)}</b>{st.opis ? <span className="ciche">{String(st.opis)}</span> : null}
+                      <ZnaczekZrodla zrodlo={st.obrazy?.obraz.zrodlo ?? null} />
                     </button>
-                  </div>
+                  ))}
+                  <button type="button" className="karta-komiksu dodaj" data-akcja-karty="dodaj-stroje" data-wiek={wiek} onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: null, rodzic: String(k.imie), nowy: { postac: k.imie, ...(wiek ? { wiek } : {}) } }); }}>
+                    <span className="plus" aria-hidden="true">+</span><b>{wiek ? t('komiks.dodajStrojWWieku', { wiek }) : t('komiks.dodajStroj')}</b>
+                  </button>
                 </div>
-              ))
-            )}
-            {zrodlo && (
-              <button type="button" className="link" data-akcja-karty="dodaj-wiek" onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: null, rodzic: String(k.imie), nowy: { postac: k.imie, wiek: '' } }); }}>
-                {t('komiks.dodajWiek')}
-              </button>
-            )}
-            <span className="ciche">{t(zrodlo ? 'komiks.strojeOpis' : 'komiks.strojePoZapisie')}</span>
-          </div>
-        </>
+              </div>
+            ))
+          )}
+          {zrodlo && (
+            <button type="button" className="link" data-akcja-karty="dodaj-wiek" onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: null, rodzic: String(k.imie), nowy: { postac: k.imie, wiek: '' } }); }}>
+              {t('komiks.dodajWiek')}
+            </button>
+          )}
+          <span className="ciche">{t(zrodlo ? 'komiks.strojeOpis' : 'komiks.strojePoZapisie')}</span>
+        </div>
+      )}
+      {(reszta.length > 0 || rodzaj === 'postacie') && (
+        <details className="wiecej-karty">
+          <summary>{t('komiksKadr.wiecej')}</summary>
+          {reszta.map(pole1)}
+          {rodzaj === 'postacie' && (
+            <>
+              {pod('twarz', [['komiks.narysujZOpisu', 'twarz-ai']], 'komiks.twarz', 'komiks.twarzOpis', arkusz ? <p className="uwaga-obsady">{t('komiksObsada.arkuszMaTwarz')}</p> : null)}
+              <div className="pole"><span>{t('komiks.kolorDymka')}</span>
+                <PoleKoloru nazwa="kolor" wartosc={kolor} etykieta={t('komiks.kolorDymka')} onZmiana={(c) => zmien('kolor', c.toLowerCase() === '#ffffff' ? '' : c.toLowerCase())} />
+                <span className="ciche">{t('komiks.kolorDymkaOpis')}</span>
+              </div>
+            </>
+          )}
+        </details>
       )}
       <div className="przyciski-dialogu">
         {zrodlo && <Przycisk rodzaj="niebezpieczny" data-akcja-karty="usun" onClick={async () => { if (await akcje.usun(rodzaj, zrodlo, tytul)) wroc(); }}>{t('komiks.usunKarte')}</Przycisk>}

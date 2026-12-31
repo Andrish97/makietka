@@ -58,11 +58,10 @@ test('edytor: część Ujęcie przy zaznaczonym kadrze ujęcia, Kadry w trybie r
   const ref = await panel.getAttribute('data-panel-ujecia');
   assert.deepEqual(await panel.locator('[data-ujecie-akcja]').evaluateAll((l) => l.map((b) => b.dataset.ujecieAkcja)), ['karta', 'rysuj', 'wgraj', 'dymki']);
   assert.equal(await panel.locator('[data-ujecie-akcja="rysuj"] span').textContent(), 'Jeszcze raz');
-  // [Karta ujęcia] – studio na scenariuszu, ta karta wyróżniona
+  // [Karta ujęcia] – zakładka „Kadr” tego ujęcia (dawne studio usunięte)
   await panel.locator('[data-ujecie-akcja="karta"]').click();
-  await strona.locator(`#dlg-komiks .kadr-scenariusza.wskazany [data-ujecie-kadru="${ref}"]`).waitFor();
-  await strona.locator('#dlg-komiks .gora-studia button[value="zamknij"]').click();
-  await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
+  await strona.waitForFunction((nr) => new RegExp(`Kadr ${nr}\\b`).test(document.querySelector('.panel-kadru .naglowek-kadru h3')?.textContent || ''), ref.split('/')[1]);
+  await strona.evaluate(async () => (await import('./js/app/dok-warstw.js')).ustawZakladkePrawa('wlasciwosci'));
 
   // Kadry w trybie rozkładanym: tylko wygląd i odstęp; „Zastosuj i złóż strony” – wygląd bez ramek na złożonych stronach
   await strona.click('[data-akcja="komiks-kadry"]');

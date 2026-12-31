@@ -1,5 +1,5 @@
 // Zrzuty instrukcji do komiksu (#364, rozdział 10.13): k-komiks.png (strona komiksu z kadrami i dymkami, pasek
-// narzędzi komiksu), k-komiks-kadry.png (okno „Kadry”), k-komiks-postacie.png i k-komiks-postac.png (karty postaci, #368), k-komiks-okno.png i k-komiks-scenariusz.png (#377–#378, studio – #450), k-komiks-ujecia.png (galeria ujęć, #451). Pełny skrypt scripts/zrzuty-instrukcji.cjs wywołuje
+// narzędzi komiksu), k-komiks-kadry.png (okno „Kadry”), k-komiks-postacie.png i k-komiks-postac.png (karty postaci, #368), k-komiks-okno.png (panel „Komiks”), k-komiks-scenariusz.png (edycja scenariusza), k-komiks-kadr.png (zakładka „Kadr”), k-komiks-ujecia.png (galeria ujęć, #451). Pełny skrypt scripts/zrzuty-instrukcji.cjs wywołuje
 // zrobZrzutyKomiksu na końcu; tu można je zrobić osobno.
 //
 // Użycie:  node scripts/zrzuty-komiksu.cjs [adres] [ciemny] [en|uk]
@@ -66,29 +66,30 @@ async function zrobZrzutyKomiksu(kadr, { ciemny = false } = {}) {
       const [m] = karty(p, 'miejsca');
       zapiszKarte(p, 'miejsca', { ...m, obraz: await obraz(miasto, 'miasteczko.svg') });
     });
-    // Studio komiksu (#450): Postacie i świat – lista kart z lewej, formularz z prawej.
+    // Jeden widok komiksu (31.12, dawne studio usunięte): karty postaci w prawym panelu, panel „Komiks”, edycja scenariusza.
+    const zamknij = () => d.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
     await naJezykZrzutu();
     await krokKomiksu(d, 'postacie');
-    await d.waitForSelector('#dlg-komiks[open] .lista-kart .karta-komiksu img');
+    await d.waitForSelector('.swiat-w-panelu .karta-komiksu img');
     await d.waitForTimeout(400);
-    await kadr(d, 'k-komiks-postacie.png', { obszar: '#dlg-komiks', zaznacz: '#dlg-komiks [data-akcja-karty="dodaj-postacie"]', margines: 0 });
+    await kadr(d, 'k-komiks-postacie.png', { obszar: '#kadr-komiksu', zaznacz: '.swiat-w-panelu [data-akcja-karty="dodaj-postacie"]', margines: 0 });
     await naJezykZrzutu();
-    await d.locator('#dlg-komiks .lista-kart .karta-komiksu:not(.dodaj)').first().click();
-    await d.waitForSelector('#dlg-komiks .formularz-karty input[name="imie"]');
+    await d.locator('.swiat-w-panelu .karta-komiksu:not(.dodaj)').first().click();
+    await d.waitForSelector('.swiat-w-panelu form input[name="imie"]');
     await d.waitForTimeout(300);
-    await kadr(d, 'k-komiks-postac.png', { obszar: '#dlg-komiks .formularz-karty', margines: 0 });
-    await d.click('#dlg-komiks .gora-studia button[value="zamknij"]');
-    // Studio: Przegląd (#377, #450) i Historia – scenariusz (#378, #450).
+    await kadr(d, 'k-komiks-postac.png', { obszar: '#kadr-komiksu', margines: 0 });
+    // Panel „Komiks” (tryb i format, strony, dymki, gotowe) i edycja scenariusza w lewym panelu.
     await naJezykZrzutu();
     await d.click('[data-akcja="komiks-okno"]');
-    await d.waitForSelector('#dlg-komiks[open] .krok-komiksu');
+    await d.waitForSelector('.panel-komiksu .wstawka-tryb select');
     await d.waitForTimeout(400);
-    await kadr(d, 'k-komiks-okno.png', { obszar: '#dlg-komiks', zaznacz: '#dlg-komiks .menu-studia', margines: 0 });
+    await kadr(d, 'k-komiks-okno.png', { obszar: '#kadr-komiksu', margines: 0 });
     await naJezykZrzutu();
-    await d.click('#dlg-komiks .pozycja-studia[data-sekcja="historia"]');
-    await d.waitForSelector('#dlg-komiks .kadr-scenariusza');
+    await krokKomiksu(d, 'scenariusz');
+    await d.waitForSelector('.scenariusz-w-panelu .kadr-scenariusza');
     await d.waitForTimeout(400);
-    await kadr(d, 'k-komiks-scenariusz.png', { obszar: '#dlg-komiks', zaznacz: '#dlg-komiks [data-strona="1"] [data-kadr="1"]', margines: 0 });
+    await kadr(d, 'k-komiks-scenariusz.png', { obszar: '#scenariusz-komiksu', zaznacz: '.scenariusz-w-panelu [data-strona="1"] [data-kadr="1"]', margines: 0 });
+    await zamknij();
     // Galeria ujęć (#451): obrazy ujęć (proste rysunki SVG zamiast AI), strony złożone z ujęć.
     await d.evaluate(async () => {
       const K = await import('./js/app/komiks-narzedzia.js');
@@ -102,10 +103,16 @@ async function zrobZrzutyKomiksu(kadr, { ciemny = false } = {}) {
       await K.zlozStrony({ zPlotna: false });
     });
     await naJezykZrzutu();
-    await d.click('#dlg-komiks .pozycja-studia[data-sekcja="obrazy"]');
-    await d.waitForSelector('#dlg-komiks .galeria-ujec .obraz-ujecia img');
+    await d.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
+    await d.waitForSelector('.panel-komiksu .galeria-ujec .obraz-ujecia img');
     await d.waitForTimeout(500);
-    await kadr(d, 'k-komiks-ujecia.png', { obszar: '#dlg-komiks', zaznacz: ['#dlg-komiks [data-ujecia-akcja="zloz"]', '#dlg-komiks select[name="wersja-komiksu"]'], margines: 0 });
+    await kadr(d, 'k-komiks-ujecia.png', { obszar: '#kadr-komiksu', zaznacz: '.panel-komiksu [data-ujecia-akcja="zloz"]', margines: 0 });
+    // Zakładka „Kadr”: obraz ujęcia, „Narysuj ujęcie”, kto i gdzie, przybliżenie i kąt, co się dzieje.
+    await naJezykZrzutu();
+    await d.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); await akcjeWidoku.wybierz('1/2'); await akcjeWidoku.pokazKadr(); });
+    await d.waitForSelector('.panel-kadru .narysuj-ujecie');
+    await d.waitForTimeout(400);
+    await kadr(d, 'k-komiks-kadr.png', { obszar: '#kadr-komiksu', zaznacz: '.panel-kadru .narysuj-ujecie', margines: 0 });
     // Dymki ujęcia (#455): okno z podglądem ujęcia i dymkami z kwestii.
     const zKwestia = await d.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec().filter((u) => u.kwestii)[1] || (await import('./js/app/komiks-narzedzia.js')).listaUjec().find((u) => u.kwestii));
     if (zKwestia) {
@@ -116,7 +123,7 @@ async function zrobZrzutyKomiksu(kadr, { ciemny = false } = {}) {
       await kadr(d, 'k-komiks-dymki-ujecia.png', { obszar: '#dlg-dymki-ujecia .formularz', zaznacz: '#dlg-dymki-ujecia .dymek-ujecia', margines: 0 });
       await d.click('#dlg-dymki-ujecia [data-rola="anuluj"]');
     }
-    await d.click('#dlg-komiks .gora-studia button[value="zamknij"]');
+    await zamknij();
   } finally {
     for (const f of sprzatanie) await f();
   }

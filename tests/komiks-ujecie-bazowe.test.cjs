@@ -46,8 +46,8 @@ test('ujęcie bazowe: najpierw szeroki obraz sceny, potem kadry z nim jako wzorc
   const K = (fn, arg) => strona.evaluate(fn, arg);
   // opcja w Przeglądzie
   await K(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('przeglad'));
-  await strona.locator('#dlg-komiks input[name="ujecie-bazowe"]').check({ force: true });
-  await strona.locator('#dlg-komiks .gora-studia button[value="zamknij"]').click();
+  await strona.locator('.panel-komiksu input[name="ujecie-bazowe"]').check({ force: true }); // panel „Komiks” → Tryb i format
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
   const w = await K(async () => {
     const M = await import('./js/app/komiks-narzedzia.js');
     const p = window.seriodruk.stan.projekt;

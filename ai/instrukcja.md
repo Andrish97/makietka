@@ -1317,27 +1317,27 @@ W szablonie wybierasz **Formę** komiksu:
 |---|---|
 | **Kadry** | Gotowy układ kadrów na tej stronie, odstęp między kadrami, spad; w tym samym oknie **Podziel kadr**. |
 | **Dymek ▾** | Menu: dymek **Mowa**, **Myśl**, **Krzyk**, **Szept**, **Narracja** (rozdział „4.14 Dymek”), **Efekt dźwiękowy** („BUM!” dużymi literami z obrysem) i **Mostek** (łączy dwa zaznaczone dymki jednej postaci). |
-| **Komiks** | Okno **Komiks krok po kroku** – cały komiks w pięciu krokach (opis niżej). |
+| **Komiks** | Panel **Komiks** po prawej: tryb i format, strony z ujęć, dymki i gotowy komiks (opis niżej). |
 
 Narzędzia AI komiksu – **Scenariusz z AI**, **Obrazy wzorcowe postaci i miejsc**, **Rysuj kadry** – są w menu **AI ▾** (rozdział „7.11 Obraz AI”), a rozmowa z AI – pod **Asystent AI** na górnym pasku (rozdział „25.6 Asystent AI w Makietce (własny klucz)”). Gdy nie masz klucza Google Gemini, pozycje rysowania i pisania są wyszarzone, a na górze menu jest **Nie masz klucza do generowania obrazów i tekstów – dodaj klucz…** (rozdział „7.11 Obraz AI”).
 
-**Komiks w Bibliotece.** **Biblioteka** (rozdział „4.8 Biblioteka”) ma kategorię **Komiks**: dymki każdego rodzaju i efekt dźwiękowy, gotowe układy kadrów (kliknięcie zastępuje kadry na tej stronie; obrazy i dymki zostają), raster i linie ruchu, a na stronie komiksu także **Okna komiksu**: **Komiks krok po kroku**, **Scenariusz**, **Postacie, miejsca i rekwizyty**, **Wgraj gotowe strony** i **Webtoon**. To dobra droga na telefonie, gdzie pasek jest krótszy.
+**Komiks w Bibliotece.** **Biblioteka** (rozdział „4.8 Biblioteka”) ma kategorię **Komiks**: dymki każdego rodzaju i efekt dźwiękowy, gotowe układy kadrów (kliknięcie zastępuje kadry na tej stronie; obrazy i dymki zostają), raster i linie ruchu, a na stronie komiksu także **Okna komiksu**: **Panel komiksu**, **Scenariusz**, **Postacie, miejsca i rekwizyty**, **Wgraj gotowe strony** i **Webtoon**. To dobra droga na telefonie, gdzie pasek jest krótszy.
 
-#### Komiks krok po kroku
+#### Jeden widok komiksu
 
-**Komiks** otwiera **studio komiksu na cały ekran**. Z lewej menu sekcji: **Przegląd**, **Scenariusz i ujęcia**, **Postacie i świat**, **Strony**, **Dymki**, **Gotowe** – przy sekcji mały znacznik, co już jest (np. liczba kwestii albo „4/9” narysowanych kadrów). Z prawej treść wybranej sekcji. **Przegląd** pokazuje pięć kroków ze stanem (np. „Jest: 5 kwestii na 2 stronach”) – rób je po kolei albo wróć do dowolnego. Scenariusz i karty postaci otwierają się w samym studiu; przyciski, które zmieniają strony (układ kadrów, rysowanie, dymki, PDF), zamykają studio, żeby było widać wynik. **Gotowe** u góry zamyka studio. Na telefonie menu sekcji jest paskiem u góry.
+Na stronie komiksu edytor sam staje się widokiem komiksu – bez osobnych okien:
 
-![Okno Komiks krok po kroku](https://makietka.app/img/instrukcja/k-komiks-okno.png)
+- **Z lewej – Scenariusz**: strony i kadry historii. Kropka przy kadrze mówi, czy ma już obraz. U góry **Narysuj brakujące kadry** (z kosztem) i **W tle za pół ceny**. Na dole **Edytuj scenariusz** – w tym samym panelu dopisujesz strony, kadry, kto jest w kadrze i kwestie (opis niżej, „Krok 1”); **Gotowe** wraca do listy.
+- **Z prawej – Kadr**: wszystko o zaznaczonym kadrze. Na górze obraz ujęcia i jeden przycisk **Narysuj ujęcie** z kosztem (Makietka sama wybiera, czy wyciąć kadr z rysunku sceny, czy narysować go osobno). Pod nim trzy rzeczy: **Kto i gdzie** – miniatury kart w kadrze; klik w postać pokazuje jej **emocję**, **strój** i **co robi**, klik w miejsce albo rekwizyt otwiera kartę; **Przybliżenie i kąt** – kafelki z rysunkiem (widok ogólny, plan pełny, średni, zbliżenie, detal, z góry, z dołu, zza pleców albo „Dobierz samo”); **Co się dzieje** – jedno pole. Niżej krótko **Dymki** kadru. Reszta – rysunek sceny z ramką wycinka, sposób (wycinek albo nowy rysunek), **Wyostrz do druku**, **Narysuj osobno** i układ na stronie – jest zwinięta w **Więcej**.
+- **Na pasku**: **Postacie**, **Miejsca**, **Rekwizyty** i **Styl** otwierają karty w prawym panelu (na górze obraz i to, co najważniejsze; reszta – znak rozpoznawczy, twarz, kolor dymka – w **Więcej**). **Komiks** otwiera panel **Komiks**: **Tryb i format**, **Strony z ujęć** (układanie ujęć na stronach; w trybie ręcznym także **Układ kadrów…**, **Rysuj kadry tej strony…** i **Wgraj gotowe strony…**), **Dymki** (**Ustaw dymki** i wygląd wszystkich dymków) oraz **Gotowy komiks** (**Podgląd**, **PDF…**, **Webtoon**).
 
-1. **Scenariusz i ujęcia** – **Otwórz scenariusz** (okno **Scenariusz**, niżej) albo **Napisz z AI…** (Scenariusz z AI, niżej).
-2. **Postacie, miejsca i rekwizyty** – **Postacie, miejsca i rekwizyty…**: karty postaci, miejsc i rekwizytów oraz **Styl rysunków**. Miniatury pokazują obrazy wzorcowe.
-3. **Strony** – ujęcia na stronach (niżej), **Układ kadrów…**, **Rysuj kadry tej strony…** (AI) albo **Wgraj gotowe strony…**.
-4. **Dymki** – **Ustaw dymki**: teksty ze scenariusza trafiają do dymków w kadrach.
-5. **Gotowy komiks** – **Podgląd**, **PDF…** (do druku albo na ekran) i **Webtoon** (pasek do czytania na telefonie).
+Na telefonie scenariusz jest w arkuszu **Strony**, a kadr, karty i panel **Komiks** – w arkuszu **Kadr** dolnego menu.
+
+![Panel Komiks w prawej kolumnie](https://makietka.app/img/instrukcja/k-komiks-okno.png)
 
 #### Krok 1. Scenariusz
 
-Sekcja **Scenariusz i ujęcia** pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie. Nie trzeba wpisywać numerów ani pamiętać nazw kolumn. Z lewej **spis stron** (np. „Strona 2 · 3 kadry · 5 kwestii”) – klik przewija do strony. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią z karty postaci (postać w kadrze rozwija emocję, strój i to, co robi), rekwizyty i kwestie jak w rozmowie – buzia mówiącego, rodzaj dymka i tekst. Gdy okno jest węższe, spis stron przechodzi na górę, a ujęcie kadru – pod pola kadru; nic się nie nakłada. Na telefonie przewija się cały scenariusz, a spis stron zostaje przyklejony u góry.
+**Edytuj scenariusz** w lewym panelu pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie (panel na czas edycji robi się szerszy). Nie trzeba wpisywać numerów ani pamiętać nazw kolumn. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią z karty postaci (postać w kadrze rozwija emocję, strój i to, co robi), rekwizyty i kwestie jak w rozmowie – buzia mówiącego, rodzaj dymka i tekst. Ujęcie kadru stoi pod polami kadru; nic się nie nakłada. Na telefonie edycja jest w arkuszu **Strony** i przewija się cała.
 
 **Ujęcie obok kadru.** Z prawej, przy każdym kadrze, jest jego **ujęcie** – obraz (albo ramka w jego kształcie), pod nim **Miejsce na stronie** i przyciski **Narysuj** / **Jeszcze raz** (AI) oraz **Wgraj…**. Piszesz kadr i od razu widzisz ujęcie.
 

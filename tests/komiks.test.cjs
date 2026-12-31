@@ -88,7 +88,7 @@ test('komiks: pasek tylko w komiksie, kadry z układu, podział kadru, scenarius
 
   // Scenariusz: okno Scenariusz (#378) na tabeli z kolumnami scenariusza.
   await krokKomiksu(strona, 'scenariusz');
-  await strona.waitForSelector('#dlg-komiks [data-sekcja-tresc="historia"] .strona-scenariusza');
+  await strona.waitForSelector('.scenariusz-w-panelu .strona-scenariusza');
   const tabela = await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.find((x) => x.kolumny.includes('postać')));
   assert.deepEqual(tabela.kolumny, ['strona', 'kadr', 'ujęcie', 'miejsce', 'w kadrze', 'emocje i działania', 'rekwizyty', 'opis sceny', 'postać', 'tekst', 'rodzaj']);
   assert.equal(tabela.wiersze.length, 1, 'przykładowy wiersz');
@@ -220,13 +220,13 @@ test('komiks: karty postaci i miejsc – dodanie z obrazem i kolorem dymka, tabe
   await nowyProjekt(strona, 'Postacie');
   await strona.evaluate(async () => { window.seriodruk.stan.projekt.sekcje[0].typ = 'komiks'; await window.seriodruk.przeladuj(); });
   await krokKomiksu(strona, 'postacie');
-  const dlg = strona.locator('#dlg-komiks');
-  await dlg.waitFor();
+  const dlg = strona.locator('.kadr-komiksu'); // karty w prawym panelu (dawne studio usunięte)
   assert.equal(await dlg.locator('.karta-komiksu:not(.dodaj)').count(), 0, 'na początku bez kart');
   // Nowa postać: imię, wygląd, znak, obraz wzorcowy z urządzenia, kolor dymka.
   await dlg.locator('[data-akcja-karty="dodaj-postacie"]').click();
   await dlg.locator('input[name="imie"]').fill('Ala');
   await dlg.locator('textarea[name="wyglad"]').fill('8 lat, rude warkocze');
+  await dlg.locator('.wiecej-karty > summary').click(); // znak, charakter, twarz, kolor dymka – w „Więcej”
   await dlg.locator('input[name="znak"]').fill('żółty plecak');
   await dlg.locator('input[name="plik"]').setInputFiles({ name: 'ala.png', mimeType: 'image/png', buffer: PNG_2X2 });
   await dlg.locator('.obraz-karty img').waitFor();
@@ -235,6 +235,7 @@ test('komiks: karty postaci i miejsc – dodanie z obrazem i kolorem dymka, tabe
   await dlg.locator('.karta-komiksu:not(.dodaj)').first().waitFor();
   assert.match(await dlg.locator('.karta-komiksu:not(.dodaj)').first().textContent(), /Ala.*żółty plecak/);
   // Miejsce.
+  await krokKomiksu(strona, 'miejsca');
   await dlg.locator('[data-akcja-karty="dodaj-miejsca"]').click();
   await dlg.locator('input[name="nazwa"]').fill('Rynek');
   await dlg.locator('textarea[name="opis"]').fill('brukowany plac z fontanną');
@@ -246,7 +247,6 @@ test('komiks: karty postaci i miejsc – dodanie z obrazem i kolorem dymka, tabe
   assert.deepEqual(postacie.wiersze, [['Ala', '8 lat, rude warkocze', 'żółty plecak', '', 'ala.png', '#ffeeaa', '']]);
   assert.deepEqual(tabele.find((x) => x.nazwa === 'Miejsca').wiersze[0].slice(0, 2), ['Rynek', 'brukowany plac z fontanną']);
   assert.equal(await strona.evaluate(() => Object.values(window.seriodruk.stan.projekt.zasoby).some((z) => z.nazwa === 'ala.png')), true, 'obraz wzorcowy w obrazach projektu');
-  await dlg.locator('button[value="zamknij"]').click();
 
   // Dymki Ali ze scenariusza mają kolor z karty.
   await krokKomiksu(strona, 'scenariusz');
@@ -265,10 +265,12 @@ test('komiks: karty postaci i miejsc – dodanie z obrazem i kolorem dymka, tabe
   await krokKomiksu(strona, 'postacie');
   await dlg.locator('.karta-komiksu:not(.dodaj)').first().click();
   assert.equal(await dlg.locator('input[name="imie"]').inputValue(), 'Ala');
+  await dlg.locator('.wiecej-karty > summary').click();
   await dlg.locator('input[name="charakter"]').fill('odważna');
   await dlg.locator('button[value="zapisz"]').click();
   await dlg.locator('.karty-komiksu').first().waitFor();
   assert.equal(await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.find((x) => x.nazwa === 'Postacie').wiersze[0][3]), 'odważna');
+  await krokKomiksu(strona, 'miejsca');
   await dlg.locator('.karty-komiksu[data-rodzaj="miejsca"] .karta-komiksu:not(.dodaj)').click();
   await dlg.locator('[data-akcja-karty="usun"]').click();
   await strona.click('#potwierdz-tak');
@@ -468,7 +470,7 @@ test('komiks: okno Scenariusz – kadry z ujęciem i miejscem z listy, kto w kad
     await window.seriodruk.przeladuj();
   });
   await krokKomiksu(strona, 'scenariusz');
-  const dlg = strona.locator('#dlg-komiks');
+  const dlg = strona.locator('.scenariusz-w-panelu'); // edycja scenariusza w lewym panelu (dawne studio usunięte)
   await dlg.waitFor();
   const kadr1 = dlg.locator('[data-strona="1"] [data-kadr="1"]');
   assert.deepEqual(await kadr1.locator('select[name="miejsce"] option').allTextContents(), ['Miejsce: –', 'Rynek']);
@@ -492,8 +494,8 @@ test('komiks: okno Scenariusz – kadry z ujęciem i miejscem z listy, kto w kad
   await dlg.locator('[data-strona="1"]').getByRole('button', { name: 'Kadr', exact: true }).click();
   await dlg.locator('[data-strona="1"] [data-kadr="2"] select[name="ujecie"]').selectOption('zbliżenie');
   assert.equal(await dlg.locator('[data-strona="1"] [data-kadr="2"] select[name="emocja"]').count(), 0, 'bez postaci w kadrze – bez emocji');
-  await dlg.locator('button[value=\"zamknij\"]').click(); // zapis na bieżąco – zamknięcie studia zapisuje resztę (#450)
-  await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
+  await strona.click('[data-akcja-widoku="koniec-edycji"]'); // zapis na bieżąco – „Gotowe” zapisuje resztę
+  await strona.locator('.scenariusz-w-panelu').waitFor({ state: 'detached' });
   const wiersze = await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.find((x) => x.kolumny.includes('ujęcie')).wiersze);
   assert.deepEqual(wiersze, [
     ['1', '1', 'widok ogólny', 'Rynek', 'Ala, Ola', 'Ala (radość): wskazuje palcem; Ola (zaskoczenie)', '', 'Ala i Ola na rynku', 'Ala', 'Patrz!', 'mowa'],
@@ -559,7 +561,7 @@ test('komiks: Biblioteka – kategoria Komiks: dymki, efekt, układ kadrów, ras
   await strona.click('#elementy-biblioteki .kafel-biblioteki[data-element="kadry-4-siatka"]');
   await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr).length === 4);
   await strona.click('#elementy-biblioteki .kafel-biblioteki[data-element="okno-okno"]');
-  await strona.waitForSelector('#dlg-komiks[open]');
+  await strona.waitForSelector('.panel-komiksu', { state: 'attached' }); // panel „Komiks” po prawej (dawne studio usunięte)
   assert.deepEqual(bledy, []);
 });
 
@@ -572,26 +574,26 @@ test('komiks: rekwizyty – karta w oknie Postacie i miejsca, wybór w kadrze sc
   await strona.click('#gotowe-wstaw');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt?.nazwa === 'Rekwizyty');
   await strona.evaluate(async () => { const x = window.seriodruk.stan.projekt; const k = x.sekcje.find((s) => s.typ === 'komiks'); await window.seriodruk.przejdzDoStrony(x.strony.findIndex((s) => s.sekcja === k.id)); });
-  await krokKomiksu(strona, 'postacie');
-  const dlg = strona.locator('#dlg-komiks');
+  await krokKomiksu(strona, 'rekwizyty');
+  const dlg = strona.locator('.kadr-komiksu');
   await dlg.locator('.karty-komiksu[data-rodzaj="rekwizyty"]').waitFor();
   assert.deepEqual(await dlg.locator('.karty-komiksu[data-rodzaj="rekwizyty"] .karta-komiksu:not(.dodaj) b').allTextContents(), ['Paczka']);
   // nowy rekwizyt
   await dlg.locator('[data-akcja-karty="dodaj-rekwizyty"]').click();
   await dlg.locator('input[name="nazwa"]').fill('Latawiec');
   await dlg.locator('textarea[name="opis"]').fill('czerwony latawiec-smok');
+  await dlg.locator('.wiecej-karty > summary').click();
   await dlg.locator('input[name="czyj"]').fill('Ola');
   await dlg.locator('button[value="zapisz"]').click();
   await dlg.locator('.karty-komiksu[data-rodzaj="rekwizyty"] .karta-komiksu:not(.dodaj)').nth(1).waitFor();
-  await dlg.locator('button[value="zamknij"]').click();
   // scenariusz: Paczka zaznaczona w kadrze 1 strony 2; Latawiec dochodzi w kadrze 1 strony 1
   await krokKomiksu(strona, 'scenariusz');
-  const sc = strona.locator('#dlg-komiks');
+  const sc = strona.locator('.scenariusz-w-panelu');
   await sc.waitFor();
   assert.equal(await sc.locator('[data-strona="2"] [data-kadr="1"] .rekwizyty-w-kadrze input[value="Paczka"]').isChecked(), true);
   await sc.locator('[data-strona="1"] [data-kadr="1"] .rekwizyty-w-kadrze input[value="Latawiec"]').check({ force: true });
-  await sc.locator('button[value=\"zamknij\"]').click(); // zapis na bieżąco – zamknięcie studia zapisuje resztę (#450)
-  await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
+  await strona.click('[data-akcja-widoku="koniec-edycji"]'); // „Gotowe” zapisuje resztę
+  await strona.locator('.scenariusz-w-panelu').waitFor({ state: 'detached' });
   const w = await strona.evaluate(() => { const tb = window.seriodruk.stan.projekt.tabele.find((x) => x.kolumny.includes('rekwizyty')); const i = tb.kolumny.indexOf('rekwizyty'); return tb.wiersze.filter((r) => r[0] === '1' && r[1] === '1').map((r) => r[i]); });
   assert.deepEqual(w, ['Latawiec']);
   assert.deepEqual(bledy, []);

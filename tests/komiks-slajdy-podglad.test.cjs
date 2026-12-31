@@ -55,18 +55,18 @@ test('slajdy: połówki parami, liczba slajdów, bez pustych slajdów z szablonu
 
   // Scenariusz: liczba slajdów strony zamiast „nie zmieści się”.
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
-  const dlg = strona.locator('#dlg-komiks');
-  const z1 = dlg.locator('[data-strona="1"] .zajetosc-strony');
+  const dlg = strona.locator('body'); // scenariusz w lewym panelu, strony w panelu „Komiks” (dawne studio usunięte)
+  const z1 = dlg.locator('.scenariusz-w-panelu [data-strona="1"] .zajetosc-strony');
   await z1.waitFor();
   assert.equal(await z1.textContent(), '2 slajdy');
   assert.doesNotMatch(await z1.getAttribute('class'), /ponad/);
-  assert.equal(await dlg.locator('[data-strona="2"] .zajetosc-strony').textContent(), '2 slajdy');
+  assert.equal(await dlg.locator('.scenariusz-w-panelu [data-strona="2"] .zajetosc-strony').textContent(), '2 slajdy');
 
   // Rysowanie i składanie: tyle slajdów, ile trzeba – puste strony z szablonu znikają.
   await dlg.locator('[data-scenariusz-akcja="rysuj-brakujace"]').click();
   await strona.click('#potwierdz-tak');
   await strona.waitForFunction(() => !document.querySelector('.postep') && document.querySelectorAll('.obraz-ujecia-kadru img').length === 5, null, { timeout: 30000 });
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
   const przed = await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).stronyKomiksu(window.seriodruk.stan.projekt).length);
   assert.ok(przed > 4, 'szablon ma więcej stron niż potrzeba');
   await dlg.locator('[data-ujecia-akcja="zloz"]').click();
@@ -76,7 +76,7 @@ test('slajdy: połówki parami, liczba slajdów, bez pustych slajdów z szablonu
   assert.deepEqual(slajdy, ['1/1', '1/2+1/3', '2/1', '2/2']);
   // miniatury złożonych slajdów narysowane od nowa
   await strona.waitForFunction(async () => (await import('./js/app/komiks-narzedzia.js')).stronyKomiksu(window.seriodruk.stan.projekt).every((s) => window.seriodruk.stan.miniatury.has(s.id)), null, { timeout: 20000 });
-  await dlg.locator('button[value="zamknij"]').click();
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
 
   // Podgląd: w trybie slajdów bez przełącznika Druk / Slajdy.
   await strona.evaluate(async () => (await import('./js/app/podglad-ekran.js')).pokazPodglad());

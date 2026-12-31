@@ -68,10 +68,11 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
 
   // Karta Ali: twarz z opisu i arkusz postaci (cała postać).
   await krokKomiksu(strona, 'postacie');
-  const dlg = strona.locator('#dlg-komiks');
+  const dlg = strona.locator('.kadr-komiksu'); // karty w prawym panelu (dawne studio usunięte)
   await dlg.locator('.karta-komiksu:not(.dodaj)').first().click();
   assert.match(await dlg.textContent(), /Stroje dodasz|Jedna postać i jej twarz/);
   assert.doesNotMatch(await dlg.textContent(), /null/, 'karta postaci bez „null” pod imieniem (#449)');
+  await dlg.locator('.wiecej-karty > summary').click(); // twarz – w „Więcej”
   await dlg.locator('[data-akcja-karty="twarz-ai"]').click();
   await dlg.locator('[data-pole-obrazu="twarz"] .obraz-karty img').waitFor();
   assert.match(zapytania[0].contents[0].parts.at(-1).text, /^Style: .*Obraz wzorcowy postaci: Ala.*Portret twarzy z przodu/);
@@ -93,7 +94,6 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
   await dlg.locator('form[data-rodzaj="postacie"] .stroje-postaci .karta-komiksu:not(.dodaj)').waitFor();
   assert.equal(await dlg.locator('.stroje-postaci .karta-komiksu:not(.dodaj) b').textContent(), 'piżama');
   await dlg.locator('button[value="zapisz"]').click();
-  await dlg.locator('button[value="zamknij"]').click();
   const karty = await strona.evaluate(async () => { const m = await import('./js/postacie.js'); const p = window.seriodruk.stan.projekt; return { ala: m.karty(p, 'postacie')[0], stroje: m.karty(p, 'stroje') }; });
   assert.ok(karty.ala.twarz && karty.ala.obraz, "twarz i cała postać zapisane na karcie");
   assert.deepEqual(karty.stroje.map((x) => [x.nazwa, x.postac, Boolean(x.obraz)]), [['piżama', 'Ala', true]]);
@@ -109,14 +109,14 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
     S.scenariuszDoTabeli(tb, sc);
   });
   await krokKomiksu(strona, 'scenariusz');
-  const sc = strona.locator('#dlg-komiks');
+  const sc = strona.locator('.scenariusz-w-panelu');
   await sc.waitFor();
   assert.equal(await sc.locator('select[name="stroj-strony"]').count(), 0, 'bez strojów strony');
   const strojKadru = sc.locator('[data-strona="1"] [data-kadr="2"] select[name="stroj"]');
   assert.equal(await strojKadru.inputValue(), 'piżama', 'strój strony przeniesiony do kadru');
   assert.match(await strojKadru.locator('option').first().textContent(), /^domyślny \(piżama\)$/);
-  await sc.locator('button[value=\"zamknij\"]').click(); // zapis na bieżąco – zamknięcie studia zapisuje resztę (#450)
-  await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
+  await strona.click('[data-akcja-widoku="koniec-edycji"]'); // „Gotowe” zapisuje resztę
+  await strona.locator('.scenariusz-w-panelu').waitFor({ state: 'detached' });
   const wiersz = await strona.evaluate(async () => {
     const { scenariuszZTabeli } = await import('./js/komiks-scenariusz.js');
     const K = await import('./js/app/komiks-narzedzia.js');

@@ -27,7 +27,7 @@ import { obsluzAkcje, podlaczSkladanke } from './skladanka-narzedzia.js'; // nar
 import { obsluzAkcjeKomiksu, podlaczKomiks, synchronizujWersje, wersjeEksportu } from './komiks-narzedzia.js'; // narzędzia komiksu (#364)
 import { oknoGenerowania, menuAi, akcjaAi } from './generuj-obraz.js';
 import { menuPrzy } from './menu-przycisku.js'; // obraz z AI (#372), menu AI (#377)
-import { oknoKomiksu } from './komiks-okno.js'; // okno „Komiks” krok po kroku (#377)
+import { oknoKomiksu } from './komiks-okno.js'; // panel „Komiks” w prawej kolumnie (dawniej studio #377)
 import { oknoTekstuAi, oknoKolumnyAi } from './tekst-ai.js'; // tekst z AI (#373)
 dane.wypelnijKolumneAi = oknoKolumnyAi; // ✦ przy kolumnie w oknie Dane (#373)
 import { toZaznaczenie } from '../fabric-ustawienia.js';

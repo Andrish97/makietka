@@ -84,19 +84,19 @@ test('slajd tytułowy: w trybie Slajdy, z okładki, wyłączany, PDF bez okładk
 
   // wyłączenie w Przeglądzie – slajd znika; włączenie – wraca
   await K(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('przeglad'));
-  const pole = strona.locator('#dlg-komiks input[name="slajd-tytulowy"]');
+  const pole = strona.locator('.panel-komiksu input[name="slajd-tytulowy"]');
   assert.equal(await pole.isChecked(), true);
   await pole.uncheck();
-  await strona.waitForFunction(() => !window.seriodruk.stan.projekt.strony.some((x) => x.slajd_tytulowy) && !document.querySelector('#dlg-komiks input[name="slajd-tytulowy"]').disabled);
+  await strona.waitForFunction(() => !window.seriodruk.stan.projekt.strony.some((x) => x.slajd_tytulowy) && !document.querySelector('.panel-komiksu input[name="slajd-tytulowy"]').disabled);
   await pole.check();
-  await strona.waitForFunction(() => window.seriodruk.stan.projekt.strony.some((x) => x.slajd_tytulowy) && !document.querySelector('#dlg-komiks input[name="slajd-tytulowy"]').disabled);
+  await strona.waitForFunction(() => window.seriodruk.stan.projekt.strony.some((x) => x.slajd_tytulowy) && !document.querySelector('.panel-komiksu input[name="slajd-tytulowy"]').disabled);
   // Rozkładany (druk) – bez slajdu
-  await strona.locator('#dlg-komiks select[name="tryb-komiksu"]').selectOption('ksiazka');
-  await strona.waitForFunction(() => window.seriodruk.stan.projekt.komiks_kadry.tryb === 'ksiazka' && !document.querySelector('#dlg-komiks select[name="tryb-komiksu"]').disabled);
+  await strona.locator('.panel-komiksu select[name="tryb-komiksu"]').selectOption('ksiazka');
+  await strona.waitForFunction(() => window.seriodruk.stan.projekt.komiks_kadry.tryb === 'ksiazka' && !document.querySelector('.panel-komiksu select[name="tryb-komiksu"]').disabled);
   assert.equal(await K(() => window.seriodruk.stan.projekt.strony.filter((x) => x.slajd_tytulowy).length), 0);
   assert.equal(await K(() => Number(window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').skladka)), 4, 'składka druku wraca');
   assert.equal(await pole.isVisible(), false, 'w druku bez pola slajdu tytułowego');
-  await strona.locator('#dlg-komiks .gora-studia button[value="zamknij"]').click();
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
   assert.deepEqual(wyjatki, []);
   assert.deepEqual(bledy, []);
 });

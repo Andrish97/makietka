@@ -12,19 +12,21 @@ export const rodzaj = (r: string) => (RODZAJE.includes(r) ? t(`komiksWidok.rodza
 
 export interface Kwestia { postac: string; tekst: string; rodzaj: string }
 export interface KartaSwiata { rodzaj: 'postacie' | 'miejsca' | 'stroje' | 'rekwizyty'; wiersz: number | null; nazwa: string; adres: string | null; postac?: string }
-export interface GraPostaci { imie: string; emocja: string; robi: string }
-export interface KadrScenariusza { ref: string; nr: number; ujecie: string; idUjecia: string; gra: GraPostaci[]; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; starszy?: boolean; naStronie: boolean; karty: KartaSwiata[] }
+export interface GraPostaci { imie: string; emocja: string; robi: string; stroj?: string; stroje?: { nazwa: string; wiek: string }[] }
+export interface KadrScenariusza { ref: string; nr: number; ujecie: string; idUjecia: string; gra: GraPostaci[]; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; adres?: string | null; starszy?: boolean; naStronie: boolean; karty: KartaSwiata[] }
 interface Swiat { postacie: KartaSwiata[]; miejsca: KartaSwiata[]; stroje: KartaSwiata[]; rekwizyty: KartaSwiata[]; bezObrazu: number }
 export interface StronaScenariusza { nr: number; miejsce: string; kadry: KadrScenariusza[] }
-export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean;
+export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean; kosztKadru?: string; edycja?: boolean; tryb?: string;
   wTle?: { mozna: boolean; koszt: string; czeka: number; od: string };
   slownik?: { ujecia: { id: string; nazwa: string }[]; emocje: string[] };
-  prawy: 'postacie' | 'miejsca' | 'rekwizyty' | 'styl' | null; kartaStart: { rodzaj: 'postacie' | 'miejsca' | 'rekwizyty' | 'stroje'; wiersz: number | null; nazwa?: string; postac?: string } | null; nrPanelu: number }
+  prawy: 'postacie' | 'miejsca' | 'rekwizyty' | 'styl' | 'komiks' | null; kartaStart: { rodzaj: 'postacie' | 'miejsca' | 'rekwizyty' | 'stroje'; wiersz: number | null; nazwa?: string; postac?: string } | string | null; nrPanelu: number }
 export interface AkcjeWidoku {
   sluchaj: (f: () => void) => () => void;
   stan: () => StanWidoku;
   wybierz: (ref: string) => void;
   otworzTabele: () => void;
+  edytuj: (tak: boolean) => void;
+  edytor: (el: HTMLElement) => Promise<(() => void) | undefined>;
   napiszZAi: () => void;
   studio: (sekcja: string) => void;
   karta: (k: KartaSwiata) => void;
@@ -35,6 +37,9 @@ export interface AkcjeWidoku {
   nazwyCzesci: () => { sekcja: string; projekt: string };
   utworzCzesc: (o: OpcjeCzesci) => Promise<void>;
   odbierzWTle?: () => void;
+  narysujUjecie: (ref: string) => void;
+  panel: import('./PanelKomiksu').AkcjePaneluKomiksu;
+  pokazKadr: () => void;
   zmienKadr: (ref: string, zmiany: { ujecie?: string; gra?: GraPostaci[]; opis?: string }) => void;
 }
 
@@ -109,12 +114,24 @@ export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
     <NowaCzesc key={czesc} otwarte onZamknij={() => ustawCzesc(0)} karty={{ postacie: s.swiat.postacie, miejsca: s.swiat.miejsca, rekwizyty: s.swiat.rekwizyty }}
       nazwy={akcje.nazwyCzesci()} onUtworz={async (o) => { await akcje.utworzCzesc(o); ustawCzesc(0); }} />
   ) : null;
+  if (s.edycja) {
+    return (
+      <div className="panel-scenariusza edycja-scenariusza">
+        <header className="naglowek-edycji">
+          <h3>{t('komiksWidok.edycjaTytul')}</h3>
+          <button type="button" className="link" data-akcja-widoku="tabela" onClick={akcje.otworzTabele}>{t('komiksWidok.tabela')}</button>
+          <Przycisk maly rodzaj="glowny" data-akcja-widoku="koniec-edycji" onClick={() => akcje.edytuj(false)}>{t('komiksWidok.edycjaGotowe')}</Przycisk>
+        </header>
+        <EdytorWPanelu key={s.tryb || ''} akcje={akcje} />
+      </div>
+    );
+  }
   if (!s.jest) {
     return (
       <div className="panel-scenariusza pusty">
         <p className="ciche">{t('komiksWidok.brakScenariusza')}</p>
         <Przycisk ikona="iskry" onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
-        <Przycisk ikona="tabela" onClick={akcje.otworzTabele}>{t('komiksWidok.tabela')}</Przycisk>
+        <Przycisk ikona="olowek" data-akcja-widoku="edytuj" onClick={() => akcje.edytuj(true)}>{t('komiksWidok.edytuj')}</Przycisk>
       </div>
     );
   }
@@ -132,9 +149,23 @@ export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
       </div>
       {oknoCzesci}
       <div className="stopka-panelu stopka-scenariusza">
-        <Przycisk ikona="tabela" onClick={akcje.otworzTabele}>{t('komiksWidok.tabela')}</Przycisk>
-        <Przycisk ikona="iskry" onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
+        <Przycisk ikona="olowek" data-akcja-widoku="edytuj" onClick={() => akcje.edytuj(true)}>{t('komiksWidok.edytuj')}</Przycisk>
+        <Przycisk ikona="iskry" data-krok-akcja="scenariusz-ai" onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
       </div>
     </div>
   );
+}
+
+// Edycja scenariusza w lewym panelu (dawniej sekcja „Historia” studia): strony, kadry, kto w kadrze, kwestie.
+function EdytorWPanelu({ akcje }: { akcje: AkcjeWidoku }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    let sprzatnij: (() => void) | undefined;
+    let zyje = true;
+    Promise.resolve(akcje.edytor(el)).then((f) => { if (zyje) sprzatnij = f; else f?.(); });
+    return () => { zyje = false; sprzatnij?.(); };
+  }, [akcje]);
+  return <div ref={ref} className="scenariusz-studio scenariusz-w-panelu" />;
 }

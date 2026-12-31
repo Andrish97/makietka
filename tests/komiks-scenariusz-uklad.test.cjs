@@ -1,5 +1,6 @@
-// #463: widok „Scenariusz i ujęcia” przy różnych szerokościach okna – ujęcie obok kadru nie zasłania pól (układ według
-// szerokości karty kadru, nie okna), narracja z tekstem na całą szerokość, spis stron na górze przy wąskim oknie.
+// #463: edycja scenariusza przy różnych szerokościach okna – ujęcie obok kadru nie zasłania pól (układ według szerokości
+// karty kadru, nie okna), narracja z tekstem na całą szerokość. Od 31.12 edycja jest w lewym panelu widoku komiksu
+// (dawne studio usunięte); na wąskim oknie lewy panel to arkusz „Strony”.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -22,11 +23,12 @@ for (const [szer, wys] of [[1440, 900], [1024, 768], [800, 900]]) {
     });
     await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
     await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
-    await strona.locator('#dlg-komiks [data-strona="1"] [data-kadr="1"]').waitFor();
+    if (szer <= 860) await strona.click('.zakladki-mobilne [data-panel="strony"]');
+    await strona.locator('.scenariusz-w-panelu [data-strona="1"] [data-kadr="1"]').waitFor();
     const wynik = await strona.evaluate(() => {
       const nachodzi = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
       const bledne = [];
-      for (const kadr of document.querySelectorAll('#dlg-komiks .kadr-scenariusza')) {
+      for (const kadr of document.querySelectorAll('.scenariusz-w-panelu .kadr-scenariusza')) {
         const uj = kadr.querySelector('.ujecie-kadru')?.getBoundingClientRect();
         const karta = kadr.getBoundingClientRect();
         for (const pole of kadr.querySelectorAll('.pola-kadru textarea, .pola-kadru input, .pola-kadru select, .pola-kadru .znacznik')) {
@@ -36,14 +38,14 @@ for (const [szer, wys] of [[1440, 900], [1024, 768], [800, 900]]) {
           if (r.right > karta.right + 1) bledne.push(`poza kartą: ${pole.name || pole.className}`);
         }
       }
-      const narracja = document.querySelector('#dlg-komiks .kwestia.rodzaj-narracja input[name="tekst"]').getBoundingClientRect().width;
-      const wiersz = document.querySelector('#dlg-komiks .kwestia.rodzaj-narracja').getBoundingClientRect().width;
-      const spis = getComputedStyle(document.querySelector('#dlg-komiks .spis-stron')).flexDirection;
-      return { bledne: [...new Set(bledne)], narracja: narracja / wiersz, spis };
+      const narracja = document.querySelector('.scenariusz-w-panelu .kwestia.rodzaj-narracja input[name="tekst"]').getBoundingClientRect().width;
+      const wiersz = document.querySelector('.scenariusz-w-panelu .kwestia.rodzaj-narracja').getBoundingClientRect().width;
+      const panel = document.querySelector('.scenariusz-w-panelu');
+      return { bledne: [...new Set(bledne)], narracja: narracja / wiersz, wBok: panel.scrollWidth > panel.clientWidth + 1 };
     });
     assert.deepEqual(wynik.bledne, []);
-    assert.ok(wynik.narracja > 0.55, `tekst narracji szeroki (${wynik.narracja.toFixed(2)})`);
-    assert.equal(wynik.spis, szer > 1100 ? 'column' : 'row');
+    assert.ok(wynik.narracja > 0.5, `tekst narracji szeroki (${wynik.narracja.toFixed(2)})`);
+    assert.equal(wynik.wBok, false, 'bez przewijania w bok');
     assert.deepEqual(bledy, []);
   });
 }
