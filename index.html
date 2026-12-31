@@ -234,6 +234,11 @@
     <div class="uklad-edytora">
       <aside class="panel panel-strony" id="panel-strony" aria-label="Strony i wzorce" data-i18n-aria-label="panelStrony.stronyIWzorce">
         <button type="button" class="uchwyt-arkusza" aria-label="Uchwyt panelu: przeciągnij w dół, żeby zamknąć" data-i18n-aria-label="panelStrony.uchwytPaneluPrzeciagnijW"></button>
+        <!-- Jeden widok komiksu (js/app/komiks-widok.js): w sekcji komiksu z lewej scenariusz albo strony. -->
+        <div class="zakladki-lewego" id="zakladki-lewego" role="tablist" aria-label="Lewy panel" data-i18n-aria-label="komiksWidok.lewyPanel">
+          <button type="button" role="tab" data-lewy="scenariusz" aria-selected="true"><span data-ikona="tabela" data-rozmiar="16"></span><span data-i18n="komiksWidok.zakladkaScenariusz">Scenariusz</span></button>
+          <button type="button" role="tab" data-lewy="strony" aria-selected="false"><span data-ikona="strony" data-rozmiar="16"></span><span data-i18n="komiksWidok.zakladkaStrony">Strony</span></button>
+        </div>
         <div class="naglowek-panelu">
           <h2>Strony <span class="licznik" id="liczba-stron">1</span></h2>
         </div>
@@ -246,6 +251,7 @@
           <!-- Wzorce przy stronach (#164, #142): to, co powtarza się na wielu stronach – numer, nagłówek, tło. -->
           <button class="przycisk" data-akcja="wzorce" data-ikona="wzorzec" title="Wzorce stron: numer strony, nagłówek, stopka, tło – na wielu stronach naraz" data-i18n-title="stopkaStrony.wzorceStronNumerStrony">Wzorce<span class="licznik" id="liczba-wzorcow-panel" hidden>0</span></button>
         </div>
+        <div class="scenariusz-komiksu" id="scenariusz-komiksu" data-bez-tlumaczenia></div>
       </aside>
 
       <main class="obszar-roboczy" id="obszar-roboczy">

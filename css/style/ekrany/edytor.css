@@ -632,6 +632,29 @@ button.obraz-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-of
   .miniatura-wycinka { width: 72px; }
   .przyciski-kadru-sceny { grid-column: 1 / -1; justify-content: flex-start; }
 }
+/* Jeden widok komiksu (js/app/komiks-widok.js): w sekcji komiksu lewy panel ma zakładki Scenariusz / Strony */
+.zakladki-lewego, .scenariusz-komiksu { display: none; }
+body.w-komiksie .zakladki-lewego { display: flex; gap: 4px; padding: 8px 8px 0; border-bottom: 1px solid var(--linia); }
+.zakladki-lewego [role="tab"] { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--tusz-2); font: inherit; font-weight: 600; cursor: pointer; }
+.zakladki-lewego [aria-selected="true"] { color: var(--akcent); border-bottom-color: var(--akcent); }
+body.w-komiksie.lewy-scenariusz .scenariusz-komiksu { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+body.w-komiksie.lewy-scenariusz .panel-strony > :is(.naglowek-panelu, .postep-miniatur, .lista-stron, #stopka-strony) { display: none; }
+@media (min-width: 1181px) { body.w-komiksie.lewy-scenariusz .uklad-edytora { grid-template-columns: 300px minmax(0, 1fr) 300px; } }
+.panel-scenariusza { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.panel-scenariusza.pusty { gap: 10px; padding: 16px; }
+.lista-scenariusza { flex: 1; min-height: 0; overflow: auto; padding: 10px 8px; }
+.strona-scenariusza h3 { margin: 6px 4px 6px; font-size: 13px; }
+.strona-scenariusza ol { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.kadr-scenariusza { width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia); color: var(--tusz); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.kadr-scenariusza:hover { border-color: var(--linia-mocna); }
+.kadr-scenariusza.wybrany { border-color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent); }
+.tytul-kadru-scenariusza { display: flex; align-items: center; gap: 6px; }
+.kropka-obrazu { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--linia-mocna); flex: none; }
+.kropka-obrazu.jest { background: var(--sukces); border-color: var(--sukces); }
+.opis-kadru-scenariusza { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12px; }
+.kwestia-scenariusza { font-size: 12.5px; }
+.kwestia-scenariusza b { font-weight: 600; color: var(--tusz-2); }
+.stopka-scenariusza { padding: 8px; border-top: 1px solid var(--linia); }
 /* Obsada (docs/PLAN-KOMIKS-AI-2.md): skąd jest obraz karty – „Twój”, „Z AI”, „Z AI według Twojego obrazu” */
 .znaczek-obsady { align-self: flex-start; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 500; background: var(--wypelnienie); color: var(--tusz-2); }
 .znaczek-obsady.twoje { background: var(--sukces-tlo); color: var(--sukces); }
