@@ -151,6 +151,7 @@ Każde narzędzie projektu ma parametr `projekt` (id albo nazwa z listy `projekt
 | `adres_do_wysylki` | adres `POST …/obraz` z kluczem – dla własnych skryptów i środowisk, które łączą się z bazą |
 | `eksport_pdf` | plik PDF: `zakres` (wszystko / sekcja / strony `od`–`do`), `przeznaczenie` (drukarnia – spad i znaki cięcia; ekran – zakładki i linki), `rodzaj` (wektor / obraz), `dpi`, `cmyk`, `pdfx` (fogra39 / fogra47), `uklad` (zwykly, broszura, skladki, dwie, cztery), `format_arkusza`, `skladka`. Plik rysuje aplikacja w przeglądarce użytkownika: narzędzie składa zlecenie, otwarta aplikacja konta klucza robi plik, a narzędzie czeka do ok. 45 s i zwraca link do pobrania (bez logowania, 7 dni) z uwagami z kontroli. Bez otwartej aplikacji – link do aplikacji (`…/#/p/<projekt>/eksport/<zlecenie>`), po którego otwarciu plik robi się sam. Także z kluczem tylko do czytania |
 | `eksport_png` | obraz PNG jednej strony (`strona`, `egzemplarz` z serii, `dpi` 72–600) – tak samo jak `eksport_pdf` |
+| `eksport_pliku` | plik dla innych programów – te same formaty co okno „Eksport”: `format` (`idml`, `scribus`, `docx-uklad`, `svg-strony`, `tekst-docx`, `tekst-epub`, `obrazy-stron`, `specyfikacja`), `zakres` (wszystko / sekcje / strony), dla obrazów stron `obraz` (png / jpg), `rozdzielczosc`, `spad`; plik robi otwarta aplikacja (`js/eksport-plik.js`) – tak samo jak `eksport_pdf` |
 | `stan_eksportu` | stan zlecenia (`zlecenie`): czeka, w toku, gotowe z linkiem do pobrania albo błąd |
 | `kontrola` | szybka kontrola: nieznane pola `{…}`, brakujące albo niejednoznaczne pliki obrazów z danych (rozszerzenie się liczy: `a.jpg` ≠ `a.png`; nazwa bez rozszerzenia działa tylko przy jednym pasującym pliku), elementy poza stroną – i pełne „Sprawdź przed drukiem” tym samym kodem co aplikacja (przeglądarka serwera): teksty po podstawieniu danych na każdej stronie serii, marginesy, spad, dpi, polskie zasady, wątki tekstu (przepełnienie, podzielone akapity). `szybka: true` – tylko szybkie uwagi |
 | `przelej_watek` | przelewa tekst połączonych ramek (`watek`, bez – wszystkie) jak edytor i zapisuje podział (brak czcionki projektu w usłudze składu – błąd „BRAK CZCIONKI”, nic nie zapisane; podgląd i teksty strony – ostrzeżenie); raport: pierwsze i ostatnie słowa ramek, czy tekst się mieści, podzielone akapity. `sucho: true` – tylko raport. Zmiany tekstu, stylów i wymiarów ramek wątku przelewają się same przy każdym narzędziu zmiany (raport w odpowiedzi) |
@@ -271,7 +272,7 @@ Treść: `{"p_klucz": "sdk_…", "p_kopie": {"z_nowe": {"z": "z_ab12", "nazwa": 
 
 ### `ai_zlec_eksport`, `ai_stan_eksportu` – plik PDF albo PNG zrobiony przez aplikację
 
-`ai_zlec_eksport(p_klucz, p_rodzaj, p_ustawienia)` (`p_rodzaj`: `pdf` albo `png`; `p_ustawienia` – te same pola co w narzędziach `eksport_pdf` / `eksport_png`, `format_arkusza` jako `formatArkusza`) zapisuje zlecenie dla aplikacji konta klucza i zwraca `{id, stan: "czeka", …}`. Najwyżej 5 czekających zleceń i 30 eksportów na godzinę (liczą się tylko pliki PDF i PNG; zadania `ai_zlec_zadanie` nie mają limitu godzinowego – #475). `ai_stan_eksportu(p_klucz, p_id)` → `{stan: czeka | w_toku | gotowe | blad, nazwa, rozmiar, strony, uwagi, blad, wygasa}`, a dla gotowego pliku także `sekret` – link do pobrania: `https://api.makietka.app/eksport/<id>/<sekret>/<nazwa>` (bez logowania, do `wygasa`, 7 dni). Plik robi otwarta aplikacja (przyjmuje zlecenie na żywo); bez niej – `https://makietka.app/#/p/<projekt>/eksport/<id>` otwiera projekt i robi plik.
+`ai_zlec_eksport(p_klucz, p_rodzaj, p_ustawienia)` (`p_rodzaj`: `pdf`, `png` albo `plik` z `format` w ustawieniach – migracja 20261231180000; `p_ustawienia` – te same pola co w narzędziach `eksport_pdf` / `eksport_png`, `format_arkusza` jako `formatArkusza`) zapisuje zlecenie dla aplikacji konta klucza i zwraca `{id, stan: "czeka", …}`. Najwyżej 5 czekających zleceń i 30 eksportów na godzinę (liczą się tylko pliki PDF i PNG; zadania `ai_zlec_zadanie` nie mają limitu godzinowego – #475). `ai_stan_eksportu(p_klucz, p_id)` → `{stan: czeka | w_toku | gotowe | blad, nazwa, rozmiar, strony, uwagi, blad, wygasa}`, a dla gotowego pliku także `sekret` – link do pobrania: `https://api.makietka.app/eksport/<id>/<sekret>/<nazwa>` (bez logowania, do `wygasa`, 7 dni). Plik robi otwarta aplikacja (przyjmuje zlecenie na żywo); bez niej – `https://makietka.app/#/p/<projekt>/eksport/<id>` otwiera projekt i robi plik.
 
 ### Funkcje właściciela (zalogowany użytkownik aplikacji)
 
@@ -326,6 +327,7 @@ Treść: `{"p_klucz": "sdk_…", "p_kopie": {"z_nowe": {"z": "z_ab12", "nazwa": 
 | `rozwiaz_komentarz` | `resolve_comment` |
 | `eksport_pdf` | `export_pdf` |
 | `eksport_png` | `export_png` |
+| `eksport_pliku` | `export_file` |
 | `stan_eksportu` | `get_job_status` |
 | `udostepnij_link` | `share_preview_link` |
 | `generuj_obraz` | `generate_image` |
