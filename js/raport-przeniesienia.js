@@ -1,4 +1,3 @@
-import { wpiszNazwe, t } from './jezyk.js';
 // Raport przeniesienia (#232): co przy zapisie do innego programu (albo odczycie z niego) przeszło bez zmian, co
 // zamieniło się w obraz, co uproszczono, a co się nie przeniosło – z miejscem (strona, element), żeby dało się to
 // pokazać w edytorze. Zapis zbiera wpisy w trakcie (te same reguły, które decydują o kształcie pliku), odczyt –
@@ -92,56 +91,4 @@ export function uwagiTekstu(o, raport, miejsce) {
   if (o.inicjal) raport.dodaj('pominiete', 'inicjał (duża pierwsza litera)', miejsce);
 }
 
-// Okno raportu: lista grup z „Pokaż” (otwiera stronę z elementem). Zwraca Promise<boolean> – true: „Pobierz”.
-export function pokazRaport({ tytul, wstep, raport, przycisk = 'Pobierz', anuluj = 'Anuluj', pokaz }) {
-  let dlg = document.getElementById('dlg-raport-przeniesienia');
-  if (!dlg) {
-    dlg = document.createElement('dialog');
-    dlg.id = 'dlg-raport-przeniesienia';
-    dlg.className = 'okno-raportu';
-    dlg.innerHTML = '<form method="dialog" class="formularz"><h2></h2><p class="ciche raport-wstep"></p><p class="raport-ok"></p><div class="raport-lista"></div><div class="przyciski-dialogu"><button class="przycisk" value="nie"></button><button class="przycisk glowny" value="tak"></button></div></form>';
-    document.body.append(dlg);
-  }
-  dlg.querySelector('h2').textContent = tytul;
-  dlg.querySelector('.raport-wstep').textContent = wstep || '';
-  dlg.querySelector('.raport-ok').textContent = t('raportPrzeniesienia.bezZmian', { ok: raport.ok, x: raport.ok === 1 ? t('raportPrzeniesienia.element') : t('raportPrzeniesienia.elementow') });
-  const lista = dlg.querySelector('.raport-lista');
-  lista.replaceChildren();
-  const grupy = raport.grupy();
-  for (const [rodzaj, nazwa] of Object.entries(RODZAJE)) {
-    const g = grupy.filter((x) => x.rodzaj === rodzaj);
-    if (!g.length) continue;
-    const h = document.createElement('h3');
-    wpiszNazwe(h, nazwa);
-    const ul = document.createElement('ul');
-    ul.className = `lista-uwag raport-${rodzaj}`;
-    for (const x of g) {
-      const li = document.createElement('li');
-      const opis = document.createElement('span');
-      const gdzie = x.strony.length ? ` – ${x.strony.length === 1 ? 'strona' : 'strony'} ${x.strony.length > 10 ? `${x.strony.slice(0, 10).join(', ')}…` : x.strony.join(', ')}` : '';
-      opis.textContent = `${x.powod}${x.ile > 1 ? ` (${x.ile})` : ''}${gdzie}`;
-      li.append(opis);
-      if (pokaz && x.pierwszy) {
-        const b = Object.assign(document.createElement('button'), { type: 'button', className: 'przycisk maly', textContent: t('raportPrzeniesienia.pokaz'), title: t('raportPrzeniesienia.zamknijOknoIPokaz') });
-        b.addEventListener('click', () => { dlg.close('nie'); pokaz(x.pierwszy.idStrony, x.pierwszy.idObiektu); });
-        li.append(b);
-      }
-      ul.append(li);
-    }
-    lista.append(h, ul);
-  }
-  if (!grupy.length) {
-    const p = document.createElement('p');
-    p.textContent = t('raportPrzeniesienia.wszystkoPrzeszloBezZmian');
-    lista.append(p);
-  }
-  const [bNie, bTak] = dlg.querySelectorAll('.przyciski-dialogu button');
-  bNie.textContent = anuluj;
-  bNie.hidden = !anuluj;
-  bTak.textContent = przycisk;
-  return new Promise((ok) => {
-    dlg.addEventListener('close', () => ok(dlg.returnValue === 'tak'), { once: true });
-    dlg.returnValue = '';
-    dlg.showModal();
-  });
-}
+// Okno raportu: js/app/raport-okno.js (pokazRaport) – React, interfejs/src/okna/Raport.tsx.

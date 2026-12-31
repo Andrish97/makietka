@@ -600,7 +600,7 @@ async function wczytajPlikSkladu(plik) {
     pasek.koniec();
     // Raport przeniesienia (#232): co uproszczono – elementy mają oznaczenie i są w „Sprawdź przed drukiem”.
     if (przeniesienie.wpisy.length) {
-      const { pokazRaport } = await import('../raport-przeniesienia.js');
+      const { pokazRaport } = await import('./raport-okno.js');
       const edytor = await czekajNaEdytor();
       const kontrola = await pokazRaport({
         tytul: t('projekty.coPrzeszloZProgramu', { format: raport.format }),
