@@ -1431,7 +1431,9 @@ export function planBazowych(pozycje, p = stan.projekt) {
 // (w 4K, żeby wycinki miały dość pikseli) i za kadry z innym punktem widzenia kamery.
 export const ROZDZIELCZOSC_SCENY = '4K';
 const wycinanyZeSceny = (x, p = stan.projekt) => maUjecieBazowe(p) && (x.sposob ? x.sposob.sposob === 'wycinek' : !wymagaOsobnegoRysunku(x.ujecie));
-export const szacujUjecia = (pozycje, jakosc = jakoscKomiksu(stan.projekt), { wTle = false } = {}) => {
+// osobno – refy („strona/kadr”) rysowane od nowa, choć dałoby się je wyciąć (jak w rysujUjecia): zawsze płatne.
+export const szacujUjecia = (pozycje, jakosc = jakoscKomiksu(stan.projekt), { wTle = false, osobno = new Set() } = {}) => {
+  if (osobno.size) pozycje = pozycje.map((x) => (osobno.has(`${x.strona}/${x.kadr}`) ? { ...x, sposob: { ...(x.sposob || {}), sposob: 'osobny' } } : x));
   const sceny = planBazowych(pozycje);
   const zeScen = new Set(sceny.flatMap((b) => b.grupa));
   const maScene = (x) => zeScen.has(x) || Boolean(maUjecieBazowe() && obrazBazowy(stan.projekt, x));

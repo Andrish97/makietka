@@ -97,6 +97,8 @@ test('wejścia dawnego studia prowadzą do widoku; panel „Komiks” i prosty �
   await strona.locator('.panel-kadru .podglad-ujecia img').waitFor();
   await strona.waitForTimeout(300);
   await zrzut(strona, 'jeden-widok-kadr-narysowany.png');
+  // kadr z obrazem rysuje się od nowa – płatnie, więc przycisk pokazuje koszt, a nie 0 (wycinek byłby darmowy)
+  assert.match(await strona.evaluate(async () => (await import('./js/app/komiks-widok.js')).akcjeWidoku.stan().kosztKadru), /[1-9]/);
   await strona.locator('.wiecej-kadru > summary').click();
   await strona.waitForTimeout(200);
   if (ZRZUTY) await strona.locator('.kadr-komiksu').screenshot({ path: path.join(ZRZUTY, 'jeden-widok-wiecej.png') });
@@ -134,7 +136,18 @@ test('edycja scenariusza w lewym panelu: dodanie kadru zapisuje się w scenarius
   await strona.locator('.scenariusz-w-panelu [data-strona="1"] .dodaj-kadr').click();
   await strona.waitForFunction((n) => document.querySelectorAll('.scenariusz-w-panelu .kadr-scenariusza').length === n + 1, przed);
   await zrzut(strona, 'jeden-widok-edycja-scenariusza.png');
+  // zmiana w „Kadr” po prawej przy otwartej edycji z lewej nie ginie po kolejnej zmianie z lewej
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); await akcjeWidoku.wybierz('1/1'); akcjeWidoku.pokazKadr(); });
+  await strona.locator('.panel-kadru .kafelek-ujecia[title*="z dołu"]').click();
+  const zDolu = () => strona.evaluate(() => window.seriodruk.stan.projekt.tabele.some((tb) => tb.wiersze.some((w) => w.includes('z dołu'))));
+  await strona.waitForFunction(() => window.seriodruk.stan.projekt.tabele.some((tb) => tb.wiersze.some((w) => w.includes('z dołu'))));
+  await strona.locator('.scenariusz-w-panelu .strona-scenariusza').first().waitFor();
+  const ile = await strona.locator('.scenariusz-w-panelu .kadr-scenariusza').count();
+  await strona.locator('.scenariusz-w-panelu [data-strona="1"] .dodaj-kadr').click();
+  await strona.waitForFunction((n) => document.querySelectorAll('.scenariusz-w-panelu .kadr-scenariusza').length === n + 1, ile);
+  await strona.waitForTimeout(1500);
+  assert.equal(await zDolu(), true, 'ujęcie z prawego panelu zostaje');
   await strona.locator('[data-akcja-widoku="koniec-edycji"]').click();
-  await strona.waitForFunction((n) => document.querySelectorAll('.lista-historii .strona-historii li').length >= n + 1, przed);
+  await strona.waitForFunction((n) => document.querySelectorAll('.lista-historii .strona-historii li').length >= n + 2, przed);
   assert.deepEqual(bledy, []);
 });

@@ -26,6 +26,8 @@ let rysuje = false; // „Narysuj brakujące” w toku
 // Prawy panel komiksu: null – kadr; 'postacie' | 'miejsca' | 'rekwizyty' | 'styl' – karty świata z paska narzędzi.
 let prawy = null;
 let kartaStart = null; // karta otwarta od razu (kliknięta w kadrze)
+let edAktywny = null; // edytor scenariusza w lewym panelu (zapisz)
+let wersjaEdytora = 0;
 let edycja = false; // lewy panel: edycja scenariusza (dawna sekcja „Historia” studia)
 let nrPanelu = 0; // nowy panel świata = nowy formularz // lewy panel w komiksie: scenariusz albo strony
 const sluchacze = new Set();
@@ -90,7 +92,7 @@ function kartyKadru(p, s, kd, sw) {
 function policz() {
   const p = stan.projekt;
   const tb = p ? K.scenariuszProjektu() : null;
-  const panel = { prawy, kartaStart, nrPanelu, edycja, tryb: K.trybKomiksu() };
+  const panel = { prawy, kartaStart, nrPanelu, edycja, wersjaEdytora, tryb: K.trybKomiksu() };
   if (!tb) return { jest: false, strony: [], wybrany, zakladka, swiat: null, brakujace: { n: 0, koszt: '' }, rysuje, ...panel };
   const naStronie = new Set();
   for (const st of K.stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.kadr_nr != null && o.z_ujecia) naStronie.add(`${o.z_ujecia.strona}/${o.z_ujecia.kadr}`);
@@ -123,7 +125,7 @@ function policz() {
   const slownik = { ujecia: Object.entries(UJECIA).map(([id, u]) => ({ id, nazwa: u[j] || u.pl })), emocje: Object.values(EMOCJE).map((e) => e[j] || e.pl) };
   // koszt „Narysuj ujęcie” wybranego kadru (Makietka sama wybiera wycinek albo nowy rysunek)
   let kosztKadru = '';
-  if (wybrany) { try { const [a, b] = wybrany.split('/').map(Number); kosztKadru = opisKosztu(K.szacujUjecia(K.pozycjeUjec([{ strona: a, kadr: b }])), j); } catch { kosztKadru = ''; } }
+  if (wybrany) { try { const [a, b] = wybrany.split('/').map(Number); kosztKadru = opisKosztu(K.szacujUjecia(K.pozycjeUjec([{ strona: a, kadr: b }]), undefined, { osobno: K.obrazUjecia(p, a, b) ? new Set([wybrany]) : new Set() }), j); } catch { kosztKadru = ''; } }
   return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, wTle, rysuje, slownik, kosztKadru, ...panel };
 }
 
@@ -164,7 +166,8 @@ export const akcjeWidoku = {
   edytor: async (el) => {
     const { edytorScenariusza } = await import('./komiks-scenariusz-okno.js');
     const ed = await edytorScenariusza(el, { poZmianie: () => { biezacy = null; powiadom(); akcjeScen.odswiez(); }, doKadru: wybrany });
-    return () => { ed?.zapisz?.(); biezacy = null; setTimeout(() => { powiadom(); akcjeScen.odswiez(); }, 0); };
+    edAktywny = ed;
+    return () => { if (edAktywny === ed) edAktywny = null; ed?.zapisz?.(); biezacy = null; setTimeout(() => { powiadom(); akcjeScen.odswiez(); }, 0); };
   },
   napiszZAi: () => K.oknoScenariuszaAi(),
   studio: (sekcja, opcje = {}) => import('./komiks-okno.js').then((m) => m.oknoKomiksu(sekcja, opcje)), // wejście ze starych miejsc
@@ -245,6 +248,9 @@ export const akcjeWidoku = {
   // Opis ujęcia krok po kroku w zakładce „Kadr” (Andrzej 31.12: „opis, który klarownie nas prowadzi”): ujęcie
   // (przybliżenie albo kąt), emocja i działanie każdej postaci, co się dzieje – prosto do wiersza scenariusza.
   zmienKadr: (ref, { ujecie, gra, opis } = {}) => {
+    // edycja scenariusza otwarta z lewej: najpierw jej niezapisane zmiany, po zmianie – świeży edytor (nowy klucz),
+    // inaczej jego stara kopia nadpisałaby to, co zmieniono tutaj
+    if (edAktywny) { edAktywny.zapisz?.(); wersjaEdytora += 1; }
     const tb = K.scenariuszProjektu();
     if (!tb || !ref) return;
     const [nrS, nrK] = ref.split('/').map(Number);

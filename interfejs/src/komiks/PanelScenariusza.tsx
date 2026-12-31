@@ -16,7 +16,7 @@ export interface GraPostaci { imie: string; emocja: string; robi: string; stroj?
 export interface KadrScenariusza { ref: string; nr: number; ujecie: string; idUjecia: string; gra: GraPostaci[]; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; adres?: string | null; starszy?: boolean; naStronie: boolean; karty: KartaSwiata[] }
 interface Swiat { postacie: KartaSwiata[]; miejsca: KartaSwiata[]; stroje: KartaSwiata[]; rekwizyty: KartaSwiata[]; bezObrazu: number }
 export interface StronaScenariusza { nr: number; miejsce: string; kadry: KadrScenariusza[] }
-export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean; kosztKadru?: string; edycja?: boolean; tryb?: string;
+export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean; kosztKadru?: string; edycja?: boolean; wersjaEdytora?: number; tryb?: string;
   wTle?: { mozna: boolean; koszt: string; czeka: number; od: string };
   slownik?: { ujecia: { id: string; nazwa: string }[]; emocje: string[] };
   prawy: 'postacie' | 'miejsca' | 'rekwizyty' | 'styl' | 'komiks' | null; kartaStart: { rodzaj: 'postacie' | 'miejsca' | 'rekwizyty' | 'stroje'; wiersz: number | null; nazwa?: string; postac?: string } | string | null; nrPanelu: number }
@@ -122,7 +122,7 @@ export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
           <button type="button" className="link" data-akcja-widoku="tabela" onClick={akcje.otworzTabele}>{t('komiksWidok.tabela')}</button>
           <Przycisk maly rodzaj="glowny" data-akcja-widoku="koniec-edycji" onClick={() => akcje.edytuj(false)}>{t('komiksWidok.edycjaGotowe')}</Przycisk>
         </header>
-        <EdytorWPanelu key={s.tryb || ''} akcje={akcje} />
+        <EdytorWPanelu key={`${s.tryb || ''}|${s.wersjaEdytora || 0}`} akcje={akcje} />
       </div>
     );
   }

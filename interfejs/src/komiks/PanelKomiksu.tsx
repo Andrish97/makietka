@@ -27,7 +27,7 @@ function Wstawka({ co, akcje }: { co: 'tryb' | 'strony' | 'dymki'; akcje: AkcjeP
   return <div ref={ref} className={`wstawka-komiksu wstawka-${co}`} />;
 }
 
-export function PanelKomiksu({ akcje, otwarta, onWroc }: { akcje: AkcjePaneluKomiksu; otwarta: CzescKomiksu | null; onWroc: () => void }) {
+export function PanelKomiksu({ akcje, otwarta, onWroc, tryb = '' }: { akcje: AkcjePaneluKomiksu; otwarta: CzescKomiksu | null; onWroc: () => void; tryb?: string }) {
   useJezyk();
   const czesc = (id: CzescKomiksu, tytul: string, tresc: React.ReactNode) => (
     <details className="czesc-komiksu" data-czesc={id} open={otwarta ? otwarta === id : id === 'tryb'}>
@@ -42,7 +42,7 @@ export function PanelKomiksu({ akcje, otwarta, onWroc }: { akcje: AkcjePaneluKom
         <button type="button" className="link-wroc" data-akcja-swiata="wroc" onClick={onWroc}>{t('komiksWidok.wrocDoKadru')}</button>
       </header>
       {czesc('tryb', t('komiksPanel.tryb'), <Wstawka co="tryb" akcje={akcje} />)}
-      {czesc('strony', t('komiksPanel.strony'), <Wstawka co="strony" akcje={akcje} />)}
+      {czesc('strony', t('komiksPanel.strony'), <Wstawka key={tryb} co="strony" akcje={akcje} />)}
       {czesc('dymki', t('komiksPanel.dymki'), <>
         <p className="ciche">{t('komiksOkno.dymkiOpis')}</p>
         <div className="rzad-przyciskow"><Przycisk maly ikona="dymek" data-krok-akcja="dymki" onClick={akcje.ustawDymki}>{t('komiks.ustawDymki')}</Przycisk></div>
