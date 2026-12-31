@@ -28,6 +28,7 @@ import { PanelAi, NowyKluczAi } from './okna/DostepAi';
 import { OknoWspolpracy } from './okna/Wspolpraca';
 import { OknoCzatuAi } from './okna/CzatAi';
 import { OknoBiblioteki } from './okna/Biblioteka';
+import { OknoEksportu } from './okna/Eksport';
 import { PasekPodgladu } from './ekrany/PasekPodgladu';
 import { PasekEdytora } from './ekrany/PasekEdytora';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
@@ -68,6 +69,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   wspolpraca: OknoWspolpracy,
   'czat-ai': OknoCzatuAi,
   biblioteka: OknoBiblioteki,
+  eksport: OknoEksportu,
   tabela: OknoTabeli,
   seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,

@@ -4,18 +4,30 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { otworz, nowyProjekt } = require('./pomoc.cjs');
 
-test('menu ⋯: inne formaty i import w jednym podmenu', async (t) => {
+test('menu ⋯: inne formaty w jednym oknie „Eksport”, import tekstu osobno', async (t) => {
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Porządek menu');
   await strona.click('#przycisk-wiecej');
-  const pozycje = await strona.$$eval('#menu-wiecej > button', (b) => b.map((x) => x.dataset.akcja));
-  for (const a of ['png', 'idml', 'scribus', 'tekst-epub', 'wstaw-tekst-z-pliku', 'czat-ai', 'cofnij-ai']) assert.ok(!pozycje.includes(a), a);
+  const pozycje = await strona.$$eval('#menu-wiecej button[data-akcja]', (b) => b.map((x) => x.dataset.akcja));
+  for (const a of ['png', 'idml', 'scribus', 'tekst-epub', 'czat-ai', 'cofnij-ai']) assert.ok(!pozycje.includes(a), a);
+  for (const a of ['pdf', 'drukuj', 'eksport', 'wstaw-tekst-z-pliku']) assert.ok(pozycje.includes(a), a);
   // Na komputerze „Znajdź i zamień” jest na górnym pasku – w menu ⋯ tylko na wąskim ekranie (bez powtórzeń).
   assert.equal(await strona.isVisible('#menu-wiecej [data-akcja="znajdz"]'), false);
-  await strona.click('#menu-wiecej [data-akcja="pliki-menu"]');
-  await strona.waitForSelector('.menu-przycisku [data-wartosc="idml"]');
-  assert.deepEqual(await strona.$$eval('.menu-przycisku [data-wartosc]', (b) => b.map((x) => x.dataset.wartosc)),
-    ['png', 'obrazy-stron', 'tekst-docx', 'tekst-epub', 'docx-uklad', 'idml', 'scribus', 'svg-strony', 'ploter-svg', 'seria-programy', 'specyfikacja', 'wstaw-tekst-z-pliku']);
+  await strona.click('#menu-wiecej [data-akcja="eksport"]');
+  await strona.waitForSelector('#dlg-eksport[open] [data-format="idml"]');
+  assert.deepEqual(await strona.$$eval('#dlg-eksport [data-format]', (b) => b.map((x) => x.dataset.format)),
+    ['pdf', 'drukuj', 'specyfikacja', 'ploter-svg', 'png', 'obrazy-stron', 'svg-strony', 'idml', 'scribus', 'docx-uklad', 'seria-programy', 'tekst-docx', 'tekst-epub']);
+  // Format z ustawieniami: „Dalej…” otwiera jego okno; zwykły: „Eksportuj”. Ostatni wybór zostaje zapamiętany.
+  await strona.click('#dlg-eksport [data-format="obrazy-stron"]');
+  assert.equal((await strona.textContent('#eksport-wykonaj')).trim(), 'Dalej…');
+  await strona.click('#eksport-wykonaj');
+  await strona.waitForSelector('#dlg-obrazy-stron[open]');
+  assert.equal(await strona.isVisible('#dlg-eksport'), false);
+  await strona.keyboard.press('Escape');
+  await strona.evaluate(async () => (await import('./js/app/eksport-okno.js')).otworzEksport());
+  assert.equal(await strona.textContent('#eksport-format'), 'Wszystkie strony jako obrazy');
+  await strona.click('#dlg-eksport [data-format="idml"]');
+  assert.equal((await strona.textContent('#eksport-wykonaj')).trim(), 'Eksportuj');
   assert.deepEqual(bledy, []);
 });
 

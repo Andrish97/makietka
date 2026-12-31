@@ -32,9 +32,9 @@ test('strony jako obrazy: ZIP z PNG i JPG, rozdzielczość, wybrane strony, spad
     await strona.evaluate(() => { const b = document.createElement('button'); b.dataset.akcja = 'obrazy-stron'; b.hidden = true; document.body.append(b); b.click(); b.remove(); });
     await strona.waitForSelector('#dlg-obrazy-stron[open]');
   };
-  // pozycja w menu „Inne formaty i import”
+  // pozycja w oknie „Eksport” (dawne podmenu „Inne formaty i import”)
   await strona.evaluate(() => { const b = document.createElement('button'); b.dataset.akcja = 'pliki-menu'; b.hidden = true; document.body.append(b); b.click(); b.remove(); });
-  await strona.getByText('Wszystkie strony jako obrazy (ZIP: PNG albo JPG)…').waitFor();
+  await strona.waitForSelector('#dlg-eksport[open] [data-format="obrazy-stron"]');
   await strona.keyboard.press('Escape');
 
   // PNG, 150 dpi, wszystkie
