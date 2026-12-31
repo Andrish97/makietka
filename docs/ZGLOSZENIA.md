@@ -9,6 +9,8 @@ Oznaczenia: ✅ zrobione i wdrożone · 🔄 w toku · ⏳ czeka (kolejny etap) 
 
 | # | Uwaga | Stan |
 |---|---|---|
+| 484 | Ładniejsze dymki komiksu (krzyk i chmurka w małym rozmiarze, lekka asymetria) – kształty zaakceptowane 31.12, czekają na wdrożenie | w toku |
+| 485 | Uchwyt ogonka dymka dokładnie na czubku, przeciąganie bez przeskoku – czeka na wdrożenie | w toku |
 | D | Uwagi z 22.11 (noc): komiks jako dodatek do książki/broszury/kartek/prezentacji, mniej narzędzi w pasku komiksu, spójne scenariusz–postacie–miejsca–ujęcia, ponowne generowanie z zapisanego opisu, bez danych technicznych dla użytkownika, czat z Gemini na żywo, oznaczenie modeli tekst/obraz, trzy jednakowe ikony czatu, instrukcja krok po kroku – pełna lista: [PLAN-KOMIKS.md, część D](PLAN-KOMIKS.md) | w toku |
 
 ## Czeka (kolejne etapy)
