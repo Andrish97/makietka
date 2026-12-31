@@ -8,7 +8,7 @@ const { otworz } = require('./pomoc.cjs');
 test('instrukcja: kroki jako tekst, pole szukania z lupą, ikona książki wszędzie', async (t) => {
   const { strona, bledy } = await otworz(t);
   await strona.setViewportSize({ width: 412, height: 860 });
-  const ikony = await strona.evaluate(() => [...document.querySelectorAll('[data-akcja="instrukcja"]')].map((b) => b.dataset.ikona));
+  const ikony = await strona.evaluate(() => [...document.querySelectorAll('[data-akcja="instrukcja"]')].map((b) => b.dataset.ikona || b.querySelector('svg[data-ikona-nazwa]')?.dataset.ikonaNazwa)); // stare przyciski: data-ikona; React: <Ikona> z data-ikona-nazwa
   assert.ok(ikony.length >= 2 && ikony.every((i) => i === 'ksiazka'), `ikony instrukcji: ${ikony}`);
   assert.ok(await strona.evaluate(() => [...document.querySelectorAll('[data-akcja="wzorce"]')].every((b) => b.dataset.ikona === 'wzorzec')));
   await strona.evaluate(() => document.querySelector('[data-akcja="instrukcja"]').click());
