@@ -46,11 +46,8 @@ test('zestaw marki w aplikacji: gotowe style, własny styl, zapis; „Zastosuj m
   await strona.waitForSelector('#ust-marka', { state: 'visible' });
   await strona.click('#ust-marka [data-akcja="marka-edytuj"]');
   await strona.waitForSelector('#dlg-marka[open]');
-  await strona.evaluate(() => {
-    const f = document.querySelector('#form-marka');
-    f.elements.naglowek.value = 'Playfair Display';
-    f.elements.naglowek.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  await strona.click('#marka-pole-naglowek .wybor-przycisk');
+  await strona.click('.wybor-lista [data-wartosc="Playfair Display"]');
   await strona.click('#marka-gotowe-style');
   assert.equal(await strona.locator('#marka-style li').count(), 14);
   assert.equal(await strona.isVisible('#marka-gotowe-style'), false, 'wszystkie gotowe miejsca już są');

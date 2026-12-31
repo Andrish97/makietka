@@ -1634,6 +1634,7 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .kolor-marki { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--linia); border-radius: var(--r-m); }
 .kolor-marki .nazwa { flex: 1 1 160px; min-width: 0; }
 .kolor-marki .kod { width: 86px; font-variant-numeric: tabular-nums; }
+.kolor-marki > .przycisk-ikona { margin-left: auto; }
 .kolor-marki .cmyk { display: flex; gap: 6px; flex: 1 1 100%; }
 .kolor-marki .cmyk label { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--cichy); }
 .kolor-marki .cmyk input { width: 58px; }

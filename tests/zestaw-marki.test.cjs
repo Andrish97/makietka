@@ -51,11 +51,8 @@ test('zestaw marki w aplikacji: zapis na koncie, „Marka” w wyborze koloru i 
   await strona.fill('#marka-kolory li:last-child input.nazwa', 'Granat marki');
   await strona.fill('#marka-kolory li:last-child input.kod', '#1c2541');
   await strona.dispatchEvent('#marka-kolory li:last-child input.kod', 'change');
-  await strona.evaluate(() => {
-    const f = document.querySelector('#form-marka');
-    f.elements.tekst.value = 'Lora';
-    f.elements.tekst.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  await strona.click('#marka-pole-tekst .wybor-przycisk');
+  await strona.click('.wybor-lista [data-wartosc="Lora"]');
   await strona.click('#marka-zapisz');
   await strona.waitForFunction(() => /Granat|1 kol/.test(document.querySelector('#podsumowanie-marki').innerHTML + document.querySelector('[data-podsumowanie="marka"]').textContent));
   // Edytor: kolor marki w wyborze koloru.
@@ -110,7 +107,7 @@ test('kilka zestawów marki (#211): dawny plik = jeden zestaw; nowy zestaw, wyb�
   // Nowy zestaw – zmiany w pierwszym zapisują się same.
   await strona.click('#marka-zestaw-nowy');
   await nazwij('Klient B');
-  await strona.waitForFunction(() => document.querySelectorAll('#marka-zestaw option').length === 2);
+  await strona.waitForFunction(() => document.querySelectorAll('#marka-zestawy [data-zestaw]').length === 2);
   assert.equal(await strona.locator('#marka-kolory li').count(), 0, 'nowy zestaw jest pusty');
   await dodajKolor('#c0392b');
   await strona.click('#marka-zapisz');
@@ -122,8 +119,8 @@ test('kilka zestawów marki (#211): dawny plik = jeden zestaw; nowy zestaw, wyb�
   await strona.waitForFunction(() => globalThis.makietkaMarka?.kolory?.[0]?.kolor === '#c0392b');
   await strona.evaluate(async () => (await import('./js/marka-okno.js')).otworzMarke());
   await strona.waitForSelector('#dlg-marka[open]');
-  const idMoja = await strona.evaluate(() => [...document.querySelectorAll('#marka-zestaw option')].find((o) => /Moja marka/.test(o.textContent)).value);
-  await strona.selectOption('#marka-zestaw', idMoja);
+  const idMoja = await strona.evaluate(() => [...document.querySelectorAll('#marka-zestawy [data-zestaw]')].find((o) => /Moja marka/.test(o.textContent)).dataset.zestaw);
+  await strona.click(`#marka-zestawy [data-zestaw="${idMoja}"]`);
   await strona.waitForFunction(() => globalThis.makietkaMarka?.kolory?.[0]?.kolor === '#1c2541');
   // kolory zestawu zmieniają się chwilę przed zapamiętaniem go w projekcie – czekamy na jedno i drugie
   await strona.waitForFunction((id) => window.seriodruk.stan.projekt.zestaw_marki === id, idMoja);

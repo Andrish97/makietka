@@ -41,6 +41,12 @@ const OKNA = [
   ['wstaw tabelę', async () => { document.querySelector('#dlg-tabela').showModal(); }, '#dlg-tabela', 'button[value=tak]'],
   ['seria dla innego programu', async () => { document.querySelector('#dlg-seria-programy').showModal(); }, '#dlg-seria-programy', '#seria-programy-ok'],
   ['konflikt zapisu', async () => { const d = { nazwa: 'Strona „Okładka”: tekst „Kalendarz na rok 2027 – wersja z bardzo długim tytułem”', moje: 'zmieniony tutaj', konto: 'zmieniony na koncie' }; (await import('./js/app/zapis.js')).zapytajOKonflikty(window.seriodruk.stan.projekt, [{ klucz: 'a', ...d }, { klucz: 'b', ...d }]); }, '#dlg-konflikt', '#konflikt-zastosuj'],
+  ['zestaw marki', async () => {
+    const m = await import('./js/zestaw-marki.js');
+    await m.zapiszMarke({ kolory: [{ nazwa: 'Granat marki', kolor: '#1d3557', cmyk: [100, 70, 0, 40] }, { nazwa: 'Czerwień', kolor: '#e63946' }], czcionki: { naglowek: 'Lora', tekst: 'Inter' }, style: [{ nazwa: 'Tytuł', rola: 'tytul', czcionka: 'Lora', rozmiar: 24, kolor: '#1d3557' }] });
+    await (await import('./js/marka-okno.js')).otworzMarke();
+    document.querySelector('#marka-style details').open = true;
+  }, '#dlg-marka', '#marka-kolory .cmyk'],
   ['zastosuj markę', async () => { const m = await import('./js/zestaw-marki.js'); await m.zapiszMarke({ kolory: [{ nazwa: 'Granat marki', kolor: '#1d3557' }, { nazwa: 'Czerwień', kolor: '#e63946' }], czcionki: { naglowek: 'Lora', tekst: 'Inter' }, style: [{ nazwa: 'Tytuł', czcionka: 'Lora', rozmiar: 24, kolor: '#1d3557' }] }); await (await import('./js/app/marka-zastosuj.js')).otworzZastosowanieMarki(); }, '#dlg-marka-zastosuj', '#marka-zastosuj-ok'],
   ['wzorce stron', async () => { (await import('./js/app/wzorce.js')).otworzWzorce(); }, '#dlg-wzorce', '#wzorce-standardowe .karta-wzorca'],
   ['obraz o tej nazwie', async () => { (await import('./js/okna-pytan.js')).zapytajODuplikatObrazu({ opis: 'W projekcie jest już obraz „Okładka kalendarza na rok 2027 – wersja ostateczna.png”.', stary: '', nowy: '', nowaNazwa: 'Jeśli zachowasz oba, nowy plik dostanie nazwę „Okładka kalendarza na rok 2027 – wersja ostateczna (2).png”.', zostalo: 3 }); }, '#dlg-obraz-duplikat', '#duplikat-zastap'],

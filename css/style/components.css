@@ -148,7 +148,8 @@ dialog h2 { font-size: 19px; }
    mówi, czy edytujesz istniejącą pozycję („Ustawienia linku” + nazwa), czy tworzysz nową. „Dodaj” (.ls-dodaj) jest
    osobnym przyciskiem pod listą, nie kolejną pozycją. Bez pozycji na liście (.lista-szczegoly bez .z-lista) zostają
    same szczegóły nowej pozycji. Na szerokim ekranie dwie kolumny, na wąskim jedna pod drugą. */
-.dialog-lista-szczegoly:has(.lista-szczegoly.z-lista) { width: min(880px, calc(100vw - 24px)); }
+/* tylko poza zasłonką – na telefonie arkusz na całą szerokość (reguła :has miała większą wagę niż zasłonka) */
+:root:not([data-zaslonka]) .dialog-lista-szczegoly:has(.lista-szczegoly.z-lista) { width: min(880px, calc(100vw - 24px)); }
 .lista-szczegoly { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .ls-kolumna-listy { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia-2); }
 .ls-tytul-listy, .ls-rodzaj { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--cichy); }

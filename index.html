@@ -490,58 +490,9 @@
   <!-- Treść: React (interfejs/src/okna/Format.tsx), montuje js/app/zmiana-formatu.js. -->
   <dialog id="dlg-format" class="dialog-szeroki" aria-labelledby="format-tytul" data-bez-tlumaczenia></dialog>
 
-  <!-- Zestaw marki (#131D): kolory, czcionki i logo na koncie. -->
-  <dialog id="dlg-marka" class="dialog-szeroki" aria-labelledby="marka-tytul">
-    <form method="dialog" class="formularz" id="form-marka">
-      <div class="naglowek-dialogu">
-        <h2 id="marka-tytul" data-i18n="markaTytul.zestawMarki">Zestaw marki</h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="marka-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="formMarka.zamknij"></button>
-      </div>
-      <!-- Kilka zestawów marki (#211): wybór, nowy (pusty albo kopia), nazwa, usunięcie. -->
-      <div class="zestawy-marki">
-        <label class="pole"><span data-i18n="formMarka.zestaw">Zestaw</span><select id="marka-zestaw" aria-describedby="marka-zestaw-opis"></select></label>
-        <div class="rzad-przyciskow">
-          <button type="button" class="przycisk" id="marka-zestaw-nowy" data-ikona="plus" data-i18n="markaZestawNowy.nowyZestaw">Nowy zestaw…</button>
-          <button type="button" class="przycisk" id="marka-zestaw-kopia" data-ikona="kopiuj" data-i18n="markaZestawKopia.kopia">Kopia…</button>
-          <button type="button" class="przycisk" id="marka-zestaw-nazwa" data-ikona="olowek" data-i18n="markaZestawNazwa.zmienNazwe">Zmień nazwę…</button>
-          <button type="button" class="przycisk niebezpieczny" id="marka-zestaw-usun" data-ikona="kosz" data-i18n="markaZestawUsun.usun">Usuń</button>
-        </div>
-        <p class="podpowiedz" id="marka-zestaw-opis"></p>
-      </div>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="formMarka.koloryMarki">Kolory marki</legend>
-        <ul class="lista-kolorow-marki" id="marka-kolory"></ul>
-        <button type="button" class="przycisk" id="marka-dodaj-kolor" data-ikona="plus" data-i18n="markaDodajKolor.dodajKolor">Dodaj kolor</button>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="formMarka.czcionkiMarki">Czcionki marki</legend>
-        <div class="rzad">
-          <label class="pole"><span data-i18n="formMarka.naglowki">Nagłówki</span><select name="naglowek"></select></label>
-          <label class="pole"><span data-i18n="formMarka.tekst">Tekst</span><select name="tekst"></select></label>
-        </div>
-      </fieldset>
-      <!-- #167: style tekstu marki – gotowe miejsca i własne, bez limitu. -->
-      <fieldset class="grupa-pol">
-        <legend data-i18n="formMarka.styleTekstu">Style tekstu</legend>
-        <p class="podpowiedz" data-i18n="formMarka.wygladTytulowNaglowkowAkapitow">Wygląd tytułów, nagłówków, akapitów i podpisów marki. „Zastosuj markę do projektu” przenosi je do stylów projektu: styl o tej samej nazwie dostaje wygląd marki (teksty z nim zostają powiązane), brakujące dochodzą.</p>
-        <ul class="lista-stylow-marki" id="marka-style"></ul>
-        <div class="rzad-przyciskow">
-          <button type="button" class="przycisk" id="marka-gotowe-style" data-ikona="plus" data-i18n="markaGotoweStyle.dodajGotoweStyle">Dodaj gotowe style</button>
-          <button type="button" class="przycisk" id="marka-dodaj-styl" data-ikona="plus" data-i18n="markaDodajStyl.wlasnyStyl">Własny styl</button>
-        </div>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="formMarka.logo">Logo</legend>
-        <ul class="lista-logo-marki" id="marka-loga"></ul>
-        <label class="przycisk" data-ikona="obraz">Dodaj logo…<input type="file" id="marka-plik-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden></label>
-      </fieldset>
-      <p class="komunikat" id="marka-komunikat" role="status"></p>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk" data-akcja="marka-zamknij" data-i18n="formMarka.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="ok" id="marka-zapisz" data-i18n="markaZapisz.zapisz">Zapisz</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Zestaw marki (#131D, #211): zestawy na koncie w układzie „Lista i szczegóły” – kolory, czcionki, style, logo. -->
+  <!-- Treść: React (interfejs/src/okna/Marka.tsx), dane i zapis – js/marka-okno.js. -->
+  <dialog id="dlg-marka" class="dialog-szeroki dialog-lista-szczegoly" aria-labelledby="marka-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Zastosuj markę do projektu (#131D): zamiana kolorów i czcionek z podglądem. -->
   <!-- Treść okna rysuje React: interfejs/src/okna/MarkaZastosuj.tsx (mapowanie i zastosowanie: js/app/marka-zastosuj.js). -->
