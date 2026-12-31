@@ -600,11 +600,11 @@ button.obraz-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-of
 .szczegoly-sceny[aria-busy] .rysunek-sceny { opacity: .7; pointer-events: none; }
 .rysunek-sceny { position: relative; width: 100%; max-height: 62dvh; overflow: hidden; border-radius: var(--r-s); background: var(--wypelnienie); touch-action: none; user-select: none; }
 .rysunek-sceny img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
-.ramka-wycinka { position: absolute; box-sizing: border-box; border: 2px solid rgba(255, 255, 255, .95); outline: 1px solid rgba(0, 0, 0, .55); box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0); cursor: move; border-radius: 2px; }
+.ramka-wycinka { position: absolute; box-sizing: border-box; border: 2px solid var(--szklo); outline: 1px solid var(--zaslona); cursor: move; border-radius: 2px; }
 .ramka-wycinka:hover, .ramka-wycinka:focus-visible { border-color: var(--akcent); outline-color: var(--akcent); }
-.ramka-wycinka.wybrana { border-color: var(--akcent); outline: 2px solid var(--akcent-tekst); z-index: 2; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .28); }
+.ramka-wycinka.wybrana { border-color: var(--akcent); outline: 2px solid var(--akcent-tekst); z-index: 2; box-shadow: 0 0 0 9999px var(--zaslona); }
 .nr-wycinka { position: absolute; left: 4px; top: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--akcent); color: var(--akcent-tekst); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; }
-.rog-wycinka { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border-radius: 3px; background: var(--akcent); border: 2px solid var(--kartka, #fff); cursor: nwse-resize; }
+.rog-wycinka { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border-radius: 3px; background: var(--akcent); border: 2px solid var(--kartka); cursor: nwse-resize; }
 .podpowiedz-sceny, .opis-sceny { margin: 0; }
 .stan-sceny { margin: 0; font-weight: 600; }
 .blad-sceny { margin: 0 auto 0 0; color: var(--blad); }
