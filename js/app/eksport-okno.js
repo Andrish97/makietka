@@ -2,7 +2,8 @@
 // (interfejs/src/okna/Eksport.tsx). Wykonanie przez rejestr akcji (data-akcja formatu) – te same czynności co
 // z dawnego podmenu „Inne formaty i import”. Krok 2: formaty stron (wyborZakresu) dostają zakres – cały projekt,
 // wybrane sekcje albo strony jak w Wordzie; format i zakres zapamiętane w projekcie (projekt.eksport, wspólne
-// z oknem PDF), a bez projektu na urządzeniu.
+// z oknem PDF), a bez projektu na urządzeniu. „Wszystkie strony jako obrazy” ma tu też rodzaj pliku, rozdzielczość
+// i spad (dawniej osobne okno).
 import { $ } from '../ui.js';
 import { zamontuj, flushSync } from '../react/wyspy.js';
 import { dodajUchwyt } from '../zaslonki.js';
@@ -19,7 +20,8 @@ const pamietany = () => { try { return localStorage.getItem(PAMIEC); } catch { r
 
 const sluchacze = new Set();
 const ZAKRES_PUSTY = { tryb: 'wszystko', sekcje: [], wybrane: [], strony: '', ileStron: 0, ile: 0 };
-let widok = { grupy: GRUPY_EKSPORTU, formaty: FORMATY_EKSPORTU, wybrany: formatEksportu(pamietany())?.id || 'pdf', szczegoly: false, zakres: ZAKRES_PUSTY };
+const OBRAZY = { format: 'png', dpi: '150', spad: false }; // „Wszystkie strony jako obrazy” (#483)
+let widok = { grupy: GRUPY_EKSPORTU, formaty: FORMATY_EKSPORTU, wybrany: formatEksportu(pamietany())?.id || 'pdf', szczegoly: false, zakres: ZAKRES_PUSTY, obrazy: OBRAZY };
 let ciag = null; // strony projektu po rozwinięciu serii – liczone przy otwarciu okna
 const ustaw = (zmiany) => { widok = { ...widok, ...zmiany }; for (const f of sluchacze) f(); };
 
@@ -32,7 +34,9 @@ function przeliczZakres(z) {
 
 function przygotujZakres() {
   const projekt = stan.projekt;
-  if (!projekt) { ciag = null; ustaw({ zakres: ZAKRES_PUSTY }); return; }
+  if (!projekt) { ciag = null; ustaw({ zakres: ZAKRES_PUSTY, obrazy: OBRAZY }); return; }
+  const ob = projekt.eksport?.obrazy;
+  ustaw({ obrazy: ob ? { format: ob.format, dpi: String(ob.dpi), spad: ob.spad } : OBRAZY });
   zapiszBiezacyCel();
   ciag = rozwin(projekt);
   const ile = new Map();
@@ -62,6 +66,7 @@ async function eksportuj() {
   const z = widok.zakres;
   if (f.wyborZakresu && !z.ile) return; // pusty zakres – przycisk i tak wyłączony
   const opcje = f.wyborZakresu ? { zakres: z.tryb, sekcje: z.wybrane, strony: z.strony } : {};
+  if (f.ustawienia === 'obrazy') opcje.obrazy = { ...widok.obrazy, dpi: Number(widok.obrazy.dpi) };
   if (stan.projekt && zapamietajEksport(stan.projekt, { format: f.id, ...opcje })) zaplanujZapis({ historia: false }); // bez kroku cofania
   dlg.close();
   if (f.wyborZakresu) (await import('./edytor-start.js')).akcje[f.id](opcje);
@@ -77,6 +82,7 @@ flushSync(() => zamontuj('eksport', dlg, {
     ustawZakres: (tryb) => przeliczZakres({ tryb }),
     przelaczSekcje: (id, wl) => przeliczZakres({ wybrane: widok.zakres.sekcje.map((s) => s.id).filter((x) => (x === id ? wl : widok.zakres.wybrane.includes(x))) }),
     ustawStrony: (strony) => przeliczZakres({ strony }),
+    ustawObrazy: (z) => ustaw({ obrazy: { ...widok.obrazy, ...z } }),
     uwagaStron: uwagaZakresu,
     eksportuj,
     zamknij: () => dlg.close(),

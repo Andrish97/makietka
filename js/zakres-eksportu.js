@@ -35,7 +35,8 @@ export function uwagaZakresu(tekst, n) {
 }
 
 // ---------- Zakres zapamiętany w projekcie (silnik eksportów, krok 2) ----------
-// projekt.eksport = { format?, zakres?: 'sekcje' | 'strony', sekcje?: [id], strony?: '1-5, 8' } – wspólne dla okna
+// projekt.eksport = { format?, zakres?: 'sekcje' | 'strony', sekcje?: [id], strony?: '1-5, 8', obrazy?: { format, dpi,
+// spad } } – wspólne dla okna
 // „Eksport” i okna PDF: ostatnio użyty zakres wraca przy następnym eksporcie tego projektu (na każdym urządzeniu).
 // Bez pola zakres = cały projekt. Sekcje, których już nie ma w wydruku, wypadają z wyboru.
 export function zakresProjektu(projekt, ciag) {
@@ -47,7 +48,7 @@ export function zakresProjektu(projekt, ciag) {
 }
 
 // Zapisuje w projekcie format i zakres ostatniego eksportu; true, gdy coś się zmieniło (wtedy projekt do zapisu).
-export function zapamietajEksport(projekt, { format, zakres, sekcje, strony } = {}) {
+export function zapamietajEksport(projekt, { format, zakres, sekcje, strony, obrazy } = {}) {
   if (!projekt) return false;
   const stare = projekt.eksport || {};
   const nowe = {};
@@ -57,6 +58,8 @@ export function zapamietajEksport(projekt, { format, zakres, sekcje, strony } = 
   if (z === 'sekcje' && sekcje?.length) { nowe.zakres = 'sekcje'; nowe.sekcje = [...sekcje]; }
   else if (z === 'strony' && String(strony || '').trim()) { nowe.zakres = 'strony'; nowe.strony = String(strony).trim(); }
   else if (zakres === undefined && stare.zakres) Object.assign(nowe, { zakres: stare.zakres, ...(stare.sekcje ? { sekcje: stare.sekcje } : {}), ...(stare.strony ? { strony: stare.strony } : {}) });
+  const ob = obrazy === undefined ? stare.obrazy : obrazy;
+  if (ob) nowe.obrazy = { format: ob.format, dpi: Number(ob.dpi), spad: Boolean(ob.spad) };
   if (JSON.stringify(nowe) === JSON.stringify(stare)) return false;
   if (Object.keys(nowe).length) projekt.eksport = nowe; else delete projekt.eksport;
   return true;

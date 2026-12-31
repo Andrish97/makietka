@@ -265,6 +265,8 @@ export function normalizuj(p) {
   const sekcjeEksportu = (Array.isArray(ek.sekcje) ? ek.sekcje : []).filter((id) => typeof id === 'string' && id);
   if (ek.zakres === 'sekcje' && sekcjeEksportu.length) Object.assign(eksport, { zakres: 'sekcje', sekcje: sekcjeEksportu });
   else if (ek.zakres === 'strony' && typeof ek.strony === 'string' && ek.strony.trim()) Object.assign(eksport, { zakres: 'strony', strony: ek.strony.trim().slice(0, 200) });
+  const ob = ek.obrazy && typeof ek.obrazy === 'object' ? ek.obrazy : null;
+  if (ob) eksport.obrazy = { format: ob.format === 'jpg' ? 'jpg' : 'png', dpi: [96, 150, 300].includes(Number(ob.dpi)) ? Number(ob.dpi) : 150, spad: Boolean(ob.spad) };
   if (Object.keys(eksport).length) wynik.eksport = eksport; else delete wynik.eksport;
   // Linki podglądu (#426): kilka niezależnych linków, każdy z własną ochroną, znakiem wodnym i makietą 3D –
   // [{ id, nazwa, kod, konto, krotki, ochrona, odcisk, zaktualizowano, znak_wodny, makieta_linku }]. Pojedynczy link

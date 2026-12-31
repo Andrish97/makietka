@@ -12,7 +12,8 @@ import { useJezyk } from '../komponenty/jezyk';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
-export interface FormatEksportu { id: string; grupa: string; ikona: string; nazwa: string; opis: string; zakres: 'projekt' | 'strona' | 'wybor'; dalej?: boolean; wyborZakresu?: boolean; rozszerzenie: string }
+export interface FormatEksportu { id: string; grupa: string; ikona: string; nazwa: string; opis: string; zakres: 'projekt' | 'strona' | 'wybor'; dalej?: boolean; wyborZakresu?: boolean; ustawienia?: 'obrazy'; rozszerzenie: string }
+export interface UstawieniaObrazow { format: string; dpi: string; spad: boolean }
 // Zakres formatów stron (krok 2): tryb, sekcje w wydruku, zaznaczone, wpisane strony, kłopot i podsumowanie.
 export interface ZakresEksportu { tryb: string; sekcje: { id: string; nazwa: string; ile: number }[]; wybrane: string[]; strony: string; ileStron: number; ile: number }
 export interface StanEksportu {
@@ -21,6 +22,7 @@ export interface StanEksportu {
   wybrany: string;
   szczegoly: boolean; // wąski ekran: widok szczegółów zamiast listy
   zakres: ZakresEksportu;
+  obrazy: UstawieniaObrazow;
 }
 export interface AkcjeEksportu {
   sluchaj: (f: () => void) => () => void;
@@ -30,6 +32,7 @@ export interface AkcjeEksportu {
   ustawZakres: (tryb: string) => void;
   przelaczSekcje: (id: string, wlaczona: boolean) => void;
   ustawStrony: (strony: string) => void;
+  ustawObrazy: (zmiany: Partial<UstawieniaObrazow>) => void;
   uwagaStron: (strony: string, ile: number) => string | null; // js/zakres-eksportu.js – poza paczką startową
   eksportuj: () => void;
   zamknij: () => void;
@@ -75,6 +78,21 @@ export function OknoEksportu({ akcje }: { akcje: AkcjeEksportu }) {
             <h3 className="ls-tytul" id="eksport-format">{t(f.nazwa)}</h3>
           </div>
           <p className="opis-formatu-eksportu">{t(f.opis)}</p>
+          {f.ustawienia === 'obrazy' && (
+            <div className="zakres-eksportu" id="eksport-ustawienia-obrazow">
+              <div className="pole" id="eksport-pole-rodzaj"><span>{t('obrazyStron.format')}</span>
+                <Lista etykieta={t('obrazyStron.format')} wartosc={s.obrazy.format} onZmiana={(format) => akcje.ustawObrazy({ format })} opcje={[
+                  { wartosc: 'png', tekst: t('obrazyStron.png') }, { wartosc: 'jpg', tekst: t('obrazyStron.jpg') },
+                ]} />
+              </div>
+              <div className="pole" id="eksport-pole-dpi"><span>{t('obrazyStron.rozdzielczosc')}</span>
+                <Lista etykieta={t('obrazyStron.rozdzielczosc')} wartosc={s.obrazy.dpi} onZmiana={(dpi) => akcje.ustawObrazy({ dpi })} opcje={[
+                  { wartosc: '96', tekst: t('obrazyStron.dpi96') }, { wartosc: '150', tekst: t('obrazyStron.dpi150') }, { wartosc: '300', tekst: t('obrazyStron.dpi300') },
+                ]} />
+              </div>
+              <label className="przelacznik"><input type="checkbox" name="spad" checked={s.obrazy.spad} onChange={(e) => akcje.ustawObrazy({ spad: e.target.checked })} /><span>{t('obrazyStron.spad')}</span></label>
+            </div>
+          )}
           {f.wyborZakresu && (
             <div className="zakres-eksportu" id="eksport-zakres">
               <div className="pole" id="eksport-pole-zakres"><span>{t('eksport.zakresPole')}</span>

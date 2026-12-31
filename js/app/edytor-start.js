@@ -42,7 +42,7 @@ import { obsluzKlawisz } from '../skroty.js';
 import { zarejestrujAkcjeEdytora, podlaczMenuPlotna } from './menu-plotna.js'; // menu pod prawym przyciskiem na stronie
 import { ikona } from '../ikony.js';
 import { $, powiadom, pobierz, bezpiecznaNazwa, zamknijMenu, przelaczMenu } from '../ui.js';
-import { zPostepem } from '../postep.js';
+import { zPostepem, postep } from '../postep.js';
 import { NAZWA } from '../marka.js';
 import { domyslneStyle } from '../style-tekstu.js';
 import { stan, edytor, biezacyCel, biezacaSekcja, jednaStrona, KLUCZ_JEDNA } from './kontekst.js';
@@ -413,7 +413,24 @@ export const akcje = {
   'makieta-przod': async () => (await import('./makieta-okno.js')).widokZPrzodu(),
   'makieta-pobierz': async () => (await import('./makieta-okno.js')).pobierzObrazMakiety(),
   png: () => { zamknijMenu(); pobierzPng(); },
-  'obrazy-stron': async () => { zamknijMenu(); (await import('./obrazy-stron-okno.js')).oknoObrazowStron(); }, // #483
+  // #483: archiwum ZIP z obrazami stron; ustawienia i zakres w oknie „Eksport” (bez nich – otwiera to okno).
+  'obrazy-stron': async (z) => {
+    zamknijMenu();
+    if (!z?.obrazy) { (await import('./eksport-okno.js')).otworzEksport('obrazy-stron'); return; }
+    zapiszBiezacyCel();
+    const { ciag, egzemplarze } = await ciagEksportu(z);
+    const numery = egzemplarze ? egzemplarze.map((e) => ciag.egzemplarze.indexOf(e) + 1) : null;
+    const { format, dpi, spad } = z.obrazy;
+    let przerwano = false;
+    const pasek = postep(t('obrazyStron.trwa'), { razem: numery?.length || ciag.egzemplarze.length, anuluj: () => { przerwano = true; } });
+    try {
+      const [{ biblioteka }, { obrazyStron }] = await Promise.all([import('../biblioteki.js'), import('../eksport.js')]);
+      const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
+      const w = await obrazyStron(stan.projekt, JSZip, { format, dpi, spad, numery, ciag, postep: (i, n) => pasek.krok(i, n), przerwij: () => przerwano });
+      pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')} - ${format.toUpperCase()}.zip`, URL.createObjectURL(w.blob));
+      powiadom(t('obrazyStron.gotowe', { stron: w.stron }));
+    } catch (er) { powiadom(er.message || String(er), true); } finally { pasek.koniec(); }
+  },
   pdf: () => { zamknijMenu(); otworzOknoPdf(); },
   // Tekst dla innych programów (#216): Word i EPUB – treść stron w kolejności czytania, z nagłówkami.
   // Plik dla plotera (#218): linie wykrojnika bieżącej strony jako SVG w milimetrach.
