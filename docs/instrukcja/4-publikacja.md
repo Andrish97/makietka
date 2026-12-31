@@ -269,19 +269,19 @@ Element z cieniem, element przycięty maską i rysunek SVG z filtrem trafiają d
 tego jednego elementu — reszta strony zostaje wektorowa. Tekst w czcionce, której nie da się osadzić,
 trafia do pliku jako krzywe. Po eksporcie aplikacja mówi, jeśli coś takiego się zdarzyło.
 
-## 21.5 Strona jako PNG
+## 21.5 Strony jako obrazy
 
-[⋯] → [Inne formaty i import…] → [Pobierz bieżącą stronę jako PNG] zapisuje obraz otwartej strony w 300 dpi, ze spadem —
+[⋯] → [Inne formaty…] → [Bieżąca strona jako obraz] zapisuje obraz otwartej strony w 300 dpi, ze spadem —
 np. do pokazania komuś w wiadomości.
 
-**Wszystkie strony jako obrazy.** [⋯] → [Inne formaty i import…] → [Wszystkie strony jako obrazy (ZIP: PNG albo JPG)…] pobiera archiwum ZIP z obrazem każdej strony wydruku (z powieleniami serii, w kolejności wydruku). W oknie wybierasz:
+**Strony jako obrazy.** [⋯] → [Inne formaty…] → [Strony jako obrazy] pobiera archiwum ZIP z obrazem każdej strony wydruku (z powieleniami serii, w kolejności wydruku). W oknie **Eksport** wybierasz:
 
 - **Format** — PNG (bez strat, większe pliki) albo JPG (mniejsze pliki, dobre do zdjęć i na ekran),
 - **Rozdzielczość** — 96 dpi (podgląd, e-mail), 150 dpi (ekran, internet) albo 300 dpi (druk),
-- **Zakres** — wszystkie strony albo wybrane, jak w Wordzie: 1-5, 8, 11-,
+- **Zakres** — cały projekt, wybrane sekcje albo strony jak w Wordzie: 1-5, 8, 11-,
 - **Ze spadem** — obraz razem z pasem do obcięcia.
 
-Pliki nazywają się strona-01.png, strona-02.png… (przy kilku sekcjach z nazwą sekcji). Długie przygotowanie przerwiesz przyciskiem [Anuluj] na pasku postępu.
+Pliki nazywają się strona-01.png, strona-02.png… (przy kilku sekcjach z nazwą sekcji). Ustawienia i zakres zapamiętują się w projekcie; ten sam zakres mają inne formaty stron (SVG, InDesign, Scribus, Word, e-book) i okno PDF. Długie przygotowanie przerwiesz przyciskiem [Anuluj] na pasku postępu.
 
 ## 21.6 Broszura i kilka stron na arkuszu
 
@@ -408,7 +408,7 @@ linia, zamknięty kształt piórem, cała grupa) przestaje być rysunkiem i staj
 | **Klej** | Pole, na które idzie klej (zakładka pudełka, koperty). | zielone pole | Glue |
 
 Linie zawsze widać na stronie, ale nie drukują się farbą — w PDF wektorowym trafiają na osobne płyty (CutContour
-rozpoznaje większość ploterów print & cut). Menu **⋯** → [Inne formaty i import…] → [Plik dla plotera (SVG, bieżąca strona)] pobiera same
+rozpoznaje większość ploterów print & cut). Menu **⋯** → [Inne formaty…] → [Plik dla plotera] pobiera same
 linie bieżącej strony w milimetrach — dla Cricut, Silhouette albo plotera w drukarni (kolor linii mówi, co robić).
 **Sprawdź przed drukiem** pilnuje, czy da się wyciąć i złożyć: cięcie z otwartej linii, big albo klej bez linii
 cięcia, big albo klej poza wycinanym kawałkiem. Gotowe wykroje koperty, teczki i pudełka z makietą 3D daje sekcja

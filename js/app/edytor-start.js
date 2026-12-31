@@ -42,7 +42,7 @@ import { obsluzKlawisz } from '../skroty.js';
 import { zarejestrujAkcjeEdytora, podlaczMenuPlotna } from './menu-plotna.js'; // menu pod prawym przyciskiem na stronie
 import { ikona } from '../ikony.js';
 import { $, powiadom, pobierz, bezpiecznaNazwa, zamknijMenu, przelaczMenu } from '../ui.js';
-import { zPostepem } from '../postep.js';
+import { zPostepem, postep } from '../postep.js';
 import { NAZWA } from '../marka.js';
 import { domyslneStyle } from '../style-tekstu.js';
 import { stan, edytor, biezacyCel, biezacaSekcja, jednaStrona, KLUCZ_JEDNA } from './kontekst.js';
@@ -238,7 +238,7 @@ async function pobierzPng() {
 // Raport przeniesienia (#232): przed pobraniem pliku dla innego programu – co przejdzie jako obraz, co uproszczone,
 // co się nie przeniesie. „Pokaż” prowadzi do elementu w edytorze (pobieranie wtedy się nie odbywa).
 async function zRaportem(program, zapisz) {
-  const { Raport, pokazRaport } = await import('../raport-przeniesienia.js');
+  const [{ Raport }, { pokazRaport }] = await Promise.all([import('../raport-przeniesienia.js'), import('./raport-okno.js')]);
   const raport = new Raport();
   const w = await zapisz(raport);
   const ok = await pokazRaport({
@@ -311,6 +311,7 @@ async function otworzOknoPdf() {
         przedEksportem: () => { zapiszBiezacyCel(); synchronizujWersje(); },
         // skrót „Wersja komiksu” (#468, #470): sekcja slajdów i czy jest druk
         wersjeKomiksu: () => wersjeEksportu(stan.projekt),
+        zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie, bez kroku cofania
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac', { message: e.message }), true);
@@ -334,6 +335,7 @@ async function otworzOknoDruku() {
         projekt: () => stan.projekt,
         biezacaStrona: () => (stan.tryb === 'strona' ? biezacyCel()?.id : null),
         przedDrukiem: zapiszBiezacyCel,
+        zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac2', { message: e.message }), true);
@@ -412,7 +414,24 @@ export const akcje = {
   'makieta-przod': async () => (await import('./makieta-okno.js')).widokZPrzodu(),
   'makieta-pobierz': async () => (await import('./makieta-okno.js')).pobierzObrazMakiety(),
   png: () => { zamknijMenu(); pobierzPng(); },
-  'obrazy-stron': async () => { zamknijMenu(); (await import('./obrazy-stron-okno.js')).oknoObrazowStron(); }, // #483
+  // #483: archiwum ZIP z obrazami stron; ustawienia i zakres w oknie „Eksport” (bez nich – otwiera to okno).
+  'obrazy-stron': async (z) => {
+    zamknijMenu();
+    if (!z?.obrazy) { (await import('./eksport-okno.js')).otworzEksport('obrazy-stron'); return; }
+    zapiszBiezacyCel();
+    const { ciag, egzemplarze } = await ciagEksportu(z);
+    const numery = egzemplarze ? egzemplarze.map((e) => ciag.egzemplarze.indexOf(e) + 1) : null;
+    const { format, dpi, spad } = z.obrazy;
+    let przerwano = false;
+    const pasek = postep(t('obrazyStron.trwa'), { razem: numery?.length || ciag.egzemplarze.length, anuluj: () => { przerwano = true; } });
+    try {
+      const [{ biblioteka }, { obrazyStron }] = await Promise.all([import('../biblioteki.js'), import('../eksport.js')]);
+      const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
+      const w = await obrazyStron(stan.projekt, JSZip, { format, dpi, spad, numery, ciag, postep: (i, n) => pasek.krok(i, n), przerwij: () => przerwano });
+      pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')} - ${format.toUpperCase()}.zip`, URL.createObjectURL(w.blob));
+      powiadom(t('obrazyStron.gotowe', { stron: w.stron }));
+    } catch (er) { powiadom(er.message || String(er), true); } finally { pasek.koniec(); }
+  },
   pdf: () => { zamknijMenu(); otworzOknoPdf(); },
   // Tekst dla innych programów (#216): Word i EPUB – treść stron w kolejności czytania, z nagłówkami.
   // Plik dla plotera (#218): linie wykrojnika bieżącej strony jako SVG w milimetrach.
@@ -429,39 +448,43 @@ export const akcje = {
     pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}-ploter.svg`, URL.createObjectURL(new Blob([w.svg], { type: 'image/svg+xml' })));
     powiadom(t('edytorStart.pobranoPlikDlaPlotera', { ciecie: w.ile.ciecie, big: w.ile.big, perforacja: w.ile.perforacja, klej: w.ile.klej }));
   },
-  'tekst-docx': () => zapiszTekstJako('docx'),
-  'tekst-epub': () => zapiszTekstJako('epub'),
+  // Formaty z zakresem (z = { zakres, sekcje, strony } z okna „Eksport”, krok 2 silnika); bez z – cały projekt.
+  'tekst-docx': (z) => zapiszTekstJako('docx', z),
+  'tekst-epub': (z) => zapiszTekstJako('epub', z),
   // InDesign (#221): pakiet IDML – te same zasady co dla Scribusa; otwierają go też Affinity Publisher i QuarkXPress.
-  idml: async () => {
+  idml: async (z) => {
     zamknijMenu();
     zapiszBiezacyCel();
+    const { ciag, egzemplarze } = await ciagEksportu(z);
     const [{ biblioteka }, { zapiszIdml }] = await Promise.all([import('../biblioteki.js'), import('../idml.js')]);
     const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
     powiadom(t('edytorStart.przygotowujePlikIdml'));
-    const w = await zRaportem('InDesign / Affinity', (raport) => zapiszIdml(stan.projekt, JSZip, { raport, postep: (i, z) => { if (i < z && i % 5 === 0) powiadom(t('edytorStart.przygotowujePlikIdmlStrona', { x: i + 1, z })); } }));
+    const w = await zRaportem('InDesign / Affinity', (raport) => zapiszIdml(stan.projekt, JSZip, { ciag, egzemplarze, raport, postep: (i, z) => { if (i < z && i % 5 === 0) powiadom(t('edytorStart.przygotowujePlikIdmlStrona', { x: i + 1, z })); } }));
     if (!w) return;
     pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}.idml`, URL.createObjectURL(w.blob));
     powiadom(t('edytorStart.zapisanoIdmlIndesignAffinity', { stron: w.stron, teksty: w.ile.teksty, ksztalty: w.ile.ksztalty, obrazy: w.ile.obrazy, x: w.czcionki.join(', ') || '–' }));
   },
   // Word z układem stron i SVG stron (#228).
-  'docx-uklad': async () => {
+  'docx-uklad': async (z) => {
     zamknijMenu();
     zapiszBiezacyCel();
+    const { ciag, egzemplarze } = await ciagEksportu(z);
     const [{ biblioteka }, { zapiszDocxUklad }] = await Promise.all([import('../biblioteki.js'), import('../eksport-uklad.js')]);
     const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
     powiadom(t('edytorStart.przygotowujePlikWorda'));
-    const w = await zRaportem('Word', (raport) => zapiszDocxUklad(stan.projekt, JSZip, { raport }));
+    const w = await zRaportem('Word', (raport) => zapiszDocxUklad(stan.projekt, JSZip, { ciag, egzemplarze, raport }));
     if (!w) return;
     pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}.docx`, URL.createObjectURL(w.blob));
     powiadom(t('edytorStart.zapisanoDlaWordaStron', { stron: w.stron, teksty: w.ile.teksty, ksztalty: w.ile.ksztalty, obrazy: w.ile.obrazy }));
   },
-  'svg-strony': async () => {
+  'svg-strony': async (z) => {
     zamknijMenu();
     zapiszBiezacyCel();
+    const { ciag, egzemplarze } = await ciagEksportu(z);
     const [{ biblioteka }, { zapiszSvgStron }] = await Promise.all([import('../biblioteki.js'), import('../eksport-uklad.js')]);
     const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
     powiadom(t('edytorStart.przygotowujePlikiSvg'));
-    const w = await zapiszSvgStron(stan.projekt, JSZip);
+    const w = await zapiszSvgStron(stan.projekt, JSZip, { ciag: egzemplarze ? { ...ciag, egzemplarze } : ciag });
     pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')} - SVG.zip`, URL.createObjectURL(w.blob));
     powiadom(t('edytorStart.zapisanoStronJakoSvg', { stron: w.stron }));
   },
@@ -474,12 +497,13 @@ export const akcje = {
     $('#dlg-seria-programy').showModal();
   },
   // Scribus (#220): cały projekt jako plik .sla – teksty edytowalne, kształty wektorowe, reszta jako obrazy w pliku.
-  scribus: async () => {
+  scribus: async (z) => {
     zamknijMenu();
     zapiszBiezacyCel();
+    const { ciag, egzemplarze } = await ciagEksportu(z);
     const { zapiszSla } = await import('../scribus.js');
     powiadom(t('edytorStart.przygotowujePlikDlaScribusa'));
-    const w = await zRaportem('Scribus', (raport) => zapiszSla(stan.projekt, { raport, postep: (i, z) => { if (i < z && i % 5 === 0) powiadom(t('edytorStart.przygotowujePlikDlaScribusa2', { x: i + 1, z })); } }));
+    const w = await zRaportem('Scribus', (raport) => zapiszSla(stan.projekt, { ciag, egzemplarze, raport, postep: (i, z) => { if (i < z && i % 5 === 0) powiadom(t('edytorStart.przygotowujePlikDlaScribusa2', { x: i + 1, z })); } }));
     if (!w) return;
     pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}.sla`, URL.createObjectURL(new Blob([w.sla], { type: 'application/vnd.scribus' })));
     powiadom(t('edytorStart.zapisanoDlaScribusaStron', { stron: w.stron, teksty: w.ile.teksty, ksztalty: w.ile.ksztalty, obrazy: w.ile.obrazy, x: w.czcionki.join(', ') || '–' }));
@@ -995,12 +1019,21 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keyup', (e) => { if (e.code === 'Space') edytor.ustawReke(false); });
 
-async function zapiszTekstJako(format) {
+// Zakres z okna „Eksport” (silnik eksportów, krok 2): { zakres, sekcje, strony } → ciąg stron projektu i wybrane
+// egzemplarze (null – cały projekt, także gdy czynność wywołano bez okna).
+async function ciagEksportu(z) {
+  const [{ rozwin }, { wybierzEgzemplarze }] = await Promise.all([import('../serie.js'), import('../eksport.js')]);
+  const ciag = rozwin(stan.projekt);
+  return { ciag, egzemplarze: z?.zakres && z.zakres !== 'wszystko' ? wybierzEgzemplarze(ciag, z) : null };
+}
+
+async function zapiszTekstJako(format, z) {
   zamknijMenu();
   zapiszBiezacyCel();
   const [{ biblioteka }, E] = await Promise.all([import('../biblioteki.js'), import('../eksport-tekstu.js')]);
   const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
-  const akapity = E.akapityProjektu(stan.projekt);
+  const { ciag, egzemplarze } = await ciagEksportu(z);
+  const akapity = E.akapityProjektu(stan.projekt, egzemplarze ? { ...ciag, egzemplarze } : ciag, { tylkoTeStrony: Boolean(egzemplarze) });
   if (!akapity.length) { powiadom(t('edytorStart.wProjekcieNieMa'), true); return; }
   const blob = format === 'docx' ? await E.zapiszDocx(stan.projekt, JSZip, akapity) : await E.zapiszEpub(stan.projekt, JSZip, akapity);
   pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}.${format}`, URL.createObjectURL(blob));
@@ -1063,13 +1096,13 @@ export function wstawKod(rodzaj = 'qr') {
 }
 const wEdytorze = () => document.body.dataset.ekran === 'edytor' && Boolean(stan.projekt);
 // Praca (#131C): znajdź i zamień, malarz formatów, Moje elementy, pisownia.
-dodajPolecenie({ nazwa: 'Komentarze', opis: t('edytorStart.listaKomentarzyProjektuPrzycisk'), wykonaj: () => otworzKomentarze(), dostepne: () => Boolean(stan.projekt) });
-dodajPolecenie({ nazwa: 'Dodaj komentarz', opis: t('edytorStart.narzedzieKomentarzKliknijMiejsce'), wykonaj: () => narzedzieKomentarz(), dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Znajdź i zamień', opis: t('edytorStart.tekstyWszystkichStronI'), wykonaj: () => otworzZnajdz(), dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Kopiuj wygląd', opis: t('edytorStart.malarzFormatowWygladZaznaczonego'), wykonaj: () => kopiujWyglad(false), dostepne: () => wEdytorze() && Boolean(edytor.aktywny) });
-dodajPolecenie({ nazwa: 'Zapisz w bibliotece', opis: t('edytorStart.zaznaczenieTrafiDoBiblioteki'), wykonaj: () => zapiszWBibliotece(), dostepne: () => wEdytorze() && Boolean(edytor.aktywny) });
-dodajPolecenie({ nazwa: 'Moje elementy', opis: t('edytorStart.bibliotekaElementyZapisaneNa'), wykonaj: () => otworzBiblioteke('moje'), dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Sprawdzaj pisownię', opis: t('edytorStart.wlaczAlboWylaczFalista'), wykonaj: () => { sprawdzanie.ustawWlaczona(!sprawdzanie.wlaczona()); panel.zbuduj(); }, dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Komentarze', opis: 'edytorStart.listaKomentarzyProjektuPrzycisk', wykonaj: () => otworzKomentarze(), dostepne: () => Boolean(stan.projekt) });
+dodajPolecenie({ nazwa: 'Dodaj komentarz', opis: 'edytorStart.narzedzieKomentarzKliknijMiejsce', wykonaj: () => narzedzieKomentarz(), dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Znajdź i zamień', opis: 'edytorStart.tekstyWszystkichStronI', wykonaj: () => otworzZnajdz(), dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Kopiuj wygląd', opis: 'edytorStart.malarzFormatowWygladZaznaczonego', wykonaj: () => kopiujWyglad(false), dostepne: () => wEdytorze() && Boolean(edytor.aktywny) });
+dodajPolecenie({ nazwa: 'Zapisz w bibliotece', opis: 'edytorStart.zaznaczenieTrafiDoBiblioteki', wykonaj: () => zapiszWBibliotece(), dostepne: () => wEdytorze() && Boolean(edytor.aktywny) });
+dodajPolecenie({ nazwa: 'Moje elementy', opis: 'edytorStart.bibliotekaElementyZapisaneNa', wykonaj: () => otworzBiblioteke('moje'), dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Sprawdzaj pisownię', opis: 'edytorStart.wlaczAlboWylaczFalista', wykonaj: () => { sprawdzanie.ustawWlaczona(!sprawdzanie.wlaczona()); panel.zbuduj(); }, dostepne: wEdytorze });
 podlaczPisownie();
 ustawPisowniePanelu(sprawdzanie);
 $('#widok-pisownia').addEventListener('change', (e) => { sprawdzanie.ustawWlaczona(e.target.checked); panel.zbuduj(); });
@@ -1077,12 +1110,12 @@ $('#widok-pisownia').addEventListener('change', (e) => { sprawdzanie.ustawWlaczo
 // Książka (#131B): spis treści, skorowidz, przypis, hasło skorowidza.
 const poKsiazce = () => { zaplanujZapis(); setTimeout(() => odswiezKsiazke().catch((e) => console.error(e)), 50); };
 const zTekstem = () => wEdytorze() && edytor.aktywny?.type === 'textbox';
-dodajPolecenie({ nazwa: 'Wstaw spis treści', opis: t('edytorStart.rozdzialyZNumeramiStron'), wykonaj: () => { edytor.dodajElementKsiazki('spis'); poKsiazce(); }, dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Wstaw skorowidz', opis: t('edytorStart.haslaAlfabetycznieZNumerami'), wykonaj: () => { edytor.dodajElementKsiazki('skorowidz'); poKsiazce(); }, dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Wstaw przypis', opis: t('edytorStart.przypisDolnyWMiejscu'), wykonaj: () => { edytor.wstawPrzypis(''); poKsiazce(); panel.zbuduj(); }, dostepne: zTekstem });
-dodajPolecenie({ nazwa: 'Dodaj do skorowidza', opis: t('edytorStart.zaznaczoneSlowoTrafiaDo'), wykonaj: () => { if (edytor.dodajDoSkorowidza()) poKsiazce(); else powiadom(t('edytorStart.zaznaczSlowoWPisanym'), true); }, dostepne: zTekstem });
-dodajPolecenie({ nazwa: 'Wstaw kod QR', opis: t('edytorStart.adresTekstEMail'), wykonaj: () => wstawKod('qr'), dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Wstaw kod kreskowy EAN / ISBN', opis: t('edytorStart.ean13AlboIsbn'), wykonaj: () => wstawKod('ean'), dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Wstaw spis treści', opis: 'edytorStart.rozdzialyZNumeramiStron', wykonaj: () => { edytor.dodajElementKsiazki('spis'); poKsiazce(); }, dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Wstaw skorowidz', opis: 'edytorStart.haslaAlfabetycznieZNumerami', wykonaj: () => { edytor.dodajElementKsiazki('skorowidz'); poKsiazce(); }, dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Wstaw przypis', opis: 'edytorStart.przypisDolnyWMiejscu', wykonaj: () => { edytor.wstawPrzypis(''); poKsiazce(); panel.zbuduj(); }, dostepne: zTekstem });
+dodajPolecenie({ nazwa: 'Dodaj do skorowidza', opis: 'edytorStart.zaznaczoneSlowoTrafiaDo', wykonaj: () => { if (edytor.dodajDoSkorowidza()) poKsiazce(); else powiadom(t('edytorStart.zaznaczSlowoWPisanym'), true); }, dostepne: zTekstem });
+dodajPolecenie({ nazwa: 'Wstaw kod QR', opis: 'edytorStart.adresTekstEMail', wykonaj: () => wstawKod('qr'), dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Wstaw kod kreskowy EAN / ISBN', opis: 'edytorStart.ean13AlboIsbn', wykonaj: () => wstawKod('ean'), dostepne: wEdytorze });
 
 export { otworzProjekt, zapiszTeraz, sprawdzKonto, synchronizuj, poWysylkach, pokazEdytor } from './zapis.js';
 export { pokazPodglad, otworzUdostepnianie } from './podglad-ekran.js';

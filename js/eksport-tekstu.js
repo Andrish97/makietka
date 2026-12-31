@@ -27,8 +27,9 @@ function stylePoZnakach(o) {
   return wynik;
 }
 
-// Akapity projektu: [{ poziom: 0–3, fragmenty: [{ t, b, i, u }] }].
-export function akapityProjektu(projekt, ciag = rozwin(projekt)) {
+// Akapity projektu: [{ poziom: 0–3, fragmenty: [{ t, b, i, u }] }]. tylkoTeStrony – zakres z okna „Eksport”: ramki
+// połączonego tekstu tylko z wybranych stron (inaczej wątek bierze tekst ze wszystkich swoich ramek).
+export function akapityProjektu(projekt, ciag = rozwin(projekt), { tylkoTeStrony = false } = {}) {
   const poziomStylu = new Map(naglowkiProjektu(projekt).map((n) => [n.styl, n.poziom]));
   const akapity = [];
   const widziane = new Set();
@@ -36,7 +37,8 @@ export function akapityProjektu(projekt, ciag = rozwin(projekt)) {
   for (const e of ciag.egzemplarze) if (!e.pusta && !e.sekcja.okladka && !strony.includes(e.strona)) strony.push(e.strona);
   // Wątek: tekst całości z jego ramek (po kolei), raz – przy pierwszej ramce.
   const watek = new Map();
-  for (const s of projekt.strony) for (const o of s.obiekty || []) if (o.type === 'textbox' && o.watek) {
+  const wybrane = new Set(strony);
+  for (const s of projekt.strony) for (const o of s.obiekty || []) if (o.type === 'textbox' && o.watek && (!tylkoTeStrony || wybrane.has(s))) {
     if (!watek.has(o.watek)) watek.set(o.watek, []);
     watek.get(o.watek).push(o);
   }

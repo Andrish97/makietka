@@ -29,6 +29,12 @@ import { OknoWspolpracy } from './okna/Wspolpraca';
 import { OknoCzatuAi } from './okna/CzatAi';
 import { OknoBiblioteki } from './okna/Biblioteka';
 import { OknoEksportu } from './okna/Eksport';
+import { OknoRaportu } from './okna/Raport';
+import { OknoSejfu } from './okna/SejfAi';
+import { OknoPolaczenia } from './okna/PolaczAi';
+import { OknoTekstuAi, OknoKolumnyAi } from './okna/TekstAi';
+import { OknoObrazuAi } from './okna/ObrazAi';
+import { Paleta } from './okna/Paleta';
 import { PasekPodgladu } from './ekrany/PasekPodgladu';
 import { PasekEdytora } from './ekrany/PasekEdytora';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
@@ -75,6 +81,13 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'czat-ai': OknoCzatuAi,
   biblioteka: OknoBiblioteki,
   eksport: OknoEksportu,
+  raport: OknoRaportu,
+  sejfAi: OknoSejfu,
+  polaczAi: OknoPolaczenia,
+  tekstAi: OknoTekstuAi,
+  kolumnaAi: OknoKolumnyAi,
+  obrazAi: OknoObrazuAi,
+  paleta: Paleta,
   tabela: OknoTabeli,
   seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,

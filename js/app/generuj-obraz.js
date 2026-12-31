@@ -14,6 +14,8 @@ import { $, powiadom } from '../ui.js';
 import { stan, edytor } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { menuPrzy } from './menu-przycisku.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 // Dopisek do każdego opisu: obraz na całą ramkę (bez białych marginesów – pomiar C7 pokazał ramki wokół obrazu)
 // i tekst zawsze w Makietce, nigdy w obrazie (plan komiksu – zasady).
@@ -122,85 +124,75 @@ export async function zapiszWynik(prz, w, { wTle = false } = {}) {
   return { id, nazwa, zl };
 }
 
-// Proporcje słowami (D2): „Pionowy (3:4)” zamiast samych liczb.
-const nazwaProporcji = (p) => {
-  const [a, b] = p.split(':').map(Number);
-  const rodzaj = a === b ? 'kwadrat' : a < b ? (a / b < 0.6 ? 'wysoki' : 'pionowy') : (a / b > 1.7 ? 'szeroki' : 'poziomy');
-  return `${t(`aiObraz.ksztalt_${rodzaj}`)} (${p})`;
-};
+// Okno rysuje React (interfejs/src/okna/ObrazAi.tsx); tu stan i generowanie.
+const sluchacze = new Set();
+let widok = { ramka: false, poprzedni: false, zObrazem: false, tryb: 'nowy', opis: '', jakosc: 'szkic', proporcja: '3:4', proporcje: [], trwa: false, blad: '', nr: 0 };
+const ustaw = (z) => { widok = { ...widok, ...z }; for (const f of sluchacze) f(); };
+let biezace = null; // { cel, szkice }
 
-export function oknoGenerowania({ opis = '', jakosc = 'szkic', tryb: trybStartowy = 'nowy' } = {}) {
+// „Popraw obecny obraz”: opis to sama zmiana; „Narysuj od nowa”: cały opis (wraca szkic z pola).
+function ustawTryb(tryb) {
+  if (!biezace || tryb === widok.tryb) return;
+  biezace.szkice[widok.tryb] = widok.opis;
+  ustaw({ tryb, opis: biezace.szkice[tryb] });
+  document.querySelector('#dlg-ai-obraz textarea')?.focus();
+}
+
+function koszt(s) {
+  const { model, rozdzielczosc } = JAKOSCI_OBRAZU[s.jakosc] || JAKOSCI_OBRAZU.szkic;
+  const w = wydatki();
+  return { zl: szacujObraz({ model, rozdzielczosc, znakiOpisu: s.opis.length + 200, wzorce: s.tryb === 'popraw' ? 1 : 0 }), miesiac: w.zl, limit: w.limit || null };
+}
+
+async function generujZOkna() {
+  if (!biezace || widok.trwa) return;
+  const { cel } = biezace;
+  ustaw({ trwa: true, blad: '' });
+  try {
+    const w = await generujIWstaw({ opis: widok.opis, jakosc: widok.jakosc, proporcja: widok.proporcja, cel, potwierdzono: true, poprawka: widok.tryb === 'popraw' ? cel.zasob : null });
+    $('#dlg-ai-obraz').close('tak');
+    powiadom(t('aiObraz.gotowe', { zl: opisKosztu(w.zl, biezacyJezyk()) }));
+  } catch (er) {
+    ustaw({ blad: er.message });
+  } finally { ustaw({ trwa: false }); }
+}
+
+let dlg = null;
+function okno() {
+  if (dlg) return dlg;
+  dlg = $('#dlg-ai-obraz');
+  flushSync(() => zamontuj('obrazAi', dlg, {
+    akcje: {
+      sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
+      stan: () => widok,
+      ustaw, ustawTryb, koszt,
+      generuj: generujZOkna,
+      zamknij: () => dlg.close('nie'),
+      opisKosztu: (zl) => opisKosztu(zl, biezacyJezyk()),
+    },
+  }));
+  dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
+  return dlg;
+}
+
+export function oknoGenerowania({ opis = '', jakosc = 'szkic', tryb = 'nowy' } = {}) {
   if (!stan.projekt || !edytor.canvas) return;
   const cel = ramka();
   // Ramka z obrazem z AI: opis i jakość poprzedniego obrazu – „jeszcze raz” albo poprawka opisu.
   const poprzedni = cel?.zasob ? stan.projekt.zasoby[cel.zasob]?.ai : null;
   if (poprzedni && !opis) { opis = poprzedni.opis || ''; jakosc = poprzedni.jakosc || jakosc; }
   const prop = cel ? proporcjaRamki(cel.width * cel.scaleX, cel.height * cel.scaleY) : '3:4';
-  let dlg = $('#dlg-ai-obraz');
-  if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'dlg-ai-obraz'; document.body.append(dlg); }
-  const opcjeProp = ['1:1', '3:4', '4:3', '2:3', '3:2', '9:16', '16:9'];
-  if (!opcjeProp.includes(prop)) opcjeProp.push(prop);
-  dlg.innerHTML = `<form method="dialog" class="formularz"><h2>${t('aiObraz.tytul')}</h2>
-    <p class="ciche">${t(cel ? 'aiObraz.opisRamka' : 'aiObraz.opisStrona')}${poprzedni ? ` ${t('aiObraz.poprzedni')}` : ''}</p>
-    ${cel?.zasob ? `<fieldset class="tryb-ai" role="radiogroup"><legend class="ciche">${t('aiObraz.tryb')}</legend>
-      <label class="znacznik"><input type="radio" name="tryb" value="nowy" checked><span>${t('aiObraz.trybNowy')}</span></label>
-      <label class="znacznik"><input type="radio" name="tryb" value="popraw"><span>${t('aiObraz.trybPopraw')}</span></label></fieldset>` : ''}
-    <label class="pole"><span>${t('aiObraz.coNaObrazie')}</span><textarea name="opis" rows="4" required></textarea></label>
-    <div class="rzad"><label class="pole"><span>${t('aiObraz.jakosc')}</span><select name="jakosc">
-      <option value="szkic">${t('aiObraz.jakoscSzkic')}</option><option value="dokladny">${t('aiObraz.jakoscDokladny')}</option><option value="pro">${t('aiObraz.jakoscPro')}</option></select></label>
-    <label class="pole"><span>${t('aiObraz.proporcje')}</span><select name="proporcja">${opcjeProp.map((p) => `<option value="${p}"${p === prop ? ' selected' : ''}>${nazwaProporcji(p)}</option>`).join('')}</select></label></div>
-    <p class="koszt-ai" aria-live="polite"></p>
-    <p class="blad-ai" role="alert" hidden></p>
-    <div class="przyciski-dialogu"><button class="przycisk" value="nie" type="button" data-rola="anuluj">${t('komiks.anuluj')}</button><button class="przycisk glowny" value="tak" type="submit">${t('aiObraz.generuj')}</button></div></form>`;
-  const f = dlg.querySelector('form');
-  f.elements.opis.value = opis;
-  f.elements.opis.placeholder = t('aiObraz.przyklad');
-  f.elements.jakosc.value = jakosc;
-  const koszt = dlg.querySelector('.koszt-ai');
-  const blad = dlg.querySelector('.blad-ai');
-  const poprawiam = () => f.elements.tryb?.value === 'popraw';
-  // „Popraw obecny obraz”: opis to sama zmiana; „Narysuj od nowa”: cały opis (wraca szkic z pola).
-  const szkice = { nowy: opis, popraw: '' };
-  let tryb = 'nowy';
-  const radia = [...f.querySelectorAll('[name="tryb"]')];
-  for (const r of radia) {
-    r.addEventListener('change', () => {
-      szkice[tryb] = f.elements.opis.value; tryb = r.value;
-      f.elements.opis.value = szkice[tryb];
-      f.elements.opis.placeholder = t(tryb === 'popraw' ? 'aiObraz.przykladPoprawki' : 'aiObraz.przyklad');
-      policz(); f.elements.opis.focus();
-    });
-  }
-  const policz = () => {
-    const { model, rozdzielczosc } = JAKOSCI_OBRAZU[f.elements.jakosc.value];
-    const zl = szacujObraz({ model, rozdzielczosc, znakiOpisu: f.elements.opis.value.length + 200, wzorce: poprawiam() ? 1 : 0 });
-    const w = wydatki();
-    koszt.textContent = t('aiObraz.koszt', { zl: opisKosztu(zl, biezacyJezyk()), miesiac: opisKosztu(w.zl, biezacyJezyk()) })
-      + (w.limit ? ` ${t('aiObraz.limit', { limit: opisKosztu(w.limit, biezacyJezyk()) })}` : '');
-    return zl;
-  };
-  const popraw = radia.find((r) => r.value === 'popraw');
-  if (trybStartowy === 'popraw' && popraw) { popraw.checked = true; popraw.dispatchEvent(new Event('change')); }
-  f.elements.jakosc.addEventListener('change', policz);
-  f.elements.opis.addEventListener('input', policz);
-  policz();
-  dlg.querySelector('[data-rola="anuluj"]').onclick = () => dlg.close('nie');
-  f.onsubmit = async (e) => {
-    e.preventDefault();
-    const przycisk = f.querySelector('button[value="tak"]');
-    przycisk.disabled = true; przycisk.textContent = t('aiObraz.trwa');
-    blad.hidden = true;
-    try {
-      const w = await generujIWstaw({ opis: f.elements.opis.value, jakosc: f.elements.jakosc.value, proporcja: f.elements.proporcja.value, cel, potwierdzono: true, poprawka: poprawiam() ? cel.zasob : null });
-      dlg.close('tak');
-      powiadom(t('aiObraz.gotowe', { zl: opisKosztu(w.zl, biezacyJezyk()) }));
-    } catch (er) {
-      blad.textContent = er.message; blad.hidden = false;
-    } finally { przycisk.disabled = false; przycisk.textContent = t('aiObraz.generuj'); }
-  };
-  dlg.returnValue = '';
-  dlg.showModal();
-  f.elements.opis.focus();
+  const proporcje = ['1:1', '3:4', '4:3', '2:3', '3:2', '9:16', '16:9'];
+  if (!proporcje.includes(prop)) proporcje.push(prop);
+  const zObrazem = Boolean(cel?.zasob);
+  const popraw = tryb === 'popraw' && zObrazem;
+  const d = okno();
+  biezace = { cel, szkice: { nowy: opis, popraw: '' } };
+  flushSync(() => ustaw({ ramka: Boolean(cel), poprzedni: Boolean(poprzedni), zObrazem, tryb: popraw ? 'popraw' : 'nowy', opis: popraw ? '' : opis,
+    jakosc: JAKOSCI_OBRAZU[jakosc] ? jakosc : 'szkic', proporcja: prop, proporcje, trwa: false, blad: '', nr: widok.nr + 1 }));
+  d.returnValue = '';
+  d.showModal();
+  d.querySelector('textarea')?.focus();
 }
 
 // Przyciski AI na pasku (uwaga E1 – na komputerze rozwinięte, na telefonie w menu [AI ▾]).

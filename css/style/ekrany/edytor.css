@@ -365,7 +365,8 @@ body.w-komiksie.komiks-bez-kadrow .pasek-narzedzi [data-akcja="komiks-kadry"] { 
 .uklad-kadrow:has(input:focus-visible) { outline: 2px solid var(--akcent); outline-offset: 2px; }
 /* Szersze okna komiksu i AI (#377–#378): domyślne okno ma 480 px */
 #dlg-rysuj-kadry, #dlg-scenariusz-ai { width: min(840px, calc(100vw - 24px)); }
-#dlg-ai-obraz, #dlg-ai-tekst, #dlg-ai-kolumna { width: min(560px, calc(100vw - 24px)); }
+/* na telefonie arkusz od dołu na całą szerokość (urzadzenia.css) */
+:root:not([data-urzadzenie="telefon"]) :is(#dlg-ai-obraz, #dlg-ai-tekst, #dlg-ai-kolumna) { width: min(560px, calc(100vw - 24px)); }
 /* Studio komiksu na cały ekran (#450): góra, z lewej menu sekcji, z prawej treść */
 #dlg-komiks.studio-komiksu { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; background: var(--papier); }
 .formularz-studia { display: flex; flex-direction: column; height: 100%; }
@@ -1865,7 +1866,6 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .dialog-makieta:fullscreen { background: var(--powierzchnia); }
 .dialog-makieta .naglowek-dialogu [data-akcja="makieta-pelny-ekran"] { margin-left: auto; } /* obok krzyżyka, nie na środku nagłówka */
 .dialog-makieta.makieta-pelna .makieta-model, .dialog-makieta.makieta-pelna .przyciski-dialogu { display: none; }
-#dlg-ai-obraz .tryb-ai { border: 0; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; } #dlg-ai-obraz .tryb-ai legend { padding: 0; margin-bottom: 4px; }
 .koszty-ai { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--linia); }
 .limit-ai > .pole { flex: none; max-width: 360px; } /* w kolumnie podstawa .waskie (120px) robiła dziurę pod polem */
 .koszty-ai h3 { margin: 0 0 4px; font-size: 1rem; } .tabela-kosztow-ai { border-collapse: collapse; margin: 6px 0; width: 100%; max-width: 520px; font-size: .9rem; } .tabela-kosztow-ai td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--linia); } .tabela-kosztow-ai td:last-child { text-align: right; white-space: nowrap; }

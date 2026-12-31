@@ -56,6 +56,7 @@ Wszystkie wymiary są w **milimetrach**. Rozmiar pisma też w mm: `mm = pt × 25
 | `tryb_kolorow` | `"pelny"` \| `"szarosc"` \| `"czb1"` (opcjonalne) | pełny kolor (domyślnie), skala szarości (sama czerń), czerń + 1 kolor dodatkowy (`kolor_trybu` – jego `id`) |
 | `makieta` | `{ ujecia: [...] }` (opcjonalne) | zapisane ujęcia makiety 3D (kamera, światło, tło, położenie kartek); rozdział 9e. Bez ujęć pole nie występuje |
 | `makieta_linku` | `{ pokaz?: false, model?: "…", ujecie?: "id ujęcia" }` (opcjonalne) | makieta 3D w linku do podglądu: `pokaz: false` – bez makiety, `model` – rodzaj (jak w rozdziale 9e), `ujecie` – id zapisanego ujęcia. Bez pola – rodzaj dobrany do projektu i pierwsze ujęcie |
+| `eksport` | `{ format?: "idml", zakres?: "sekcje" \| "strony", sekcje?: ["id sekcji"], strony?: "1-5, 8" }` (opcjonalne) | ostatni eksport w aplikacji: format i zakres, od których zaczyna okno „Eksport” i okno PDF. Bez pola – cały projekt |
 | `znak_wodny` | `{ tekst, krycie }` (opcjonalne) | znak wodny na stronach podglądu udostępnionego linkiem (napis ukośnie, wtopiony w obrazy linku; `krycie` – 5–50 %, domyślnie 12); ustawia użytkownik w oknie Udostępnij. Nie zmienia wydruku ani PDF |
 
 Identyfikatory (`id`) wymyślasz sam: dowolne niepowtarzalne napisy, np. `s_1`, `o_tytul`, `z_styczen`. Pole `id` projektu pomiń – aplikacja nada nowe.
