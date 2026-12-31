@@ -295,10 +295,15 @@ function kontrolkaOgonka() {
   return new fabric.Control({
     cursorStyle: 'crosshair',
     actionName: 'ogonek',
+    // Uchwyt dokładnie na czubku ogonka (#485): Fabric podaje tu macierz bez skali obiektu i powiększenia widoku
+    // (pod uchwyty liczone od wymiarów), więc milimetry ogonka liczymy przez pełne przekształcenie elementu i widoku.
+    // Wcześniej uchwyt stał bliżej środka dymka (o tyle dalej od czubka, im większe powiększenie), a pierwsze
+    // przeciągnięcie przeskakiwało czubkiem pod kursor.
     positionHandler(wymiary, macierz, o) {
       const og = o.dymek?.ogonek;
       if (!og) return new fabric.Point(-10000, -10000);
-      return new fabric.Point(og.x - o.width / 2, og.y - o.height / 2).transform(macierz);
+      const vpt = o.canvas?.viewportTransform || [1, 0, 0, 1, 0, 0];
+      return new fabric.Point(og.x - o.width / 2, og.y - o.height / 2).transform(fabric.util.multiplyTransformMatrices(vpt, o.calcTransformMatrix()));
     },
     actionHandler(zdarzenie, przeksztalcenie, x, y) {
       const o = przeksztalcenie.target;
