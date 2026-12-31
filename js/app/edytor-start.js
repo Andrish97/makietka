@@ -335,6 +335,7 @@ async function otworzOknoDruku() {
         projekt: () => stan.projekt,
         biezacaStrona: () => (stan.tryb === 'strona' ? biezacyCel()?.id : null),
         przedDrukiem: zapiszBiezacyCel,
+        zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac2', { message: e.message }), true);

@@ -1,5 +1,5 @@
 // Silnik eksportów, krok 2: wspólny zakres w oknie „Eksport” (cały projekt, wybrane sekcje, strony jak w Wordzie)
-// dla formatów stron, zapamiętany w projekcie (projekt.eksport) razem z formatem i wspólny z oknem PDF.
+// dla formatów stron, zapamiętany w projekcie (projekt.eksport) razem z formatem i wspólny z oknami PDF i druku.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,7 +10,7 @@ const wybierz = async (strona, tekst) => {
   await strona.click(`.wybor-lista .wybor-opcja:has-text("${tekst}")`);
 };
 
-test('eksport: zakres sekcji i stron, zapamiętany w projekcie i w oknie PDF', async (t) => {
+test('eksport: zakres sekcji i stron, zapamiętany w projekcie, w oknach PDF i druku', async (t) => {
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Zakres eksportu');
   const druga = await strona.evaluate(async () => {
@@ -51,6 +51,11 @@ test('eksport: zakres sekcji i stron, zapamiętany w projekcie i w oknie PDF', a
   await strona.evaluate(() => { const b = document.createElement('button'); b.dataset.akcja = 'pdf'; document.body.append(b); b.click(); b.remove(); });
   await strona.waitForSelector('#dlg-pdf[open]');
   assert.equal(await strona.inputValue('#pdf-pole-strony input'), '1, 3');
+  // Druk w domu też zaczyna od zakresu projektu.
+  await strona.evaluate(() => document.querySelector('#dlg-pdf').close());
+  await strona.evaluate(() => { const b = document.createElement('button'); b.dataset.akcja = 'drukuj'; document.body.append(b); b.click(); b.remove(); });
+  await strona.waitForSelector('#dlg-druk[open]');
+  assert.equal(await strona.inputValue('#druk-pole-strony input'), '1, 3');
   // Projekt po zapisie i wczytaniu zachowuje ustawienia; nieznane pola wypadają.
   assert.deepEqual(await strona.evaluate(async () => {
     const { normalizuj } = await import('./js/projekt.js');
