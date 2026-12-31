@@ -8,6 +8,7 @@ import { stan, edytor } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { scenariuszZTabeli } from '../komiks-scenariusz.js';
 import * as K from './komiks-narzedzia.js';
+import { akcjeScen } from './komiks-sceny.js';
 
 let wybrany = null; // „strona/kadr” scenariusza
 let biezacy = null;
@@ -103,7 +104,8 @@ export function podlaczWidok() {
   };
   c.on('selection:created', zZaznaczenia);
   c.on('selection:updated', zZaznaczenia);
-  c.on('object:modified', () => powiadom());
+  c.on('object:modified', () => { powiadom(); akcjeScen.odswiez(); });
+  akcjeScen.sluchaj(() => { biezacy = null; sluchacze.forEach((f) => f()); }); // obraz kadru narysowany – kropka w scenariuszu
   document.body.classList.toggle('lewy-scenariusz', zakladka === 'scenariusz');
 }
 
@@ -117,8 +119,10 @@ export async function pokazWidokKomiksu() {
     zamontowany = true;
     const { zamontuj } = await import('../react/wyspy.js');
     zamontuj('komiks-scenariusz', el, { akcje: akcjeWidoku });
+    const kadr = document.getElementById('kadr-komiksu');
+    if (kadr) zamontuj('komiks-kadr', kadr, { akcje: akcjeWidoku, sceny: akcjeScen });
     for (const b of document.querySelectorAll('[data-lewy]')) b.addEventListener('click', () => akcjeWidoku.ustawZakladke(b.dataset.lewy));
   }
   for (const b of document.querySelectorAll('[data-lewy]')) b.setAttribute('aria-selected', String(b.dataset.lewy === zakladka));
-  powiadom();
+  powiadom(); akcjeScen.odswiez();
 }

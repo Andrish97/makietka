@@ -655,6 +655,28 @@ body.w-komiksie.lewy-scenariusz .panel-strony > :is(.naglowek-panelu, .postep-mi
 .kwestia-scenariusza { font-size: 12.5px; }
 .kwestia-scenariusza b { font-weight: 600; color: var(--tusz-2); }
 .stopka-scenariusza { padding: 8px; border-top: 1px solid var(--linia); }
+/* Zakładka „Kadr” w prawym panelu – tylko w sekcji komiksu (na telefonie: osobny krok) */
+.kadr-komiksu, body:not(.w-komiksie) .zakladki-inspektora .tylko-komiks { display: none; }
+@media (min-width: 861px) {
+  body.w-komiksie .zakladki-inspektora .tylko-komiks { display: flex; }
+  body.w-komiksie .zakladki-inspektora [role="tab"] { flex: 1 1 auto; padding: 0 4px; gap: 4px; font-size: 12.5px; }
+  body.w-komiksie[data-prawy="kadr"] .panel-inspektor > :is(.naglowek-wlasciwosci, .wlasciwosci, .dok-warstw) { display: none; }
+  body.w-komiksie[data-prawy="kadr"] .kadr-komiksu { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: auto; }
+}
+.pusty-kadr { margin: 0; padding: 16px; }
+.panel-kadru { display: flex; flex-direction: column; }
+.naglowek-kadru { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 4px; padding: 12px 14px; border-bottom: 1px solid var(--linia); }
+.naglowek-kadru h3 { margin: 0; font-size: 15px; }
+.naglowek-kadru p { margin: 0; font-size: 13px; }
+.sekcja-kadru { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--linia); }
+.sekcja-kadru h4 { margin: 0; font-size: 13px; color: var(--tusz-2); }
+.sekcja-kadru > p { margin: 0; font-size: 13px; }
+.sekcja-kadru .rysunek-sceny { max-height: none; }
+.panel-kadru[aria-busy] .rysunek-sceny { opacity: .7; pointer-events: none; }
+.sekcja-kadru .znaczki-kadru { display: flex; flex-wrap: wrap; gap: 6px; }
+.sekcja-kadru .rzad-przyciskow { display: flex; flex-wrap: wrap; gap: 6px; }
+.kwestie-kadru { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.kwestie-kadru strong { font-weight: 600; color: var(--tusz-2); }
 /* Obsada (docs/PLAN-KOMIKS-AI-2.md): skąd jest obraz karty – „Twój”, „Z AI”, „Z AI według Twojego obrazu” */
 .znaczek-obsady { align-self: flex-start; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 500; background: var(--wypelnienie); color: var(--tusz-2); }
 .znaczek-obsady.twoje { background: var(--sukces-tlo); color: var(--sukces); }

@@ -59,3 +59,32 @@ test('widok komiksu: scenariusz w lewym panelu, wspólne zaznaczenie kadru z pł
   await panel.waitFor();
   assert.deepEqual(bledy, []);
 });
+
+test('widok komiksu: zakładka „Kadr” w prawym panelu pokazuje zaznaczony kadr; poza komiksem jej nie ma', async (t) => {
+  const { strona, bledy } = await otworz(t, { widok: { width: 1440, height: 900 } });
+  await komiks(strona);
+  const zakladka = strona.locator('#zakladka-kadr');
+  await zakladka.waitFor();
+  await zakladka.click();
+  await strona.locator('#kadr-komiksu .pusty-kadr, #kadr-komiksu .panel-kadru').first().waitFor();
+  assert.equal(await strona.locator('#wlasciwosci').isVisible(), false, 'właściwości schowane za zakładką Kadr');
+  await strona.locator('#scenariusz-komiksu .kadr-scenariusza').nth(1).click();
+  const panel = strona.locator('#kadr-komiksu .panel-kadru');
+  await panel.waitFor();
+  const tekst = await panel.innerText();
+  assert.match(tekst, /Kadr 2/);
+  assert.match(tekst, /Ola! Chodź szybko!|Chodź szybko/);
+  assert.ok(await panel.locator('h4').count() >= 2, 'sekcje Obraz i Dymki');
+  if (ZRZUTY) await strona.screenshot({ path: path.join(ZRZUTY, 'widok-kadr.png') });
+  // inna sekcja (nie komiks): zakładki Kadr nie widać, właściwości wracają
+  await strona.evaluate(async () => {
+    const x = window.seriodruk.stan.projekt;
+    const kom = x.sekcje.find((s2) => s2.typ === 'komiks').id;
+    await window.seriodruk.przejdzDoStrony(x.strony.findIndex((q) => q.sekcja !== kom));
+  });
+  await strona.waitForFunction(() => !document.body.classList.contains('w-komiksie'));
+  assert.equal(await zakladka.isVisible(), false);
+  await strona.locator('#wlasciwosci').waitFor();
+  assert.equal(await strona.locator('#kadr-komiksu').isVisible(), false);
+  assert.deepEqual(bledy, []);
+});

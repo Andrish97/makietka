@@ -7,12 +7,12 @@ import { useJezyk } from '../komponenty/jezyk';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 const RODZAJE = ['mysl', 'krzyk', 'szept', 'narracja', 'dzwiek'];
-const rodzaj = (r: string) => (RODZAJE.includes(r) ? t(`komiksWidok.rodzaj_${r}`) : r);
+export const rodzaj = (r: string) => (RODZAJE.includes(r) ? t(`komiksWidok.rodzaj_${r}`) : r);
 
-interface Kwestia { postac: string; tekst: string; rodzaj: string }
-interface KadrScenariusza { ref: string; nr: number; ujecie: string; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; naStronie: boolean }
-interface StronaScenariusza { nr: number; miejsce: string; kadry: KadrScenariusza[] }
-interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string }
+export interface Kwestia { postac: string; tekst: string; rodzaj: string }
+export interface KadrScenariusza { ref: string; nr: number; ujecie: string; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; naStronie: boolean }
+export interface StronaScenariusza { nr: number; miejsce: string; kadry: KadrScenariusza[] }
+export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string }
 export interface AkcjeWidoku {
   sluchaj: (f: () => void) => () => void;
   stan: () => StanWidoku;

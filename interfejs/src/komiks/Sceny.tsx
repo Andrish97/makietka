@@ -35,12 +35,12 @@ export interface AkcjeScen {
   wyostrz: (ref: string) => void;
 }
 
-const proporcja = (k: string) => { const [a, b] = k.split(':').map(Number); return a > 0 && b > 0 ? a / b : 4 / 3; };
+export const proporcja = (k: string) => { const [a, b] = k.split(':').map(Number); return a > 0 && b > 0 ? a / b : 4 / 3; };
 const ogr = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 // Ramki wycinków na rysunku sceny. Przesuwanie i powiększanie liczone w częściach obrazu; proporcja ramki w pikselach
 // = proporcja kadru.
-function RysunekSceny({ scena, wybrany, onWybierz, onZmien }: {
+export function RysunekSceny({ scena, wybrany, onWybierz, onZmien }: {
   scena: Scena; wybrany: string | null; onWybierz: (ref: string) => void; onZmien: (ref: string, w: Wycinek) => void;
 }) {
   const pole = useRef<HTMLDivElement>(null);
@@ -102,7 +102,7 @@ function RysunekSceny({ scena, wybrany, onWybierz, onZmien }: {
   );
 }
 
-const OCENY: Record<string, string> = { dobrze: 'komiksSceny.pikseleDobrze', slabo: 'komiksSceny.pikseleSlabo', 'za-malo': 'komiksSceny.pikseleZaMalo' };
+export const OCENY: Record<string, string> = { dobrze: 'komiksSceny.pikseleDobrze', slabo: 'komiksSceny.pikseleSlabo', 'za-malo': 'komiksSceny.pikseleZaMalo' };
 
 function WierszKadru({ k, nr, wybrany, zajety, akcje, onWybierz }: {
   k: KadrSceny; nr: number; wybrany: boolean; zajety: boolean; akcje: AkcjeScen; onWybierz: () => void;
