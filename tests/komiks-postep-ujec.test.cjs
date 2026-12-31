@@ -45,7 +45,7 @@ test('postęp ujęć: krok i czas na pasku, błąd jednego ujęcia ze znaczkiem,
 
   // Scenariusz (#471): [Narysuj brakujące] u góry – pasek mówi, które ujęcie, co się dzieje i ile trwa.
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
-  const dlg = strona.locator('#dlg-komiks');
+  const dlg = strona.locator('body'); // scenariusz w lewym panelu, strony w panelu „Komiks” (dawne studio usunięte)
   await dlg.locator('[data-scenariusz-akcja="rysuj-brakujace"]').click();
   await strona.click('#potwierdz-tak');
   const opis = strona.locator('.postep .postep-opis');
@@ -60,11 +60,11 @@ test('postęp ujęć: krok i czas na pasku, błąd jednego ujęcia ze znaczkiem,
   assert.match(await blad.getAttribute('title'), /Zły opis 2/);
   assert.match(await strona.locator('#powiadomienie').textContent(), /^Narysowano 4 z 5 \(ok\. .*\)\. Nie udało się: 1\/2 \(.*Zły opis 2.*\)\./);
   // znaczek także w Stronach
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
+  await dlg.locator('.ujecie[data-ref="1/2"]').waitFor();
   assert.equal(await dlg.locator('.ujecie[data-ref="1/2"] [data-blad-ujecia]').count(), 1);
-  await dlg.locator('.pozycja-studia[data-sekcja="historia"]').click();
   assert.equal(await dlg.locator('[data-ujecie-kadru="1/1"] [data-blad-ujecia]').count(), 0);
-  await dlg.locator('button[value="zamknij"]').click();
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
 
   // Udane rysowanie zdejmuje znaczek; 2 błędy z rzędu – reszta czeka (każde ujęcie kosztuje).
   atrapa.czekaj = 0;

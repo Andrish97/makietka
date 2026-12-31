@@ -85,27 +85,28 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   assert.ok(lista.length >= 3 && lista.every((u) => !u.obraz));
   // Scenariusz (#454): miejsce kadru 1 na stronie – 1/3 strony jako kolumna (wysoki obraz, 9:16).
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
-  const dlg = strona.locator('#dlg-komiks');
-  const kadr1 = dlg.locator('[data-strona="1"] [data-kadr="1"]');
+  const dlg = strona.locator('body'); // jeden widok: scenariusz po lewej, panel „Komiks” po prawej (dawne studio usunięte)
+  const czesc = (c) => strona.evaluate(async (x) => (await import('./js/app/komiks-okno.js')).oknoKomiksu(x), c);
+  const kadr1 = dlg.locator('.scenariusz-w-panelu [data-strona="1"] [data-kadr="1"]');
   assert.match(await kadr1.locator('select[name="na-stronie"] option').first().textContent(), /^Na stronie: auto – /);
   await kadr1.locator('select[name="na-stronie"]').selectOption('1/3k');
   assert.match(await kadr1.locator('.ksztalt-z-miejsca').textContent(), /9:16/);
   await strona.waitForFunction(() => document.querySelector('.stan-zapisu-scenariusza').textContent === 'Zapisano.');
 
   // Strony: galeria tylko do układania (#471) – bez rysowania, wgrywania i dymków; klik w obraz – karta ujęcia w scenariuszu.
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  await czesc('obrazy');
   await dlg.locator('.galeria-ujec .ujecie').first().waitFor();
   assert.equal(await dlg.locator('.galeria-ujec .ujecie').count(), lista.length);
   assert.equal(await dlg.locator('.ujecie[data-strona="1"][data-kadr="1"] .ksztalt-ujecia').getAttribute('style'), 'aspect-ratio: 9 / 16');
   assert.equal(await dlg.locator('.galeria-ujec [data-ai], .galeria-ujec [data-ujecia-akcja="wgraj"], .galeria-ujec [data-ujecia-akcja="dymki"]').count(), 0);
   assert.equal(await dlg.locator('.inna-droga').count(), 0, 'inna droga (kadry, potem obrazy) – tylko w trybie ręcznym');
   await dlg.locator('.ujecie[data-strona="1"][data-kadr="2"] [data-ujecia-akcja="otworz"]').click();
-  await dlg.locator('.kadr-scenariusza.wskazany [data-ujecie-kadru="1/2"]').waitFor();
+  await strona.waitForFunction(() => /Kadr 2/.test(document.querySelector('.panel-kadru .naglowek-kadru h3')?.textContent || '')); // zakładka „Kadr” tego ujęcia
   // rysowanie brakujących – u góry scenariusza (z potwierdzeniem kosztu)
   await dlg.locator('[data-scenariusz-akcja="rysuj-brakujace"]').click();
   await strona.click('#potwierdz-tak');
   await strona.waitForFunction((n) => document.querySelectorAll('.obraz-ujecia-kadru img').length === n, lista.length, { timeout: 30000 });
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  await czesc('obrazy');
   await strona.waitForFunction((n) => document.querySelectorAll('.galeria-ujec .obraz-ujecia img').length === n, lista.length);
   assert.equal(zapytania.length, lista.length);
   assert.equal(zapytania[0].generationConfig.imageConfig.aspectRatio, '9:16', 'kształt z miejsca wybranego w scenariuszu');
@@ -143,7 +144,7 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).ustawDymki());
   const kwestii = await strona.evaluate(async () => { const { scenariuszZTabeli } = await import('./js/komiks-scenariusz.js'); const K = await import('./js/app/komiks-narzedzia.js'); return scenariuszZTabeli(K.scenariuszProjektu()).reduce((a, s) => a + s.kadry.reduce((b, k) => b + k.kwestie.filter((q) => q.tekst).length, 0), 0); });
   // tryb Slajdy w Przeglądzie (#468)
-  await dlg.locator('.pozycja-studia[data-sekcja="przeglad"]').click();
+  await czesc('przeglad');
   await dlg.locator('select[name="tryb-komiksu"]').selectOption('slajdy');
   // koniec przełączania: format slajdów widoczny po złożeniu stron
   await strona.waitForFunction(() => document.querySelector('select[name="format-slajdow"]')?.value === '16:9' && !document.querySelector('select[name="tryb-komiksu"]').disabled && window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk.szerokosc_mm === 338.67);
@@ -160,7 +161,7 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   const znow = await strony();
   assert.deepEqual(znow.format, druk.format);
   assert.equal(znow.strony.length, druk.strony.length);
-  await dlg.locator('.gora-studia button[value="zamknij"]').click();
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
 
   // Układ kadrów na stronie zachowuje obrazy kadrów o tych samych numerach.
   const przed = await strona.evaluate(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr != null).map((o) => [o.kadr_nr, o.zasob]).sort());
@@ -219,7 +220,7 @@ test('ujęcia: przeciąganie między stronami, nowa strona, strzałki, kolejnoś
   assert.ok(przed.length >= 2 && przed[0].length >= 2);
   await strona.setViewportSize({ width: 1280, height: 2400 }); // całe strony galerii widoczne – przeciąganie myszą bez przewijania
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
-  const dlg = strona.locator('#dlg-komiks');
+  const dlg = strona.locator('.panel-komiksu'); // strony z ujęć w panelu „Komiks” (dawne studio usunięte)
   await dlg.locator('.galeria-ujec .ujecie').first().waitFor();
   // pierwsze ujęcie strony 2 przeciągnięte na pierwsze ujęcie strony 1 – staje przed nim
   const z2 = przed[1][0];
@@ -266,7 +267,7 @@ test('formaty druku komiksu: przełącznik wersji, ze slajdów wprost na mangę,
   await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
   const wydruk = () => strona.evaluate(() => { const w = window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk; return [w.format, w.szerokosc_mm, w.wysokosc_mm]; });
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('przeglad'));
-  const dlg = strona.locator('#dlg-komiks');
+  const dlg = strona.locator('.panel-komiksu'); // tryb i format w panelu „Komiks” (dawne studio usunięte)
   const wersja = dlg.locator('select[name="format-druku"]');
   await wersja.waitFor();
   const opcje = await wersja.locator('option').allTextContents();
@@ -289,7 +290,6 @@ test('formaty druku komiksu: przełącznik wersji, ze slajdów wprost na mangę,
   assert.deepEqual(await wydruk(), ['komiks-manga', 128, 182]);
   assert.equal(await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).wersjaKomiksu()), 'druk');
   // okno sekcji: grupa „Komiks” w liście formatów, wybrany format
-  await dlg.locator('.gora-studia button[value="zamknij"]').click();
   const nazwa = await strona.evaluate(async () => (await import('./js/app/panel-strony.js')).nazwaFormatu(window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk));
   assert.equal(nazwa, 'Manga (B6)');
   await strona.evaluate(async () => { const x = window.seriodruk.stan.projekt; (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(x.sekcje.find((s) => s.typ === 'komiks').id); });

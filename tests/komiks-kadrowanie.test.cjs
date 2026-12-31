@@ -55,10 +55,11 @@ test('kadrowanie ujęć: ramka druku, przeciąganie, ognisko po złożeniu i z e
 
   // karta ujęcia: ramka druku na obrazie (bez ramki slajdu)
   await K(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
-  const kadr = strona.locator('#dlg-komiks [data-kadrowanie="1/1"]');
+  const kadr = strona.locator('.scenariusz-w-panelu [data-kadrowanie="1/1"]'); // edycja scenariusza w lewym panelu
   await kadr.locator('.ramka-wersji.druk').waitFor();
   assert.equal(await kadr.locator('.ramka-wersji.slajdy').count(), 0);
   // przeciągnięcie w prawo i w dół – ognisko obrazu, kadr na stronie z tym samym punktem
+  await kadr.scrollIntoViewIfNeeded();
   const r = await kadr.boundingBox();
   await strona.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
   await strona.mouse.down();
@@ -81,7 +82,7 @@ test('kadrowanie ujęć: ramka druku, przeciąganie, ognisko po złożeniu i z e
   // dwuklik – środek
   await kadr.dblclick();
   await strona.waitForFunction(async () => { const M = await import('./js/app/komiks-narzedzia.js'); const p = window.seriodruk.stan.projekt; return !p.zasoby[M.obrazUjecia(p, 1, 1)].ognisko; });
-  await strona.locator('#dlg-komiks .gora-studia button[value="zamknij"]').click();
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
 
   // kadrowanie z edytora (przesunięcie x) – ognisko obrazu
   const w3 = await K(async () => {

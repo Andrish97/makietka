@@ -92,6 +92,12 @@
   body:not([data-panel="warstwy"]) .dok-warstw { display: none; }
   body[data-panel="warstwy"] .dok-warstw { flex: 1 1 auto; max-height: none; border-top: 0; }
   body[data-panel="warstwy"] .dok-warstw .lista-warstw { display: flex; padding-top: 4px; }
+  /* Komiks na telefonie: zakładka „Kadr” w dolnym menu – arkusz z samym panelem kadru (karty, panel „Komiks”). */
+  .zakladki-mobilne .tylko-komiks { display: none; }
+  body.w-komiksie .zakladki-mobilne .tylko-komiks { display: flex; }
+  body.w-komiksie[data-panel="kadr"] .panel-inspektor { transform: none; visibility: visible; height: 62vh; height: 62svh; max-height: none; transition: transform .2s ease-out, height .2s ease-out, visibility 0s; }
+  body.w-komiksie[data-panel="kadr"] .panel-inspektor > :not(.uchwyt-arkusza, .kadr-komiksu) { display: none; }
+  body.w-komiksie[data-panel="kadr"] .kadr-komiksu { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   body[data-panel="ostrzezenia"] .wlasciwosci,
   body[data-panel="ostrzezenia"] .lista-warstw,
   body[data-panel="ostrzezenia"] .panel-inspektor > .naglowek-panelu { display: none; }

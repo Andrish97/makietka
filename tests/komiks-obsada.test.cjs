@@ -50,7 +50,7 @@ test('obsada: znaczki „Twój obraz / Z AI”, arkusz z twarzą jako jeden obra
   const { strona, bledy } = await otworz(t);
   const zapytania = [];
   await projekt(strona, zapytania);
-  const okno = strona.locator('#dlg-komiks .postacie-studio');
+  const okno = strona.locator('.swiat-w-panelu');
   await okno.locator('[data-akcja-karty="dodaj-postacie"]').click();
   await okno.locator('input[name="imie"]').fill('Ala');
   await okno.locator('textarea[name="wyglad"]').fill('8 lat, rude warkocze, żółty płaszcz');
@@ -69,25 +69,26 @@ test('obsada: znaczki „Twój obraz / Z AI”, arkusz z twarzą jako jeden obra
   await okno.locator('input[name="referencja-obraz"]').setInputFiles({ name: 'szkic.png', mimeType: 'image/png', buffer: png(40, 40, [200, 40, 40]) });
   await okno.locator('[data-referencja="obraz"] .referencja-podglad img').waitFor();
   await okno.locator('[data-akcja-karty="arkusz"]').click();
-  await strona.waitForFunction(() => document.querySelector('#dlg-komiks [data-pole-obrazu="obraz"] .znaczek-obsady')?.classList.contains('ai-ref'), null, { timeout: 15000 });
+  await strona.waitForFunction(() => document.querySelector('.kadr-komiksu [data-pole-obrazu="obraz"] .znaczek-obsady')?.classList.contains('ai-ref'), null, { timeout: 15000 });
   const opisArkusza = zapytania.at(-1).contents[0].parts.map((x) => x.text || '').join(' ');
   assert.match(opisArkusza, /duży portret twarzy/, 'arkusz z twarzą z bliska');
   assert.equal(zapytania.at(-1).contents[0].parts.filter((x) => x.inline_data || x.inlineData).length, 1, 'obraz referencyjny w zapytaniu');
-  await okno.locator('.uwaga-obsady').waitFor();
+  await okno.locator('.uwaga-obsady').waitFor({ state: 'attached' }); // przy twarzy, w „Więcej”
   // powrót do poprzedniego obrazu – znów własny
   await okno.locator('[data-akcja-karty="obraz-poprzedni"]').click();
-  await strona.waitForFunction(() => document.querySelector('#dlg-komiks [data-pole-obrazu="obraz"] .znaczek-obsady')?.classList.contains('twoje'));
+  await strona.waitForFunction(() => document.querySelector('.kadr-komiksu [data-pole-obrazu="obraz"] .znaczek-obsady')?.classList.contains('twoje'));
   assert.equal(await okno.locator('.uwaga-obsady').count(), 0);
 
-  // twarz z AI z opisu
+  // twarz z AI z opisu (w „Więcej”)
+  await okno.locator('.wiecej-karty > summary').click();
   await okno.locator('[data-akcja-karty="twarz-ai"]').click();
-  await strona.waitForFunction(() => document.querySelector('#dlg-komiks [data-pole-obrazu="twarz"] .znaczek-obsady')?.classList.contains('ai'), null, { timeout: 15000 });
+  await strona.waitForFunction(() => document.querySelector('.kadr-komiksu [data-pole-obrazu="twarz"] .znaczek-obsady')?.classList.contains('ai'), null, { timeout: 15000 });
   await okno.locator('button[value="zapisz"]').click();
   await okno.locator('.karty-komiksu').first().waitFor();
   const wiersz = await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.find((x) => x.nazwa === 'Postacie').wiersze.at(-1));
   assert.equal(wiersz[4], 'ala.png');
   assert.ok(wiersz[6], 'twarz zapisana w karcie');
-  assert.deepEqual(await sprawdzUklad(strona, '#dlg-komiks .postacie-studio'), []);
+  assert.deepEqual(await sprawdzUklad(strona, '.swiat-w-panelu'), []);
   assert.deepEqual(bledy, []);
 });
 
@@ -95,7 +96,7 @@ test('obsada: duży podgląd obrazu karty, polecenie dla AI do poprawienia, str�
   const { strona, bledy } = await otworz(t);
   const zapytania = [];
   await projekt(strona, zapytania);
-  const okno = strona.locator('#dlg-komiks .postacie-studio');
+  const okno = strona.locator('.swiat-w-panelu');
   await okno.locator('[data-akcja-karty="dodaj-postacie"]').click();
   await okno.locator('input[name="imie"]').fill('Zuza');
   await okno.locator('textarea[name="wyglad"]').fill('8 lat, rude warkocze');
@@ -106,7 +107,7 @@ test('obsada: duży podgląd obrazu karty, polecenie dla AI do poprawienia, str�
   await strona.locator('.podglad-obrazu-karty img').waitFor();
   await strona.keyboard.press('Escape');
   await strona.locator('.podglad-obrazu-karty').waitFor({ state: 'detached' });
-  assert.ok(await strona.locator('#dlg-komiks[open]').count(), 'Esc zamyka tylko podgląd');
+  assert.ok(await strona.locator('.swiat-w-panelu form').count(), 'Esc zamyka tylko podgląd');
   // polecenie dla AI: domyślne z pól karty, poprawione idzie do rysunku
   await okno.locator('[data-pole-obrazu="obraz"] .polecenia-karty summary').click();
   const pole = okno.locator('[data-pole-obrazu="obraz"] textarea[name="polecenie-arkusz"]');
@@ -114,7 +115,7 @@ test('obsada: duży podgląd obrazu karty, polecenie dla AI do poprawienia, str�
   await pole.fill('Arkusz postaci Zuzy w zielonej czapce');
   await okno.locator('input[name="imie"]').click();
   await okno.locator('[data-akcja-karty="arkusz"]').click();
-  await strona.waitForFunction((n) => document.querySelector('#dlg-komiks [data-pole-obrazu="obraz"] .znaczek-obsady')?.classList.contains('ai'), null, { timeout: 15000 });
+  await strona.waitForFunction((n) => document.querySelector('.kadr-komiksu [data-pole-obrazu="obraz"] .znaczek-obsady')?.classList.contains('ai'), null, { timeout: 15000 });
   assert.match(zapytania.at(-1).contents[0].parts.map((x) => x.text || '').join(' '), /zielonej czapce/);
   await okno.locator('[data-akcja-karty="obraz-poprzedni"]').click();
   await okno.locator('button[value="zapisz"]').click();
@@ -127,7 +128,7 @@ test('obsada: duży podgląd obrazu karty, polecenie dla AI do poprawienia, str�
   if (ZRZUTY) { await okno.locator('[data-pole-obrazu="obraz"] .polecenia-karty summary').click(); await strona.screenshot({ path: path.join(ZRZUTY, 'obsada-stroj-wiek.png') }); await okno.locator('[data-pole-obrazu="obraz"] .polecenia-karty summary').click(); }
   const n0 = zapytania.length;
   await okno.locator('[data-akcja-karty="obraz-ai"]').click();
-  await strona.waitForFunction((n) => document.querySelector('#dlg-komiks [data-pole-obrazu="obraz"] .znaczek-obsady'), null, { timeout: 15000 });
+  await strona.waitForFunction((n) => document.querySelector('.kadr-komiksu [data-pole-obrazu="obraz"] .znaczek-obsady'), null, { timeout: 15000 });
   const z = zapytania.at(-1);
   assert.equal(zapytania.length, n0 + 1);
   const tekst = z.contents[0].parts.map((x) => x.text || '').join(' ');
@@ -142,7 +143,7 @@ test('obsada: duży podgląd obrazu karty, polecenie dla AI do poprawienia, str�
   assert.equal(await okno.locator('.grupa-wieku[data-wiek="dorosła, 30 lat"] .karta-komiksu:not(.dodaj)').count(), 1);
   if (ZRZUTY) { await okno.locator('.naglowek-wieku').last().scrollIntoViewIfNeeded(); await strona.screenshot({ path: path.join(ZRZUTY, 'obsada-wersje-wiekowe.png') }); }
   await okno.locator('.grupa-wieku[data-wiek="dorosła, 30 lat"] [data-akcja-karty="dodaj-stroje"]').click();
-  await strona.waitForFunction(() => document.querySelector('#dlg-komiks input[name="wiek"]')?.value === 'dorosła, 30 lat', null, { timeout: 5000 });
+  await strona.waitForFunction(() => document.querySelector('.kadr-komiksu input[name="wiek"]')?.value === 'dorosła, 30 lat', null, { timeout: 5000 });
   assert.deepEqual(bledy, []);
 });
 
@@ -150,7 +151,7 @@ for (const [nazwa, opcje] of [['komputer', {}], ['telefon', { telefon: true }]])
   test(`obsada: układ karty postaci – ${nazwa} (jasny, ciemny, en, uk)`, async (t) => {
     const { strona, bledy } = await otworz(t, opcje);
     await projekt(strona, []);
-    const okno = strona.locator('#dlg-komiks .postacie-studio');
+    const okno = strona.locator('.swiat-w-panelu');
     await okno.locator('[data-akcja-karty="dodaj-postacie"]').click();
     await okno.locator('input[name="imie"]').fill('Ala');
     await okno.locator('input[name="plik"]').setInputFiles({ name: 'ala.png', mimeType: 'image/png', buffer: PNG_2X2 });
@@ -159,8 +160,7 @@ for (const [nazwa, opcje] of [['komputer', {}], ['telefon', { telefon: true }]])
       await strona.evaluate(([j, m]) => { document.documentElement.dataset.motyw = m; return import('./js/jezyk.js').then((x) => x.ustawJezyk(j)); }, [jezyk, motyw]);
       await strona.waitForTimeout(150);
       if (ZRZUTY) await strona.screenshot({ path: path.join(ZRZUTY, `obsada-${nazwa}-${jezyk}-${motyw}.png`) });
-      // samo okno postaci (pasek sekcji studia na telefonie celowo przewija się w poziomie)
-      assert.deepEqual(await sprawdzUklad(strona, '#dlg-komiks .postacie-studio'), [], `${jezyk} ${motyw}`);
+      assert.deepEqual(await sprawdzUklad(strona, '.swiat-w-panelu'), [], `${jezyk} ${motyw}`);
     }
     assert.deepEqual(bledy, []);
   });

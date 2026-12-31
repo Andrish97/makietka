@@ -830,11 +830,29 @@ async function zamknijAi(strona) {
   await strona.evaluate(async () => (await import('./js/app/dostep-ai.js')).zamknijDostepAi());
 }
 
-// Komiks (#377): krok w oknie „Komiks” (przycisk z data-krok-akcja) i pozycja z menu pod przyciskiem paska
-// ([Dymek ▾], [AI ▾]) – tak jak klika użytkownik.
+// Komiks: krok w jednym widoku komiksu (dawne studio #377 usunięte 31.12) – tak jak klika użytkownik:
+// postacie/miejsca/rekwizyty/styl – przycisk paska (karty po prawej); scenariusz – „Edytuj scenariusz” w lewym panelu;
+// dymki, podgląd, PDF, webtoon, układ kadrów, wgranie stron – przycisk „Komiks” na pasku i jego część po prawej.
+const CZESC_KROKU = { dymki: 'dymki', podglad: 'gotowe', pdf: 'gotowe', webtoon: 'gotowe', kadry: 'strony', rysuj: 'strony', wgraj: 'strony' };
 async function krokKomiksu(strona, akcja) {
-  await strona.click('[data-akcja="komiks-okno"]');
-  await strona.click(`#dlg-komiks [data-krok-akcja="${akcja}"]`);
+  if (['postacie', 'miejsca', 'rekwizyty', 'styl'].includes(akcja)) {
+    await strona.evaluate(async (r) => (await import('./js/app/komiks-widok.js')).akcjeWidoku.swiat(r), akcja);
+    await strona.locator(`.swiat-w-panelu[data-rodzaj="${akcja}"]`).waitFor({ state: 'attached' });
+    return;
+  }
+  if (akcja === 'scenariusz') {
+    await strona.evaluate(async () => (await import('./js/app/komiks-widok.js')).akcjeWidoku.edytuj(true));
+    await strona.locator('.scenariusz-w-panelu .strona-scenariusza').first().waitFor({ state: 'attached' });
+    return;
+  }
+  if (akcja === 'scenariusz-ai') {
+    await strona.evaluate(async () => (await import('./js/app/komiks-widok.js')).akcjeWidoku.napiszZAi());
+    return;
+  }
+  await strona.evaluate(async (c) => (await import('./js/app/komiks-okno.js')).oknoKomiksu(c === 'dymki' ? 'dymki' : c === 'gotowe' ? 'gotowe' : 'obrazy'), CZESC_KROKU[akcja]);
+  const b = strona.locator(`.panel-komiksu [data-krok-akcja="${akcja}"]`);
+  await b.waitFor({ state: 'attached' });
+  await b.evaluate((x) => x.click());
 }
 // Pozycja menu [AI ▾] / [Dymek ▾]: na komputerze te narzędzia są rozwinięte na pasku (uwaga E1) – klik w przycisk;
 // na wąskim ekranie – przez menu.

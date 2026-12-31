@@ -77,8 +77,9 @@ test('tryby: podpowiedź w scenariuszu, gotowy układ, książka + slajdy z obra
 
   // Scenariusz: zajętość strony 1, podpowiedź miejsca, które ją dopełni.
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
-  const dlg = strona.locator('#dlg-komiks');
-  const s1 = dlg.locator('[data-strona="1"]');
+  const dlg = strona.locator('body'); // jeden widok: scenariusz po lewej, panel „Komiks” po prawej (dawne studio usunięte)
+  const czesc = (c) => strona.evaluate(async (x) => (await import('./js/app/komiks-okno.js')).oknoKomiksu(x), c);
+  const s1 = dlg.locator('.scenariusz-w-panelu [data-strona="1"]');
   await s1.locator('.zajetosc-strony').waitFor();
   // automatyczne miejsca dobrane razem – strona szablonu mieści się bez przepełnienia
   assert.doesNotMatch(await s1.locator('.zajetosc-strony').getAttribute('class'), /ponad/);
@@ -102,35 +103,34 @@ test('tryby: podpowiedź w scenariuszu, gotowy układ, książka + slajdy z obra
 
   // Strony: gotowy układ 1/2 + 1/4 + 1/4 dla strony 1 – miejsca w scenariuszu, strona złożona.
   // tryb i format – w Przeglądzie (#468); w galerii tylko nazwa trybu
-  await dlg.locator('.pozycja-studia[data-sekcja="przeglad"]').click();
+  await czesc('przeglad');
   await dlg.locator('select[name="tryb-komiksu"]').waitFor();
   assert.equal(await dlg.locator('select[name="tryb-komiksu"]').inputValue(), 'ksiazka');
   assert.deepEqual(await dlg.locator('select[name="tryb-komiksu"] option').allTextContents(), ['Ręczny', 'Rozkładany (druk)', 'Slajdy']);
   assert.equal(await dlg.locator('select[name="format-slajdow"]').isVisible(), false);
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  await czesc('obrazy');
   await dlg.locator('[data-tryb-galerii]').waitFor();
   assert.equal(await dlg.locator('[data-tryb-galerii]').textContent(), 'Tryb komiksu: Rozkładany (druk)');
-  assert.equal(await dlg.locator('select[name="tryb-komiksu"]').count(), 0);
+  assert.equal(await dlg.locator('.wstawka-strony select[name="tryb-komiksu"]').count(), 0);
   await dlg.locator('.strona-ujec[data-strona="1"] .gotowy-uklad[data-uklad="1/2 1/4 1/4"]').click();
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.strony.some((s) => (s.obiekty || []).filter((o) => o.z_ujecia).length === 3));
   assert.deepEqual((await scen())[0], ['1/2', '1/4', '1/4']);
 
   // Tryb ręczny (swobodny): bez składania i bez formatów, wymiar w scenariuszu, wstawienie ujęcia na stronę.
-  await dlg.locator('.pozycja-studia[data-sekcja="przeglad"]').click();
+  await czesc('przeglad');
   await dlg.locator('select[name="tryb-komiksu"]').selectOption('swobodny');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.komiks_kadry?.tryb === 'swobodny');
   assert.equal(await dlg.locator('select[name="format-druku"]').isVisible(), false);
   assert.equal(await dlg.locator('select[name="format-slajdow"]').isVisible(), false);
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  await czesc('obrazy');
   assert.equal(await dlg.locator('[data-ujecia-akcja="zloz"]').isVisible(), false);
-  await dlg.locator('.pozycja-studia[data-sekcja="historia"]').click();
-  const wym = dlg.locator('[data-strona="1"] [data-kadr="2"] input[name="wymiar"]');
+  const wym = dlg.locator('.scenariusz-w-panelu [data-strona="1"] [data-kadr="2"] input[name="wymiar"]');
   await wym.fill('120×80');
   await wym.press('Tab');
   await strona.waitForFunction(() => document.querySelector('.stan-zapisu-scenariusza').textContent === 'Zapisano.');
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  await czesc('obrazy');
   await dlg.locator('.ujecie[data-ujecie="2"] [data-ujecia-akcja="wstaw"]').click();
-  await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
+  await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().some((x) => x.z_ujecia?.strona === 1 && x.z_ujecia.kadr === 2));
   const wstawiony = await strona.evaluate(() => { const o = window.seriodruk.edytor.canvas.getObjects().find((x) => x.z_ujecia?.strona === 1 && x.z_ujecia.kadr === 2); return o && [Math.round(o.width), Math.round(o.height)]; });
   assert.deepEqual(wstawiony, [120, 80]);
   await assert.rejects(strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).zlozStrony()), /trybie ręcznym/);

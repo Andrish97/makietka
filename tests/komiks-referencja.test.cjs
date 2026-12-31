@@ -35,7 +35,7 @@ test('karta: obraz referencyjny i „co wziąć” – jednorazowo, ostatni wzor
   });
   await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
   await krokKomiksu(strona, 'postacie');
-  const dlg = strona.locator('#dlg-komiks');
+  const dlg = strona.locator('.kadr-komiksu'); // karty w prawym panelu (dawne studio usunięte)
   await dlg.locator('.karta-komiksu:not(.dodaj)').first().click();
   const ref = dlg.locator('[data-referencja="obraz"]');
   await ref.locator('summary').click();

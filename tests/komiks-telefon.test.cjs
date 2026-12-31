@@ -1,5 +1,5 @@
-// Telefon (#477): scenariusz w studiu przewija się cały (dotąd lista kadrów w okienku ok. 90 px pod opisem i przyciskami),
-// nagłówek studia z trybem pod tytułem; znak logo wbudowany w arkusz (na iPhonie z pliku bywał pustym kwadratem).
+// Telefon (#477): edycja scenariusza (od 31.12 w lewym panelu – arkusz „Strony”) przewija się cała, bez małego okienka
+// listy kadrów; znak logo wbudowany w arkusz (na iPhonie z pliku bywał pustym kwadratem).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const zlib = require('node:zlib');
@@ -37,25 +37,25 @@ async function projekt(strona) {
   await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
 }
 
-test('telefon: scenariusz przewija się cały, nagłówek studia mieści tryb; logo bez pliku', async (t) => {
+test('telefon: edycja scenariusza w arkuszu „Strony” przewija się cała, przewinięcie zostaje; logo bez pliku', async (t) => {
   const { strona, bledy } = await otworz(t, { urzadzenie: 'iPhone 13' });
   await projekt(strona);
   const logo = await strona.evaluate(() => { const e = document.createElement('span'); e.className = 'znak-logo'; document.body.append(e); const b = getComputedStyle(e).backgroundImage; e.remove(); return b; });
   assert.match(logo, /^url\("data:image\/svg\+xml/, 'znak logo wbudowany');
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
-  await strona.locator('#dlg-komiks .kadr-scenariusza').first().waitFor();
+  await strona.click('.zakladki-mobilne [data-panel="strony"]');
+  await strona.locator('.scenariusz-w-panelu .kadr-scenariusza').first().waitFor();
   const w = await strona.evaluate(() => {
-    const tresc = document.querySelector('.tresc-studia'); const lista = document.querySelector('.strony-scenariusza');
-    const tryb = document.querySelector('.tryb-studia');
-    return { tresc: [tresc.clientHeight, tresc.scrollHeight, getComputedStyle(tresc).overflowY], listaWlasnyPasek: lista.scrollHeight > lista.clientHeight + 2, trybCaly: tryb.scrollWidth <= tryb.clientWidth + 1 };
+    const tresc = document.querySelector('.scenariusz-w-panelu'); const lista = document.querySelector('.scenariusz-w-panelu .strony-scenariusza');
+    return { tresc: [tresc.clientHeight, tresc.scrollHeight, getComputedStyle(tresc).overflowY], listaWlasnyPasek: lista ? lista.scrollHeight > lista.clientHeight + 2 : false, wBok: tresc.scrollWidth > tresc.clientWidth + 1 };
   });
   assert.equal(w.tresc[2], 'auto');
-  assert.ok(w.tresc[1] > w.tresc[0] * 2, `sekcja przewija się: ${w.tresc}`);
+  assert.ok(w.tresc[1] > w.tresc[0] * 2, `edycja przewija się: ${w.tresc}`);
   assert.equal(w.listaWlasnyPasek, false, 'lista kadrów bez własnego małego okna');
-  assert.ok(w.trybCaly, 'tryb w nagłówku nie jest ucięty');
+  assert.equal(w.wBok, false, 'bez przewijania w bok');
   // przewinięcie i przerysowanie (zmiana w polu) – miejsce zostaje
-  await strona.evaluate(() => { document.querySelector('.tresc-studia').scrollTop = 900; });
-  await strona.locator('#dlg-komiks [data-strona="1"] [data-kadr="1"] select[name="na-stronie"]').selectOption('1/2');
-  assert.ok(await strona.evaluate(() => document.querySelector('.tresc-studia').scrollTop > 600), 'po przerysowaniu przewinięcie zostaje');
+  await strona.evaluate(() => { document.querySelector('.scenariusz-w-panelu').scrollTop = 900; });
+  await strona.locator('.scenariusz-w-panelu [data-strona="1"] [data-kadr="1"] select[name="na-stronie"]').selectOption('1/2');
+  assert.ok(await strona.evaluate(() => document.querySelector('.scenariusz-w-panelu').scrollTop > 600), 'po przerysowaniu przewinięcie zostaje');
   assert.deepEqual(bledy, []);
 });

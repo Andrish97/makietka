@@ -11,7 +11,7 @@ import { wierszDymka, kolumnyDialogu } from '../dialogi.js';
 import { zaplanujZapis } from './zapis.js';
 import * as K from './komiks-narzedzia.js';
 import { akcjeScen } from './komiks-sceny.js';
-import { karty, strojPostaci } from '../postacie.js';
+import { karty, strojPostaci, strojePostaci } from '../postacie.js';
 import { poNazwie } from '../obrazy-projektu.js';
 import { adresZasobu } from '../zasoby.js';
 import { opisKosztu, maWTle } from '../ai-koszty.js';
@@ -26,6 +26,9 @@ let rysuje = false; // „Narysuj brakujące” w toku
 // Prawy panel komiksu: null – kadr; 'postacie' | 'miejsca' | 'rekwizyty' | 'styl' – karty świata z paska narzędzi.
 let prawy = null;
 let kartaStart = null; // karta otwarta od razu (kliknięta w kadrze)
+let edAktywny = null; // edytor scenariusza w lewym panelu (zapisz)
+let wersjaEdytora = 0;
+let edycja = false; // lewy panel: edycja scenariusza (dawna sekcja „Historia” studia)
 let nrPanelu = 0; // nowy panel świata = nowy formularz // lewy panel w komiksie: scenariusz albo strony
 const sluchacze = new Set();
 const powiadom = () => { biezacy = null; sluchacze.forEach((f) => f()); };
@@ -89,7 +92,7 @@ function kartyKadru(p, s, kd, sw) {
 function policz() {
   const p = stan.projekt;
   const tb = p ? K.scenariuszProjektu() : null;
-  const panel = { prawy, kartaStart, nrPanelu };
+  const panel = { prawy, kartaStart, nrPanelu, edycja, wersjaEdytora, tryb: K.trybKomiksu() };
   if (!tb) return { jest: false, strony: [], wybrany, zakladka, swiat: null, brakujace: { n: 0, koszt: '' }, rysuje, ...panel };
   const naStronie = new Set();
   for (const st of K.stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.kadr_nr != null && o.z_ujecia) naStronie.add(`${o.z_ujecia.strona}/${o.z_ujecia.kadr}`);
@@ -102,7 +105,8 @@ function policz() {
       const ref = `${s.nr}/${kd.nr}`;
       const idObr = K.obrazUjecia(p, s.nr, kd.nr);
       return { ref, nr: kd.nr, ujecie: kd.ujecie, idUjecia: idUjecia(kd.ujecie) || '', opis: kd.opis, postacie: kd.wKadrze,
-        gra: kd.wKadrze.map((imie) => { const g = (kd.gra || []).find((x) => x.imie.toLowerCase() === imie.toLowerCase()); return { imie, emocja: g?.emocja || '', robi: g?.robi || '' }; }),
+        gra: kd.wKadrze.map((imie) => { const g = (kd.gra || []).find((x) => x.imie.toLowerCase() === imie.toLowerCase()); return { imie, emocja: g?.emocja || '', robi: g?.robi || '', stroj: g?.stroj || '', stroje: strojePostaci(p, imie).map((x) => ({ nazwa: x.nazwa, wiek: String(x.wiek || '').trim() })) }; }),
+        adres: idObr && p.zasoby[idObr] ? adresZasobu(p.zasoby[idObr]) : null,
         kwestie: kd.kwestie.map((q) => ({ postac: q.postac, tekst: q.tekst, rodzaj: q.rodzaj })),
         obraz: Boolean(idObr), starszy: Boolean(idObr && K.starszyWyglad(p, idObr)), naStronie: naStronie.has(ref), karty: kartyKadru(p, s, kd, sw) };
     }),
@@ -119,7 +123,10 @@ function policz() {
   const wTle = { mozna: wTleMozna, koszt: kosztWTle, czeka: wt.kadrow, od: wt.od ? new Date(wt.od).toLocaleTimeString(biezacyJezyk(), { hour: '2-digit', minute: '2-digit' }) : '' };
   const j = biezacyJezyk();
   const slownik = { ujecia: Object.entries(UJECIA).map(([id, u]) => ({ id, nazwa: u[j] || u.pl })), emocje: Object.values(EMOCJE).map((e) => e[j] || e.pl) };
-  return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, wTle, rysuje, slownik, ...panel };
+  // koszt „Narysuj ujęcie” wybranego kadru (Makietka sama wybiera wycinek albo nowy rysunek)
+  let kosztKadru = '';
+  if (wybrany) { try { const [a, b] = wybrany.split('/').map(Number); kosztKadru = opisKosztu(K.szacujUjecia(K.pozycjeUjec([{ strona: a, kadr: b }]), undefined, { osobno: K.obrazUjecia(p, a, b) ? new Set([wybrany]) : new Set() }), j); } catch { kosztKadru = ''; } }
+  return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, wTle, rysuje, slownik, kosztKadru, ...panel };
 }
 
 export const akcjeWidoku = {
@@ -138,6 +145,16 @@ export const akcjeWidoku = {
     if (o) { c.setActiveObject(o); c.requestRenderAll(); }
     wybrany = ref; powiadom();
   },
+  // Swobodny układ: połączenie z sąsiednim kadrem, kadr na spad, podział linią (kadr zaznaczony na stronie).
+  ukladKadru: async (ref, co) => {
+    await akcjeWidoku.wybierz(ref);
+    const g = gdzieKadr(ref);
+    const o = g?.id ? edytor.canvas?.getObjects().find((x) => x.id === g.id) : null;
+    if (!o) return;
+    if (co === 'polacz') K.zacznijLaczenie(o);
+    else if (co === 'spad') K.przelaczSpadKadru(o);
+    else if (co === 'podziel') K.zacznijPodzial();
+  },
   ustawZakladke: (z) => {
     zakladka = z;
     document.body.classList.toggle('lewy-scenariusz', z === 'scenariusz');
@@ -145,8 +162,15 @@ export const akcjeWidoku = {
     powiadom();
   },
   otworzTabele: () => K.otworzScenariusz(),
+  edytuj: (tak) => { edycja = Boolean(tak); document.body.classList.toggle('edycja-scenariusza', edycja); if (edycja) akcjeWidoku.ustawZakladke('scenariusz'); biezacy = null; powiadom(); },
+  edytor: async (el) => {
+    const { edytorScenariusza } = await import('./komiks-scenariusz-okno.js');
+    const ed = await edytorScenariusza(el, { poZmianie: () => { biezacy = null; powiadom(); akcjeScen.odswiez(); }, doKadru: wybrany });
+    edAktywny = ed;
+    return () => { if (edAktywny === ed) edAktywny = null; ed?.zapisz?.(); biezacy = null; setTimeout(() => { powiadom(); akcjeScen.odswiez(); }, 0); };
+  },
   napiszZAi: () => K.oknoScenariuszaAi(),
-  studio: (sekcja, opcje = {}) => import('./komiks-okno.js').then((m) => m.oknoKomiksu(sekcja, opcje)),
+  studio: (sekcja, opcje = {}) => import('./komiks-okno.js').then((m) => m.oknoKomiksu(sekcja, opcje)), // wejście ze starych miejsc
   // Postacie / Miejsca / Rekwizyty / Styl z paska narzędzi – w prawym panelu (zakładka „Kadr”); ponownie – powrót do kadru.
   swiat: async (rodzaj, karta = null) => {
     prawy = rodzaj && !(rodzaj === prawy && !karta) ? rodzaj : null;
@@ -156,6 +180,7 @@ export const akcjeWidoku = {
       const { akcjeObsady } = await import('./komiks-obsada.js');
       akcjeObsady.start({ zaznaczony: edytor.canvas?.getActiveObject() || null, poZmianie: () => { powiadom(); akcjeScen.odswiez(); } });
       (await import('./dok-warstw.js')).ustawZakladkePrawa('kadr');
+      arkuszKadru();
     }
     zaznaczPasek();
     powiadom();
@@ -163,6 +188,43 @@ export const akcjeWidoku = {
   // Karta kliknięta w kadrze: od razu jej formularz (nowa karta, gdy kadr wymienia nazwę bez karty).
   karta: ({ rodzaj, wiersz, nazwa, postac }) => akcjeWidoku.swiat(rodzaj === 'stroje' ? 'postacie' : rodzaj, { rodzaj, wiersz, nazwa, postac }),
   wrocDoKadru: () => { prawy = null; kartaStart = null; zaznaczPasek(); powiadom(); },
+  // Panel „Komiks” po prawej (zamiast studia): tryb i format, strony z ujęć, dymki, gotowe.
+  panelKomiksu: async (czesc = null) => {
+    if (prawy === 'komiks' && !czesc) { akcjeWidoku.wrocDoKadru(); return; }
+    prawy = 'komiks'; kartaStart = czesc; nrPanelu += 1;
+    (await import('./dok-warstw.js')).ustawZakladkePrawa('kadr');
+    arkuszKadru(); zaznaczPasek(); powiadom();
+  },
+  pokazKadr: async () => { prawy = null; kartaStart = null; (await import('./dok-warstw.js')).ustawZakladkePrawa('kadr'); arkuszKadru(); zaznaczPasek(); powiadom(); },
+  panel: {
+    buduj: (co, el) => {
+      const odswiez = () => { powiadom(); akcjeScen.odswiez(); };
+      if (co === 'tryb') { import('./komiks-tryb.js').then(({ blokTrybu }) => el.replaceChildren(blokTrybu({ poZmianie: odswiez }))); return undefined; }
+      if (co === 'dymki') { import('./komiks-dymki-wyglad.js').then(({ blokWygladuDymkow }) => el.replaceChildren(blokWygladuDymkow({ poZmianie: odswiez }))); return undefined; }
+      import('./komiks-ujecia-okno.js').then(({ galeriaUjec }) => {
+        const galeria = document.createElement('div');
+        el.replaceChildren(galeria);
+        galeriaUjec(galeria, { poZmianie: odswiez, otworzKarte: (st, kadr) => akcjeWidoku.wybierz(`${st}/${kadr}`).then(() => akcjeWidoku.pokazKadr()) });
+        // tryb ręczny (swobodny): druga droga – najpierw układ kadrów, potem obrazy w ramkach albo wgrane strony
+        if (K.trybKomiksu() !== 'swobodny') return;
+        const rzad = document.createElement('div');
+        rzad.className = 'rzad-przyciskow reczne-strony';
+        for (const [akcja, klucz, fn] of [['kadry', 'komiksOkno.uklad', () => K.oknoKadrow()], ['rysuj', 'komiksOkno.rysuj', () => K.oknoRysujKadry()], ['wgraj', 'komiksOkno.wgraj', () => K.wybierzStrony()]]) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'przycisk maly'; b.dataset.krokAkcja = akcja; b.textContent = t(klucz);
+          b.addEventListener('click', fn);
+          rzad.append(b);
+        }
+        const h = document.createElement('h4'); h.className = 'inna-droga'; h.textContent = t('komiksOkno.innaDroga');
+        el.append(h, rzad);
+      });
+      return undefined;
+    },
+    ustawDymki: () => K.ustawDymkiZWyborem(),
+    podglad: () => document.querySelector('[data-akcja="podglad"]')?.click(),
+    pdf: () => document.querySelector('[data-akcja="pdf"]')?.click(),
+    webtoon: () => K.eksportWebtoon(),
+  },
   // „Narysuj brakujące”: wszystkie kadry bez obrazu – sceny raz, kadry jako wycinki (gdy rysowanie scen włączone).
   narysujBrakujace: async () => {
     const st = akcjeWidoku.stan();
@@ -171,9 +233,24 @@ export const akcjeWidoku = {
     rysuje = true; powiadom();
     try { await K.rysujUjecia(K.pozycjeUjec(brak)); } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
   },
+  // „Narysuj ujęcie” w zakładce „Kadr”: ta sama droga co dla wszystkich brakujących (wycinek sceny albo nowy rysunek –
+  // wybiera Makietka); kadr z obrazem – rysowany od nowa.
+  narysujUjecie: async (ref) => {
+    if (!ref || rysuje) return;
+    const [a, b] = ref.split('/').map(Number);
+    const jest = Boolean(K.obrazUjecia(stan.projekt, a, b));
+    rysuje = true; powiadom();
+    try {
+      const w = await K.rysujUjecia(K.pozycjeUjec([{ strona: a, kadr: b }]), { zPamieci: !jest, osobno: jest ? new Set([ref]) : new Set() });
+      if (w.bledy?.length) import('../ui.js').then(({ powiadom: p }) => p(w.bledy.map((x) => x.blad || x).join('\n'), true));
+    } catch (e) { import('../ui.js').then(({ powiadom: p }) => p(e?.message || String(e), true)); } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
+  },
   // Opis ujęcia krok po kroku w zakładce „Kadr” (Andrzej 31.12: „opis, który klarownie nas prowadzi”): ujęcie
   // (przybliżenie albo kąt), emocja i działanie każdej postaci, co się dzieje – prosto do wiersza scenariusza.
   zmienKadr: (ref, { ujecie, gra, opis } = {}) => {
+    // edycja scenariusza otwarta z lewej: najpierw jej niezapisane zmiany, po zmianie – świeży edytor (nowy klucz),
+    // inaczej jego stara kopia nadpisałaby to, co zmieniono tutaj
+    if (edAktywny) { edAktywny.zapisz?.(); wersjaEdytora += 1; }
     const tb = K.scenariuszProjektu();
     if (!tb || !ref) return;
     const [nrS, nrK] = ref.split('/').map(Number);
@@ -233,8 +310,14 @@ export function tekstDoScenariusza(o) {
   return true;
 }
 
+// Na telefonie panel kadru jest arkuszem z dolnego menu („Kadr”) – otwieramy go, gdy coś ma się w nim pokazać.
+async function arkuszKadru() {
+  if (!window.matchMedia('(max-width: 860px)').matches || document.body.dataset.panel === 'kadr') return;
+  (await import('./kontekst.js')).ustawPanel('kadr');
+}
 function zaznaczPasek() {
   for (const b of document.querySelectorAll('[data-komiks-swiat]')) b.setAttribute('aria-pressed', String(b.dataset.komiksSwiat === prawy));
+  for (const b of document.querySelectorAll('[data-akcja="komiks-okno"]')) b.setAttribute('aria-pressed', String(prawy === 'komiks'));
 }
 
 // Podpięcie do edytora (raz): zaznaczenie na płótnie → kadr w scenariuszu; zmiany strony → odświeżenie.
