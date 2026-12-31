@@ -184,6 +184,8 @@ async function wstaw() {
     try {
       const projekt = await zbudujProjekt(sz.id, { ...opcje, nazwa: nazwa() || sz.nazwa });
       okno().close('szablon');
+      // Galeria wraca do swojego okna od razu, nie dopiero po imporcie w zdarzeniu close okna „Nowy projekt”.
+      schowajZNowegoProjektu();
       await utworz(projekt);
       powiadom(tt('gotoweSekcjeOkno.utworzonoProjektZSzablonu', { nazwa: tt(sz.nazwa), join: sekcjeSzablonu(sz, opcje.odpowiedzi).join(', ') }));
     } catch (e) {
