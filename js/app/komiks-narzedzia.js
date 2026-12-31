@@ -1246,7 +1246,7 @@ export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => {
 const wczytajObrazUrl = (url) => new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = zle; i.src = url; });
 // Położenie postaci na rysunku sceny (zasob.bazowe.postacie) – odczytane raz tanim modelem tekstowym i zapamiętane;
 // bez klucza albo przy błędzie – pusta lista (wycinek celuje wtedy w środek obrazu, ramkę można przesunąć ręką).
-export async function polozeniePostaci(idSceny, postacie, p = stan.projekt) {
+export async function ramkiPostaciNaScenie(idSceny, postacie, p = stan.projekt) {
   const z = p.zasoby[idSceny];
   if (Array.isArray(z?.bazowe?.postacie)) return z.bazowe.postacie;
   if (!postacie.length) return [];
@@ -1272,7 +1272,7 @@ export async function wytnijZeSceny(idSceny, x, { wycinek = null, p = stan.proje
   const url = await dataUrlZasobu(p, idSceny);
   const img = await wczytajObrazUrl(url);
   const obraz = { szer: img.naturalWidth, wys: img.naturalHeight };
-  const ramki = wycinek ? [] : await polozeniePostaci(idSceny, x.postacie || [], p);
+  const ramki = wycinek ? [] : await ramkiPostaciNaScenie(idSceny, x.postacie || [], p);
   const naKogo = (x.postacie || []).map((q) => q.imie);
   const w = wycinek || wycinekKadru({ obraz, ramki, ujecie: x.ujecie, naKogo, proporcja: x.ksztalt });
   if (w.osobny) return null;

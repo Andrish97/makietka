@@ -75,6 +75,7 @@ export const MODULY_EDYTORA = [
   'js/komiks-scenariusz-ai.js',
   'js/komiks-scenariusz.js',
   'js/komiks-ujecia.js',
+  'js/komiks-wycinki.js',
   'js/kontrola-elementow.js',
   'js/kontrola-powaga.js',
   'js/kontrola-skladu.js',
