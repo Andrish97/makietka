@@ -11,7 +11,7 @@ import { opisPlanu, planImpozycji, wymiaryArkusza, ARKUSZE } from './impozycja.j
 import { biblioteka } from './biblioteki.js';
 import { pokazPlanArkuszy } from './okno-pdf.js';
 import { postep } from './postep.js';
-import { wypelnijSekcje, wybraneSekcje, uwagaZakresu } from './zakres-eksportu.js';
+import { wypelnijSekcje, wybraneSekcje, uwagaZakresu, zakresProjektu, zapamietajEksport } from './zakres-eksportu.js';
 import { t as tt } from './jezyk.js';
 import { zamontuj, flushSync } from './react/wyspy.js';
 import { dodajUchwyt } from './zaslonki.js';
@@ -126,8 +126,8 @@ function opisSkali(egz, plan, o) {
 const POCZATEK = { uklad: 'jedna', papier: 'A4', dopasowanie: 'rzeczywisty', zakres: 'wszystko', szarosc: false, znaki: false, strony: '' };
 
 export class OknoDruku {
-  constructor({ projekt, biezacaStrona, przedDrukiem }) {
-    this.zrodlo = { projekt, biezacaStrona, przedDrukiem };
+  constructor({ projekt, biezacaStrona, przedDrukiem, zapiszProjekt = () => {} }) {
+    this.zrodlo = { projekt, biezacaStrona, przedDrukiem, zapiszProjekt };
     this.okno = $('#dlg-druk');
     this.widok = { opcje: { ...POCZATEK }, opis: '', skala: '', komunikat: '', pomoc: '', trwa: false };
     this.sluchacze = new Set();
@@ -164,9 +164,12 @@ export class OknoDruku {
     this.ciag = rozwin(p);
     const ile = this.ciag.egzemplarze.length;
     // Zakres (#312): wybrane sekcje (na start – sekcja bieżącej strony) i strony jak w Wordzie.
+    // Zakres zapisany w projekcie (projekt.eksport – wspólny z oknem „Eksport” i PDF) ma pierwszeństwo przed
+    // zapamiętanym na urządzeniu; „Bieżąca strona” zostaje wyborem tego okna.
     const biezaca = p.strony.find((x) => x.id === this.zrodlo.biezacaStrona?.());
-    wypelnijSekcje(this.sekcje, p, this.ciag, [biezaca?.sekcja || p.sekcje[0]?.id].filter(Boolean));
-    const opcje = { ...this.widok.opcje };
+    const zap = zakresProjektu(p, this.ciag);
+    wypelnijSekcje(this.sekcje, p, this.ciag, zap.zakres === 'sekcje' ? zap.sekcje : [biezaca?.sekcja || p.sekcje[0]?.id].filter(Boolean));
+    const opcje = { ...this.widok.opcje, ...(zap.strony ? { strony: zap.strony } : {}) };
     if (!opcje.strony.trim()) opcje.strony = ile > 1 ? `1-${ile}` : '1';
     let zapisane = {};
     try { zapisane = JSON.parse(localStorage.getItem(KLUCZ(p.id)) || '{}'); } catch { /* bez zapamiętanych ustawień */ }
@@ -174,6 +177,7 @@ export class OknoDruku {
       if (zapisane[k] === undefined) continue;
       opcje[k] = typeof POCZATEK[k] === 'boolean' ? Boolean(zapisane[k]) : String(zapisane[k]);
     }
+    if (zap.zapisany && opcje.zakres !== 'biezaca') opcje.zakres = zap.zakres;
     flushSync(() => this.ustaw({ opcje, komunikat: '' }));
     this.odswiez();
     if (!this.okno.open) this.okno.showModal();
@@ -218,6 +222,8 @@ export class OknoDruku {
     const o = this.opcje();
     const egz = this.egzemplarze(o);
     if (!egz.length) { this.ustaw({ komunikat: tt('oknoDruku.wWybranymZakresieNie') }); return; }
+    const zakres = o.zakres === 'biezaca' ? {} : { zakres: o.zakres, sekcje: o.sekcje, strony: o.strony };
+    if (zapamietajEksport(this.zrodlo.projekt(), { format: 'drukuj', ...zakres })) this.zrodlo.zapiszProjekt();
     this.trwa = true;
     this.ustaw({ trwa: true });
     const pasek = postep(tt('oknoDruku.skladaniePlikuDoDruku'), { razem: egz.length });

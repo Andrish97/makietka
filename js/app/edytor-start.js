@@ -335,6 +335,7 @@ async function otworzOknoDruku() {
         projekt: () => stan.projekt,
         biezacaStrona: () => (stan.tryb === 'strona' ? biezacyCel()?.id : null),
         przedDrukiem: zapiszBiezacyCel,
+        zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac2', { message: e.message }), true);
@@ -1032,7 +1033,7 @@ async function zapiszTekstJako(format, z) {
   const [{ biblioteka }, E] = await Promise.all([import('../biblioteki.js'), import('../eksport-tekstu.js')]);
   const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
   const { ciag, egzemplarze } = await ciagEksportu(z);
-  const akapity = E.akapityProjektu(stan.projekt, egzemplarze ? { ...ciag, egzemplarze } : ciag);
+  const akapity = E.akapityProjektu(stan.projekt, egzemplarze ? { ...ciag, egzemplarze } : ciag, { tylkoTeStrony: Boolean(egzemplarze) });
   if (!akapity.length) { powiadom(t('edytorStart.wProjekcieNieMa'), true); return; }
   const blob = format === 'docx' ? await E.zapiszDocx(stan.projekt, JSZip, akapity) : await E.zapiszEpub(stan.projekt, JSZip, akapity);
   pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}.${format}`, URL.createObjectURL(blob));
