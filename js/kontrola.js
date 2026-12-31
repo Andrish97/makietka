@@ -203,7 +203,7 @@ export function powtorzenia(tabela, kolumna) {
 // Kiedy tabela dodatkowa przechodzi do następnego wiersza – słowami, do komunikatów.
 export const opisKroku = (d) => {
   const kolumny = kolumnyZmiany(d.zmiana);
-  if (kolumny.length > 1) return tt('kontrola.nowyWierszGdyZmieni', { join: kolumny.map((x) => `„${x}”`).join(' albo ') });
+  if (kolumny.length > 1) return tt('kontrola.nowyWierszGdyZmieni', { join: kolumny.map((x) => `„${x}”`).join(tt('kontrola.albo')) });
   return kolumny.length
     ? tt('kontrola.nowyWierszGdyZmieni2', { x: kolumny[0] })
     : tt('kontrola.nowyWierszCo', { co: d.co });

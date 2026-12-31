@@ -6,7 +6,8 @@ import { useLayoutEffect, useRef } from 'react';
 
 export interface OpcjaWyboru { wartosc: string; tekst: string; ukryta?: boolean }
 
-export function PoleWyboru({ name, opcje, wartosc, onZmiana, wylaczone }: { name: string; opcje: OpcjaWyboru[]; wartosc: string; onZmiana: (w: string) => void; wylaczone?: boolean }) {
+// pole: opcjonalny data-pole na <select> (gdy stary kod albo testy szukają pola po nim, a nie po nazwie).
+export function PoleWyboru({ name, opcje, wartosc, onZmiana, wylaczone, pole: dataPole }: { name: string; opcje: OpcjaWyboru[]; wartosc: string; onZmiana: (w: string) => void; wylaczone?: boolean; pole?: string }) {
   const miejsce = useRef<HTMLSpanElement>(null);
   const pole = useRef<HTMLSelectElement | null>(null);
   const zmiana = useRef(onZmiana);
@@ -15,11 +16,12 @@ export function PoleWyboru({ name, opcje, wartosc, onZmiana, wylaczone }: { name
     const el = miejsce.current!;
     const sel = document.createElement('select');
     sel.name = name;
+    if (dataPole) sel.dataset.pole = dataPole;
     sel.addEventListener('change', () => zmiana.current(sel.value));
     el.append(sel);
     pole.current = sel;
     return () => { el.replaceChildren(); pole.current = null; };
-  }, [name]);
+  }, [name]); // eslint-disable-line react-hooks/exhaustive-deps
   const klucz = JSON.stringify(opcje);
   useLayoutEffect(() => {
     const sel = pole.current;
