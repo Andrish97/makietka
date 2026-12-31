@@ -17,7 +17,11 @@ import { opisKosztu } from '../ai-koszty.js';
 let wybrany = null; // „strona/kadr” scenariusza
 let biezacy = null;
 let zakladka = 'scenariusz';
-let rysuje = false; // „Narysuj brakujące” w toku // lewy panel w komiksie: scenariusz albo strony
+let rysuje = false; // „Narysuj brakujące” w toku
+// Prawy panel komiksu: null – kadr; 'postacie' | 'miejsca' | 'rekwizyty' | 'styl' – karty świata z paska narzędzi.
+let prawy = null;
+let kartaStart = null; // karta otwarta od razu (kliknięta w kadrze)
+let nrPanelu = 0; // nowy panel świata = nowy formularz // lewy panel w komiksie: scenariusz albo strony
 const sluchacze = new Set();
 const powiadom = () => { biezacy = null; sluchacze.forEach((f) => f()); };
 
@@ -80,7 +84,8 @@ function kartyKadru(p, s, kd, sw) {
 function policz() {
   const p = stan.projekt;
   const tb = p ? K.scenariuszProjektu() : null;
-  if (!tb) return { jest: false, strony: [], wybrany, zakladka, swiat: null, brakujace: { n: 0, koszt: '' }, rysuje };
+  const panel = { prawy, kartaStart, nrPanelu };
+  if (!tb) return { jest: false, strony: [], wybrany, zakladka, swiat: null, brakujace: { n: 0, koszt: '' }, rysuje, ...panel };
   const naStronie = new Set();
   for (const st of K.stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.kadr_nr != null && o.z_ujecia) naStronie.add(`${o.z_ujecia.strona}/${o.z_ujecia.kadr}`);
   const sw = swiat(p);
@@ -98,7 +103,7 @@ function policz() {
   for (const st of strony) for (const kd of st.kadry) if (!kd.obraz) brak.push({ strona: st.nr, kadr: kd.nr });
   let koszt = '';
   try { koszt = brak.length ? opisKosztu(K.szacujUjecia(K.pozycjeUjec(brak)), biezacyJezyk()) : ''; } catch { koszt = ''; }
-  return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, rysuje };
+  return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, rysuje, ...panel };
 }
 
 export const akcjeWidoku = {
@@ -107,7 +112,7 @@ export const akcjeWidoku = {
   odswiez: powiadom,
   // Kadr wybrany w scenariuszu: przejście na jego stronę i zaznaczenie kadru na płótnie.
   wybierz: async (ref) => {
-    wybrany = ref; powiadom();
+    wybrany = ref; prawy = null; zaznaczPasek(); powiadom();
     const g = gdzieKadr(ref);
     if (!g) return;
     const i = stan.projekt.strony.indexOf(g.st);
@@ -126,8 +131,22 @@ export const akcjeWidoku = {
   otworzTabele: () => K.otworzScenariusz(),
   napiszZAi: () => K.oknoScenariuszaAi(),
   studio: (sekcja, opcje = {}) => import('./komiks-okno.js').then((m) => m.oknoKomiksu(sekcja, opcje)),
-  // Karta świata otwarta od razu w „Postacie i świat” (nowa karta, gdy kadr wymienia nazwę bez karty).
-  karta: ({ rodzaj, wiersz, nazwa, postac }) => akcjeWidoku.studio('postacie', { karta: { rodzaj, wiersz, nazwa, postac } }),
+  // Postacie / Miejsca / Rekwizyty / Styl z paska narzędzi – w prawym panelu (zakładka „Kadr”); ponownie – powrót do kadru.
+  swiat: async (rodzaj, karta = null) => {
+    prawy = rodzaj && !(rodzaj === prawy && !karta) ? rodzaj : null;
+    kartaStart = prawy ? karta : null;
+    nrPanelu += 1;
+    if (prawy) {
+      const { akcjeObsady } = await import('./komiks-obsada.js');
+      akcjeObsady.start({ zaznaczony: edytor.canvas?.getActiveObject() || null, poZmianie: () => { powiadom(); akcjeScen.odswiez(); } });
+      (await import('./dok-warstw.js')).ustawZakladkePrawa('kadr');
+    }
+    zaznaczPasek();
+    powiadom();
+  },
+  // Karta kliknięta w kadrze: od razu jej formularz (nowa karta, gdy kadr wymienia nazwę bez karty).
+  karta: ({ rodzaj, wiersz, nazwa, postac }) => akcjeWidoku.swiat(rodzaj === 'stroje' ? 'postacie' : rodzaj, { rodzaj, wiersz, nazwa, postac }),
+  wrocDoKadru: () => { prawy = null; kartaStart = null; zaznaczPasek(); powiadom(); },
   // „Narysuj brakujące”: wszystkie kadry bez obrazu – sceny raz, kadry jako wycinki (gdy rysowanie scen włączone).
   narysujBrakujace: async () => {
     const st = akcjeWidoku.stan();
@@ -140,6 +159,10 @@ export const akcjeWidoku = {
   jezyk: () => biezacyJezyk(),
 };
 
+function zaznaczPasek() {
+  for (const b of document.querySelectorAll('[data-komiks-swiat]')) b.setAttribute('aria-pressed', String(b.dataset.komiksSwiat === prawy));
+}
+
 // Podpięcie do edytora (raz): zaznaczenie na płótnie → kadr w scenariuszu; zmiany strony → odświeżenie.
 let podlaczone = false;
 export function podlaczWidok() {
@@ -148,7 +171,8 @@ export function podlaczWidok() {
   podlaczone = true;
   const zZaznaczenia = () => {
     const ref = refZObiektu(c.getActiveObject());
-    if (ref && ref !== wybrany) { wybrany = ref; powiadom(); }
+    // kadr albo dymek zaznaczony na stronie – prawy panel wraca do kadru
+    if (ref && (ref !== wybrany || prawy)) { wybrany = ref; prawy = null; zaznaczPasek(); powiadom(); }
   };
   c.on('selection:created', zZaznaczenia);
   c.on('selection:updated', zZaznaczenia);
@@ -168,8 +192,10 @@ export async function pokazWidokKomiksu() {
     const { zamontuj } = await import('../react/wyspy.js');
     zamontuj('komiks-scenariusz', el, { akcje: akcjeWidoku });
     const kadr = document.getElementById('kadr-komiksu');
-    if (kadr) zamontuj('komiks-kadr', kadr, { akcje: akcjeWidoku, sceny: akcjeScen });
+    const { akcjeObsady } = await import('./komiks-obsada.js');
+    if (kadr) zamontuj('komiks-kadr', kadr, { akcje: akcjeWidoku, sceny: akcjeScen, obsada: akcjeObsady });
     for (const b of document.querySelectorAll('[data-lewy]')) b.addEventListener('click', () => akcjeWidoku.ustawZakladke(b.dataset.lewy));
+    for (const b of document.querySelectorAll('[data-komiks-swiat]')) b.addEventListener('click', () => akcjeWidoku.swiat(b.dataset.komiksSwiat));
   }
   for (const b of document.querySelectorAll('[data-lewy]')) b.setAttribute('aria-selected', String(b.dataset.lewy === zakladka));
   powiadom(); akcjeScen.odswiez();

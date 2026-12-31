@@ -14,7 +14,8 @@ export interface KartaSwiata { rodzaj: 'postacie' | 'miejsca' | 'stroje' | 'rekw
 export interface KadrScenariusza { ref: string; nr: number; ujecie: string; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; naStronie: boolean; karty: KartaSwiata[] }
 interface Swiat { postacie: KartaSwiata[]; miejsca: KartaSwiata[]; stroje: KartaSwiata[]; rekwizyty: KartaSwiata[]; bezObrazu: number }
 export interface StronaScenariusza { nr: number; miejsce: string; kadry: KadrScenariusza[] }
-export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean }
+export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean;
+  prawy: 'postacie' | 'miejsca' | 'rekwizyty' | 'styl' | null; kartaStart: { rodzaj: 'postacie' | 'miejsca' | 'rekwizyty' | 'stroje'; wiersz: number | null; nazwa?: string; postac?: string } | null; nrPanelu: number }
 export interface AkcjeWidoku {
   sluchaj: (f: () => void) => () => void;
   stan: () => StanWidoku;
@@ -23,6 +24,7 @@ export interface AkcjeWidoku {
   napiszZAi: () => void;
   studio: (sekcja: string) => void;
   karta: (k: KartaSwiata) => void;
+  wrocDoKadru: () => void;
   narysujBrakujace: () => void;
 }
 
@@ -31,24 +33,22 @@ function KadrNaLiscie({ k, wybrany, onWybierz }: { k: KadrScenariusza; wybrany: 
   useEffect(() => { if (wybrany) ref.current?.scrollIntoView({ block: 'nearest' }); }, [wybrany]);
   return (
     <li>
-      <button ref={ref} type="button" className={`kadr-scenariusza${wybrany ? ' wybrany' : ''}`} aria-current={wybrany || undefined} data-ref={k.ref} onClick={onWybierz}>
-        <span className="tytul-kadru-scenariusza">
+      <button ref={ref} type="button" className={`kadr-historii${wybrany ? ' wybrany' : ''}`} aria-current={wybrany || undefined} data-ref={k.ref} onClick={onWybierz}>
+        <span className="tytul-kadru-historii">
           <span className={`kropka-obrazu${k.obraz ? ' jest' : ''}`} title={t(k.obraz ? 'komiksWidok.maObraz' : 'komiksWidok.bezObrazu')} aria-label={t(k.obraz ? 'komiksWidok.maObraz' : 'komiksWidok.bezObrazu')} />
           <strong>{t('komiksWidok.kadr', { nr: k.nr })}</strong>{k.ujecie && <span className="ciche"> · {k.ujecie}</span>}
         </span>
-        {k.opis && <span className="opis-kadru-scenariusza ciche">{k.opis}</span>}
+        {k.opis && <span className="opis-kadru-historii ciche">{k.opis}</span>}
         {k.kwestie.map((q, i) => (
-          <span key={i} className={`kwestia-scenariusza ${q.rodzaj}`}>
+          <span key={i} className={`kwestia-historii ${q.rodzaj}`}>
             {q.postac ? <b>{q.postac}{q.rodzaj && q.rodzaj !== 'mowa' ? ` (${rodzaj(q.rodzaj)})` : ''}:</b> : <b>{t('komiksWidok.narracja')}:</b>} {q.tekst}
           </span>
         ))}
-        {!k.kwestie.length && <span className="ciche kwestia-scenariusza">{t('komiksWidok.bezTekstu')}</span>}
+        {!k.kwestie.length && <span className="ciche kwestia-historii">{t('komiksWidok.bezTekstu')}</span>}
       </button>
     </li>
   );
 }
-
-const RODZAJE_SWIATA = ['postacie', 'miejsca', 'stroje', 'rekwizyty'] as const;
 
 // Karta świata jako mały znaczek z miniaturą: ta sama karta (jeden obraz wzorcowy) idzie do każdego kadru.
 // Bez karty (nazwa tylko w scenariuszu) – obrys przerywany: kliknięcie zakłada kartę.
@@ -62,25 +62,19 @@ export function ZnaczekKarty({ k, akcje }: { k: KartaSwiata; akcje: AkcjeWidoku 
   );
 }
 
-function SwiatKomiksu({ s, akcje }: { s: StanWidoku; akcje: AkcjeWidoku }) {
-  const sw = s.swiat;
-  if (!sw) return null;
+// Historia: na górze „Narysuj brakujące kadry” (z kosztem) i ostrzeżenie o kartach świata bez obrazu wzorcowego.
+function GoraHistorii({ s, akcje }: { s: StanWidoku; akcje: AkcjeWidoku }) {
+  const bez = s.swiat?.bezObrazu || 0;
+  if (!s.brakujace.n && !bez) return null;
   return (
-    <section className="swiat-komiksu" aria-label={t('komiksWidok.swiat')}>
-      <h3>{t('komiksWidok.swiat')}</h3>
-      {RODZAJE_SWIATA.map((r) => sw[r].length > 0 && (
-        <div key={r} className="rzad-swiata">
-          <span className="ciche rodzaj-swiata">{t(`komiksWidok.rodzajSwiata_${r}`)}</span>
-          <div className="znaczki-swiata">{sw[r].map((k) => <ZnaczekKarty key={`${r}-${k.wiersz}`} k={k} akcje={akcje} />)}</div>
-        </div>
-      ))}
-      {sw.bezObrazu > 0 && <p className="uwaga-swiata">{t('komiksWidok.kartyBezObrazu', { n: sw.bezObrazu })}</p>}
+    <div className="gora-historii">
+      {bez > 0 && <p className="uwaga-swiata">{t('komiksWidok.kartyBezObrazu', { n: bez })}</p>}
       {s.brakujace.n > 0 && (
         <Przycisk rodzaj="glowny" ikona="iskry" maly disabled={s.rysuje} data-akcja-widoku="brakujace" onClick={akcje.narysujBrakujace}>
           {s.rysuje ? t('komiksSceny.trwa') : t('komiksWidok.narysujBrakujace', { n: s.brakujace.n, koszt: s.brakujace.koszt })}
         </Przycisk>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -98,10 +92,10 @@ export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
   }
   return (
     <div className="panel-scenariusza">
-      <div className="lista-scenariusza">
-        <SwiatKomiksu s={s} akcje={akcje} />
+      <div className="lista-historii">
+        <GoraHistorii s={s} akcje={akcje} />
         {s.strony.map((st) => (
-          <section key={st.nr} className="strona-scenariusza">
+          <section key={st.nr} className="strona-historii">
             <h3>{st.miejsce ? t('komiksWidok.stronaMiejsce', { nr: st.nr, miejsce: st.miejsce }) : t('komiksWidok.strona', { nr: st.nr })}</h3>
             <ol>{st.kadry.map((k) => <KadrNaLiscie key={k.ref} k={k} wybrany={s.wybrany === k.ref} onWybierz={() => akcje.wybierz(k.ref)} />)}</ol>
           </section>
@@ -109,7 +103,7 @@ export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
       </div>
       <div className="stopka-panelu stopka-scenariusza">
         <Przycisk ikona="tabela" onClick={akcje.otworzTabele}>{t('komiksWidok.tabela')}</Przycisk>
-        <Przycisk ikona="uzytkownik" onClick={() => akcje.studio('postacie')}>{t('komiksWidok.postacie')}</Przycisk>
+        <Przycisk ikona="iskry" onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
       </div>
     </div>
   );

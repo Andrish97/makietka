@@ -322,3 +322,49 @@ export function ObsadaKomiksu({ akcje, poczatek = null }: { akcje: AkcjeObsady; 
     </>
   );
 }
+
+// Jeden widok komiksu (Andrzej 31.12: „postacie, świat… na pasku… otwierać się po prawej”): karty jednego rodzaju albo
+// styl rysunków w prawym panelu edytora – lista kart, a po kliknięciu ten sam formularz co w „Postacie i świat”.
+export type RodzajPanelu = 'postacie' | 'miejsca' | 'rekwizyty' | 'styl';
+export function SwiatWPanelu({ akcje, rodzaj, poczatek = null, onWroc }: {
+  akcje: AkcjeObsady; rodzaj: RodzajPanelu; poczatek?: { rodzaj: Rodzaj; wiersz: number | null; nazwa?: string; postac?: string } | null; onWroc: () => void;
+}) {
+  useJezyk();
+  const s = useSyncExternalStore(akcje.sluchaj, akcje.stan);
+  const [widok, ustawWidok] = useState<Widok | null>(() => {
+    if (!poczatek) return null;
+    if (poczatek.rodzaj === 'stroje') return poczatek.wiersz != null && poczatek.postac ? { rodzaj: 'stroje', wiersz: poczatek.wiersz, rodzic: poczatek.postac } : null;
+    if (poczatek.wiersz != null) return { rodzaj: poczatek.rodzaj, wiersz: poczatek.wiersz };
+    const nazwa = poczatek.nazwa || '';
+    return { rodzaj: poczatek.rodzaj, wiersz: null, nowy: poczatek.rodzaj === 'postacie' ? { imie: nazwa } : { nazwa } };
+  });
+  if (!s) return null;
+  const tytul = rodzaj === 'styl' ? t('komiks.stylRysunkow') : t(NAPISY[rodzaj].naglowek);
+  return (
+    <div className="swiat-w-panelu" data-rodzaj={rodzaj}>
+      <header className="naglowek-swiata">
+        <h3>{tytul}</h3>
+        <button type="button" className="link-wroc" data-akcja-swiata="wroc" onClick={onWroc}>{t('komiksWidok.wrocDoKadru')}</button>
+      </header>
+      {rodzaj === 'styl' ? <div className="formularz"><Styl s={s} akcje={akcje} /></div>
+        : widok ? <Formularz s={s} akcje={akcje} widok={widok} ustawWidok={ustawWidok} />
+        : (
+          <div className="karty-komiksu karty-w-panelu" data-rodzaj={rodzaj}>
+            {s.karty[rodzaj].map((k) => {
+              const opis = rodzaj === 'postacie' ? (k.znak || k.wyglad) : rodzaj === 'rekwizyty' ? (k.czyj || k.opis) : (k.opis || k.pora);
+              return (
+                <button key={k.wiersz} type="button" className="karta-komiksu" data-wiersz={String(k.wiersz)}
+                  style={rodzaj === 'postacie' && k.kolor ? { ['--kolor-karty' as string]: String(k.kolor) } : undefined} onClick={() => ustawWidok({ rodzaj, wiersz: k.wiersz })}>
+                  <Miniatura adres={k.obrazy?.obraz.adres ?? null} /><b>{String(k.nazwaKarty)}</b>{opis ? <span className="ciche">{String(opis)}</span> : null}
+                  <ZnaczekZrodla zrodlo={k.obrazy?.obraz.zrodlo ?? null} />
+                </button>
+              );
+            })}
+            <button type="button" className="karta-komiksu dodaj" data-akcja-karty={`dodaj-${rodzaj}`} onClick={() => ustawWidok({ rodzaj, wiersz: null })}>
+              <span className="plus" aria-hidden="true">+</span><b>{t(NAPISY[rodzaj].dodaj)}</b>
+            </button>
+          </div>
+        )}
+    </div>
+  );
+}

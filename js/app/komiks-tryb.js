@@ -1,7 +1,6 @@
-// Tryb i format komiksu w jednym miejscu (#468) – w Przeglądzie studia. Cztery tryby: ręczny (strony układasz sam),
-// rozkładany (druk – strony składają się same), rozkładany + slajdy (dwie wersje naraz) i slajdy. Format należy do
-// trybu: druk – format strony (A4, B5, zeszyt…), slajdy – 16:9 albo 4:3; w trybie rozkładany + slajdy oba.
-// Przełącznik Druk / Slajdy (oglądanie wersji) jest tylko w edytorze, podglądzie i eksporcie PDF.
+// Tryb i format komiksu w jednym miejscu (#468) – w Przeglądzie studia. Trzy tryby: ręczny (strony układasz sam),
+// rozkładany (druk – strony składają się same) i slajdy. Format należy do trybu: druk – format strony (A4, B5, zeszyt…),
+// slajdy – 16:9 albo 4:3. Trybu „rozkładany + slajdy” nie ma od 31.12 (Andrzej): druga wersja = osobna kopia projektu.
 
 import { trybKomiksu, ustawTrybKomiksu, maSlajdTytulowy, ustawSlajdTytulowy, przelaczWersje, wersjaKomiksu, wersjaSlajdow, dwieWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu } from './komiks-narzedzia.js';
 import { TRYBY_KOMIKSU } from '../komiks-ujecia.js';

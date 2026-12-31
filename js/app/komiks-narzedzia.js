@@ -1024,7 +1024,7 @@ export function obsluzAkcjeKomiksu(akcja) {
 // ── Najpierw ujęcia, potem strony (#451), tryby i miejsca na stronie (#454) ─────────────────────────────────────
 const sekcjaKomiksu = (p) => { const w = wersjaRobocza(p); return (w ? (w === 'slajdy' ? sekcjaSlajdow(p) : sekcjaDruku(p)) : sekcjeKomiksu(p)[0]) || p.sekcje[0]; };
 const naSlajdach = (p) => wygladKadrow(p) === 'slajdy';
-// Tryb komiksu (#454): ksiazka | slajdy | ksiazka-slajdy | swobodny; bez wyboru – z obecnej wersji.
+// Tryb komiksu (#454): ksiazka | slajdy | swobodny; bez wyboru – z obecnej wersji.
 export const trybKomiksu = (p = stan.projekt) => (TRYBY_KOMIKSU.includes(p?.komiks_kadry?.tryb) ? p.komiks_kadry.tryb : naSlajdach(p) ? 'slajdy' : 'ksiazka');
 // Obszar kadrów z formatu (mm): jak w kadryDanych.
 function obszarZWydruku(w, wyglad) {
@@ -1816,6 +1816,39 @@ async function usunSekcjeSlajdow(p) {
   stan.miniatury?.clear?.();
   await zaladujCel();
   (await import('./lista-stron.js')).renderujListe();
+}
+// Bez trybu „Rozkładany + slajdy” (Andrzej 31.12: „Daj im tryb tylko slajdów”): projekt w tym trybie przechodzi na same
+// slajdy – sekcja druku znika, sekcja slajdów zostaje zwykłą sekcją komiksu (dymki najpierw zsynchronizowane). Raz na projekt.
+let porzucanie = null;
+export function porzucDwieWersje(p = stan.projekt) {
+  if (p?.komiks_kadry?.tryb !== 'ksiazka-slajdy') return null;
+  porzucanie ||= (async () => {
+    try {
+      zapiszBiezacyCel();
+      const sl = sekcjaSlajdow(p);
+      const dr = sekcjaDruku(p);
+      if (sl && dr && sl !== dr) {
+        synchronizujWersje(p);
+        const biezaca = p.strony[stan.indeks];
+        p.strony = p.strony.filter((st) => st.sekcja !== dr.id);
+        p.sekcje = p.sekcje.filter((x) => x !== dr);
+        delete sl.komiks_wersja;
+        p.komiks_kadry = { ...p.komiks_kadry, tryb: 'slajdy' };
+        uporzadkujStrony(p);
+        const i = p.strony.indexOf(biezaca);
+        stan.indeks = i >= 0 ? i : Math.max(0, p.strony.indexOf(stronyKomiksu(p)[0]));
+        stan.miniatury?.clear?.();
+        await zaladujCel();
+        (await import('./lista-stron.js')).renderujListe();
+      } else {
+        p.komiks_kadry = { ...p.komiks_kadry, tryb: 'slajdy' };
+        if (sl) delete sl.komiks_wersja;
+        if (!naSlajdach(p)) await przelaczWersje(wersjaSlajdow(p));
+      }
+      zaplanujZapis();
+    } finally { porzucanie = null; }
+  })();
+  return porzucanie;
 }
 // Przełącznik Druk / Slajdy w edytorze (#462): ta sama strona po zmianie – pierwsza strona komiksu.
 export async function przelaczWersjeEdytora(naSlajdy) {

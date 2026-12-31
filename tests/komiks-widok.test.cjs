@@ -29,17 +29,17 @@ test('widok komiksu: scenariusz w lewym panelu, wspólne zaznaczenie kadru z pł
   const { strona, bledy } = await otworz(t, { widok: { width: 1440, height: 900 } });
   await komiks(strona);
   const panel = strona.locator('#scenariusz-komiksu');
-  await panel.locator('.kadr-scenariusza').first().waitFor();
+  await panel.locator('.kadr-historii').first().waitFor();
   assert.equal(await strona.locator('#lista-stron').isVisible(), false, 'lista stron schowana za zakładką');
-  const kadry = await panel.locator('.kadr-scenariusza').count();
+  const kadry = await panel.locator('.kadr-historii').count();
   assert.ok(kadry >= 3, `kadry scenariusza: ${kadry}`);
   // kliknięcie kadru w scenariuszu zaznacza kadr na stronie
-  const drugi = panel.locator('.kadr-scenariusza').nth(1);
+  const drugi = panel.locator('.kadr-historii').nth(1);
   const ref = await drugi.getAttribute('data-ref');
   await drugi.click();
   await strona.waitForFunction((r) => {
     const o = window.seriodruk.edytor?.canvas?.getActiveObject?.();
-    return o && o.kadr_nr != null && (o.z_ujecia ? `${o.z_ujecia.strona}/${o.z_ujecia.kadr}` : true) && document.querySelector(`.kadr-scenariusza[data-ref="${r}"]`)?.classList.contains('wybrany');
+    return o && o.kadr_nr != null && (o.z_ujecia ? `${o.z_ujecia.strona}/${o.z_ujecia.kadr}` : true) && document.querySelector(`.kadr-historii[data-ref="${r}"]`)?.classList.contains('wybrany');
   }, ref, { timeout: 10000 });
   if (ZRZUTY) await strona.screenshot({ path: path.join(ZRZUTY, 'widok-scenariusz.png') });
   // zaznaczenie innego kadru na płótnie podświetla go w scenariuszu
@@ -50,7 +50,7 @@ test('widok komiksu: scenariusz w lewym panelu, wspólne zaznaczenie kadru z pł
     c.setActiveObject(o); c.fire('selection:updated', { selected: [o] }); c.requestRenderAll();
     return o.kadr_nr;
   });
-  await strona.waitForFunction((nr) => [...document.querySelectorAll('.kadr-scenariusza.wybrany')].some((b) => b.dataset.ref.endsWith(`/${nr}`)), inny);
+  await strona.waitForFunction((nr) => [...document.querySelectorAll('.kadr-historii.wybrany')].some((b) => b.dataset.ref.endsWith(`/${nr}`)), inny);
   // zakładka Strony – zwykła lista stron
   await strona.locator('[data-lewy="strony"]').click();
   await strona.locator('#lista-stron').waitFor();
@@ -68,7 +68,7 @@ test('widok komiksu: zakładka „Kadr” w prawym panelu pokazuje zaznaczony ka
   await zakladka.click();
   await strona.locator('#kadr-komiksu .pusty-kadr, #kadr-komiksu .panel-kadru').first().waitFor();
   assert.equal(await strona.locator('#wlasciwosci').isVisible(), false, 'właściwości schowane za zakładką Kadr');
-  await strona.locator('#scenariusz-komiksu .kadr-scenariusza').nth(1).click();
+  await strona.locator('#scenariusz-komiksu .kadr-historii').nth(1).click();
   const panel = strona.locator('#kadr-komiksu .panel-kadru');
   await panel.waitFor();
   const tekst = await panel.innerText();
@@ -89,25 +89,40 @@ test('widok komiksu: zakładka „Kadr” w prawym panelu pokazuje zaznaczony ka
   assert.deepEqual(bledy, []);
 });
 
-test('widok komiksu: karty świata w scenariuszu i w kadrze otwierają kartę; „Narysuj brakujące” liczy kadry bez obrazu', async (t) => {
+test('widok komiksu: Postacie/Miejsca/Styl z paska w prawym panelu, karty kadru, „Narysuj brakujące”, pasek bez zbędnych przycisków', async (t) => {
   const { strona, bledy } = await otworz(t, { widok: { width: 1440, height: 900 } });
   await komiks(strona);
-  const swiat = strona.locator('#scenariusz-komiksu .swiat-komiksu');
-  await swiat.waitFor();
-  assert.ok(await swiat.locator('.znaczek-karty[data-rodzaj="postacie"]').count() >= 2, 'postacie z szablonu');
-  const brak = swiat.locator('[data-akcja-widoku="brakujace"]');
+  // pasek: Postacie, Miejsca, Rekwizyty, Styl; bez Ujęć i Tabeli; w górnym pasku bez „Dane”
+  for (const r of ['postacie', 'miejsca', 'rekwizyty', 'styl']) assert.ok(await strona.locator(`[data-komiks-swiat="${r}"]`).isVisible(), r);
+  assert.equal(await strona.locator('#pasek-narzedzi [data-akcja="komiks-ujecia"]').isVisible(), false);
+  assert.equal(await strona.locator('#pasek-narzedzi [data-akcja="dodaj-tabele"]').isVisible(), false);
+  assert.equal(await strona.locator('.pasek-edytora .poza-waskim-paskiem[data-akcja="dane"]').isVisible(), false);
+  const brak = strona.locator('#scenariusz-komiksu [data-akcja-widoku="brakujace"]');
   assert.match(await brak.innerText(), /Narysuj brakujące kadry: \d+/);
-  // karty kadru w zakładce Kadr: postać z kadru 2 (Ala)
-  await strona.locator('#zakladka-kadr').click();
-  await strona.locator('#scenariusz-komiksu .kadr-scenariusza').nth(1).click();
-  const karty = strona.locator('#kadr-komiksu .znaczki-swiata .znaczek-karty');
+  // Postacie z paska → karty w prawym panelu, karta → formularz
+  await strona.locator('[data-komiks-swiat="postacie"]').click();
+  const panel = strona.locator('#kadr-komiksu .swiat-w-panelu[data-rodzaj="postacie"]');
+  await panel.waitFor();
+  assert.equal(await strona.locator('[data-komiks-swiat="postacie"]').getAttribute('aria-pressed'), 'true');
+  assert.ok(await panel.locator('.karta-komiksu[data-wiersz]').count() >= 2);
+  if (ZRZUTY) await strona.screenshot({ path: path.join(ZRZUTY, 'widok-postacie.png') });
+  await panel.locator('.karta-komiksu[data-wiersz]', { hasText: 'Ala' }).first().click();
+  assert.equal(await panel.locator('input[name="imie"]').inputValue(), 'Ala');
+  if (ZRZUTY) await strona.screenshot({ path: path.join(ZRZUTY, 'widok-postac-ala.png') });
+  // Styl
+  await strona.locator('[data-komiks-swiat="styl"]').click();
+  await strona.locator('#kadr-komiksu .swiat-w-panelu[data-rodzaj="styl"] .styl-rysunkow').first().waitFor();
+  // kadr w scenariuszu → panel wraca do kadru z kartami kadru
+  await strona.locator('#scenariusz-komiksu .kadr-historii').nth(1).click();
+  const karty = strona.locator('#kadr-komiksu .panel-kadru .znaczki-swiata .znaczek-karty');
   await karty.first().waitFor();
-  const nazwy = await karty.allInnerTexts();
-  assert.ok(nazwy.some((x) => /Ala/.test(x)), `karty kadru: ${nazwy.join(', ')}`);
+  assert.ok((await karty.allInnerTexts()).some((x) => /Ala/.test(x)));
   if (ZRZUTY) await strona.screenshot({ path: path.join(ZRZUTY, 'widok-swiat.png') });
-  // kliknięcie karty otwiera ją w „Postacie i świat”
+  // karta z kadru otwiera swój formularz w prawym panelu
   await strona.locator('#kadr-komiksu .znaczek-karty[data-rodzaj="postacie"]', { hasText: 'Ala' }).first().click();
-  await strona.waitForSelector('#dlg-komiks[open] .postacie-studio .formularz-karty input');
-  assert.equal(await strona.locator('#dlg-komiks .formularz-karty input').first().inputValue(), 'Ala');
+  await strona.locator('#kadr-komiksu .swiat-w-panelu input[name="imie"]').waitFor();
+  assert.equal(await strona.locator('#kadr-komiksu .swiat-w-panelu input[name="imie"]').inputValue(), 'Ala');
+  await strona.locator('#kadr-komiksu [data-akcja-swiata="wroc"]').click();
+  await strona.locator('#kadr-komiksu .panel-kadru').waitFor();
   assert.deepEqual(bledy, []);
 });

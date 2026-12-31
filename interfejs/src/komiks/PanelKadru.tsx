@@ -8,10 +8,11 @@ import { Przycisk } from '../komponenty/Przycisk';
 import { useJezyk } from '../komponenty/jezyk';
 import { RysunekSceny, OCENY, type AkcjeScen, type StanScen } from './Sceny';
 import { rodzaj, ZnaczekKarty, type AkcjeWidoku } from './PanelScenariusza';
+import { SwiatWPanelu, type AkcjeObsady } from './Obsada';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
-export function PanelKadru({ akcje, sceny }: { akcje: AkcjeWidoku; sceny: AkcjeScen & { stan: () => StanScen } }) {
+export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny: AkcjeScen & { stan: () => StanScen }; obsada: AkcjeObsady }) {
   useJezyk();
   const w = useSyncExternalStore(akcje.sluchaj, akcje.stan);
   const s = useSyncExternalStore(sceny.sluchaj, sceny.stan);
@@ -21,6 +22,7 @@ export function PanelKadru({ akcje, sceny }: { akcje: AkcjeWidoku; sceny: AkcjeS
   const k = scena?.kadry.find((x) => x.ref === ref) || null;
   const zajety = Boolean(s.rysuje);
 
+  if (w.prawy) return <SwiatWPanelu key={w.nrPanelu} akcje={obsada} rodzaj={w.prawy} poczatek={w.kartaStart} onWroc={akcje.wrocDoKadru} />;
   if (!w.jest) return <p className="ciche pusty-kadr">{t('komiksWidok.brakScenariusza')}</p>;
   if (!kadrScenariusza) return <p className="ciche pusty-kadr">{t('komiksKadr.zaznacz')}</p>;
 

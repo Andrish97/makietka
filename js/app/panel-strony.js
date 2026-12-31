@@ -61,6 +61,7 @@ export function odswiezPasekEdytora() {
   document.body.classList.toggle('tryb-wzorca', wz);
   document.body.classList.toggle('w-skladance', !wz && typSekcji(biezacaSekcja()) === 'skladanka'); // narzędzia składanki (#233)
   document.body.classList.toggle('w-komiksie', !wz && typSekcji(biezacaSekcja()) === 'komiks'); // narzędzia komiksu (#364)
+  if (stan.projekt?.komiks_kadry?.tryb === 'ksiazka-slajdy') import('./komiks-narzedzia.js').then((m) => m.porzucDwieWersje()).catch(() => {}); // dawny tryb – na same slajdy
   if (document.body.classList.contains('w-komiksie')) import('./komiks-widok.js').then((m) => m.pokazWidokKomiksu()).catch(() => {}); // jeden widok komiksu
   // slajdy w trybie rozkładanym (#472): bez [Kadry] – wygląd slajdów wynika z trybu, układ – ze składania
   import('./komiks-narzedzia.js').then((K) => document.body.classList.toggle('komiks-bez-kadrow', K.bezOknaKadrow())).catch(() => {});
