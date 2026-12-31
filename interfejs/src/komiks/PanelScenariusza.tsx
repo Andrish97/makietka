@@ -12,7 +12,7 @@ export const rodzaj = (r: string) => (RODZAJE.includes(r) ? t(`komiksWidok.rodza
 export interface Kwestia { postac: string; tekst: string; rodzaj: string }
 export interface KartaSwiata { rodzaj: 'postacie' | 'miejsca' | 'stroje' | 'rekwizyty'; wiersz: number | null; nazwa: string; adres: string | null; postac?: string }
 export interface GraPostaci { imie: string; emocja: string; robi: string }
-export interface KadrScenariusza { ref: string; nr: number; ujecie: string; idUjecia: string; gra: GraPostaci[]; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; naStronie: boolean; karty: KartaSwiata[] }
+export interface KadrScenariusza { ref: string; nr: number; ujecie: string; idUjecia: string; gra: GraPostaci[]; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; starszy?: boolean; naStronie: boolean; karty: KartaSwiata[] }
 interface Swiat { postacie: KartaSwiata[]; miejsca: KartaSwiata[]; stroje: KartaSwiata[]; rekwizyty: KartaSwiata[]; bezObrazu: number }
 export interface StronaScenariusza { nr: number; miejsce: string; kadry: KadrScenariusza[] }
 export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean;
@@ -40,6 +40,7 @@ function KadrNaLiscie({ k, wybrany, onWybierz }: { k: KadrScenariusza; wybrany: 
         <span className="tytul-kadru-historii">
           <span className={`kropka-obrazu${k.obraz ? ' jest' : ''}`} title={t(k.obraz ? 'komiksWidok.maObraz' : 'komiksWidok.bezObrazu')} aria-label={t(k.obraz ? 'komiksWidok.maObraz' : 'komiksWidok.bezObrazu')} />
           <strong>{t('komiksWidok.kadr', { nr: k.nr })}</strong>{k.ujecie && <span className="ciche"> · {k.ujecie}</span>}
+          {k.starszy && <span className="znaczek-starszy" title={t('komiksWidok.starszyWygladOpis')}>{t('komiksWidok.starszyWyglad')}</span>}
         </span>
         {k.opis && <span className="opis-kadru-historii ciche">{k.opis}</span>}
         {k.kwestie.map((q, i) => (
@@ -72,6 +73,7 @@ function GoraHistorii({ s, akcje }: { s: StanWidoku; akcje: AkcjeWidoku }) {
   return (
     <div className="gora-historii">
       {bez > 0 && <p className="uwaga-swiata">{t('komiksWidok.kartyBezObrazu', { n: bez })}</p>}
+      {s.brakujace.n > 0 && <p className="ciche najpierw-karty">{t('komiksWidok.najpierwKarty')}</p>}
       {s.brakujace.n > 0 && (
         <Przycisk rodzaj="glowny" ikona="iskry" maly disabled={s.rysuje} data-akcja-widoku="brakujace" onClick={akcje.narysujBrakujace}>
           {s.rysuje ? t('komiksSceny.trwa') : t('komiksWidok.narysujBrakujace', { n: s.brakujace.n, koszt: s.brakujace.koszt })}

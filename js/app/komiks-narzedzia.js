@@ -11,7 +11,7 @@ import { $, powiadom, pobierz } from '../ui.js';
 import { stan, edytor, biezacaSekcja } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { stylKomiksu, wartosciStylu, zastosujStyl } from '../style-tekstu.js';
-import { kolorPostaci } from '../postacie.js';
+import { kolorPostaci, karty } from '../postacie.js';
 import { domyslnyDymek } from '../dymek.js';
 import { oknoPostaci } from './komiks-postacie.js';
 import { planImportu, wstawStrone, wstawDoKadru, pusteKadry } from '../import-stron.js';
@@ -1350,6 +1350,19 @@ export const bledyUjec = {
   delete: (ref, p = stan.projekt) => bledy.delete(`${p?.id}|${ref}`),
 };
 export const MAX_BLEDOW_Z_RZEDU = 2;
+// Obrazy kart, z których powstał rysunek (id obrazów projektu) – po wymianie obrazu karty ujęcie ma „starszy wygląd”.
+const idyKart = (nazwy, p = stan.projekt) => [...new Set((nazwy || []).map((n) => (p.zasoby?.[n] ? n : poNazwie(p, n))).filter(Boolean))];
+// Ujęcie narysowane z obrazu karty, którego żadna karta już nie używa (Andrzej 31.12: zmiana karty nie rysuje ujęć
+// od nowa – ujęcie dostaje znaczek, a odświeża się tylko wybrane). Wycinek – według rysunku sceny.
+export function starszyWyglad(p, idObrazu) {
+  const z = p?.zasoby?.[idObrazu];
+  const zrodlo = z?.zeSceny?.id ? p.zasoby[z.zeSceny.id] : z;
+  const uzyte = zrodlo?.wzorceKart;
+  if (!uzyte?.length) return false;
+  const teraz = new Set();
+  for (const r of ['postacie', 'miejsca', 'rekwizyty', 'stroje']) for (const k of karty(p, r)) for (const n of [k.obraz, k.twarz]) { const id = n ? poNazwie(p, n) : null; if (id) teraz.add(id); }
+  return uzyte.some((id) => !teraz.has(id));
+}
 // osobno – refy ujęć („strona/kadr”), które AI ma narysować osobno, choć dałoby się je wyciąć z rysunku sceny
 // (użytkownik chce innej pozy, miny albo kompozycji).
 // zPamieci (domyślnie tak) – ujęcie bez obrazu albo scena bez rysunku bierze z pamięci wyników obraz z tym samym
@@ -1369,6 +1382,7 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
       uzyte.add(w.id);
       if (w.zPamieci) wynik.zPamieci += 1;
       stan.projekt.zasoby[w.id].bazowe = { klucz: b.klucz, strona: b.grupa[0].strona, miejsce: b.grupa[0].miejsce?.nazwa || '' };
+      stan.projekt.zasoby[w.id].wzorceKart = idyKart(b.obrazy);
       zaplanujZapis();
     } catch (e) { wynik.bledy.push({ ref: `${b.grupa[0].strona}/*`, blad: e?.message || String(e) }); }
   }
@@ -1402,6 +1416,7 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
       // pusty pas (#456) – obraz zostaje, ujęcie dostaje znaczek i ostrzeżenie (narysuj jeszcze raz)
       if (await pustyPas(dane)) { stan.projekt.zasoby[w.id].ai = { ...(stan.projekt.zasoby[w.id].ai || {}), pustyPas: true }; wynik.pasy.push(ref); }
       stan.projekt.zasoby[w.id].ujecie = { strona: x.strona, kadr: x.kadr, ...(x.slajd ? { wersja: 'slajdy' } : {}) };
+      stan.projekt.zasoby[w.id].wzorceKart = idyKart(x.obrazy); // „starszy wygląd” po zmianie obrazu karty
       zaplanujZapis(); // przypisanie od razu w zapisie (#457)
       bledyUjec.delete(ref);
       zRzedu = 0;

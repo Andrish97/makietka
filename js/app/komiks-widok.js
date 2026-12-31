@@ -97,10 +97,11 @@ function policz() {
     miejsce: s.kadry.find((kd) => kd.miejsce)?.miejsce || '',
     kadry: s.kadry.map((kd) => {
       const ref = `${s.nr}/${kd.nr}`;
+      const idObr = K.obrazUjecia(p, s.nr, kd.nr);
       return { ref, nr: kd.nr, ujecie: kd.ujecie, idUjecia: idUjecia(kd.ujecie) || '', opis: kd.opis, postacie: kd.wKadrze,
         gra: kd.wKadrze.map((imie) => { const g = (kd.gra || []).find((x) => x.imie.toLowerCase() === imie.toLowerCase()); return { imie, emocja: g?.emocja || '', robi: g?.robi || '' }; }),
         kwestie: kd.kwestie.map((q) => ({ postac: q.postac, tekst: q.tekst, rodzaj: q.rodzaj })),
-        obraz: Boolean(K.obrazUjecia(p, s.nr, kd.nr)), naStronie: naStronie.has(ref), karty: kartyKadru(p, s, kd, sw) };
+        obraz: Boolean(idObr), starszy: Boolean(idObr && K.starszyWyglad(p, idObr)), naStronie: naStronie.has(ref), karty: kartyKadru(p, s, kd, sw) };
     }),
   }));
   for (const st of strony) for (const kd of st.kadry) if (!kd.obraz) brak.push({ strona: st.nr, kadr: kd.nr });

@@ -36,9 +36,11 @@ export const RODZAJE_KART = {
   // i własny obraz wzorcowy (cała postać w tym stroju, najlepiej arkusz postaci). Pierwszy strój postaci jest domyślny.
   stroje: {
     nazwa: 'Stroje',
-    kolumny: ['strój', 'postać', 'opis', 'obraz'],
-    pola: ['nazwa', 'postac', 'opis', 'obraz'],
-    warianty: [['stroj', 'ubranie', 'costume', 'outfit', 'костюм', 'одяг'], ['postac', 'czyj', 'character', 'персонаж'], ['opis', 'description', 'опис'], ['obraz', 'image', 'зображення']],
+    // wiek (Andrzej 31.12): wersja wiekowa postaci – np. „dziecko”, „dorosła”; strój z wiekiem rysuje się z obrazów
+    // pozostałych wersji tej postaci, żeby była to ta sama osoba. Pusty – wiek z karty postaci.
+    kolumny: ['strój', 'postać', 'opis', 'obraz', 'wiek'],
+    pola: ['nazwa', 'postac', 'opis', 'obraz', 'wiek'],
+    warianty: [['stroj', 'ubranie', 'costume', 'outfit', 'костюм', 'одяг'], ['postac', 'czyj', 'character', 'персонаж'], ['opis', 'description', 'опис'], ['obraz', 'image', 'зображення'], ['wiek', 'age', 'вік']],
   },
 };
 

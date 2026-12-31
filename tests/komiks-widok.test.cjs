@@ -170,6 +170,19 @@ test('widok komiksu: opis ujęcia krok po kroku w zakładce „Kadr” trafia do
   assert.ok(wiersz.includes('Wiatr porywa liście'), 'opis sceny w scenariuszu');
   assert.match(await opis.innerText(), /Wiatr porywa liście|Co się dzieje/);
   if (ZRZUTY) await strona.locator('#kadr-komiksu').screenshot({ path: path.join(ZRZUTY, 'widok-opis-ujecia.png') });
+  // „starszy wygląd”: ujęcie narysowane z obrazu karty, którego karta już nie używa
+  const starszy = await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const p = window.seriodruk.stan.projekt;
+    p.zasoby.z_test_stary = { nazwa: 'stary.png' };
+    p.zasoby.z_test_ujecie = { nazwa: 'ujecie.png', wzorceKart: ['z_test_stary'] };
+    const a = K.starszyWyglad(p, 'z_test_ujecie');
+    p.zasoby.z_test_ujecie.wzorceKart = [];
+    const b = K.starszyWyglad(p, 'z_test_ujecie');
+    delete p.zasoby.z_test_stary; delete p.zasoby.z_test_ujecie;
+    return [a, b];
+  });
+  assert.deepEqual(starszy, [true, false]);
   assert.deepEqual(bledy, []);
 });
 

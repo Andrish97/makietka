@@ -6,12 +6,12 @@
 
 import { karty, zapiszKarte, usunKarte, strojePostaci } from '../postacie.js';
 import { przyjmijPlik, poNazwie } from '../obrazy-projektu.js';
-import { adresZasobu } from '../zasoby.js';
+import { adresZasobu, dataUrlZasobu } from '../zasoby.js';
 import { zapiszBiezacyCel, zaplanujZapis } from './zapis.js';
 import { powiadom, potwierdz } from '../ui.js';
 import { stan } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
-import { STYLE_RYSUNKOW, STYL_DOMYSLNY, STYL_WLASNY, JAKOSC_KOMIKSU, wzorStyluProjektu, stylProjektu, opisWzorcaPostaci, opisWzorcaMiejsca, opisWzorcaRekwizytu, opisTwarzyPostaci, opisArkuszaPostaci, opisWzorcaStroju } from '../komiks-ai.js';
+import { STYLE_RYSUNKOW, STYL_DOMYSLNY, STYL_WLASNY, JAKOSC_KOMIKSU, wzorStyluProjektu, stylProjektu, opisWzorcaPostaci, opisWzorcaMiejsca, opisWzorcaRekwizytu, opisTwarzyPostaci, opisArkuszaPostaci, opisWzorcaStroju, dopisekStroju } from '../komiks-ai.js';
 import { generujIWstaw } from './generuj-obraz.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu } from '../ai-koszty.js';
 
@@ -65,7 +65,7 @@ function opisRysunku(rodzaj, karta, akcja) {
   const j = biezacyJezyk();
   if (rodzaj === 'stroje') {
     const postac = karty(stan.projekt, 'postacie').find((x) => x.imie === karta.postac) || { imie: karta.postac };
-    const stroj = { nazwa: karta.nazwa, opis: karta.opis };
+    const stroj = { nazwa: karta.nazwa, opis: karta.opis, wiek: karta.wiek };
     return akcja === 'arkusz' ? [opisArkuszaPostaci(postac, stroj, j), '16:9'] : [opisWzorcaStroju(postac, stroj, j), '3:4'];
   }
   if (rodzaj === 'postacie') {
@@ -76,6 +76,25 @@ function opisRysunku(rodzaj, karta, akcja) {
   if (rodzaj === 'miejsca') return [opisWzorcaMiejsca(karta, j), '4:3'];
   return [opisWzorcaRekwizytu(karta, j), '1:1'];
 }
+
+// Strój rysuje się z obrazów tej postaci (Andrzej 31.12: „strój generuje się z karty postaci, zmieniając tylko strój,
+// fryzurę”): obraz karty postaci (albo twarz) i – przy wersji wiekowej – obrazy innych wersji wiekowych (najwyżej 3).
+async function wzorceStroju(karta) {
+  const p = stan.projekt;
+  const postac = karty(p, 'postacie').filter((x) => x.imie === karta.postac).sort((a, b) => Number(Boolean(b.obraz || b.twarz)) - Number(Boolean(a.obraz || a.twarz)))[0];
+  const inne = strojePostaci(p, karta.postac).filter((x) => x.wiersz !== karta.wiersz && x.obraz && (karta.wiek ? x.wiek !== karta.wiek : true));
+  const nazwy = [...new Set([postac?.obraz || postac?.twarz, ...(karta.wiek ? inne.map((x) => x.obraz) : [])].filter(Boolean))].slice(0, 3);
+  const wynik = [];
+  for (const n of nazwy) {
+    const id = poNazwie(p, n);
+    const m = id ? /^data:([^;]+);base64,(.*)$/.exec(await dataUrlZasobu(p, id).catch(() => '') || '') : null;
+    if (m) wynik.push({ typ: m[1], dane: m[2] });
+  }
+  return wynik;
+}
+// Polecenie dla AI przy obrazie karty (Andrzej 31.12: „mają być swoje prompty, które możemy podedytować”): domyślne
+// z pól karty, własne (poprawione) zapamiętane przy karcie w komiks_ai.polecenia.
+const kluczPolecenia = (rodzaj, karta, akcja) => `${rodzaj}|${rodzaj === 'postacie' ? karta.imie : rodzaj === 'stroje' ? `${karta.postac}/${karta.nazwa}` : karta.nazwa}|${akcja}`;
 
 // Plik obrazu jako wzorzec dla AI (#478): pomniejszony do 1536 px dłuższego boku (JPEG) – mniej danych, ta sama treść.
 async function obrazDoWzorca(plik, maks = 1536) {
@@ -117,15 +136,30 @@ export const akcjeObsady = {
   wzorzecZPliku: (plik) => (plik?.type?.startsWith('image/') ? obrazDoWzorca(plik) : (powiadom(t('edytorStart.toNieJestPlik'), true), null)),
   // Rysunek AI do pola karty (karta – pola z formularza, jeszcze niezapisane). referencja – { typ, dane, co } albo null.
   // Zwraca nazwę nowego obrazu albo null; poprzedni obraz pola zostaje do przywrócenia.
+  polecenie: (rodzaj, karta, akcja) => {
+    const domyslne = opisRysunku(rodzaj, karta, akcja)[0];
+    return { domyslne, wlasne: stan.projekt?.komiks_ai?.polecenia?.[kluczPolecenia(rodzaj, karta, akcja)] || '' };
+  },
+  ustawPolecenie: (rodzaj, karta, akcja, tekst) => {
+    const k = kluczPolecenia(rodzaj, karta, akcja);
+    const pol = { ...(stan.projekt.komiks_ai?.polecenia || {}) };
+    const domyslne = opisRysunku(rodzaj, karta, akcja)[0];
+    if (tekst && tekst.trim() !== domyslne.trim()) pol[k] = tekst.trim(); else delete pol[k];
+    ustawKomiks({ polecenia: pol });
+  },
   narysuj: async ({ rodzaj, karta, pole, akcja, referencja = null }) => {
     rysuje = `${pole}|${akcja}`; odswiez();
     try {
-      const [opis, proporcja] = opisRysunku(rodzaj, karta, akcja);
+      const [domyslny, proporcja] = opisRysunku(rodzaj, karta, akcja);
+      const opis = stan.projekt.komiks_ai?.polecenia?.[kluczPolecenia(rodzaj, karta, akcja)] || domyslny;
       const co = referencja?.co?.trim();
-      const opisZRef = referencja ? `${opis.trim().replace(/[.!]?$/, '.')} ${co ? t('komiks.referencjaPolecenie', { co }) : t('komiks.referencjaPolecenieOgolne')}` : opis;
-      const w = await generujIWstaw({ opis: opisZRef, jakosc: JAKOSC_KOMIKSU, proporcja, styl: stylProjektu(stan.projekt), wzorStylu: wzorStyluProjektu(stan.projekt), wzorce: referencja ? [{ typ: referencja.typ, dane: referencja.dane }] : [], naStrone: false, potwierdzono: true });
+      // strój bez własnego obrazu referencyjnego – z obrazów tej postaci
+      const zPostaci = rodzaj === 'stroje' && !referencja ? await wzorceStroju(karta) : [];
+      const opisZRef = referencja ? `${opis.trim().replace(/[.!]?$/, '.')} ${co ? t('komiks.referencjaPolecenie', { co }) : t('komiks.referencjaPolecenieOgolne')}`
+        : zPostaci.length ? `${opis.trim().replace(/[.!]?$/, '.')} ${dopisekStroju(karta.wiek, biezacyJezyk())}` : opis;
+      const w = await generujIWstaw({ opis: opisZRef, jakosc: JAKOSC_KOMIKSU, proporcja, styl: stylProjektu(stan.projekt), wzorStylu: wzorStyluProjektu(stan.projekt), wzorce: referencja ? [{ typ: referencja.typ, dane: referencja.dane }] : zPostaci, naStrone: false, potwierdzono: true });
       const z = stan.projekt.zasoby[w.id];
-      if (referencja) z.ai = { ...(z.ai || {}), zReferencja: true };
+      if (referencja || zPostaci.length) z.ai = { ...(z.ai || {}), zReferencja: true };
       if (akcja === 'arkusz') z.arkusz = true; // arkusz ma twarz z bliska – osobny obraz twarzy niepotrzebny
       if (karta.wiersz != null && karta[pole] && karta[pole] !== w.nazwa) poprzednie.set(`${rodzaj}|${karta.wiersz}|${pole}`, karta[pole]);
       zaplanujZapis();

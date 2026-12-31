@@ -35,6 +35,8 @@ export interface AkcjeObsady {
   adresObrazu: (nazwa: string) => string | null;
   zrodlo: (nazwa: string) => Zrodlo;
   arkusz: (nazwa: string) => boolean;
+  polecenie: (rodzaj: Rodzaj, karta: Record<string, unknown>, akcja: string) => { domyslne: string; wlasne: string };
+  ustawPolecenie: (rodzaj: Rodzaj, karta: Record<string, unknown>, akcja: string, tekst: string) => void;
 }
 
 // Pola formularza: [pole karty, etykieta, podpowiedź, wieloliniowe]
@@ -45,7 +47,7 @@ const POLA: Record<Rodzaj, [string, string, string, boolean?][]> = {
     ['pora', 'komiks.pora', 'komiks.poraPrzyklad'], ['swiatlo', 'komiks.swiatlo', 'komiks.swiatloPrzyklad']],
   rekwizyty: [['nazwa', 'komiks.rekwizyt', 'komiks.rekwizytPrzyklad'], ['opis', 'komiks.opisRekwizytu', 'komiks.opisRekwizytuPrzyklad', true],
     ['czyj', 'komiks.czyj', 'komiks.czyjPrzyklad']],
-  stroje: [['nazwa', 'komiks.stroj', 'komiks.strojPrzyklad'], ['opis', 'komiks.opisStroju', 'komiks.opisStrojuPrzyklad', true]],
+  stroje: [['nazwa', 'komiks.stroj', 'komiks.strojPrzyklad'], ['wiek', 'komiks.wiekStroju', 'komiks.wiekStrojuPrzyklad'], ['opis', 'komiks.opisStroju', 'komiks.opisStrojuPrzyklad', true]],
 };
 const NAPISY: Record<Rodzaj, { dodaj: string; naglowek: string; nowa: string; obraz: string }> = {
   postacie: { dodaj: 'komiks.dodajPostac', naglowek: 'komiks.postacie', nowa: 'komiks.nowaPostac', obraz: 'komiks.obrazPostaciOpis' },
@@ -57,6 +59,42 @@ const ZRODLA: Record<string, string> = { twoje: 'komiksObsada.zrodloTwoje', ai: 
 
 function Miniatura({ adres }: { adres: string | null }) {
   return adres ? <img src={adres} alt="" /> : <span className="bez-obrazu" aria-hidden="true" />;
+}
+// Duży podgląd obrazu karty (Andrzej 31.12: „kliknąć i zobaczyć podgląd karty postaci, miejsca, rekwizytu”).
+function PodgladObrazu({ adres, podpis, onZamknij }: { adres: string; podpis: string; onZamknij: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onZamknij(); } };
+    document.addEventListener('keydown', k, true);
+    return () => document.removeEventListener('keydown', k, true);
+  }, [onZamknij]);
+  return (
+    <div className="podglad-obrazu-karty" role="dialog" aria-modal="true" aria-label={podpis} onClick={onZamknij}>
+      <img src={adres} alt={podpis} />
+      <button type="button" className="x-podgladu" aria-label={t('komiksObsada.zamknijPodglad')} onClick={onZamknij}>×</button>
+    </div>
+  );
+}
+// Polecenia dla AI przy obrazie karty – widoczne i do poprawienia; domyślne składa się z pól karty.
+function PoleceniaKarty({ akcje, rodzaj, karta, ai }: { akcje: AkcjeObsady; rodzaj: Rodzaj; karta: Record<string, unknown>; ai: [string, string][] }) {
+  const [otwarte, ustawOtwarte] = useState(false);
+  return (
+    <details className="polecenia-karty" open={otwarte} onToggle={(e) => ustawOtwarte((e.target as HTMLDetailsElement).open)}>
+      <summary>{t('komiksObsada.polecenie')}</summary>
+      <p className="ciche">{t('komiksObsada.polecenieOpis')}</p>
+      {otwarte && ai.map(([napis, akcja]) => <Polecenie key={akcja} akcje={akcje} rodzaj={rodzaj} karta={karta} akcja={akcja} etykieta={t(napis)} />)}
+    </details>
+  );
+}
+function Polecenie({ akcje, rodzaj, karta, akcja, etykieta }: { akcje: AkcjeObsady; rodzaj: Rodzaj; karta: Record<string, unknown>; akcja: string; etykieta: string }) {
+  const p = akcje.polecenie(rodzaj, karta, akcja);
+  const [tekst, ustawTekst] = useState(p.wlasne || p.domyslne);
+  useEffect(() => { if (!p.wlasne) ustawTekst(p.domyslne); }, [p.domyslne, p.wlasne]);
+  return (
+    <label className="pole">
+      <span>{etykieta}{p.wlasne && <> · <button type="button" className="link" onClick={() => { akcje.ustawPolecenie(rodzaj, karta, akcja, ''); ustawTekst(p.domyslne); }}>{t('komiksObsada.polecenieZOpisu')}</button></>}</span>
+      <textarea name={`polecenie-${akcja}`} rows={4} value={tekst} onChange={(e) => ustawTekst(e.target.value)} onBlur={() => akcje.ustawPolecenie(rodzaj, karta, akcja, tekst)} />
+    </label>
+  );
 }
 function ZnaczekZrodla({ zrodlo }: { zrodlo: Zrodlo }) {
   if (!zrodlo) return null;
@@ -77,6 +115,8 @@ function PoleObrazu({ s, akcje, rodzaj, karta, pole, etykieta, opis, ai, wartosc
   const [poprzedni, ustawPoprzedni] = useState<string | null>(null);
   const zrodlo = wartosc ? akcje.zrodlo(wartosc) : null;
   const zajety = Boolean(s.rysuje);
+  const adres = wartosc ? akcje.adresObrazu(wartosc) : null;
+  const [podglad, ustawPodglad] = useState(false);
   const rysuj = async (akcja: string) => {
     if (!sprawdz()) return;
     const przed = wartosc;
@@ -90,7 +130,9 @@ function PoleObrazu({ s, akcje, rodzaj, karta, pole, etykieta, opis, ai, wartosc
     <div className="pole pole-obrazu-karty" data-pole-obrazu={pole}>
       <span>{etykieta}</span>
       <div className="rzad">
-        <div className="obraz-karty"><Miniatura adres={wartosc ? akcje.adresObrazu(wartosc) : null} /></div>
+        <div className="obraz-karty">{adres
+          ? <button type="button" className="powieksz-obraz" title={t('komiksObsada.powieksz')} aria-label={t('komiksObsada.powieksz')} data-akcja-karty={`${pole}-podglad`} onClick={() => ustawPodglad(true)}><Miniatura adres={adres} /></button>
+          : <Miniatura adres={null} />}</div>
         <div className="przyciski-obrazu-karty">
           <Przycisk data-akcja-karty={pole === 'obraz' ? 'obraz' : `${pole}-plik`} onClick={() => plik.current?.click()}>{t(wartosc ? 'komiks.zmienObraz' : 'komiks.wybierzObraz')}</Przycisk>
           {ai.map(([napis, akcja]) => (
@@ -114,6 +156,8 @@ function PoleObrazu({ s, akcje, rodzaj, karta, pole, etykieta, opis, ai, wartosc
       )}
       <span className="ciche">{t(opis)}</span>
       {uwaga}
+      {podglad && adres && <PodgladObrazu adres={adres} podpis={`${etykieta}: ${wartosc}`} onZamknij={() => ustawPodglad(false)} />}
+      {ai.length > 0 && <PoleceniaKarty akcje={akcje} rodzaj={rodzaj} karta={karta} ai={ai} />}
       {ai.length > 0 && (
         <details className="referencja-karty" data-referencja={pole} open={otwarte} onToggle={(e) => ustawOtwarte((e.target as HTMLDetailsElement).open)}>
           <summary>{t('komiks.referencja')}</summary>

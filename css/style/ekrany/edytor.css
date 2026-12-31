@@ -718,6 +718,16 @@ body.w-komiksie .menu .tylko-waski-telefon[data-akcja="dane"] { display: flex; }
 .sposob-kadru { display: flex; flex-direction: column; gap: 4px; }
 .sposob-kadru p { margin: 0; font-size: 12.5px; }
 .sposob-kadru .link { background: none; border: 0; padding: 0; color: var(--akcent); text-decoration: underline; cursor: pointer; font: inherit; }
+.znaczek-starszy { margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--ostrzezenie-tlo, var(--tlo-2)); color: var(--tusz-2); }
+.najpierw-karty { margin: 0; font-size: 12.5px; }
+.powieksz-obraz { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.powieksz-obraz img { width: 100%; height: 100%; object-fit: contain; }
+.podglad-obrazu-karty { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--zaslona-ciemna); cursor: zoom-out; }
+.podglad-obrazu-karty img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; background: var(--papier); }
+.x-podgladu { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--papier); color: var(--tusz); font-size: 22px; line-height: 1; cursor: pointer; }
+.polecenia-karty summary { cursor: pointer; font-size: 13px; }
+.polecenia-karty textarea { font-size: 12.5px; resize: vertical; }
+.polecenia-karty .link, .pole .link { background: none; border: 0; padding: 0; color: var(--akcent); text-decoration: underline; cursor: pointer; font: inherit; font-weight: 400; }
 .kwestie-kadru { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .kwestie-kadru strong { font-weight: 600; color: var(--tusz-2); }
 /* Obsada (docs/PLAN-KOMIKS-AI-2.md): skąd jest obraz karty – „Twój”, „Z AI”, „Z AI według Twojego obrazu” */

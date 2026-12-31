@@ -77,6 +77,7 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
             {k.wyostrzony && <span className="znaczek-zrodla wycinek">{t('komiksSceny.wyostrzony')}</span>}
           </span>
         )}
+        {kadrScenariusza.starszy && <p className="uwaga-wyostrzenia" data-starszy="">{t('komiksWidok.starszyWygladOpis')}</p>}
         {k && k.skala > 1 && <p className="uwaga-wyostrzenia">{t('komiksSceny.wyostrzOpis', { dpi: k.jakosc?.dpi ?? 0 })}</p>}
         {s.blad && <p className="blad-sceny" role="alert">{s.blad}</p>}
         {zajety && <p className="stan-sceny" role="status">{t('komiksSceny.trwa')}</p>}

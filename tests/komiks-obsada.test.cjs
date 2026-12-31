@@ -91,6 +91,54 @@ test('obsada: znaczki „Twój obraz / Z AI”, arkusz z twarzą jako jeden obra
   assert.deepEqual(bledy, []);
 });
 
+test('obsada: duży podgląd obrazu karty, polecenie dla AI do poprawienia, strój z obrazu postaci w wersji wiekowej', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  const zapytania = [];
+  await projekt(strona, zapytania);
+  const okno = strona.locator('#dlg-komiks .postacie-studio');
+  await okno.locator('[data-akcja-karty="dodaj-postacie"]').click();
+  await okno.locator('input[name="imie"]').fill('Zuza');
+  await okno.locator('textarea[name="wyglad"]').fill('8 lat, rude warkocze');
+  await okno.locator('input[name="plik"]').setInputFiles({ name: 'ala.png', mimeType: 'image/png', buffer: png(40, 60, [220, 120, 40]) });
+  await znaczek(okno, 'obraz').waitFor();
+  // podgląd w dużym rozmiarze i zamknięcie Esc
+  await okno.locator('[data-akcja-karty="obraz-podglad"]').click();
+  await strona.locator('.podglad-obrazu-karty img').waitFor();
+  await strona.keyboard.press('Escape');
+  await strona.locator('.podglad-obrazu-karty').waitFor({ state: 'detached' });
+  assert.ok(await strona.locator('#dlg-komiks[open]').count(), 'Esc zamyka tylko podgląd');
+  // polecenie dla AI: domyślne z pól karty, poprawione idzie do rysunku
+  await okno.locator('[data-pole-obrazu="obraz"] .polecenia-karty summary').click();
+  const pole = okno.locator('[data-pole-obrazu="obraz"] textarea[name="polecenie-arkusz"]');
+  assert.match(await pole.inputValue(), /rude warkocze/);
+  await pole.fill('Arkusz postaci Zuzy w zielonej czapce');
+  await okno.locator('input[name="imie"]').click();
+  await okno.locator('[data-akcja-karty="arkusz"]').click();
+  await strona.waitForFunction((n) => document.querySelector('#dlg-komiks [data-pole-obrazu="obraz"] .znaczek-obsady')?.classList.contains('ai'), null, { timeout: 15000 });
+  assert.match(zapytania.at(-1).contents[0].parts.map((x) => x.text || '').join(' '), /zielonej czapce/);
+  await okno.locator('[data-akcja-karty="obraz-poprzedni"]').click();
+  await okno.locator('button[value="zapisz"]').click();
+  await okno.locator('.karty-komiksu[data-rodzaj="postacie"] .karta-komiksu:not(.dodaj)').last().click();
+  // strój w wersji wiekowej: rysuje się z obrazu postaci – ta sama osoba, inny wiek
+  await okno.locator('[data-akcja-karty="dodaj-stroje"]').click();
+  await okno.locator('input[name="nazwa"]').fill('Mundurek');
+  await okno.locator('input[name="wiek"]').fill('dorosła, 30 lat');
+  await okno.locator('textarea[name="opis"]').fill('granatowy mundur pilotki');
+  const n0 = zapytania.length;
+  await okno.locator('[data-akcja-karty="obraz-ai"]').click();
+  await strona.waitForFunction((n) => document.querySelector('#dlg-komiks [data-pole-obrazu="obraz"] .znaczek-obsady'), null, { timeout: 15000 });
+  const z = zapytania.at(-1);
+  assert.equal(zapytania.length, n0 + 1);
+  const tekst = z.contents[0].parts.map((x) => x.text || '').join(' ');
+  assert.equal(z.contents[0].parts.filter((x) => x.inline_data || x.inlineData).length, 1, 'obraz postaci jako wzorzec');
+  assert.match(tekst, /wiek: dorosła, 30 lat/);
+  assert.match(tekst, /tę samą osobę/);
+  await okno.locator('button[value="zapisz"]').click();
+  const st = await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.find((x) => x.nazwa === 'Stroje'));
+  assert.ok(st.kolumny.includes('wiek') && st.wiersze.some((w) => w.includes('dorosła, 30 lat')), 'wiek w tabeli strojów');
+  assert.deepEqual(bledy, []);
+});
+
 for (const [nazwa, opcje] of [['komputer', {}], ['telefon', { telefon: true }]]) {
   test(`obsada: układ karty postaci – ${nazwa} (jasny, ciemny, en, uk)`, async (t) => {
     const { strona, bledy } = await otworz(t, opcje);
