@@ -1133,26 +1133,21 @@ details > summary:focus-visible { outline: 2px solid var(--akcent); outline-offs
 }
 
 /* ---------- Kolory do druku (#127): okno kolorów dodatkowych, sekcja w wyborze koloru ---------- */
-.lista-spotow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.lista-spotow .spot {
-  display: grid; grid-template-columns: 32px minmax(0, 1fr) repeat(4, 54px) auto; align-items: end; gap: 6px;
-  padding: 8px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia-2);
-}
-.lista-spotow .probka-spotu { width: 32px; height: 32px; border-radius: 6px; box-shadow: var(--cien-probki-mocny); align-self: center; }
-.lista-spotow .pole span { font-size: 11.5px; }
-.lista-spotow .cmyk input { text-align: right; padding-left: 4px; padding-right: 4px; }
-@media (max-width: 560px) {
-  .lista-spotow .spot { grid-template-columns: 32px repeat(4, minmax(0, 1fr)) auto; }
-  .lista-spotow .nazwa-spotu { grid-column: 2 / -1; }
-  .lista-spotow .spot > .przycisk-ikona { grid-row: 2; grid-column: 6; }
-  .lista-spotow .spot > .probka-spotu { grid-row: 1; }
-  /* C, M, Y, K pod nazwą (kolumny 2–5): wcześniej C wpadało pod próbkę, w wąską kolumnę 32 px. */
-  .lista-spotow .spot > .cmyk { grid-row: 2; }
-  .lista-spotow .spot > .cmyk:nth-child(3) { grid-column: 2; }
-  .lista-spotow .spot > .cmyk:nth-child(4) { grid-column: 3; }
-  .lista-spotow .spot > .cmyk:nth-child(5) { grid-column: 4; }
-  .lista-spotow .spot > .cmyk:nth-child(6) { grid-column: 5; }
-}
+/* Kolory dodatkowe w „Lista i szczegóły”: po lewej farby z próbką, po prawej nazwa i zapas CMYK wybranej. */
+.kolory-dodatkowe-puste { display: flex; flex-direction: column; gap: 10px; }
+.kolory-dodatkowe-puste .ls-dodaj { align-self: flex-start; width: auto; }
+.probka-spotu { flex: none; width: 28px; height: 28px; border-radius: 6px; box-shadow: var(--cien-probki-mocny); }
+.probka-spotu.duza { width: 36px; height: 36px; border-radius: 8px; }
+.lista-linkow.lista-spotow .spot-wybor:not(.ls-dodaj) { flex-direction: row; align-items: center; gap: 10px; width: 100%; min-width: 0; text-align: left; }
+.lista-linkow.lista-spotow .spot-wybor > .spot-tekst { display: flex; font-size: inherit; flex-direction: column; min-width: 0; }
+.spot-tekst b, .spot-tekst small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-tekst small { color: var(--cichy); font-variant-numeric: tabular-nums; }
+.spot-tytul { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.spot-cmyk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.spot-cmyk .pole span { font-size: 11.5px; }
+.spot-cmyk input { text-align: right; padding-left: 6px; padding-right: 6px; }
+@media (min-width: 820px) { .lista-szczegoly.z-lista.kolory-dodatkowe { grid-template-columns: 240px minmax(0, 1fr); } }
+.kolory-dodatkowe .ls-dodaj { white-space: normal; text-align: center; }
 .kolor-dodatkowe { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--linia); }
 .kolor-dodatkowe .kolor-podpis { font-size: 11.5px; color: var(--cichy); }
 .kolor-dodatkowe .kolor-paleta:empty { display: none; }

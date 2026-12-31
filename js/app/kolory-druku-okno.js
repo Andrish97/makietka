@@ -58,7 +58,7 @@ function rysuj() {
   const zle = koloryPozaTrybem(p);
   const { uszlachetnienia } = uzyteKoloryDruku(p);
   widok = {
-    zakresy: [{ wartosc: 'projekt', tekst: 'Cały projekt' }, ...p.sekcje.map((s) => ({ wartosc: s.id, tekst: tt('koloryDrukuOkno.sekcja', { nazwa: s.nazwa, x: s.tryb_kolorow ? tt('koloryDrukuOkno.wlasnyDrukKolorow') : '' }) }))],
+    zakresy: [{ wartosc: 'projekt', tekst: tt('formPdf.calyProjekt') }, ...p.sekcje.map((s) => ({ wartosc: s.id, tekst: tt('koloryDrukuOkno.sekcja', { nazwa: s.nazwa, x: s.tryb_kolorow ? tt('koloryDrukuOkno.wlasnyDrukKolorow') : '' }) }))],
     zakres,
     pokazZakres: !(p.sekcje.length < 2 && zakres === 'projekt'),
     uzyteTytul: sek ? tt('koloryDrukuOkno.koloryWSekcji', { nazwa: sek.nazwa }) : tt('koloryDrukuOkno.koloryWProjekcie'),
@@ -73,7 +73,7 @@ function rysuj() {
     tryb: sek && !wlasny ? 'dziedzicz' : tryb,
     trybOpis: tt(OPISY[tryb]) + dziedziczony,
     pokazSpotTrybu: !(tryb !== 'czb1' || (sek && !wlasny)),
-    spotyTrybu: spoty.length ? spoty.map((x) => ({ wartosc: x.id, tekst: x.nazwa })) : [{ wartosc: '', tekst: 'Najpierw dodaj kolor dodatkowy' }],
+    spotyTrybu: spoty.length ? spoty.map((x) => ({ wartosc: x.id, tekst: x.nazwa })) : [{ wartosc: '', tekst: tt('dawne.najpierwDodajKolorDodatkowy') }],
     spotTrybu: (sek ? sek.kolor_trybu : p.kolor_trybu) || '',
     spotTrybuWylaczony: !spoty.length,
     zle: zle.length ? tt('koloryDrukuOkno.doTrybuDrukuPojda', { zleIle: zle.length, x: zle.length === 1 ? tt('koloryDrukuOkno.kolorNiePasuje') : tt('koloryDrukuOkno.kolorowNiePasuje') }) : '',
@@ -154,6 +154,8 @@ export function zamienKoloryNaDozwolone() {
 // Pole koloru prosi o to okno („Kolory projektu…” w wyborze koloru).
 document.addEventListener('makietka:kolory-druku', () => otworzKoloryDruku());
 // Kolor dodatkowy dodany prosto z wyboru koloru albo z Właściwości – do zapisu projektu (#167).
+// Napisy okna liczy rysuj() – po zmianie języka od nowa.
+document.addEventListener('jezyk', () => { if (dlg.open) rysuj(); });
 document.addEventListener('makietka:kolor-dodatkowy', () => { zaplanujZapis(); if (dlg.open) rysuj(); });
 
 export { TRYBY_KOLOROW };

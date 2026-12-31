@@ -14,8 +14,8 @@ test('interfejs: okno „Kolory do druku”, kolor dodatkowy w wyborze koloru (d
   await strona.waitForSelector('#dlg-kolory-druku[open]');
   await strona.click('#kolory-dodaj');
   await strona.waitForSelector('#kolory-lista .spot');
-  await strona.fill('#kolory-lista .nazwa-spotu input', 'PANTONE 032 C');
-  await strona.press('#kolory-lista .nazwa-spotu input', 'Tab');
+  await strona.fill('#kolory-spot-nazwa', 'PANTONE 032 C');
+  await strona.press('#kolory-spot-nazwa', 'Tab');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.kolory_dodatkowe?.[0]?.nazwa === 'PANTONE 032 C');
   await strona.click('#dlg-kolory-druku .przyciski-dialogu [data-akcja="kolory-druku-zamknij"]');
   // Prostokąt w kolorze dodatkowym, odcień 40% – kod koloru dokładnie z rejestru.
