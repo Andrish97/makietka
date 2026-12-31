@@ -525,46 +525,8 @@
     </div>
   </dialog>
 
-  <dialog id="dlg-wspolpraca" class="dialog-szeroki">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2>Współpraca <span class="ciche" id="wspolpraca-projekt"></span></h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="wspolpraca-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dlgWspolpraca.zamknij"></button>
-      </div>
-      <p class="ciche" id="wspolpraca-opis"></p>
-      <form class="grupa-pol" id="form-zaproszenia" novalidate>
-        <fieldset class="bez-ramki">
-          <legend data-i18n="formZaproszenia.zaprosOsobe">Zaproś osobę</legend>
-          <div class="rzad rzad-zaproszenia">
-            <div class="pole pole-z-podpowiedziami"><label for="wspolpraca-email"><span data-i18n="formZaproszenia.eMailAlboNazwa">E-mail albo nazwa użytkownika</span></label><input type="text" id="wspolpraca-email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="np. ola@przyklad.pl albo ola.kowalska" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="wspolpraca-podpowiedzi" data-i18n-placeholder="wspolpracaEmail.npOlaPrzykladPl"><ul class="lista-podpowiedzi" id="wspolpraca-podpowiedzi" role="listbox" hidden></ul></div>
-            <label class="pole"><span data-i18n="formZaproszenia.rola">Rola</span><select id="wspolpraca-rola"><option value="edycja" data-i18n="wspolpracaRola.mozeEdytowac">może edytować</option><option value="odczyt" data-i18n="wspolpracaRola.mozeOgladac">może oglądać</option></select></label>
-          </div>
-          <div class="rzad-przyciskow"><button type="submit" class="przycisk glowny" id="wspolpraca-zapros" data-ikona="koperta" data-i18n="wspolpracaZapros.zapros">Zaproś</button></div>
-        </fieldset>
-      </form>
-      <fieldset class="grupa-pol" id="wspolpraca-gotowe" hidden>
-        <legend data-i18n="wspolpracaGotowe.zaproszenieGotowe">Zaproszenie gotowe</legend>
-        <p class="podpowiedz" id="wspolpraca-gotowe-opis"></p>
-        <label class="pole"><span data-i18n="wspolpracaGotowe.linkDoZaproszeniaWazny">Link do zaproszenia (ważny 14 dni, działa raz)</span>
-          <span class="z-przyciskiem">
-            <input id="wspolpraca-link" type="text" readonly>
-            <button type="button" class="przycisk-ikona" data-akcja="wspolpraca-kopiuj" data-ikona="kopiuj" title="Kopiuj link" aria-label="Kopiuj link do zaproszenia" data-i18n-title="wspolpracaGotowe.kopiujLink" data-i18n-aria-label="wspolpracaGotowe.kopiujLinkDoZaproszenia"></button>
-          </span>
-        </label>
-        <div class="rzad-przyciskow">
-          <a class="przycisk" id="wspolpraca-mail" data-ikona="koperta" href="#" data-i18n="wspolpracaMail.wyslijZeSwojejPoczty">Wyślij ze swojej poczty</a>
-          <button type="button" class="przycisk" id="wspolpraca-udostepnij" data-ikona="wyslij" hidden data-i18n="wspolpracaUdostepnij.udostepnij">Udostępnij…</button>
-        </div>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgWspolpraca.osobyZDostepem">Osoby z dostępem</legend>
-        <ul class="lista-dostepow lista-osob" id="wspolpraca-osoby"></ul>
-      </fieldset>
-      <div class="przyciski-dialogu" id="wspolpraca-stopka" hidden>
-        <button type="button" class="przycisk niebezpieczny" data-akcja="wspolpraca-opusc" data-ikona="wyloguj" data-i18n="wspolpracaStopka.opuscProjekt">Opuść projekt</button>
-      </div>
-    </div>
-  </dialog>
+  <!-- Współpraca (decyzja #86): React (interfejs/src/okna/Wspolpraca.tsx), dane i czynności – js/app/wspolpraca.js. -->
+  <dialog id="dlg-wspolpraca" class="dialog-szeroki dialog-lista-szczegoly" aria-labelledby="wspolpraca-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Formularz kontaktowy (decyzja #95): wiadomość trafia do skrzynki kontakt@makietka.app w panelu administratora. -->
   <!-- Treść okna: React (interfejs/src/ekrany/Kontakt.tsx, montowane w js/app/kontakt.js). -->
