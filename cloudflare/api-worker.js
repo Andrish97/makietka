@@ -388,6 +388,9 @@ async function obsluzPodglady(zapytanie, env, u, cors) {
   const uid = await uzytkownik(env, tokenZZapytania(zapytanie));
   if (!uid) return json(401, { blad: 'Zaloguj się ponownie.' }, cors);
   if (czesci[0] !== uid) return json(403, { blad: 'Brak dostępu do tego pliku.' }, cors);
+  if (await kontoZablokowane(env, uid)) {
+    return json(403, { blad: 'To konto jest zablokowane. Napisz na kontakt@makietka.app.', kod: 'konto_zablokowane' }, cors);
+  }
   if (zapytanie.method === 'PUT') {
     // Plikom linku z ochroną nie wolno trafić do pamięci współdzielonej (CDN) – tylko „private”.
     if (chroniony && /\bpublic\b/.test(zapytanie.headers.get('x-cache-control') || '')) {
