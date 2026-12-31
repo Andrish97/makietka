@@ -94,10 +94,11 @@ export function PasekEdytora() {
           </Grupa>
           <Grupa napis={t('menuWiecej.grupaDrukIPliki')}>
             <Pozycja akcja="kontrola" ikona="uwaga" napis={t('menuWiecej.sprawdzPrzedDrukiem')} />
-            <Pozycja akcja="pdf" ikona="pobierz" napis={t('menuWiecej.eksportujDoPdf')} />
+            <Pozycja akcja="pdf" ikona="pdf" napis={t('menuWiecej.eksportujDoPdf')} />
             <Pozycja akcja="drukuj" ikona="drukarka" napis={t('dawne.drukujWDomu')} skrot={t('menuWiecej.ctrlP')} />
-            {/* N4 (23.11): pozostałe formaty zapisu i import – jedno podmenu zamiast kilkunastu pozycji. */}
-            <Pozycja akcja="pliki-menu" ikona="pobierz" napis={t('menuWiecej.inneFormatyIImport')} />
+            {/* Silnik eksportów: obrazy, InDesign, Scribus, Word, EPUB… w jednym oknie „Eksport” (zamiast podmenu). */}
+            <Pozycja akcja="eksport" ikona="pobierz" napis={t('eksport.menu')} />
+            <Pozycja akcja="wstaw-tekst-z-pliku" ikona="tekst" napis={t('menuWiecej.wstawTekstZPliku')} />
           </Grupa>
           <Grupa napis={t('menuWiecej.grupaRazem')}>
             <Pozycja akcja="wspolpraca" ikona="uzytkownik" napis={t('menuWiecej.wspolpraca')} />
