@@ -324,7 +324,8 @@
 .dane-powtorzenia, .uwaga-danych { color: var(--blad); }
 .wiersz-dodatkowej { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--linia); }
 .wiersz-dodatkowej [hidden] { display: none; }
-.wiersz-dodatkowej .pole { flex: 1 1 0; min-width: 0; }
+.wiersz-dodatkowej .pole { flex: 1 1 200px; min-width: 0; } /* listy zawijają się, zamiast ściskać napisy */
+.wiersz-dodatkowej [data-usun-dodatkowa] { margin-left: auto; }
 .wiersz-dodatkowej .pole.waskie { flex: 0 1 132px; }
 @media (max-width: 640px) { .wiersz-dodatkowej { flex-wrap: wrap; } .wiersz-dodatkowej .pole { flex: 1 1 100%; } .wiersz-dodatkowej .pole.waskie { flex: 1 1 40%; } }
 .formularz .rzad-przyciskow { display: flex; gap: 8px; flex-wrap: wrap; }

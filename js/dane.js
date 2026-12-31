@@ -15,6 +15,8 @@ import { przypnijZrodlo, odepnijZrodlo, zmienionaWMakietce, podpisDanych, porown
 import { dataUrlZasobu } from './zasoby.js';
 import { wpiszNazwe, t as tt, jezykDat } from './jezyk.js';
 import { zapytajOListeKolumny } from './okna-pytan.js';
+import { zamontuj, flushSync } from './react/wyspy.js';
+import { dodajUchwyt } from './zaslonki.js';
 
 // Długa tabela rysuje się porcjami: kolejne wiersze dochodzą przy przewijaniu.
 const PORCJA_WIERSZY = 400;
@@ -721,7 +723,7 @@ export class Dane {
   // Tworzy serię (z pierwszą tabelą projektu, jeśli jakaś jest) i zwraca ją.
   nowaSeria() {
     const p = this.projekt();
-    const seria = nowaSeria(`Seria ${p.serie.length + 1}`);
+    const seria = nowaSeria(tt('seria.domyslnaNazwa', { n: p.serie.length + 1 }));
     seria.tabela = p.tabele[0]?.id || null;
     // W projekcie z rozkładówkami nowa seria od razu pilnuje, żeby strony lewe wychodziły po lewej, a prawe po prawej.
     seria.pilnuj_stron = p.sekcje.some((s) => s.uklad === 'rozkladowki');
@@ -753,117 +755,67 @@ export class Dane {
     })).join(' ');
   }
 
-  // Wiersz ustawień tabeli dodatkowej w oknie serii.
+  // ---------- Okno serii (rysuje React: interfejs/src/okna/Seria.tsx) ----------
+  // Formularz (forma) trzyma React; tu jest projekt: podsumowanie liczone z formy jeszcze przed zapisaniem,
+  // dodawanie kolumn i tabel, szablon Excela, zapis i usuwanie serii.
+
+  // Forma okna z zapisanej serii.
+  _formaSerii(seria) {
+    return {
+      nazwa: seria.nazwa,
+      tabela: seria.tabela || '',
+      tryb: seria.tabela ? seria.tryb : 'stala',
+      ile: String(seria.ile),
+      uklad: seria.uklad === 'dlugi' ? 'dlugi' : 'szeroki',
+      dopelnij: Boolean(seria.dopelnij),
+      pilnuj_stron: Boolean(seria.pilnuj_stron),
+      dodatkowe: (seria.dodatkowe || []).map((d) => this._wierszDodatkowej(d)),
+    };
+  }
+
   _wierszDodatkowej(d = {}) {
-    const p = this.projekt();
-    const wiersz = document.createElement('div');
-    wiersz.className = 'wiersz-dodatkowej';
-    wiersz.innerHTML = `
-      <label class="pole"><span>${tt('dane.tabela')}</span><select data-pole="tabela"></select></label>
-      <label class="pole"><span>Nowy wiersz</span><select data-pole="kiedy"></select></label>
-      <label class="pole waskie"><span>Nowy wiersz co … stron</span><input data-pole="co" type="number" min="1" max="2000" step="1" inputmode="numeric"></label>
-      <label class="pole waskie" title="${tt('dane.gdyPierwszyOkresJest')}"><span>Pierwszy wiersz przez … stron</span><input data-pole="pierwszy" type="number" min="1" max="2000" step="1" inputmode="numeric" placeholder="tyle samo"></label>
-      <button type="button" class="przycisk-ikona" data-usun-dodatkowa title="${tt('dane.usunTeTabeleZ')}" aria-label="${tt('dane.usunTabeleDodatkowa')}">×</button>`;
-    const sel = wiersz.querySelector('select');
-    for (const t of p.tabele) sel.add(new Option(tt('dane.tekst3', { nazwa: t.nazwa, wierszeIle: t.wiersze.length }), t.id));
-    sel.value = d.tabela || '';
-    wiersz.querySelector('[data-pole="co"]').value = d.co || 7;
-    wiersz.querySelector('[data-pole="pierwszy"]').value = d.pierwszy || '';
-    this._ustawKiedy(wiersz, kolumnyZmiany(d.zmiana));
-    return wiersz;
+    return { tabela: d.tabela || '', kiedy: kolumnyZmiany(d.zmiana), co: String(d.co || 7), pierwszy: d.pierwszy ? String(d.pierwszy) : '' };
   }
 
-  // Lista „Nowy wiersz”: co stałą liczbę stron albo gdy zmieni się wartość w wybranej kolumnie tabeli głównej
-  // (np. miesiąc w tabeli dni – miesiące mają 28–31 stron, więc stały krok tu nie działa). Po wybraniu kolumny
-  // pojawia się lista „albo kolumna” – kolejne kolumny, których zmiana też zaczyna nowy wiersz (np. rok obok miesiąca).
-  // wybrane: kolumny do ustawienia (przy otwarciu okna); null – zostaje to, co jest wybrane w oknie.
-  _ustawKiedy(wiersz, wybrane = null) {
-    const sel = wiersz.querySelector('[data-pole="kiedy"]');
-    const idGlownej = $('#dlg-seria form').elements.tabela.value || '';
-    const glowna = this.projekt().tabele.find((t) => t.id === idGlownej);
-    const kolumny = glowna?.kolumny || [];
-    const klucz = `${idGlownej}|${kolumny.join('\n')}`;
-    if (wiersz.dataset.glowna !== klucz) {
-      const obecna = wybrane ? (wybrane[0] ? `k:${wybrane[0]}` : '') : sel.value;
-      wiersz.dataset.glowna = klucz;
-      sel.replaceChildren(new Option(tt('dane.coStalaLiczbe'), ''), ...kolumny.map((k) => new Option(tt('dane.gdyZmieniSieKolumna', { k }), `k:${k}`)));
-      sel.value = [...sel.options].some((o) => o.value === obecna) ? obecna : '';
-    }
-    for (const pole of ['co', 'pierwszy']) wiersz.querySelector(`[data-pole="${pole}"]`).closest('label').hidden = Boolean(sel.value);
-    // Kolejne kolumny: tyle list, ile wybranych kolumn, i jedna pusta na następną.
-    const stare = [...wiersz.querySelectorAll('[data-pole="kiedy-wiecej"]')];
-    const pierwsza = sel.value.startsWith('k:') ? sel.value.slice(2) : '';
-    const dalsze = pierwsza ? [...new Set(wybrane ? wybrane.slice(1) : stare.map((x) => x.value))].filter((k) => k && k !== pierwsza && kolumny.includes(k)) : [];
-    const wolne = kolumny.filter((k) => k !== pierwsza && !dalsze.includes(k));
-    const uklad = pierwsza ? [...dalsze, ...(wolne.length ? [''] : [])] : [];
-    const odcisk = `${klucz}|${pierwsza}|${uklad.join('\n')}`;
-    if (wiersz.dataset.wiecej === odcisk) return;
-    wiersz.dataset.wiecej = odcisk;
-    const aktywna = stare.indexOf(document.activeElement);
-    for (const x of stare) x.closest('label').remove();
-    let po = sel.closest('label');
-    const nowe = uklad.map((wartosc) => {
-      const pole = document.createElement('label');
-      pole.className = 'pole';
-      pole.innerHTML = `<span>${tt('dane.alboKolumna')}</span><select data-pole="kiedy-wiecej"></select>`;
-      const lista = pole.querySelector('select');
-      lista.replaceChildren(new Option(wartosc ? tt('dane.usunTeKolumne') : tt('dane.zadnaWiecej'), ''), ...[...(wartosc ? [wartosc] : []), ...wolne].map((k) => new Option(`„${k}”`, k)));
-      lista.value = wartosc;
-      po.after(pole);
-      po = pole;
-      return lista;
-    });
-    if (aktywna >= 0) (nowe[aktywna] || nowe.at(-1) || sel).focus();
+  // Seria w wersji z formy (jeszcze przed zapisaniem).
+  _zFormy(f) {
+    const p = this.projekt();
+    const tabela = f.tabela && p.tabele.some((t) => t.id === f.tabela) ? f.tabela : null;
+    const kolumny = p.tabele.find((t) => t.id === tabela)?.kolumny || [];
+    return {
+      nazwa: f.nazwa.trim(),
+      tabela,
+      tryb: tabela && f.tryb === 'tabela' ? 'tabela' : 'stala',
+      ile: Math.min(2000, Math.max(1, Math.round(Number(f.ile)) || 1)),
+      uklad: f.uklad === 'dlugi' ? 'dlugi' : 'szeroki',
+      dopelnij: Boolean(f.dopelnij),
+      pilnuj_stron: Boolean(f.pilnuj_stron),
+      dodatkowe: f.dodatkowe.map((w) => {
+        const co = Math.min(2000, Math.max(1, Math.round(Number(w.co)) || 1));
+        const pierwszy = Math.round(Number(w.pierwszy));
+        // Tylko kolumny, które ma tabela główna; jedna kolumna to napis, kilka – lista.
+        const kiedy = [...new Set(w.kiedy)].filter((k) => kolumny.includes(k));
+        const zmiana = kiedy.length ? zapisZmiany(kolumnyZmiany(kiedy)) : undefined;
+        return { tabela: w.tabela, co, ...(pierwszy >= 1 && pierwszy < co ? { pierwszy } : {}), ...(zmiana ? { zmiana } : {}) };
+      }).filter((d) => d.tabela && d.tabela !== tabela),
+    };
   }
 
-  otworzSerie(id) {
-    const p = this.projekt();
-    const seria = p.serie.find((s) => s.id === id);
-    if (!seria) return;
-    const dlg = $('#dlg-seria');
-    const f = dlg.querySelector('form');
-    dlg.dataset.id = id;
-    f.elements.nazwa.value = seria.nazwa;
-    const sel = f.elements.tabela;
-    sel.replaceChildren(new Option('— bez tabeli —', ''));
-    for (const t of p.tabele) sel.add(new Option(tt('dane.tekst3', { nazwa: t.nazwa, wierszeIle: t.wiersze.length }), t.id));
-    sel.value = seria.tabela || '';
-    f.elements.tryb.value = seria.tryb;
-    f.elements.ile.value = seria.ile;
-    f.elements.uklad.value = seria.uklad;
-    f.elements.dopelnij.checked = Boolean(seria.dopelnij);
-    f.elements.pilnuj_stron.checked = Boolean(seria.pilnuj_stron);
-    $('#seria-dodatkowe-lista').replaceChildren(...(seria.dodatkowe || []).map((d) => this._wierszDodatkowej(d)));
-    this._odswiezSerie();
-    dlg.returnValue = '';
-    this.przedOtwarciem();
-    dlg.showModal();
+  _proba(f) {
+    const seria = this.projekt().serie.find((s) => s.id === this._seria.id);
+    return { seria, proba: { ...seria, ...this._zFormy(f) } };
   }
 
-  _odswiezSerie() {
-    const dlg = $('#dlg-seria');
-    const f = dlg.querySelector('form');
-    const maTabele = Boolean(f.elements.tabela.value);
-    if (!maTabele) f.elements.tryb.value = 'stala';
-    for (const r of f.querySelectorAll('input[name="tryb"]')) if (r.value === 'tabela') r.disabled = !maTabele;
-    $('#seria-pole-ile').hidden = f.elements.tryb.value !== 'stala';
-    $('#seria-pole-uklad').hidden = !(maTabele && f.elements.tryb.value === 'tabela');
-    // Podsumowanie liczone z wartości z formularza, jeszcze przed zapisaniem.
-    const seria = this.projekt().serie.find((s) => s.id === dlg.dataset.id);
-    const proba = { ...seria, ...this._zFormularza(f) };
+  // Wszystko, co okno pokazuje poza samą formą.
+  _obliczSerie(f) {
     const p = this.projekt();
+    const { seria, proba } = this._proba(f);
+    if (!seria) return null;
+    const maTabele = Boolean(proba.tabela);
     const bloki = blokiSerii(p).filter((b) => b.seria === seria);
-    for (const w of f.querySelectorAll('.wiersz-dodatkowej')) this._ustawKiedy(w);
-    const dlugi = maTabele && f.elements.tryb.value === 'tabela' && f.elements.uklad.value === 'dlugi';
-    $('#seria-pole-dopelnij').hidden = !dlugi;
-    $('#seria-opis-konca').hidden = !dlugi || f.elements.dopelnij.checked;
-    // Lewa i prawa strona: ustawienie jest tylko w projekcie, który ma sekcję z rozkładówkami.
-    $('#seria-pole-strony').hidden = !p.sekcje.some((s) => s.uklad === 'rozkladowki');
-    $('#seria-dodaj-tabele').disabled = p.tabele.filter((t) => t.id !== proba.tabela).length === 0;
-    // Bilans liczony na kopii projektu z serią w wersji z formularza.
     const probny = { ...p, serie: p.serie.map((s) => (s.id === proba.id ? proba : s)) };
     const bilans = bilansSerii(probny, proba);
-    $('#seria-podsumowanie').textContent = bloki.length
+    const podsumowanie = bloki.length
       ? bilans.map((b) => {
         const opis = b.pominietych
           ? tt('dane.blokWWydrukuMiejsce', { dlugosc: b.dlugosc, stron: b.stron, pominietych: b.pominietych, ZNACZNIK_POMIJANIA: znacznikPomijania() })
@@ -875,114 +827,124 @@ export class Dane {
         return opis + koniec + dodatkowe;
       }).join(' ')
       : tt('dane.zadnaStronaNieNalezy');
-    const braki = bloki.length ? this.brakiSerii(proba, probny) : '';
-    $('#seria-braki').hidden = !braki;
-    $('#seria-braki').textContent = braki;
-    // Pola użyte na stronach serii i kolumny, których brakuje w wybranej tabeli.
     const potrzebne = kolumnySerii(p, proba);
     const brak = brakujaceKolumny(p, proba);
-    $('#seria-pola-opis').textContent = potrzebne.length
-      ? tt('dane.polaNaStronachSerii', { join: potrzebne.map((k) => `{${k.nazwa}}`).join(', '), x: brak.length ? tt('dane.wTabeliBrakuje', { brakIle: brak.length, join: brak.join(', ') }) : (maTabele ? tt('dane.tabelaMaWszystkiePotrzebne') : '') })
-      : tt('dane.brakPolSerii');
-    $('#seria-dodaj-kolumny').hidden = !brak.length;
-    $('#seria-dodaj-kolumny').textContent = maTabele ? tt('dane.dodajBrakujaceKolumnyDo') : tt('dane.utworzTabeleZTych');
-    $('#seria-szablon').hidden = !bloki.length;
-  }
-
-  // Seria z okna, z wartościami wpisanymi w formularzu (jeszcze przed zapisaniem).
-  _seriaZOkna() {
-    const dlg = $('#dlg-seria');
-    const seria = this.projekt().serie.find((s) => s.id === dlg.dataset.id);
-    return { seria, proba: { ...seria, ...this._zFormularza(dlg.querySelector('form')) } };
-  }
-
-  _zFormularza(f) {
     return {
-      nazwa: f.elements.nazwa.value.trim(),
-      tabela: f.elements.tabela.value || null,
-      tryb: f.elements.tryb.value === 'stala' ? 'stala' : 'tabela',
-      ile: Math.min(2000, Math.max(1, Math.round(Number(f.elements.ile.value)) || 1)),
-      uklad: f.elements.uklad.value === 'dlugi' ? 'dlugi' : 'szeroki',
-      dopelnij: f.elements.dopelnij.checked,
-      pilnuj_stron: f.elements.pilnuj_stron.checked,
-      dodatkowe: [...f.querySelectorAll('.wiersz-dodatkowej')].map((w) => {
-        const co = Math.min(2000, Math.max(1, Math.round(Number(w.querySelector('[data-pole="co"]').value)) || 1));
-        const pierwszy = Math.round(Number(w.querySelector('[data-pole="pierwszy"]').value));
-        const kiedy = w.querySelector('[data-pole="kiedy"]')?.value || '';
-        // Jedna kolumna to napis, kilka – lista (kolumna wybrana w liście „albo kolumna”).
-        const zmiana = kiedy.startsWith('k:') ? zapisZmiany(kolumnyZmiany([kiedy.slice(2), ...[...w.querySelectorAll('[data-pole="kiedy-wiecej"]')].map((x) => x.value)])) : undefined;
-        return { tabela: w.querySelector('select').value, co, ...(pierwszy >= 1 && pierwszy < co ? { pierwszy } : {}), ...(zmiana ? { zmiana } : {}) };
-      }).filter((d) => d.tabela && d.tabela !== (f.elements.tabela.value || null)),
+      podsumowanie,
+      braki: bloki.length ? this.brakiSerii(proba, probny) : '',
+      polaOpis: potrzebne.length
+        ? tt('dane.polaNaStronachSerii', { join: potrzebne.map((k) => `{${k.nazwa}}`).join(', '), x: brak.length ? tt('dane.wTabeliBrakuje', { brakIle: brak.length, join: brak.join(', ') }) : (maTabele ? tt('dane.tabelaMaWszystkiePotrzebne') : '') })
+        : tt('dane.brakPolSerii'),
+      brakKolumn: brak.length,
+      maTabele,
+      maBloki: bloki.length > 0,
+      rozkladowki: p.sekcje.some((s) => s.uklad === 'rozkladowki'),
+      moznaDodacTabele: p.tabele.some((t) => t.id !== proba.tabela),
+      kolumnyGlownej: p.tabele.find((t) => t.id === proba.tabela)?.kolumny || [],
     };
+  }
+
+  _zmianaSerii() {
+    this._seria.widok = null;
+    this._sluchaczeSerii.forEach((f) => f());
+  }
+
+  _akcjeSerii() {
+    return {
+      sluchaj: (f) => { this._sluchaczeSerii.add(f); return () => this._sluchaczeSerii.delete(f); },
+      stan: () => {
+        if (this._seria.widok) return this._seria.widok;
+        const p = this.projekt();
+        const seria = p?.serie.find((s) => s.id === this._seria.id);
+        this._seria.widok = {
+          nr: this._seria.nr,
+          forma: seria ? this._formaSerii(seria) : null,
+          tabele: (p?.tabele || []).map((t) => ({ id: t.id, tekst: tt('dane.tekst3', { nazwa: t.nazwa, wierszeIle: t.wiersze.length }) })),
+          znacznik: znacznikPomijania(),
+        };
+        return this._seria.widok;
+      },
+      oblicz: (f) => this._obliczSerie(f),
+      // Nowa tabela dodatkowa: pierwsza niezajęta; nowy wiersz raz na powielenie bloku, a dla bloku jednej strony – co 7 stron (tydzień).
+      dodajTabele: (f) => {
+        const p = this.projekt();
+        const { seria, proba } = this._proba(f);
+        const zajete = new Set([proba.tabela, ...f.dodatkowe.map((d) => d.tabela)]);
+        const wolna = p.tabele.find((t) => !zajete.has(t.id)) || p.tabele.find((t) => t.id !== proba.tabela);
+        if (!wolna) return null;
+        const dlugosc = blokiSerii(p).find((b) => b.seria === seria)?.strony.length || 1;
+        return this._wierszDodatkowej({ tabela: wolna.id, co: dlugosc > 1 ? dlugosc : 7 });
+      },
+      // Dopisuje brakujące kolumny do tabeli serii (bez tabeli – tworzy ją). Zwraca id tabeli.
+      dodajKolumny: (f) => {
+        const p = this.projekt();
+        const { proba } = this._proba(f);
+        const brak = brakujaceKolumny(p, proba);
+        let t = p.tabele.find((x) => x.id === proba.tabela);
+        if (t) {
+          // Pusta kolumna „kolumna_1” z nowej tabeli ustępuje miejsca prawdziwym.
+          if (t.kolumny.length === 1 && /^kolumna_\d+$/.test(t.kolumny[0]) && t.wiersze.every((w) => w[0] === '')) { t.kolumny = []; t.wiersze = t.wiersze.map(() => []); }
+          for (const k of brak) { t.kolumny.push(k); for (const w of t.wiersze) w.push(''); }
+        } else {
+          const ile = proba.tryb === 'stala' ? Math.min(proba.ile, 500) : 1;
+          t = nowaTabela(proba.nazwa || tt('seria.daneSerii'), brak, Array.from({ length: ile }, () => brak.map(() => '')));
+          p.tabele.push(t);
+        }
+        this.poZmianie();
+        this._zmianaSerii();
+        powiadom(tt('dane.dodanoDaneWpiszeszW', { brakIle: brak.length, join: brak.join(', ') }));
+        return t.id;
+      },
+      szablon: async (f) => {
+        const p = this.projekt();
+        const { proba } = this._proba(f);
+        const s = szablonSerii(p, proba);
+        try {
+          const blob = await doXlsx([{ nazwa: s.nazwa, wiersze: [s.kolumny, ...s.wiersze], listy: s.listy }, { nazwa: 'Instrukcja', wiersze: s.instrukcja }]);
+          this.ostatniSzablon = blob; // do testów
+          pobierz(`${bezpiecznaNazwa(p.nazwa)} - ${bezpiecznaNazwa(s.nazwa)} - szablon.xlsx`, URL.createObjectURL(blob));
+        } catch (e) {
+          powiadom(e.message, true);
+        }
+      },
+      usun: async () => {
+        const p = this.projekt();
+        const seria = p.serie.find((s) => s.id === this._seria.id);
+        if (!seria || !await potwierdz(tt('dane.usunacSerie', { nazwa: seria.nazwa }), tt('dane.stronyZostajaWProjekcie'), tt('dane.usunSerie'), true)) return;
+        p.serie = p.serie.filter((s) => s !== seria);
+        for (const s of p.strony) if (s.seria === seria.id) delete s.seria;
+        this._dlgSerii.close('usun');
+      },
+      zapisz: (f) => {
+        const seria = this.projekt()?.serie.find((s) => s.id === this._seria.id);
+        if (seria) {
+          const nowe = this._zFormy(f);
+          Object.assign(seria, nowe, { nazwa: nowe.nazwa || seria.nazwa });
+        }
+        this._dlgSerii.close('ok');
+      },
+      anuluj: () => this._dlgSerii.close('anuluj'),
+    };
+  }
+
+  otworzSerie(id) {
+    if (!this.projekt().serie.some((s) => s.id === id)) return;
+    this._seria = { id, nr: this._seria.nr + 1, widok: null };
+    this._zmianaSerii();
+    this._dlgSerii.returnValue = '';
+    this.przedOtwarciem();
+    this._dlgSerii.showModal();
   }
 
   _zdarzeniaSerii() {
     const dlg = $('#dlg-seria');
-    const f = dlg.querySelector('form');
-    f.addEventListener('input', () => this._odswiezSerie());
-    f.addEventListener('change', () => this._odswiezSerie());
-    $('#seria-dodaj-tabele').addEventListener('click', () => {
-      const p = this.projekt();
-      const { seria, proba } = this._seriaZOkna();
-      const zajete = new Set([proba.tabela, ...proba.dodatkowe.map((d) => d.tabela)]);
-      const wolna = p.tabele.find((t) => !zajete.has(t.id)) || p.tabele.find((t) => t.id !== proba.tabela);
-      if (!wolna) return;
-      // Domyślnie: nowy wiersz raz na powielenie bloku, a dla bloku jednej strony – co 7 stron (tydzień).
-      const dlugosc = blokiSerii(p).find((b) => b.seria === seria)?.strony.length || 1;
-      $('#seria-dodatkowe-lista').append(this._wierszDodatkowej({ tabela: wolna.id, co: dlugosc > 1 ? dlugosc : 7 }));
-      this._odswiezSerie();
-    });
-    $('#seria-dodatkowe-lista').addEventListener('click', (e) => {
-      if (!e.target.closest('[data-usun-dodatkowa]')) return;
-      e.target.closest('.wiersz-dodatkowej').remove();
-      this._odswiezSerie();
-    });
-    $('#seria-dodaj-kolumny').addEventListener('click', () => {
-      const p = this.projekt();
-      const { proba } = this._seriaZOkna();
-      const brak = brakujaceKolumny(p, proba);
-      let t = p.tabele.find((x) => x.id === proba.tabela);
-      if (t) {
-        // Pusta kolumna „kolumna_1” z nowej tabeli ustępuje miejsca prawdziwym.
-        if (t.kolumny.length === 1 && /^kolumna_\d+$/.test(t.kolumny[0]) && t.wiersze.every((w) => w[0] === '')) { t.kolumny = []; t.wiersze = t.wiersze.map(() => []); }
-        for (const k of brak) { t.kolumny.push(k); for (const w of t.wiersze) w.push(''); }
-      } else {
-        const ile = proba.tryb === 'stala' ? Math.min(proba.ile, 500) : 1;
-        t = nowaTabela(proba.nazwa || 'Dane serii', brak, Array.from({ length: ile }, () => brak.map(() => '')));
-        p.tabele.push(t);
-        f.elements.tabela.add(new Option(tt('dane.tekst3', { nazwa: t.nazwa, wierszeIle: t.wiersze.length }), t.id));
-        f.elements.tabela.value = t.id;
-      }
-      this.poZmianie();
-      this._odswiezSerie();
-      powiadom(tt('dane.dodanoDaneWpiszeszW', { brakIle: brak.length, join: brak.join(', ') }));
-    });
-    $('#seria-szablon').addEventListener('click', async () => {
-      const p = this.projekt();
-      const { proba } = this._seriaZOkna();
-      const s = szablonSerii(p, proba);
-      try {
-        const blob = await doXlsx([{ nazwa: s.nazwa, wiersze: [s.kolumny, ...s.wiersze], listy: s.listy }, { nazwa: 'Instrukcja', wiersze: s.instrukcja }]);
-        this.ostatniSzablon = blob; // do testów
-        pobierz(`${bezpiecznaNazwa(p.nazwa)} - ${bezpiecznaNazwa(s.nazwa)} - szablon.xlsx`, URL.createObjectURL(blob));
-      } catch (e) {
-        powiadom(e.message, true);
-      }
-    });
-    $('#seria-usun').addEventListener('click', async () => {
-      const p = this.projekt();
-      const seria = p.serie.find((s) => s.id === dlg.dataset.id);
-      if (!await potwierdz(tt('dane.usunacSerie', { nazwa: seria.nazwa }), tt('dane.stronyZostajaWProjekcie'), tt('dane.usunSerie'), true)) return;
-      p.serie = p.serie.filter((s) => s !== seria);
-      for (const s of p.strony) if (s.seria === seria.id) delete s.seria;
-      dlg.close('usun');
-    });
+    this._dlgSerii = dlg;
+    this._seria = { id: null, nr: 0, widok: null };
+    this._sluchaczeSerii = new Set();
+    this.akcjeSerii = this._akcjeSerii();
+    flushSync(() => zamontuj('seria', dlg, { akcje: this.akcjeSerii }));
+    dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
     dlg.addEventListener('close', () => {
-      const seria = this.projekt()?.serie.find((s) => s.id === dlg.dataset.id);
-      if (dlg.returnValue === 'ok' && seria) {
-        const nowe = this._zFormularza(f);
-        Object.assign(seria, nowe, { nazwa: nowe.nazwa || seria.nazwa });
-      }
       if (dlg.returnValue === 'ok' || dlg.returnValue === 'usun') this.poZmianie();
       this.poZamknieciu();
     });

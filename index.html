@@ -1057,66 +1057,8 @@
     </div>
   </dialog>
 
-  <!-- Ustawienia serii (powielanie stron) -->
-  <dialog id="dlg-seria" class="dialog-szeroki">
-    <form method="dialog" class="formularz">
-      <div class="naglowek-dialogu">
-        <h2 data-i18n="dlgSeria.seria">Seria</h2>
-        <button class="przycisk-ikona" value="anuluj" formnovalidate data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dlgSeria.zamknij"></button>
-      </div>
-      <p class="podpowiedz" data-i18n="dlgSeria.stronyZTaSama">Strony z tą samą serią, leżące obok siebie, tworzą blok. Blok powiela się w wydruku tyle razy, ile tu ustawisz; w edytorze widzisz go raz, jako wzór.</p>
-      <div class="rzad">
-        <label class="pole"><span data-i18n="dlgSeria.nazwaSerii">Nazwa serii</span><input name="nazwa" required maxlength="60" placeholder="np. Dni, Tygodnie, Miesiące" data-i18n-placeholder="dlgSeria.npDniTygodnieMiesiace"></label>
-        <label class="pole"><span data-i18n="dlgSeria.daneZTabeli">Dane z tabeli</span><select name="tabela"></select></label>
-      </div>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgSeria.ileRazyPowielic">Ile razy powielić</legend>
-        <!-- Segmenty zamiast listy przycisków radiowych (#103, #182). -->
-        <div class="przelacznik-segmentowy" role="radiogroup" aria-label="Ile razy powielić" data-i18n-aria-label="dlgSeria.ileRazyPowielic">
-          <label><input type="radio" name="tryb" value="tabela"><span data-i18n="dlgSeria.tyleIleWierszyTabeli">Tyle, ile wierszy tabeli</span></label>
-          <label><input type="radio" name="tryb" value="stala"><span data-i18n="dlgSeria.stalaLiczbeRazy">Stałą liczbę razy</span></label>
-        </div>
-        <label class="pole waskie" id="seria-pole-ile"><span data-i18n="seriaPoleIle.liczbaPowielen">Liczba powieleń</span><input name="ile" type="number" min="1" max="2000" step="1" inputmode="numeric"></label>
-      </fieldset>
-      <fieldset class="grupa-pol" id="seria-pole-uklad">
-        <legend data-i18n="seriaPoleUklad.jakCzytacTabele">Jak czytać tabelę</legend>
-        <div class="przelacznik-segmentowy" role="radiogroup" aria-label="Jak czytać tabelę" data-i18n-aria-label="seriaPoleUklad.jakCzytacTabele">
-          <label title="Jeden wiersz tabeli na cały blok stron" data-i18n-title="seriaPoleUklad.jedenWierszTabeliNa"><input type="radio" name="uklad" value="szeroki"><span data-i18n="seriaPoleUklad.wierszNaCalyBlok">Wiersz na cały blok</span></label>
-          <label title="Jeden wiersz tabeli na każdą stronę bloku" data-i18n-title="seriaPoleUklad.jedenWierszTabeliNa2"><input type="radio" name="uklad" value="dlugi"><span data-i18n="seriaPoleUklad.wierszNaKazdaStrone">Wiersz na każdą stronę</span></label>
-        </div>
-        <label class="przelacznik" id="seria-pole-dopelnij"><input type="checkbox" name="dopelnij"><span data-i18n="seriaPoleDopelnij.dokonczOstatniBlokStronami">Dokończ ostatni blok stronami bez danych</span></label>
-        <p class="podpowiedz" id="seria-opis-konca" data-i18n="seriaOpisKonca.seriaKonczySieNa">Seria kończy się na ostatnim wierszu tabeli – jeśli wypada on w środku bloku, dalszych stron bloku nie ma w wydruku.</p>
-        <p class="podpowiedz" id="seria-opis-pomijania">Gdy dane mają zacząć się w środku bloku (np. rok zaczyna się w czwartek, a blok to tydzień), dopisz na początku tabeli <b data-i18n="seriaOpisPomijania.wierszePomijane">wiersze pomijane</b>: <code data-i18n="seriaOpisPomijania.pomin">[pomiń]</code> w pierwszej komórce. Zajmują miejsce w bloku, ale ich strony nie powstają. W oknie Dane wstawia je przycisk <b data-i18n="seriaOpisPomijania.wierszPomijany">Wiersz pomijany</b>.</p>
-      </fieldset>
-      <fieldset class="grupa-pol" id="seria-pole-strony">
-        <legend data-i18n="seriaPoleStrony.rozkladowki">Rozkładówki</legend>
-        <label class="przelacznik"><input type="checkbox" name="pilnuj_stron"><span data-i18n="seriaPoleStrony.pilnujLewejIPrawej">Pilnuj lewej i prawej strony – wstaw pustą stronę, gdy trzeba</span></label>
-        <p class="podpowiedz" data-i18n="seriaPoleStrony.stronaZaprojektowanaJakoLewa">Strona zaprojektowana jako lewa wychodzi po lewej, a prawa po prawej – także gdy seria zaczyna się od wierszy pomijanych albo kończy na nieparzystej liczbie stron. Tam, gdzie strona wypadłaby po przeciwnej stronie, aplikacja wstawia pustą, białą stronę (liczy się w numeracji). Dotyczy też pierwszej strony za serią.</p>
-      </fieldset>
-      <fieldset class="grupa-pol" id="seria-dodatkowe">
-        <legend data-i18n="seriaDodatkowe.dodatkoweTabele">Dodatkowe tabele</legend>
-        <p class="podpowiedz">Dane, które zmieniają się rzadziej niż strony serii – np. hasło tygodnia na stronach dni albo tytuł rozdziału co 8 stron. Pole z takiej tabeli wpisujesz z jej nazwą, np. <code data-i18n="seriaDodatkowe.tygodnieHaslo">{Tygodnie.haslo}</code>; znajdziesz je też na liście <b data-i18n="seriaDodatkowe.wstawPole">Wstaw pole</b>.</p>
-        <div id="seria-dodatkowe-lista"></div>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="seria-dodaj-tabele" data-ikona="plus" data-i18n="seriaDodajTabele.dodajTabele">Dodaj tabelę</button></div>
-      </fieldset>
-      <p class="podpowiedz" id="seria-podsumowanie"></p>
-      <p class="podpowiedz uwaga-danych" id="seria-braki" role="status" hidden></p>
-      <fieldset class="grupa-pol" id="seria-pola">
-        <legend data-i18n="seriaPola.daneKtorychPotrzebujaStrony">Dane, których potrzebują strony</legend>
-        <p class="podpowiedz" id="seria-pola-opis"></p>
-        <div class="rzad-przyciskow">
-          <button type="button" class="przycisk" id="seria-dodaj-kolumny" data-ikona="plus" data-i18n="seriaDodajKolumny.dodajBrakujaceKolumnyDo">Dodaj brakujące kolumny do tabeli</button>
-          <button type="button" class="przycisk" id="seria-szablon" data-ikona="pobierz" title="Plik Excela z kolumnami dokładnie takimi, jakich wymagają strony – do wypełnienia i zaimportowania" data-i18n-title="seriaSzablon.plikExcelaZKolumnami" data-i18n="seriaSzablon.pobierzSzablonDanychExcel">Pobierz szablon danych (Excel)</button>
-        </div>
-      </fieldset>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk-ikona niebezpieczny-ikona" id="seria-usun" data-ikona="kosz" title="Usuń serię (strony zostają, przestają się powielać)" aria-label="Usuń serię" data-i18n-title="seriaUsun.usunSerieStronyZostaja" data-i18n-aria-label="seriaUsun.usunSerie"></button>
-        <span class="odstep"></span>
-        <button class="przycisk" value="anuluj" formnovalidate data-i18n="dlgSeria.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="ok" id="zapisz-serie" data-i18n="zapiszSerie.zapisz">Zapisz</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Ustawienia serii (powielanie stron): React (interfejs/src/okna/Seria.tsx), projekt i czynności w js/dane.js. -->
+  <dialog id="dlg-seria" class="dialog-szeroki" aria-labelledby="seria-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Instrukcja – podręcznik aplikacji (decyzja #114): części, rozdziały i podrozdziały (js/instrukcja.js) -->
   <!-- Instrukcja na cały ekran, z „Wróć” do miejsca, z którego się przyszło (27.12). W programie na komputer
