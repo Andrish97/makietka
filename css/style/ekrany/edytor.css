@@ -979,11 +979,11 @@ details[open] > summary::before { transform: rotate(45deg); margin-bottom: 3px; 
 details > summary:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; border-radius: 4px; }
 
 /* ---------- Okno „Obrazy projektu” (js/app/obrazy-okno.js) ---------- */
-.dialog-obrazy { width: min(780px, calc(100vw - 24px)); }
+.dialog-obrazy { width: min(960px, calc(100vw - 24px)); }
 .obrazy-pasek { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 34px; padding: 4px 8px; border-radius: var(--r-s); background: var(--wypelnienie); }
 .obrazy-pasek-opis { font-size: 12.5px; color: var(--cichy); }
 .obrazy-pasek .odstep { flex: 1; }
-.siatka-obrazow { list-style: none; margin: 0; padding: 2px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; max-height: min(58vh, 560px); overflow-y: auto; }
+.siatka-obrazow { list-style: none; margin: 0; padding: 2px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; max-height: min(62vh, 720px); overflow-y: auto; }
 .siatka-obrazow li { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--linia); border-radius: var(--r-s); min-width: 0; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .siatka-obrazow li:focus-visible { outline: 2px solid var(--akcent); outline-offset: 1px; }
 .siatka-obrazow li.nieuzywany { border-style: dashed; }

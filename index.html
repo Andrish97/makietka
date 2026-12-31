@@ -832,41 +832,8 @@
   <dialog id="dlg-czcionki" class="dialog-szeroki" aria-labelledby="czcionki-tytul" data-bez-tlumaczenia></dialog>
   <input type="file" id="pliki-czcionki" multiple hidden>
 
-  <dialog id="dlg-obrazy" class="dialog-szeroki dialog-obrazy" aria-labelledby="obrazy-tytul">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2 id="obrazy-tytul"><span id="obrazy-tytul-tekst" data-i18n="obrazyTytulTekst.obrazyProjektu">Obrazy projektu</span> <span class="licznik" id="obrazy-licznik">0</span></h2>
-        <button type="button" class="przycisk-ikona" id="obrazy-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="obrazyZamknij.zamknij"></button>
-      </div>
-      <p class="ciche" id="obrazy-opis" data-i18n="obrazyOpis.wszystkieObrazyProjektuWstawione">Wszystkie obrazy projektu – wstawione na strony i wgrane tutaj – w jednym miejscu. W tabeli danych wpisz nazwę pliku z rozszerzeniem: „Kopiuj nazwę” albo zaznacz kilka obrazów i „Kopiuj nazwy”, a potem wklej je w kolumnę.</p>
-      <div class="obrazy-porzadek tylko-zarzadzanie" id="obrazy-porzadek" role="status" hidden>
-        <span id="obrazy-porzadek-opis"></span>
-        <button type="button" class="przycisk maly" id="obrazy-uporzadkuj" data-ikona="ok" data-i18n="obrazyUporzadkuj.uporzadkuj">Uporządkuj</button>
-      </div>
-      <div class="obrazy-utracone tylko-zarzadzanie" id="obrazy-utracone" role="status" hidden>
-        <span id="obrazy-utracone-opis"></span>
-        <button type="button" class="przycisk maly" id="obrazy-wgraj-brakujace" data-ikona="wyslij" data-i18n="obrazyWgrajBrakujace.wgrajBrakujace">Wgraj brakujące…</button>
-        <button type="button" class="przycisk maly" id="obrazy-ponow-pobieranie" data-ikona="odswiez" data-i18n="obrazyPonowPobieranie.sprobujPonownie">Spróbuj ponownie</button>
-      </div>
-      <div class="obrazy-pasek" id="obrazy-pasek">
-        <span class="obrazy-pasek-opis" id="obrazy-zaznaczone" data-i18n="obrazyZaznaczone.kliknijObrazZebyGo">Kliknij obraz, żeby go zaznaczyć (Ctrl – kilka, Shift – zakres).</span>
-        <span class="odstep"></span>
-        <button type="button" class="przycisk maly" id="obrazy-tryb-zaznaczania" data-ikona="ok" aria-pressed="false" data-i18n="obrazyTrybZaznaczania.zaznacz">Zaznacz</button>
-        <button type="button" class="przycisk maly" id="obrazy-kopiuj-nazwy" data-ikona="kopiuj" hidden data-i18n="obrazyKopiujNazwy.kopiujNazwy">Kopiuj nazwy</button>
-        <button type="button" class="przycisk maly" id="obrazy-usun-zaznaczone" data-ikona="kosz" hidden data-i18n="obrazyUsunZaznaczone.usun">Usuń</button>
-        <button type="button" class="przycisk maly" id="obrazy-odznacz" hidden data-i18n="obrazyOdznacz.odznacz">Odznacz</button>
-      </div>
-      <ul class="siatka-obrazow" id="obrazy-lista" role="listbox" aria-multiselectable="true" aria-labelledby="obrazy-tytul"></ul>
-      <p class="podpowiedz" id="obrazy-pusto" hidden data-i18n="obrazyPusto.wProjekcieNieMa">W projekcie nie ma jeszcze obrazów. Wgraj je tutaj albo wstaw obraz na stronę – trafi tu sam.</p>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk tylko-zarzadzanie" id="obrazy-usun-nieuzywane" data-ikona="kosz" hidden data-i18n="obrazyUsunNieuzywane.usunNieuzywane">Usuń nieużywane</button>
-        <button type="button" class="przycisk tylko-wybor" id="obrazy-anuluj" hidden data-i18n="obrazyAnuluj.anuluj">Anuluj</button>
-        <span class="odstep"></span>
-        <button type="button" class="przycisk" id="obrazy-wgraj" data-ikona="wyslij" title="Zdjęcia, rysunki SVG albo archiwum ZIP z obrazami" data-i18n-title="obrazyWgraj.zdjeciaRysunkiSvgAlbo" data-i18n="obrazyWgraj.wgrajObrazy">Wgraj obrazy…</button>
-        <button type="button" class="przycisk glowny tylko-wybor" id="obrazy-wybierz" hidden disabled data-i18n="obrazyWybierz.wstaw">Wstaw</button>
-      </div>
-    </div>
-  </dialog>
+  <!-- Obrazy projektu: React (interfejs/src/okna/Obrazy.tsx), pliki i czynności w js/app/obrazy-okno.js. -->
+  <dialog id="dlg-obrazy" class="dialog-szeroki dialog-obrazy" aria-labelledby="obrazy-tytul" data-bez-tlumaczenia></dialog>
   <input type="file" id="plik-podmiana-okno" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden>
 
   <!-- Usuwanie tła bez AI (#123): różdżka po kolorze, pędzel, wygładzenie krawędzi; wynik jako nowy obraz -->
