@@ -137,5 +137,11 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
   komiks-sceny): lista scen i rysunek sceny z ramkami kadrów; ramkę się przesuwa, róg ją powiększa – kadr wycina się
   od nowa bez AI; przy kadrze znaczek „wycinek sceny / narysowany osobno” i ocena pikseli do druku; „Narysuj osobno”
   i „Wróć do wycinka”. Bez włączonego rysowania scen okno zachęca do włączenia (dotychczasowa opcja zostaje).
+- Okno „Postacie i świat” w React (interfejs/src/komiks/Obsada.tsx, magazyn js/app/komiks-obsada.js, test
+  komiks-obsada): przy każdym obrazie karty znaczek, skąd jest – „Twój obraz”, „Z AI”, „Z AI według Twojego obrazu” –
+  i dopisek, że ten obraz idzie do rysunków; po rysunku AI „Wróć do poprzedniego obrazu” (zatwierdzanie wzorca).
+  Arkusz postaci ma teraz z lewej duży portret twarzy, więc liczy się jako jeden obraz: przy arkuszu (`zasob.arkusz`)
+  osobna twarz nie idzie do zapytania, a w jednym kadrze mieszczą się cztery postacie. Stare projekty bez zmian
+  (ich arkusze nie mają znacznika, twarz nadal idzie osobno).
 - Próba z etapu 1 wymaga klucza Gemini: sekret `GEMINI_TEST_KEY` w prywatnym repo makietka-server (Settings → Secrets
   and variables → Actions); próbę uruchomię przebiegiem na serwerze, a obrazy pokażę w wątku.

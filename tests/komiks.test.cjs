@@ -229,7 +229,7 @@ test('komiks: karty postaci i miejsc – dodanie z obrazem i kolorem dymka, tabe
   await dlg.locator('input[name="znak"]').fill('żółty plecak');
   await dlg.locator('input[name="plik"]').setInputFiles({ name: 'ala.png', mimeType: 'image/png', buffer: PNG_2X2 });
   await dlg.locator('.obraz-karty img').waitFor();
-  await dlg.locator('input[name="kolor"]').evaluate((e) => { e.value = '#ffeeaa'; });
+  await dlg.locator('input[name="kolor"]').evaluate((e) => { e.value = '#ffeeaa'; e.dispatchEvent(new Event('change', { bubbles: true })); });
   await dlg.locator('button[value="zapisz"]').click();
   await dlg.locator('.karta-komiksu:not(.dodaj)').first().waitFor();
   assert.match(await dlg.locator('.karta-komiksu:not(.dodaj)').first().textContent(), /Ala.*żółty plecak/);

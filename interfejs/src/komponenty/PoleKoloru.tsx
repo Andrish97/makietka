@@ -3,7 +3,7 @@
 // poza Reactem, w pustym <span>, którego zawartości React nie dotyka. Wartość i zmiana jak w zwykłym polu.
 import { useLayoutEffect, useRef } from 'react';
 
-export function PoleKoloru({ wartosc, onZmiana, etykieta }: { wartosc: string; onZmiana: (kolor: string) => void; etykieta?: string }) {
+export function PoleKoloru({ wartosc, onZmiana, etykieta, nazwa }: { wartosc: string; onZmiana: (kolor: string) => void; etykieta?: string; nazwa?: string }) {
   const miejsce = useRef<HTMLSpanElement>(null);
   const pole = useRef<HTMLInputElement | null>(null);
   const zmiana = useRef(onZmiana);
@@ -12,11 +12,12 @@ export function PoleKoloru({ wartosc, onZmiana, etykieta }: { wartosc: string; o
     const el = miejsce.current!;
     const inp = document.createElement('input');
     inp.type = 'color';
+    if (nazwa) inp.name = nazwa;
     inp.addEventListener('change', () => zmiana.current(inp.value));
     el.append(inp);
     pole.current = inp;
     return () => { el.replaceChildren(); pole.current = null; };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- nazwa pola stała
   useLayoutEffect(() => {
     const inp = pole.current;
     if (!inp) return;

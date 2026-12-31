@@ -12,7 +12,6 @@ import { ikona } from '../ikony.js';
 import { stan, edytor } from './kontekst.js';
 import { t } from '../jezyk.js';
 import * as K from './komiks-narzedzia.js';
-import { postacieW } from './komiks-postacie.js';
 import { edytorScenariusza } from './komiks-scenariusz-okno.js';
 import { galeriaUjec } from './komiks-ujecia-okno.js';
 import { blokTrybu, opisTrybu } from './komiks-tryb.js';
@@ -182,15 +181,19 @@ export async function oknoKomiksu(sekcja = null, opcje = {}) {
       tresc.append(el('h3', { class: 'tytul-sekcji', tekst: t('komiksOkno.sekcja_sceny') }));
       const kontener = el('div', { class: 'sceny-studio', 'data-bez-tlumaczenia': '' });
       tresc.append(kontener);
-      const [{ zamontuj, odmontuj }, { akcjeScen }] = await Promise.all([import('../react/wyspy.js'), import('./komiks-sceny.js')]);
+      const [{ zamontuj, odmontuj, flushSync }, { akcjeScen }] = await Promise.all([import('../react/wyspy.js'), import('./komiks-sceny.js')]);
       akcjeScen.odswiez();
-      zamontuj('komiks-sceny', kontener, { akcje: akcjeScen });
+      flushSync(() => zamontuj('komiks-sceny', kontener, { akcje: akcjeScen }));
       const odpnij = akcjeScen.sluchaj(rysujMenu);
       zamknijSekcje = async () => { odpnij(); odmontuj(kontener); };
     } else if (id === 'postacie') {
-      const kontener = el('div', { class: 'postacie-studio' });
+      // Postacie i świat (docs/PLAN-KOMIKS-AI-2.md) – okno React; dane i czynności w js/app/komiks-obsada.js
+      const kontener = el('div', { class: 'postacie-studio', 'data-bez-tlumaczenia': '' });
       tresc.append(kontener);
-      postacieW(kontener, { zaznaczony, poZmianie: rysujMenu });
+      const [{ zamontuj, odmontuj, flushSync }, { akcjeObsady }] = await Promise.all([import('../react/wyspy.js'), import('./komiks-obsada.js')]);
+      akcjeObsady.start({ zaznaczony, poZmianie: rysujMenu });
+      flushSync(() => zamontuj('komiks-obsada', kontener, { akcje: akcjeObsady })); // karty od razu w oknie (kod i testy sięgają do pól)
+      zamknijSekcje = async () => { odmontuj(kontener); };
     } else {
       tresc.append(el('h3', { class: 'tytul-sekcji', tekst: t(`komiksOkno.sekcja_${id}`) }));
       // Kadry i obrazy (#451): najpierw ujęcia (galeria), niżej druga droga – najpierw układ kadrów, potem obrazy w ramkach.
