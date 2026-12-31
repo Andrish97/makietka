@@ -1,0 +1,128 @@
+# Komiks z AI – przebudowa (plan, 31.12.2026)
+
+Słowa Andrzeja (30.12): „koniecznie przebudować trzeba system komiksów AI i żeby też oszczędzać, ale i mieć powtarzalność
+dużą”. Wcześniej (27.12, docs/ZGLOSZENIA.md): „klarownie rozdzielić to, co robimy i wgrywamy sami, od tego, co robi AI,
+tak żeby jedno z drugim dobrze współpracowało; wygenerowane ujęcie ma rzeczywiście coś pokazywać, przybliżenia mają
+działać poprawnie, a postacie mają zachowywać swój wygląd”. Oraz: „nie muszę szybko widzieć, ma być dobrze i ładnie”.
+
+Odczytanie: **oszczędzać** = mniej płatnych rysunków i niższy koszt AI dla użytkownika; **powtarzalność** = te same
+postacie, miejsca i styl w każdym kadrze, a powtórzone zlecenie daje ten sam wynik zamiast nowego losowania.
+
+Historia dotychczasowych prac: docs/PLAN-KOMIKS.md (części A–N, #360–#482).
+
+## 1. Co dziś nie działa i dlaczego
+
+| Objaw | Przyczyna w kodzie |
+|---|---|
+| Postacie zmieniają wygląd między kadrami | Każdy kadr to osobne losowanie. Do modelu idą po 2 obrazy na postać (twarz + cała postać, `kadryStrony` w js/komiks-ai.js), a modele Gemini trzymają spójnie **najwyżej 4 obrazy postaci** w jednym zapytaniu (dokumentacja, stan 31.12). Przy 3 postaciach to 6 obrazów – część jest słabiej pilnowana. Od #480 przy postaci z obrazem znika też opis tekstowy, więc nie ma drugiej kotwicy. |
+| Przybliżenia nie działają poprawnie | Zbliżenie to prośba do modelu: „wyobraź sobie, że kamera się przybliżyła” (`tloZObrazu`, `zBazowego`). Model rysuje wszystko od nowa, więc tło, ubranie i ustawienie się zmieniają. Ujęcie bazowe (#482) jest tylko wzorem, nie źródłem kadru. |
+| Ujęcie „nic nie pokazuje” | Opis kadru to długi ciąg stałych zastrzeżeń (tło, zapas, bez tekstu, wzorce), a sam temat kadru – kto, co robi, na co patrzymy – jest jednym z wielu zdań. Polecenie „ważne w środkowych ¾” (#474) dodatkowo spłaszcza kompozycję. |
+| Niejasne, co jest moje, a co z AI | Karta postaci ma naraz obraz wgrany, „Narysuj z opisu”, obraz referencyjny z „promptem jednorazowym”, stroje, twarz i arkusz. Nie widać, który obraz naprawdę idzie do rysunków i czy AI może go zmienić. |
+| Drogo | Każdy kadr to osobny rysunek 2K modelem 3.1 Flash Image (ok. 0,40 zł). Poprawka = losowanie od nowa. Brak trybu tańszego „w tle”. Powtórzone zlecenie rysuje się jeszcze raz. |
+
+## 2. Co dają dziś modele (dokumentacja Gemini API, sprawdzone 31.12.2026)
+
+Źródła: aistudio.google.com/docs/pricing i aistudio.google.com/docs/image-generation.
+
+| Model | Cena za obraz 1K / 2K / 4K | Batch (w tle) | Co ważne dla komiksu |
+|---|---|---|---|
+| Nano Banana 3 (`gemini-nano-banana-3`) | 0,034 $ / 0,050 $ / 0,113 $ (8K 0,34 $) | połowa ceny | edycja tylko w obszarze maski, wycinanie obiektów na przezroczystym tle, rozkład na warstwy, powiększanie (upscale), do 4 obrazów postaci + 10 obiektów |
+| Nano Banana 2.1 (`gemini-nano-banana-2.1`) | 0,034 $ / 0,050 $ / 0,113 $ | połowa ceny | spójność w kolejnych poprawkach (rozmowa), bez maski |
+| 3.1 Flash Image – **obecny „Dokładny”** | 0,067 $ / 0,101 $ / 0,151 $ | brak w cenniku | do 4 postaci + 10 obiektów |
+| 3.1 Flash Lite Image – **obecny „Szkic”** | 0,034 $ (tylko 1K) | 0,017 $ | „nieprzystosowany do wielu obrazów wzorcowych” |
+| 3 Pro Image – **obecny „Pro”** | 0,134 $ / 0,134 $ / 0,24 $ | brak w cenniku | do 5 postaci + 3 obrazy stylu |
+
+Wnioski: (1) Nano Banana 3 przy 2K kosztuje **połowę** tego, co obecny „Dokładny”, i ma narzędzia, których potrzebujemy
+(maska, wycinanie, powiększanie). (2) Tryb Batch daje kolejne −50%, wynik zwykle po kilku minutach (gwarancja do 24 h).
+(3) Obecny „Szkic” nie nadaje się do komiksu z postaciami – dokumentacja sama to mówi. (4) Ziarna losowania (seed) nadal
+nie ma, więc powtarzalność trzeba zbudować u nas: wzorce, pamięć wyników, kadrowanie zamiast losowania.
+Cena powiększania i edycji maską nie jest osobno podana – do sprawdzenia w próbie (punkt 6, etap 1).
+
+## 3. Nowe zasady (propozycja)
+
+1. **Jedno źródło każdej rzeczy, widoczne na karcie.** Postać, strój, miejsce, rekwizyt, styl i obraz kadru mają znaczek:
+   „Twoje” (wgrane albo narysowane przez Ciebie) albo „AI”. AI nigdy nie zastępuje rzeczy „Twojej”; może zaproponować
+   obok. Do rysunków idzie tylko to, co zatwierdzone.
+2. **Wzorzec zatwierdzasz raz, potem jest zamrożony.** Propozycje AI (np. 2–3 warianty postaci w szkicu) czekają na
+   wybór; wybrany wzorzec dostaje kłódkę i nie zmienia się sam przy zmianie opisu.
+3. **AI ustawia scenę raz, Makietka robi kamerę.** Rysunek sceny (szeroki, w wysokiej rozdzielczości) powstaje raz na
+   scenę. Kadry planu ogólnego, pełnego, średniego i zbliżenia to **wycinki tego rysunku** w Makietce – za darmo, od razu,
+   z identycznym tłem, strojami i ustawieniem. Nowy rysunek AI tylko wtedy, gdy kadr pokazuje coś, czego na rysunku sceny
+   nie ma (inny kąt, inna poza albo mina, inny moment akcji).
+4. **Poprawka poprawia, a nie losuje.** „Zmień minę Ali”, „usuń kubek” = edycja tylko w zaznaczonym obszarze (maska);
+   reszta obrazu zostaje co do piksela.
+5. **To samo zlecenie = ten sam obraz.** Makietka pamięta, z czego powstał każdy obraz (opis, wzorce, model); identyczne
+   zlecenie nie kosztuje drugi raz. „Narysuj jeszcze raz” to świadomy wybór nowego wariantu.
+6. **Koszt widać przed i po**, w złotówkach, dla całego zlecenia („3 sceny i 2 dodatkowe kadry – ok. 1,20 zł, w tle ok.
+   0,60 zł”). Limit miesięczny zostaje jako bezpiecznik.
+7. **Cały komiks da się zrobić bez AI** (jak dziś): wgrane obrazy postaci, miejsc i kadrów działają w tych samych miejscach.
+
+## 4. Jak to wygląda w praktyce
+
+### Postacie (powtarzalność wyglądu)
+- **Jeden arkusz postaci na strój**: na jednym obrazie duża twarz z przodu i sylwetka z przodu, z boku i z tyłu. Do
+  rysunku idzie **jeden obraz na postać**, więc mieszczą się 4 postacie w kadrze w limicie modelu (dziś przy 2 postaciach
+  limit jest już pełny).
+- Arkusz z AI: najpierw 2–3 warianty w niskiej rozdzielczości do wyboru, wybrany rysowany starannie i zamrażany.
+  Arkusz własny: wgrywasz rysunek albo zdjęcie; AI może z niego zrobić arkusz („z Twojego obrazu”) – znaczek pokazuje oba.
+- **Stała linijka wyglądu** (imię, wiek, włosy, ubranie, znak rozpoznawczy) zawsze w tej samej kolejności w każdym
+  opisie – druga kotwica obok obrazu.
+
+### Sceny i kadry („ujęcie coś pokazuje”, „przybliżenia działają”)
+- Scena = miejsce + postacie + kolejne kadry w tym miejscu (jak dziś grupa kadrów jednej strony w jednym miejscu).
+- Rysunek sceny: AI wstawia postacie w zatwierdzone miejsce (wgrane albo z AI), w 4K. Tu jest cała praca modelu.
+- Kadr: w scenariuszu wybierasz ujęcie (ogólny, pełny, średni, zbliżenie, detal) i **na co patrzy kamera** (postać albo
+  rekwizyt). Makietka sama ustawia ramkę wycinka na tej postaci w odpowiedniej skali; ramkę możesz przesunąć ręką.
+- Zbliżenie twarzy z wycinka ma mało pikseli – wtedy „Wyostrz” (powiększenie AI, tanie) albo „Dopracuj twarz” (edycja
+  maską tylko tej twarzy, np. z inną miną).
+- Kąt z góry, z dołu, zza pleców albo inna akcja: nowy rysunek z rysunkiem sceny jako wzorem; opis zaczyna się od tematu
+  kadru (kto, co robi, na co patrzymy), a zastrzeżenia techniczne idą na koniec i są krótkie.
+
+### Oszczędność – przykład
+Komiks 10 stron, po 5 kadrów, 2 sceny na stronę (50 kadrów, 20 scen), 3 postacie i 4 miejsca.
+
+| | Dziś | Po przebudowie | Po przebudowie, w tle |
+|---|---|---|---|
+| Wzorce (3 arkusze, 4 miejsca, z wariantami) | ok. 2 zł | ok. 1,20 zł | ok. 0,60 zł |
+| Kadry | 50 × 2K „Dokładny” ≈ 20 zł | 20 rysunków scen 4K ≈ 9 zł + ok. 15 kadrów z innym kątem ≈ 3 zł | ok. 6 zł |
+| Poprawki (np. 10) | 10 × losowanie ≈ 4 zł | 10 × edycja maską ≈ 2 zł (do sprawdzenia) | ok. 1 zł |
+| **Razem** | **ok. 26 zł** | **ok. 15 zł** | **ok. 7,50 zł** |
+
+Kurs 4 zł/$ jak w js/ai-koszty.js. Liczby po próbie zastąpimy zmierzonymi.
+
+## 5. Okna (od razu w React, interfejs/src/komiks/)
+
+Studio komiksu na cały ekran zostaje, ale porządkujemy je w układzie „lista i szczegóły” (jak w oknie udostępniania)
+i w krokach, które idą po kolei:
+
+1. **Styl** – kafelki stylów, własny styl, obraz stylu.
+2. **Obsada** – postacie (arkusze i stroje), miejsca, rekwizyty; lista po lewej, karta po prawej; na karcie znaczek
+   „Twoje / AI”, kłódka i warianty do wyboru.
+3. **Scenariusz** – jak dziś (z pomysłu, z dokumentu, ręcznie), plus kolumna „na co patrzy kamera”.
+4. **Sceny i kadry** – lista scen; przy scenie rysunek sceny i jego wycinki-kadry z ramkami do przesuwania; „Wyostrz”,
+   „Dopracuj”, „Narysuj ten kadr osobno”.
+5. **Strony i dymki** – jak dziś (układy, dymki przy ujęciach).
+
+Na dole każdego okna stopka z głównymi przyciskami i kosztem zlecenia (zasada UI Andrzeja). Wszystko przez t() w pl/en/uk,
+bez nazw modeli i rozdzielczości dla użytkownika (D2). Podział plików uzgodniony z wątkiem „Przenieść Makietkę na React”
+(31.12): okna komiksu w interfejs/src/komiks/, logika zostaje w js/, wspólne komponenty tylko z interfejs/src/komponenty/.
+
+## 6. Etapy
+
+| # | Co | Wynik |
+|---|---|---|
+| 1 | **Próba jakości i kosztu** (płatna, ok. 3–5 zł z budżetu testów): ta sama scena 3 drogami – dziś (kadr po kadrze), rysunek sceny + wycinki, rysunek sceny + osobny kadr z innym kątem; arkusz jako 1 obraz kontra twarz + sylwetka; Nano Banana 3 kontra obecny „Dokładny”; cena edycji maską i powiększenia. Wpis w docs/KOSZTY-TESTOW.md | zrzuty porównawcze dla Andrzeja i zmierzone ceny |
+| 2 | **Rdzeń**: nowe modele i ceny w js/ai-koszty.js, arkusz postaci jako 1 obraz, stała linijka wyglądu, krótsze polecenia z tematem kadru na początku, znaczki „Twoje / AI”, zatwierdzanie i kłódka, pamięć wyników (bez płacenia dwa razy) | testy jednostkowe opisów i wyboru wzorców |
+| 3 | **Sceny i wycinki**: rysunek sceny jako źródło kadrów, automatyczna ramka na postać według ujęcia, ręczne przesuwanie, „Wyostrz”, edycja maską, osobny kadr dla innego kąta | test kadrowania, zrzuty |
+| 4 | **Okna w React** (razem z 2 i 3, nie przerabiamy starych okien): Styl, Obsada, Scenariusz, Sceny i kadry, Strony i dymki | zrzuty komputer + telefon, jasny/ciemny, pl/en/uk |
+| 5 | **W tle za pół ceny** (Batch): „Narysuj w tle” dla całych zleceń; wyniki pojawiają się przy następnym otwarciu projektu. Czat AI i łącznik MCP korzystają z tych samych dróg | test kolejki |
+| 6 | **Stare projekty i instrukcja**: obrazy dotychczasowych kadrów zostają przypisane jak były; rozdział 10.13 instrukcji od nowa | instrukcja pl/en/uk ze zrzutami |
+
+Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do desktopu bez zmian.
+
+## 7. Do decyzji Andrzeja
+
+- Czy przybliżenia robić **wycinkami jednego rysunku sceny** (polecane: identyczne tło i postacie, taniej), czy dalej
+  każdy kadr rysować osobno.
+- Próba z etapu 1 wymaga klucza Gemini: dodaj w prywatnym repo makietka-server sekret `GEMINI_TEST_KEY` (Settings →
+  Secrets and variables → Actions); próbę uruchomię przebiegiem na serwerze, a obrazy pokażę tutaj.
