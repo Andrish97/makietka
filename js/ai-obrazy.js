@@ -61,3 +61,43 @@ export function blobZBase64(dane, typ) {
   for (let i = 0; i < bin.length; i += 1) b[i] = bin.charCodeAt(i);
   return new Blob([b], { type: typ });
 }
+
+// ---------- Rysowanie w tle (Batch API, za pół ceny; docs/PLAN-KOMIKS-AI-2.md, etap 5) ----------
+// Zlecenie: zadania [{ klucz, opis, proporcja, rozdzielczosc, wzorce }] → jedno zlecenie wsadowe z zapytaniami w treści
+// (do ok. 20 MB – większe dzieli podzielNaWsady). Wynik zwykle po kilku minutach, najpóźniej w 24 h.
+export const NAJWIEKSZY_WSAD = 18 * 1024 * 1024;
+export function zapytanieWsadowe(zadania, nazwa = 'makietka') {
+  return { batch: { display_name: nazwa, input_config: { requests: { requests: zadania.map((z) => ({ request: zapytanieObrazu(z), metadata: { key: z.klucz } })) } } } };
+}
+export function podzielNaWsady(zadania, limit = NAJWIEKSZY_WSAD) {
+  const wsady = [];
+  let biezacy = []; let rozmiar = 0;
+  for (const z of zadania) {
+    const r = JSON.stringify(zapytanieObrazu(z)).length + 200;
+    if (biezacy.length && rozmiar + r > limit) { wsady.push(biezacy); biezacy = []; rozmiar = 0; }
+    biezacy.push(z); rozmiar += r;
+  }
+  if (biezacy.length) wsady.push(biezacy);
+  return wsady;
+}
+// Stan zlecenia z odpowiedzi GET batches/…: { gotowe, stan, wyniki: [{ klucz, odp | blad }] }. Dokumentacja podaje
+// wyniki raz w response.inlinedResponses, raz w dest.inlinedResponses – czytamy oba (też zagnieżdżone).
+export function stanWsadu(odp) {
+  const stanZ = odp?.metadata?.state || odp?.state || '';
+  const lista = (x) => (Array.isArray(x) ? x : Array.isArray(x?.inlinedResponses) ? x.inlinedResponses : null);
+  const surowe = lista(odp?.response?.inlinedResponses) || lista(odp?.dest?.inlinedResponses) || lista(odp?.metadata?.output?.inlinedResponses) || lista(odp?.output?.inlinedResponses) || [];
+  const wyniki = surowe.map((x) => ({ klucz: x?.metadata?.key ?? x?.key ?? null, ...(x?.error ? { blad: x.error.message || String(x.error.code || 'błąd') } : { odp: x?.response }) }));
+  const koniec = ['JOB_STATE_SUCCEEDED', 'JOB_STATE_FAILED', 'JOB_STATE_CANCELLED', 'JOB_STATE_EXPIRED', 'BATCH_STATE_SUCCEEDED', 'BATCH_STATE_FAILED', 'BATCH_STATE_CANCELLED', 'BATCH_STATE_EXPIRED'];
+  return { gotowe: Boolean(odp?.done) || koniec.includes(stanZ), stan: stanZ, udane: /SUCCEEDED/.test(stanZ) || (Boolean(odp?.done) && !odp?.error && wyniki.length > 0), wyniki };
+}
+export async function zlecWsad({ klucz, model, zadania, nazwa, adres = 'https://generativelanguage.googleapis.com/v1beta', fetchJson }) {
+  const odp = await fetchJson(`${adres}/models/${encodeURIComponent(model)}:batchGenerateContent`, {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': klucz }, body: JSON.stringify(zapytanieWsadowe(zadania, nazwa)),
+  });
+  const n = odp?.name || odp?.metadata?.name || odp?.batch?.name;
+  if (!n) throw new Error(t('kod.aiObrazy.brakObrazu'));
+  return n;
+}
+export async function sprawdzWsad({ klucz, nazwa, adres = 'https://generativelanguage.googleapis.com/v1beta', fetchJson }) {
+  return stanWsadu(await fetchJson(`${adres}/${nazwa}`, { method: 'GET', headers: { 'x-goog-api-key': klucz } }));
+}

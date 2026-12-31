@@ -24,8 +24,9 @@ test('komiks: pasek tylko w komiksie, kadry z układu, podział kadru, scenarius
     p.sekcje[0].typ = 'komiks';
     await window.seriodruk.przeladuj();
   });
-  // F4: w pasku przyciski komiksu – rodzaje dymków w [Dymek ▾], AI w [AI ▾], panel Ujęcia (#455), reszta w oknie „Komiks”.
-  assert.deepEqual(await strona.$$eval('#pasek-narzedzi .tylko-komiks', (l) => l.filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.dataset.akcja)), ['komiks-kadry', 'komiks-dymek', 'komiks-ujecia', 'komiks-okno']);
+  // F4: w pasku przyciski komiksu – rodzaje dymków w [Dymek ▾], AI w [AI ▾], karty świata w prawym panelu (jeden widok,
+  // 31.12; Ujęcia są w scenariuszu i w zakładce Kadr), reszta w oknie „Komiks”.
+  assert.deepEqual(await strona.$$eval('#pasek-narzedzi .tylko-komiks', (l) => l.filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.dataset.akcja || b.dataset.komiksSwiat)), ['komiks-kadry', 'komiks-dymek', 'postacie', 'miejsca', 'rekwizyty', 'styl', 'komiks-okno']);
   for (const a of ['komiks-kadry', 'komiks-dymek', 'komiks-okno']) {
     assert.equal(await strona.locator(`[data-akcja="${a}"]`).isVisible(), true, `w sekcji komiksu widać ${a}`);
   }
@@ -229,7 +230,7 @@ test('komiks: karty postaci i miejsc – dodanie z obrazem i kolorem dymka, tabe
   await dlg.locator('input[name="znak"]').fill('żółty plecak');
   await dlg.locator('input[name="plik"]').setInputFiles({ name: 'ala.png', mimeType: 'image/png', buffer: PNG_2X2 });
   await dlg.locator('.obraz-karty img').waitFor();
-  await dlg.locator('input[name="kolor"]').evaluate((e) => { e.value = '#ffeeaa'; });
+  await dlg.locator('input[name="kolor"]').evaluate((e) => { e.value = '#ffeeaa'; e.dispatchEvent(new Event('change', { bubbles: true })); });
   await dlg.locator('button[value="zapisz"]').click();
   await dlg.locator('.karta-komiksu:not(.dodaj)').first().waitFor();
   assert.match(await dlg.locator('.karta-komiksu:not(.dodaj)').first().textContent(), /Ala.*żółty plecak/);

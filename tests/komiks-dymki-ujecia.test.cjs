@@ -97,25 +97,29 @@ test('dymki przy ujęciu, dymki za kadrem, ręczne strony, panel Ujęcia', async
     c.fire('object:moving', { target: k });
     c.fire('object:modified', { target: k });
     await window.seriodruk.zapiszTeraz();
-    return { dx: d.left - przed, dk: k.left - kPrzed, reczny: k.z_ujecia.reczny };
+    return { dx: d.left - przed, dk: k.left - kPrzed, reczny: k.z_ujecia.reczny, ref: `${k.z_ujecia.strona}/${k.z_ujecia.kadr}`, left: k.left };
   });
   // kadr mógł przyciągnąć się do linii pomocniczej – dymek idzie za jego faktycznym położeniem
   assert.ok(ruch.dk > 5 && Math.abs(ruch.dx - ruch.dk) < 0.01, `dymek przesunął się z kadrem (${JSON.stringify(ruch)})`);
   assert.equal(ruch.reczny, true);
-  // Złóż strony – strona ręczna zostaje, pytanie „Złóż mimo to”.
+  // Złóż strony – strona ręczna z tymi samymi ujęciami zostaje w swoim układzie bez pytania (Andrzej 31.12: komiks
+  // nie koliduje z edytorem); kadr stoi tam, gdzie go przesunięto.
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
   const studio = strona.locator('#dlg-komiks');
   await studio.locator('.strona-ujec [data-reczna]').first().waitFor();
   await studio.locator('[data-ujecia-akcja="zloz"]').click();
-  await strona.waitForSelector('#dlg-potwierdz[open]');
-  assert.match(await strona.textContent('#potwierdz-tresc'), /ułożone ręcznie/);
-  await strona.click('#potwierdz-nie');
-  assert.equal(await strona.evaluate(() => window.seriodruk.stan.projekt.strony.some((s) => (s.obiekty || []).some((o) => o.z_ujecia?.reczny))), true, 'ręczna strona bez zmian');
+  await strona.waitForTimeout(1000);
+  assert.equal(await strona.locator('#dlg-potwierdz[open]').count(), 0, 'bez pytania o stronę ręczną');
+  const poZlozeniu = await strona.evaluate((r) => {
+    for (const s of window.seriodruk.stan.projekt.strony) for (const o of s.obiekty || []) if (o.z_ujecia && `${o.z_ujecia.strona}/${o.z_ujecia.kadr}` === r && o.kadr_nr != null) return { left: o.left, reczny: o.z_ujecia.reczny };
+    return null;
+  }, ruch.ref);
+  assert.ok(poZlozeniu && Math.abs(poZlozeniu.left - ruch.left) < 0.01 && poZlozeniu.reczny, `ręczny układ został (${JSON.stringify(poZlozeniu)})`);
   await studio.locator('.gora-studia button[value="zamknij"]').click();
 
   // Panel Ujęcia: przycisk na pasku, przeciągnięcie ujęcia na wolne miejsce strony – nowy kadr z obrazem ujęcia.
   await strona.evaluate(async () => { const c = window.seriodruk.edytor.canvas; c.remove(...c.getObjects().filter((o) => o.kadr_nr != null)); c.requestRenderAll(); });
-  await strona.click('[data-akcja="komiks-ujecia"]');
+  await strona.evaluate(() => document.querySelector('[data-akcja="komiks-ujecia"]').click()); // w widoku komiksu przycisk schowany (menu ⋯), panel zostaje
   const panel = strona.locator('#dlg-ujecia-panel');
   await panel.locator('.pozycja-panelu-ujec').first().waitFor();
   const ostatnie = lista.at(-1).ref;

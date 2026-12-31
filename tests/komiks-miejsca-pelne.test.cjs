@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { otworz } = require('./pomoc.cjs');
 
-test('miejsca automatyczne wypełniają stronę książki (także w trybie książka + slajdy), ręczne zostają', async (t) => {
+test('miejsca automatyczne wypełniają stronę książki, ręczne zostają', async (t) => {
   const { strona, bledy } = await otworz(t);
   await strona.locator('[data-akcja="nowy-projekt"]:visible').first().click();
   await strona.waitForSelector('#dlg-nowy[open]');
@@ -28,9 +28,6 @@ test('miejsca automatyczne wypełniają stronę książki (także w trybie ksią
   const k = await plan('ksiazka');
   assert.deepEqual(k.miejsca, ['1/1 1/2', '1/2 1/4', '1/3 1/4', '2/1 2/3', '2/2 1/3']);
   assert.deepEqual(k.pelne, [1, 1]);
-  // książka + slajdy: tylko 1/3 i 1/6 – trzy po 1/3 zamiast 1/3 + 1/6 + 1/3
-  const ks = await plan('ksiazka-slajdy');
-  assert.deepEqual(ks.pelne[0], 1);
   // ręczne miejsce zostaje, automaty dopasowują się do niego
   await strona.evaluate(async () => {
     const K = await import('./js/app/komiks-narzedzia.js');

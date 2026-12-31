@@ -35,7 +35,7 @@ test('studio komiksu: cały ekran, sekcje, scenariusz zapisuje się sam, karty o
   await dlg.locator('.menu-studia').waitFor();
   const r = await dlg.boundingBox();
   assert.deepEqual([Math.round(r.width), Math.round(r.height)], [1280, 800], 'okno na cały ekran');
-  assert.deepEqual(await dlg.locator('.pozycja-studia .nazwa').allTextContents(), ['Przegląd', 'Scenariusz i ujęcia', 'Postacie i świat', 'Strony', 'Dymki', 'Gotowe']);
+  assert.deepEqual(await dlg.locator('.pozycja-studia .nazwa').allTextContents(), ['Przegląd', 'Scenariusz i ujęcia', 'Postacie i świat', 'Sceny i kadry', 'Strony', 'Dymki', 'Gotowe']);
   assert.equal(await dlg.locator('.pozycja-studia[aria-current]').getAttribute('data-sekcja'), 'przeglad');
   assert.match(await dlg.locator('.pozycja-studia[data-sekcja="postacie"] .znacznik-studia').textContent(), /^\d+ · \d+$/);
 

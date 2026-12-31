@@ -17,7 +17,7 @@ import * as K from './komiks-narzedzia.js';
 import { KSZTALTY, MIEJSCA_KSIAZKI, MIEJSCA_SLAJDU, MIEJSCA_KSIAZKA_SLAJDY, wymiarUjecia } from '../komiks-ujecia.js';
 import { nazwaKsztaltu, nazwaMiejsca, rysujZPotwierdzeniem } from './komiks-ujecia-okno.js';
 import { powiadom } from '../ui.js';
-import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
+import { jakoscKomiksu } from '../komiks-ai.js';
 
 const RODZAJE = ['mowa', 'mysl', 'krzyk', 'szept', 'narracja'];
 const ZAPIS_PO_MS = 600;
@@ -73,6 +73,8 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
   const emocje = nazwyEmocji(biezacyJezyk());
   // Stroje postaci (#443): tylko postacie, które mają karty strojów.
   const stroje = new Map(postacie.map((imie) => [imie, strojePostaci(stan.projekt, imie).map((x) => x.nazwa)]).filter(([, l]) => l.length));
+  // wersje wiekowe: w wyborze stroju widać wiek („Mundurek · 8 lat”)
+  const etykietyStrojow = new Map(postacie.map((imie) => [imie, new Map(strojePostaci(stan.projekt, imie).map((x) => [x.nazwa, String(x.wiek || '').trim() ? `${x.nazwa} · ${String(x.wiek).trim()}` : x.nazwa]))]));
   // Stroje strony (#479) już nie ma – strój wybiera się przy postaci w kadrze (bez wyboru – domyślny). Strój dawniej
   // ustawiony dla strony przechodzi do kadrów tej strony (postacie w kadrze bez własnego wyboru) – obrazy bez zmian.
   let przeniesioneStroje = false;
@@ -145,7 +147,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
   // Ujęcie kadru obok scenariusza (#454): obraz (albo ramka w kształcie ujęcia), miejsce na stronie z podpowiedzią
   // (tryb swobodny – kształt i wymiar), [Narysuj] / [Jeszcze raz] i [Wgraj…].
   let trwa = false;
-  let jakosc = JAKOSC_KOMIKSU;
+  let jakosc = jakoscKomiksu(stan.projekt);
   const stanUjec = el('p', { class: 'stan-ujec', 'aria-live': 'polite' });
   const rysujUjecia = async (wybrane, slajd = null) => {
     if (trwa) return;
@@ -339,7 +341,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
         const pola = el('div', { class: 'gra-postaci' }, em);
         // strój w tym kadrze (#443, #479): zawsze jest – wybrany albo domyślny (pierwszy z karty); bez strojów strony
         if (stroje.has(imie)) {
-          const st = wybor('stroj', [['', t('scenariusz.strojPierwszy', { stroj: stroje.get(imie)[0] })], ...stroje.get(imie).map((x) => [x, x])], g.stroj || '', t('scenariusz.stroj', { imie }));
+          const st = wybor('stroj', [['', t('scenariusz.strojPierwszy', { stroj: stroje.get(imie)[0] })], ...stroje.get(imie).map((x) => [x, etykietyStrojow.get(imie)?.get(x) || x])], g.stroj || '', t('scenariusz.stroj', { imie }));
           st.addEventListener('change', () => { g.stroj = st.value; zmiana(); });
           pola.append(st);
         }
