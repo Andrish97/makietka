@@ -261,7 +261,7 @@ export class Konto {
     document.addEventListener('powiadomienia-stan', () => this.podsumuj('powiadomienia'));
     import('./powiadomienia.js').then((m) => { this.powiadomienia = m; this.akcjeUstawien.powiadomienia = m.akcjePowiadomien; ustawUstawienia({}); }).catch(() => {});
     document.addEventListener('motyw', () => this.podsumuj('motyw'));
-    document.addEventListener('jezyk', () => this.podsumuj('motyw'));
+    document.addEventListener('jezyk', () => { for (const k of ['motyw', 'ai', 'powiadomienia']) this.podsumuj(k); });
   }
 
   // Po zmianie danych konta: nowy obiekt użytkownika do stanu i na ekran.
@@ -289,12 +289,14 @@ export class Konto {
     const tekst = {
       nazwa: () => (u ? chmura.nazwaUzytkownika(u) : ''),
       email: () => u?.email || '',
-      motyw: () => `${({ system: 'Jak w systemie', jasny: 'Jasny', ciemny: 'Ciemny' })[wybranyMotyw()] || ''} · ${JEZYKI[biezacyJezyk()]?.nazwa || ''}`,
+      motyw: () => `${({ system: tt('konto.motywSystem'), jasny: tt('konto.motywJasny'), ciemny: tt('konto.motywCiemny') })[wybranyMotyw()] || ''} · ${JEZYKI[biezacyJezyk()]?.nazwa || ''}`,
       ai: () => {
         const t = $('#ust-ai-opis').textContent.trim();
-        const ile = t.match(/Aktywne klucze: (\d+)/);
-        if (ile) { const n = Number(ile[1]); return `${n} ${n === 1 ? 'klucz' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'klucze' : 'kluczy')}`; }
-        return /Nie masz/.test(t) ? 'Brak kluczy' : '';
+        // Opis sekcji AI (js/app/dostep-ai.js): „Aktywne klucze: N – …” albo „Nie masz jeszcze żadnego…” w bieżącym języku.
+        if (!t) return '';
+        if (t === tt('dostepAi.nieMaszJeszczeZadnego')) return tt('konto.brakKluczy');
+        const ile = t.match(/(\d+)/);
+        return ile ? tt('konto.kluczeIle', { n: Number(ile[1]) }) : '';
       },
       miejsce: () => stanUstawien.podsumowania.miejsce || '',
       powiadomienia: () => this.powiadomienia?.podsumowaniePowiadomien() || '',

@@ -154,11 +154,11 @@ function ustawRodzaje(rodzaje, wlaczone) {
 
 let trwa = false;
 let podsumowanie = '';
-export const podsumowaniePowiadomien = () => podsumowanie;
+export const podsumowaniePowiadomien = () => (podsumowanie ? t(podsumowanie) : ''); // w bieżącym języku
 
 function ustawStan(wlaczone, opis) {
   ustawP({ wlaczone, opis });
-  podsumowanie = wlaczone ? 'Włączone' : 'Wyłączone';
+  podsumowanie = wlaczone ? 'powiadomienia.wlaczone' : 'powiadomienia.wylaczone';
   document.dispatchEvent(new CustomEvent('powiadomienia-stan'));
 }
 
