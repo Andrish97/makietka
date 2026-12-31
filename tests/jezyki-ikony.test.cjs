@@ -11,7 +11,8 @@ test('ikony przycisków zostają po angielsku i po ukraińsku; napis przetłumac
     return { wszystkie: b.length, zIkona: b.filter((x) => x.querySelector('svg')).length };
   });
   const pl = await stan();
-  assert.ok(pl.wszystkie > 50 && pl.zIkona === pl.wszystkie, JSON.stringify(pl));
+  // Coraz więcej okien rysuje React (napisy przez t(), bez data-i18n) – w HTML zostaje mniej takich przycisków.
+  assert.ok(pl.wszystkie > 25 && pl.zIkona === pl.wszystkie, JSON.stringify(pl));
   await strona.evaluate(async () => (await import('./js/jezyk.js')).ustawJezyk('en'));
   await strona.waitForFunction(() => document.documentElement.lang === 'en');
   assert.deepEqual(await stan(), pl, 'po angielsku');
