@@ -311,6 +311,7 @@ async function otworzOknoPdf() {
         przedEksportem: () => { zapiszBiezacyCel(); synchronizujWersje(); },
         // skrót „Wersja komiksu” (#468, #470): sekcja slajdów i czy jest druk
         wersjeKomiksu: () => wersjeEksportu(stan.projekt),
+        zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie, bez kroku cofania
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac', { message: e.message }), true);
@@ -429,39 +430,43 @@ export const akcje = {
     pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}-ploter.svg`, URL.createObjectURL(new Blob([w.svg], { type: 'image/svg+xml' })));
     powiadom(t('edytorStart.pobranoPlikDlaPlotera', { ciecie: w.ile.ciecie, big: w.ile.big, perforacja: w.ile.perforacja, klej: w.ile.klej }));
   },
-  'tekst-docx': () => zapiszTekstJako('docx'),
-  'tekst-epub': () => zapiszTekstJako('epub'),
+  // Formaty z zakresem (z = { zakres, sekcje, strony } z okna „Eksport”, krok 2 silnika); bez z – cały projekt.
+  'tekst-docx': (z) => zapiszTekstJako('docx', z),
+  'tekst-epub': (z) => zapiszTekstJako('epub', z),
   // InDesign (#221): pakiet IDML – te same zasady co dla Scribusa; otwierają go też Affinity Publisher i QuarkXPress.
-  idml: async () => {
+  idml: async (z) => {
     zamknijMenu();
     zapiszBiezacyCel();
+    const { ciag, egzemplarze } = await ciagEksportu(z);
     const [{ biblioteka }, { zapiszIdml }] = await Promise.all([import('../biblioteki.js'), import('../idml.js')]);
     const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
     powiadom(t('edytorStart.przygotowujePlikIdml'));
-    const w = await zRaportem('InDesign / Affinity', (raport) => zapiszIdml(stan.projekt, JSZip, { raport, postep: (i, z) => { if (i < z && i % 5 === 0) powiadom(t('edytorStart.przygotowujePlikIdmlStrona', { x: i + 1, z })); } }));
+    const w = await zRaportem('InDesign / Affinity', (raport) => zapiszIdml(stan.projekt, JSZip, { ciag, egzemplarze, raport, postep: (i, z) => { if (i < z && i % 5 === 0) powiadom(t('edytorStart.przygotowujePlikIdmlStrona', { x: i + 1, z })); } }));
     if (!w) return;
     pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}.idml`, URL.createObjectURL(w.blob));
     powiadom(t('edytorStart.zapisanoIdmlIndesignAffinity', { stron: w.stron, teksty: w.ile.teksty, ksztalty: w.ile.ksztalty, obrazy: w.ile.obrazy, x: w.czcionki.join(', ') || '–' }));
   },
   // Word z układem stron i SVG stron (#228).
-  'docx-uklad': async () => {
+  'docx-uklad': async (z) => {
     zamknijMenu();
     zapiszBiezacyCel();
+    const { ciag, egzemplarze } = await ciagEksportu(z);
     const [{ biblioteka }, { zapiszDocxUklad }] = await Promise.all([import('../biblioteki.js'), import('../eksport-uklad.js')]);
     const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
     powiadom(t('edytorStart.przygotowujePlikWorda'));
-    const w = await zRaportem('Word', (raport) => zapiszDocxUklad(stan.projekt, JSZip, { raport }));
+    const w = await zRaportem('Word', (raport) => zapiszDocxUklad(stan.projekt, JSZip, { ciag, egzemplarze, raport }));
     if (!w) return;
     pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}.docx`, URL.createObjectURL(w.blob));
     powiadom(t('edytorStart.zapisanoDlaWordaStron', { stron: w.stron, teksty: w.ile.teksty, ksztalty: w.ile.ksztalty, obrazy: w.ile.obrazy }));
   },
-  'svg-strony': async () => {
+  'svg-strony': async (z) => {
     zamknijMenu();
     zapiszBiezacyCel();
+    const { ciag, egzemplarze } = await ciagEksportu(z);
     const [{ biblioteka }, { zapiszSvgStron }] = await Promise.all([import('../biblioteki.js'), import('../eksport-uklad.js')]);
     const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
     powiadom(t('edytorStart.przygotowujePlikiSvg'));
-    const w = await zapiszSvgStron(stan.projekt, JSZip);
+    const w = await zapiszSvgStron(stan.projekt, JSZip, { ciag: egzemplarze ? { ...ciag, egzemplarze } : ciag });
     pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')} - SVG.zip`, URL.createObjectURL(w.blob));
     powiadom(t('edytorStart.zapisanoStronJakoSvg', { stron: w.stron }));
   },
@@ -474,12 +479,13 @@ export const akcje = {
     $('#dlg-seria-programy').showModal();
   },
   // Scribus (#220): cały projekt jako plik .sla – teksty edytowalne, kształty wektorowe, reszta jako obrazy w pliku.
-  scribus: async () => {
+  scribus: async (z) => {
     zamknijMenu();
     zapiszBiezacyCel();
+    const { ciag, egzemplarze } = await ciagEksportu(z);
     const { zapiszSla } = await import('../scribus.js');
     powiadom(t('edytorStart.przygotowujePlikDlaScribusa'));
-    const w = await zRaportem('Scribus', (raport) => zapiszSla(stan.projekt, { raport, postep: (i, z) => { if (i < z && i % 5 === 0) powiadom(t('edytorStart.przygotowujePlikDlaScribusa2', { x: i + 1, z })); } }));
+    const w = await zRaportem('Scribus', (raport) => zapiszSla(stan.projekt, { ciag, egzemplarze, raport, postep: (i, z) => { if (i < z && i % 5 === 0) powiadom(t('edytorStart.przygotowujePlikDlaScribusa2', { x: i + 1, z })); } }));
     if (!w) return;
     pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}.sla`, URL.createObjectURL(new Blob([w.sla], { type: 'application/vnd.scribus' })));
     powiadom(t('edytorStart.zapisanoDlaScribusaStron', { stron: w.stron, teksty: w.ile.teksty, ksztalty: w.ile.ksztalty, obrazy: w.ile.obrazy, x: w.czcionki.join(', ') || '–' }));
@@ -995,12 +1001,21 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keyup', (e) => { if (e.code === 'Space') edytor.ustawReke(false); });
 
-async function zapiszTekstJako(format) {
+// Zakres z okna „Eksport” (silnik eksportów, krok 2): { zakres, sekcje, strony } → ciąg stron projektu i wybrane
+// egzemplarze (null – cały projekt, także gdy czynność wywołano bez okna).
+async function ciagEksportu(z) {
+  const [{ rozwin }, { wybierzEgzemplarze }] = await Promise.all([import('../serie.js'), import('../eksport.js')]);
+  const ciag = rozwin(stan.projekt);
+  return { ciag, egzemplarze: z?.zakres && z.zakres !== 'wszystko' ? wybierzEgzemplarze(ciag, z) : null };
+}
+
+async function zapiszTekstJako(format, z) {
   zamknijMenu();
   zapiszBiezacyCel();
   const [{ biblioteka }, E] = await Promise.all([import('../biblioteki.js'), import('../eksport-tekstu.js')]);
   const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');
-  const akapity = E.akapityProjektu(stan.projekt);
+  const { ciag, egzemplarze } = await ciagEksportu(z);
+  const akapity = E.akapityProjektu(stan.projekt, egzemplarze ? { ...ciag, egzemplarze } : ciag);
   if (!akapity.length) { powiadom(t('edytorStart.wProjekcieNieMa'), true); return; }
   const blob = format === 'docx' ? await E.zapiszDocx(stan.projekt, JSZip, akapity) : await E.zapiszEpub(stan.projekt, JSZip, akapity);
   pobierz(`${bezpiecznaNazwa(stan.projekt.nazwa || 'projekt')}.${format}`, URL.createObjectURL(blob));

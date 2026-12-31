@@ -1,27 +1,36 @@
 // Okno „Eksport” (#dlg-eksport; silnik eksportów, krok 1): wszystkie formaty w jednym miejscu, w układzie
 // „Lista i szczegóły” – po lewej formaty w grupach (Druk, Obrazy, Inne programy, Tekst), po prawej do czego służy
 // wybrany format, co obejmuje i jaki plik powstanie. „Eksportuj” wykonuje go od razu, „Dalej…” otwiera okno jego
-// ustawień (PDF, druk w domu, obrazy stron, seria). Spis formatów: js/eksport-formaty.js, okno: js/app/eksport-okno.js.
+// ustawień (PDF, druk w domu, obrazy stron, seria). Formaty stron mają zakres (cały projekt, sekcje, strony),
+// zapamiętany w projekcie razem z formatem. Spis formatów: js/eksport-formaty.js, okno: js/app/eksport-okno.js.
 import { useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Ikona } from '../komponenty/Ikona';
 import { Przycisk } from '../komponenty/Przycisk';
+import { Lista } from '../komponenty/Lista';
 import { useJezyk } from '../komponenty/jezyk';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
-export interface FormatEksportu { id: string; grupa: string; ikona: string; nazwa: string; opis: string; zakres: 'projekt' | 'strona' | 'wybor'; dalej?: boolean; rozszerzenie: string }
+export interface FormatEksportu { id: string; grupa: string; ikona: string; nazwa: string; opis: string; zakres: 'projekt' | 'strona' | 'wybor'; dalej?: boolean; wyborZakresu?: boolean; rozszerzenie: string }
+// Zakres formatów stron (krok 2): tryb, sekcje w wydruku, zaznaczone, wpisane strony, kłopot i podsumowanie.
+export interface ZakresEksportu { tryb: string; sekcje: { id: string; nazwa: string; ile: number }[]; wybrane: string[]; strony: string; ileStron: number; ile: number }
 export interface StanEksportu {
   grupy: { id: string; nazwa: string }[];
   formaty: FormatEksportu[];
   wybrany: string;
   szczegoly: boolean; // wąski ekran: widok szczegółów zamiast listy
+  zakres: ZakresEksportu;
 }
 export interface AkcjeEksportu {
   sluchaj: (f: () => void) => () => void;
   stan: () => StanEksportu;
   wybierz: (id: string) => void;
   doListy: () => void;
+  ustawZakres: (tryb: string) => void;
+  przelaczSekcje: (id: string, wlaczona: boolean) => void;
+  ustawStrony: (strony: string) => void;
+  uwagaStron: (strony: string, ile: number) => string | null; // js/zakres-eksportu.js – poza paczką startową
   eksportuj: () => void;
   zamknij: () => void;
 }
@@ -32,6 +41,10 @@ export function OknoEksportu({ akcje }: { akcje: AkcjeEksportu }) {
   useJezyk();
   const s = useSyncExternalStore(akcje.sluchaj, akcje.stan);
   const f = s.formaty.find((x) => x.id === s.wybrany) || s.formaty[0];
+  const z = s.zakres;
+  // Jak w oknie PDF: uwaga (zły numer, brak sekcji) ostrzega, a eksport blokuje tylko pusty zakres.
+  const uwaga = z.tryb === 'strony' ? akcje.uwagaStron(z.strony, z.ileStron) || '' : z.tryb === 'sekcje' && !z.wybrane.length ? t('eksport.zakresBezSekcji') : '';
+  const zakresZly = Boolean(f.wyborZakresu && !z.ile);
   return (
     <div className="formularz">
       <div className="naglowek-dialogu">
@@ -62,17 +75,43 @@ export function OknoEksportu({ akcje }: { akcje: AkcjeEksportu }) {
             <h3 className="ls-tytul" id="eksport-format">{t(f.nazwa)}</h3>
           </div>
           <p className="opis-formatu-eksportu">{t(f.opis)}</p>
+          {f.wyborZakresu && (
+            <div className="zakres-eksportu" id="eksport-zakres">
+              <div className="pole" id="eksport-pole-zakres"><span>{t('eksport.zakresPole')}</span>
+                <Lista etykieta={t('eksport.zakresPole')} wartosc={z.tryb} onZmiana={akcje.ustawZakres} opcje={[
+                  { wartosc: 'wszystko', tekst: t('eksport.zakresCaly') },
+                  ...(z.sekcje.length > 1 || z.tryb === 'sekcje' ? [{ wartosc: 'sekcje', tekst: t('eksport.zakresSekcje') }] : []),
+                  { wartosc: 'strony', tekst: t('eksport.zakresStronyOpcja') },
+                ]} />
+              </div>
+              {z.tryb === 'sekcje' && (
+                <fieldset className="lista-sekcji-eksportu" id="eksport-sekcje"><legend>{t('eksport.sekcje')}</legend>
+                  {z.sekcje.map((x) => (
+                    <label key={x.id} className="przelacznik"><input type="checkbox" name="sekcje_eksportu" value={x.id} checked={z.wybrane.includes(x.id)} onChange={(e) => akcje.przelaczSekcje(x.id, e.target.checked)} /><span>{t('eksport.sekcja', { nazwa: x.nazwa, n: x.ile })}</span></label>
+                  ))}
+                </fieldset>
+              )}
+              {z.tryb === 'strony' && (
+                <label className="pole" id="eksport-pole-strony"><span>{t('eksport.strony')}</span>
+                  <input name="strony" type="text" autoComplete="off" placeholder={t('eksport.stronyPrzyklad')} value={z.strony} aria-invalid={uwaga ? true : undefined} onChange={(e) => akcje.ustawStrony(e.target.value)} />
+                  <small className="ciche">{t('oknaEksportu.numeryPodpowiedz')} {t('oknaEksportu.numeryWCalymWydruku')}</small>
+                </label>
+              )}
+              {uwaga && <p className="uwaga-zakresu" id="eksport-uwaga" role="alert">{uwaga}</p>}
+            </div>
+          )}
           <dl className="fakty-eksportu">
-            <dt>{t('eksport.zakres')}</dt><dd>{t(ZAKRES[f.zakres])}</dd>
+            <dt>{t('eksport.zakres')}</dt><dd id="eksport-obejmuje">{f.wyborZakresu ? (z.ile ? t('eksport.zakresStron', { n: z.ile }) : '–') : t(ZAKRES[f.zakres])}</dd>
             <dt>{t('eksport.plik')}</dt><dd>{f.rozszerzenie || t('eksport.plikBezPliku')}</dd>
           </dl>
+          {f.wyborZakresu && <p className="ciche">{t('eksport.zakresPamiec')}</p>}
         </div>
       </div>
       {/* Przyciski zawsze w stopce na samym dole okna (na wąskim ekranie tylko w widoku szczegółów – components.css). */}
       <div className="przyciski-dialogu">
         <span className="odstep" />
         <Przycisk onClick={akcje.zamknij}>{t('eksport.anuluj')}</Przycisk>
-        <Przycisk rodzaj="glowny" id="eksport-wykonaj" ikona={f.dalej ? undefined : 'pobierz'} onClick={akcje.eksportuj}>{t(f.dalej ? 'eksport.dalej' : 'eksport.eksportuj')}</Przycisk>
+        <Przycisk rodzaj="glowny" id="eksport-wykonaj" ikona={f.dalej ? undefined : 'pobierz'} disabled={zakresZly} onClick={akcje.eksportuj}>{t(f.dalej ? 'eksport.dalej' : 'eksport.eksportuj')}</Przycisk>
       </div>
     </div>
   );

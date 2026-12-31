@@ -258,6 +258,14 @@ export function normalizuj(p) {
     wynik.makieta_linku = { ...(ml.pokaz === false ? { pokaz: false } : {}), ...(typeof ml.model === 'string' && ml.model ? { model: ml.model } : {}), ...(typeof ml.ujecie === 'string' && ml.ujecie ? { ujecie: ml.ujecie } : {}) };
     if (!Object.keys(wynik.makieta_linku).length) delete wynik.makieta_linku;
   } else delete wynik.makieta_linku;
+  // Ostatni eksport (silnik eksportów, krok 2; js/zakres-eksportu.js): format i zakres – bez nich pole znika.
+  const ek = p.eksport && typeof p.eksport === 'object' ? p.eksport : {};
+  const eksport = {};
+  if (typeof ek.format === 'string' && ek.format) eksport.format = ek.format.slice(0, 40);
+  const sekcjeEksportu = (Array.isArray(ek.sekcje) ? ek.sekcje : []).filter((id) => typeof id === 'string' && id);
+  if (ek.zakres === 'sekcje' && sekcjeEksportu.length) Object.assign(eksport, { zakres: 'sekcje', sekcje: sekcjeEksportu });
+  else if (ek.zakres === 'strony' && typeof ek.strony === 'string' && ek.strony.trim()) Object.assign(eksport, { zakres: 'strony', strony: ek.strony.trim().slice(0, 200) });
+  if (Object.keys(eksport).length) wynik.eksport = eksport; else delete wynik.eksport;
   // Linki podglądu (#426): kilka niezależnych linków, każdy z własną ochroną, znakiem wodnym i makietą 3D –
   // [{ id, nazwa, kod, konto, krotki, ochrona, odcisk, zaktualizowano, znak_wodny, makieta_linku }]. Pojedynczy link
   // sprzed tej zmiany (udostepnienie oraz znak wodny i makieta całego projektu) staje się pierwszym linkiem listy.

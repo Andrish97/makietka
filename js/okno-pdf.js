@@ -7,7 +7,7 @@ import { rozwin } from './serie.js';
 import { sprawdzProjekt } from './kontrola.js';
 import { sprawdzMieszczenie } from './kontrola-skladu.js';
 import { eksportujPdf, wybierzEgzemplarze, planPlikow, JAKOSCI_PDF, Przerwano } from './eksport.js';
-import { wypelnijSekcje, wybraneSekcje, uwagaZakresu } from './zakres-eksportu.js';
+import { wypelnijSekcje, wybraneSekcje, uwagaZakresu, zakresProjektu, zapamietajEksport } from './zakres-eksportu.js';
 import { WARUNKI_DRUKU } from './profil-icc.js';
 import { postep } from './postep.js';
 import * as chmura from './chmura.js';
@@ -33,8 +33,8 @@ export class OknoPdf {
   // zapisuje to, co jest na płótnie, do projektu.
   // wersjeKomiksu() → { slajdy: id sekcji slajdów, druk: czy jest wersja druku } albo null (#468, #470).
   // Treść okna rysuje React (interfejs/src/okna/Pdf.tsx); tu stan, opisy i eksport.
-  constructor({ projekt, sekcja, przedEksportem, wersjeKomiksu = () => null }) {
-    this.zrodlo = { projekt, sekcja, przedEksportem, wersjeKomiksu };
+  constructor({ projekt, sekcja, przedEksportem, wersjeKomiksu = () => null, zapiszProjekt = () => {} }) {
+    this.zrodlo = { projekt, sekcja, przedEksportem, wersjeKomiksu, zapiszProjekt };
     this.okno = $('#dlg-pdf');
     this.trwa = false;
     this.przerwane = false;
@@ -93,9 +93,11 @@ export class OknoPdf {
     this.zrodlo.przedEksportem();
     this.ciag = rozwin(this.zrodlo.projekt());
     const ile = this.ciag.egzemplarze.length;
-    // Zakres (#312): wybrane sekcje (na start – bieżąca) i strony jak w Wordzie (na start – wszystkie).
-    wypelnijSekcje(this.sekcje, this.zrodlo.projekt(), this.ciag, [this.zrodlo.sekcja()?.id].filter(Boolean));
-    const opcje = { ...this.widok.opcje };
+    // Zakres (#312): wybrane sekcje i strony jak w Wordzie. Na start zakres ostatniego eksportu tego projektu
+    // (projekt.eksport, wspólny z oknem „Eksport”); bez niego – cały projekt, a sekcja do zaznaczenia – bieżąca.
+    const zap = zakresProjektu(this.zrodlo.projekt(), this.ciag);
+    wypelnijSekcje(this.sekcje, this.zrodlo.projekt(), this.ciag, zap.zakres === 'sekcje' ? zap.sekcje : [this.zrodlo.sekcja()?.id].filter(Boolean));
+    const opcje = { ...this.widok.opcje, zakres: zap.zakres, strony: zap.strony || '' };
     if (!opcje.strony.trim()) opcje.strony = ile > 1 ? `1-${ile}` : '1';
     // Składka z ustawień sekcji (#120), gdy jakaś sekcja ją ma.
     const skl = this.zrodlo.projekt().sekcje.map((s) => Number(s.skladka)).find((k) => [4, 8, 16, 32].includes(k));
@@ -103,7 +105,8 @@ export class OknoPdf {
     flushSync(() => this.ustaw({ opcje, komunikat: '' }));
     // Komiks w dwóch wersjach (#468): skrót „Wersja komiksu” – na start wersja bieżącej sekcji.
     const slajdy = this.sekcjaSlajdow();
-    if (slajdy) this.ustawWersjeKomiksu(this.zrodlo.sekcja()?.id === slajdy.id || !this.zrodlo.wersjeKomiksu()?.druk ? 'slajdy' : 'druk');
+    if (slajdy && zap.zakres !== 'wszystko') this.dopasujWersjeKomiksu();
+    else if (slajdy) this.ustawWersjeKomiksu(this.zrodlo.sekcja()?.id === slajdy.id || !this.zrodlo.wersjeKomiksu()?.druk ? 'slajdy' : 'druk');
     // Rzeczy do sprawdzenia przed drukiem – nie blokują eksportu.
     const pokazUwagi = (wszystkie) => {
       const uwagi = najpierwPowazne(wszystkie);
@@ -272,6 +275,8 @@ export class OknoPdf {
       const tak = await potwierdz(tt('oknoPdf.powazneTytul', { n: powazne.length }), `${lista}\n\n${tt('oknoPdf.powazneTresc')}`, tt('oknoPdf.eksportujMimoTo'), true, tt('oknoPdf.wrocIPopraw'));
       if (!tak) return;
     }
+    const o = this.opcje();
+    if (zapamietajEksport(this.zrodlo.projekt(), { format: 'pdf', zakres: o.zakres, sekcje: o.sekcje, strony: o.strony })) this.zrodlo.zapiszProjekt();
     this.trwa = true; this.przerwane = false;
     const komunikat = (tekst) => this.ustaw({ komunikat: tekst });
     this.ustaw({ trwa: true, eksportujWylaczony: true, komunikat: tt('oknoPdf.przygotowujeStrony') });
