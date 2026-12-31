@@ -2,7 +2,7 @@
 // – „Obraz o tej nazwie już jest” (#dlg-obraz-duplikat) – pyta js/app/obrazy-okno.js przy wgrywaniu,
 // – „Dozwolone wartości” kolumny (#dlg-lista-kolumny) – pyta okno danych (js/dane.js).
 // Odpowiedź to returnValue przycisku (form method="dialog") i stan z magazynu modułu.
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Przycisk } from '../komponenty/Przycisk';
 import { useJezyk } from '../komponenty/jezyk';
@@ -56,6 +56,48 @@ export function OknoListyKolumny({ akcje }: { akcje: Magazyn<StanListyKolumny> &
         <span className="odstep" />
         <Przycisk type="submit" value="nie" formNoValidate>{t('dlgListaKolumny.anuluj')}</Przycisk>
         <Przycisk type="submit" rodzaj="glowny" value="tak">{t('dlgListaKolumny.zapisz')}</Przycisk>
+      </div>
+    </form>
+  );
+}
+
+// Potwierdzenie (#dlg-potwierdz) – wspólne pytanie całej aplikacji (js/ui.js: potwierdz, zapytajOWybor).
+// Teksty przychodzą już przetłumaczone; puste = domyślne „Anuluj” / „OK”.
+export interface StanPotwierdzenia { tytul: string; tresc: string; tak: string; nie: string; niebezpieczne: boolean }
+export function OknoPotwierdzenia({ akcje }: { akcje: Magazyn<StanPotwierdzenia> }) {
+  useJezyk();
+  const s = useSyncExternalStore(akcje.sluchaj, akcje.stan);
+  return (
+    <form method="dialog" className="formularz">
+      <h2 id="potwierdz-tytul">{s.tytul}</h2>
+      <p id="potwierdz-tresc" className="ciche">{s.tresc}</p>
+      <div className="przyciski-dialogu">
+        <Przycisk type="submit" value="nie" id="potwierdz-nie">{s.nie || t('potwierdzNie.anuluj')}</Przycisk>
+        <Przycisk type="submit" rodzaj="glowny" value="tak" id="potwierdz-tak" className={s.niebezpieczne ? 'usuwajacy' : undefined} autoFocus>{s.tak || t('potwierdzTak.ok')}</Przycisk>
+      </div>
+    </form>
+  );
+}
+
+// Pytanie o nazwę (#dlg-nazwa, js/ui.js: zapytajONazwe). Pole niesterowane: wartość czyta moduł przy zamknięciu,
+// nr – nowe pytanie, pole od nowa z zaznaczonym tekstem.
+export interface StanNazwy { tytul: string; etykieta: string; wartosc: string; nr: number }
+export function OknoNazwy({ akcje }: { akcje: Magazyn<StanNazwy> }) {
+  useJezyk();
+  const s = useSyncExternalStore(akcje.sluchaj, akcje.stan);
+  const pole = useRef<HTMLInputElement>(null);
+  useEffect(() => { pole.current?.select(); }, [s.nr]);
+  return (
+    <form method="dialog" className="formularz">
+      <h2 id="nazwa-tytul">{s.tytul || t('nazwaTytul.zmienNazwe')}</h2>
+      <label className="pole"><span id="nazwa-etykieta">{s.etykieta || t('nazwaEtykieta.nazwa')}</span>
+        {/* Enter zatwierdza (bez tego formularz wybrałby pierwszy przycisk – „Anuluj”). */}
+        <input key={s.nr} ref={pole} name="wartosc" required maxLength={80} defaultValue={s.wartosc} autoFocus
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); const f = e.currentTarget.form; f?.requestSubmit(f.querySelector<HTMLButtonElement>('button[value="tak"]')); } }} />
+      </label>
+      <div className="przyciski-dialogu">
+        <Przycisk type="submit" value="nie" formNoValidate>{t('dlgNazwa.anuluj')}</Przycisk>
+        <Przycisk type="submit" rodzaj="glowny" value="tak">{t('dlgNazwa.zapisz')}</Przycisk>
       </div>
     </form>
   );

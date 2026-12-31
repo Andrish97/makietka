@@ -1,8 +1,9 @@
-// Dwa krótkie pytania edytora w React (interfejs/src/okna/Pytania.tsx), <dialog> zostaje w index.html:
+// Krótkie pytania w React (interfejs/src/okna/Pytania.tsx), <dialog> zostaje w index.html:
 // „Obraz o tej nazwie już jest” (wgrywanie obrazów) i „Dozwolone wartości” kolumny (okno danych).
 // Moduł trzyma stan okna (mały magazyn), React tylko rysuje; odpowiedź to returnValue przycisku.
 import { zamontuj, flushSync } from './react/wyspy.js';
 import { dodajUchwyt } from './zaslonki.js';
+import { zglosOknaPytan } from './ui.js';
 
 function magazyn(nazwa, selektor, poczatek, czynnosci) {
   let widok = poczatek;
@@ -55,3 +56,32 @@ export function zapytajOListeKolumny(tytul, wartosci) {
     else ok(null);
   }, { once: true }));
 }
+
+const potwierdzenie = magazyn('potwierdzenie', '#dlg-potwierdz',
+  { tytul: '', tresc: '', tak: '', nie: '', niebezpieczne: false }, () => ({}));
+
+// Wspólne potwierdzenie (js/ui.js). Zwraca returnValue: 'tak' | 'nie' | '' (Esc, uchwyt, tło).
+export function zapytajPotwierdzenie({ tytul, tresc, tak = '', nie = '', niebezpieczne = false }) {
+  const dlg = potwierdzenie.okno();
+  potwierdzenie.ustaw({ tytul, tresc, tak, nie, niebezpieczne });
+  dlg.returnValue = '';
+  dlg.showModal();
+  return new Promise((ok) => dlg.addEventListener('close', () => ok(dlg.returnValue), { once: true }));
+}
+
+const nazwa = magazyn('nazwa', '#dlg-nazwa', { tytul: '', etykieta: '', wartosc: '', nr: 0 }, () => ({}));
+
+// Pytanie o nazwę (js/ui.js): przycięta nazwa albo null (anulowano, puste pole).
+export function zapytajNazwe(tytul, etykieta, wartosc = '') {
+  const dlg = nazwa.okno();
+  dlg.returnValue = '';
+  dlg.showModal();
+  nazwa.ustaw({ tytul, etykieta, wartosc: wartosc ?? '', nr: nazwa.stan().nr + 1 });
+  return new Promise((ok) => dlg.addEventListener('close', () => {
+    const v = (dlg.querySelector('input[name="wartosc"]')?.value ?? '').trim();
+    ok(dlg.returnValue === 'tak' && v ? v : null);
+  }, { once: true }));
+}
+
+// ui.js (potwierdz, zapytajOWybor, zapytajONazwe) otwiera okna od razu, bez czekania na import().
+zglosOknaPytan({ zapytajPotwierdzenie, zapytajNazwe });

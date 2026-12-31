@@ -18,6 +18,8 @@ const OKNA = [
     (await import('./js/app/tekst-ai.js')).oknoKolumnyAi({ kolumny: ['dzien', 'mysl'], wiersze: [['poniedziałek', ''], ['wtorek', 'Już jest.']] }, 1);
   }, '#dlg-ai-kolumna', 'textarea[name="polecenie"]'],
   ['paleta poleceń', async () => { (await import('./js/paleta-polecen.js')).otworzPalete(); }, '#paleta-polecen', '.paleta-lista li'],
+  ['potwierdzenie', async () => { (await import('./js/ui.js')).potwierdz('Usunąć projekt „Kalendarz rodzinny na rok 2027”?', 'Projekt i jego obrazy znikną z konta. Tego nie da się cofnąć.', 'Usuń', true); }, '#dlg-potwierdz', '#potwierdz-tak'],
+  ['pytanie o nazwę', async () => { (await import('./js/ui.js')).zapytajONazwe('Zmień nazwę strony', 'Nazwa', 'Strona 1'); }, '#dlg-nazwa', 'input[name="wartosc"]'],
   ['gotowe sekcje', async () => { (await import('./js/app/gotowe-sekcje-okno.js')).otworzGotoweSekcje(); }, '#dlg-gotowe-sekcje', '#gotowe-lista .karta-szablonu'],
   ['gotowe sekcje – szczegóły', async () => { (await import('./js/app/gotowe-sekcje-okno.js')).otworzGotoweSekcje({ szablon: 'kalendarz-scienny' }); }, '#dlg-gotowe-sekcje', '#gotowe-podglad img'],
   ['eksport', async () => { (await import('./js/app/eksport-okno.js')).otworzEksport(); }, '#dlg-eksport', '.lista-formatow'],

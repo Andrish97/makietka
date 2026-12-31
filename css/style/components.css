@@ -651,3 +651,6 @@ img:not([src]):not(.zaladowany) { color: transparent; }
 .przelacznik-wersji .przycisk:first-child { border-radius: var(--r-m) 0 0 var(--r-m); }
 .przelacznik-wersji .przycisk:last-child { border-radius: 0 var(--r-m) var(--r-m) 0; margin-left: -1px; }
 .przelacznik-wersji .przycisk[aria-pressed="true"] { background: var(--akcent-tlo); color: var(--akcent); font-weight: 600; }
+/* Potwierdzenie czynności, której nie da się łatwo cofnąć (usuwanie): główny przycisk na czerwono. */
+.przycisk.glowny.usuwajacy { background: var(--blad); border-color: var(--blad); color: var(--na-kolorze); }
+@media (hover: hover) { .przycisk.glowny.usuwajacy:hover { background: var(--blad); border-color: var(--blad); filter: brightness(1.08); } }

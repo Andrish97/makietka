@@ -18,6 +18,9 @@ import { wlaczPrzerwe } from './przerwa.js';
 import { wlaczZaslonki } from './zaslonki.js';
 import { wlaczPodpowiedzi } from './podpowiedzi.js';
 import { wlaczPalete, otworzPalete } from './paleta-polecen.js';
+// Okna pytań (potwierdzenie, nazwa) od startu: ui.js sięga po nie przez import(), a w aplikacji okno ma się
+// otworzyć od razu, a nie dopiero po pobraniu modułu.
+import './okna-pytan.js';
 import { wlaczMenuKontekstowe } from './menu-kontekstowe.js';
 import { zarejestrujAkcjeWiele } from './akcje.js';
 import { wlaczInstalacje, zainstaluj, odlozInstalacje, iOS, zainstalowana } from './instalacja.js';
