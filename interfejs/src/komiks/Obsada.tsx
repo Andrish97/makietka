@@ -59,6 +59,13 @@ const NAPISY: Record<Rodzaj, { dodaj: string; naglowek: string; nowa: string; ob
 };
 const ZRODLA: Record<string, string> = { twoje: 'komiksObsada.zrodloTwoje', ai: 'komiksObsada.zrodloAi', 'ai-ref': 'komiksObsada.zrodloAiRef' };
 
+// Stroje postaci wg wieku: [[wiek, stroje]] – najpierw bez wieku (podstawowy wygląd), potem wg kolejności w tabeli.
+function grupyWieku(stroje: Karta[]): [string, Karta[]][] {
+  const m = new Map<string, Karta[]>([['', []]]);
+  for (const st of stroje) { const w = String(st.wiek ?? '').trim(); m.set(w, [...(m.get(w) || []), st]); }
+  return [...m.entries()];
+}
+
 function Miniatura({ adres }: { adres: string | null }) {
   return adres ? <img src={adres} alt="" /> : <span className="bez-obrazu" aria-hidden="true" />;
 }
@@ -248,17 +255,28 @@ function Formularz({ s, akcje, widok, ustawWidok }: { s: StanObsady; akcje: Akcj
           </div>
           <div className="pole"><span>{t('komiks.stroje')}</span>
             {zrodlo && (
-              <div className="karty-komiksu stroje-postaci" data-rodzaj="stroje">
-                {stroje.map((st) => (
-                  <button key={st.wiersz} type="button" className="karta-komiksu" data-wiersz={String(st.wiersz)} onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: st.wiersz, rodzic: String(k.imie) }); }}>
-                    <Miniatura adres={st.obrazy?.obraz.adres ?? null} /><b>{String(st.nazwa)}</b>{st.opis ? <span className="ciche">{String(st.opis)}</span> : null}
-                    <ZnaczekZrodla zrodlo={st.obrazy?.obraz.zrodlo ?? null} />
-                  </button>
-                ))}
-                <button type="button" className="karta-komiksu dodaj" data-akcja-karty="dodaj-stroje" onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: null, rodzic: String(k.imie), nowy: { postac: k.imie } }); }}>
-                  <span className="plus" aria-hidden="true">+</span><b>{t('komiks.dodajStroj')}</b>
-                </button>
-              </div>
+              // wersje wiekowe (Andrzej 31.12): stroje pogrupowane wg wieku – każdy wiek ma własny wygląd i stroje
+              grupyWieku(stroje).map(([wiek, lista]) => (
+                <div key={wiek} className="grupa-wieku" data-wiek={wiek}>
+                  {(wiek || grupyWieku(stroje).length > 1) && <h4 className="naglowek-wieku">{wiek ? t('komiks.wiekGrupa', { wiek }) : t('komiks.wiekPodstawowy')}</h4>}
+                  <div className="karty-komiksu stroje-postaci" data-rodzaj="stroje">
+                    {lista.map((st) => (
+                      <button key={st.wiersz} type="button" className="karta-komiksu" data-wiersz={String(st.wiersz)} onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: st.wiersz, rodzic: String(k.imie) }); }}>
+                        <Miniatura adres={st.obrazy?.obraz.adres ?? null} /><b>{String(st.nazwa)}</b>{st.opis ? <span className="ciche">{String(st.opis)}</span> : null}
+                        <ZnaczekZrodla zrodlo={st.obrazy?.obraz.zrodlo ?? null} />
+                      </button>
+                    ))}
+                    <button type="button" className="karta-komiksu dodaj" data-akcja-karty="dodaj-stroje" data-wiek={wiek} onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: null, rodzic: String(k.imie), nowy: { postac: k.imie, ...(wiek ? { wiek } : {}) } }); }}>
+                      <span className="plus" aria-hidden="true">+</span><b>{wiek ? t('komiks.dodajStrojWWieku', { wiek }) : t('komiks.dodajStroj')}</b>
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+            {zrodlo && (
+              <button type="button" className="link" data-akcja-karty="dodaj-wiek" onClick={() => { const w = zapisz(); if (w != null) ustawWidok({ rodzaj: 'stroje', wiersz: null, rodzic: String(k.imie), nowy: { postac: k.imie, wiek: '' } }); }}>
+                {t('komiks.dodajWiek')}
+              </button>
             )}
             <span className="ciche">{t(zrodlo ? 'komiks.strojeOpis' : 'komiks.strojePoZapisie')}</span>
           </div>

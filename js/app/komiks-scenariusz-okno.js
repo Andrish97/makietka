@@ -73,6 +73,8 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
   const emocje = nazwyEmocji(biezacyJezyk());
   // Stroje postaci (#443): tylko postacie, które mają karty strojów.
   const stroje = new Map(postacie.map((imie) => [imie, strojePostaci(stan.projekt, imie).map((x) => x.nazwa)]).filter(([, l]) => l.length));
+  // wersje wiekowe: w wyborze stroju widać wiek („Mundurek · 8 lat”)
+  const etykietyStrojow = new Map(postacie.map((imie) => [imie, new Map(strojePostaci(stan.projekt, imie).map((x) => [x.nazwa, String(x.wiek || '').trim() ? `${x.nazwa} · ${String(x.wiek).trim()}` : x.nazwa]))]));
   // Stroje strony (#479) już nie ma – strój wybiera się przy postaci w kadrze (bez wyboru – domyślny). Strój dawniej
   // ustawiony dla strony przechodzi do kadrów tej strony (postacie w kadrze bez własnego wyboru) – obrazy bez zmian.
   let przeniesioneStroje = false;
@@ -339,7 +341,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
         const pola = el('div', { class: 'gra-postaci' }, em);
         // strój w tym kadrze (#443, #479): zawsze jest – wybrany albo domyślny (pierwszy z karty); bez strojów strony
         if (stroje.has(imie)) {
-          const st = wybor('stroj', [['', t('scenariusz.strojPierwszy', { stroj: stroje.get(imie)[0] })], ...stroje.get(imie).map((x) => [x, x])], g.stroj || '', t('scenariusz.stroj', { imie }));
+          const st = wybor('stroj', [['', t('scenariusz.strojPierwszy', { stroj: stroje.get(imie)[0] })], ...stroje.get(imie).map((x) => [x, etykietyStrojow.get(imie)?.get(x) || x])], g.stroj || '', t('scenariusz.stroj', { imie }));
           st.addEventListener('change', () => { g.stroj = st.value; zmiana(); });
           pola.append(st);
         }

@@ -137,6 +137,12 @@ test('obsada: duży podgląd obrazu karty, polecenie dla AI do poprawienia, str�
   await okno.locator('button[value="zapisz"]').click();
   const st = await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.find((x) => x.nazwa === 'Stroje'));
   assert.ok(st.kolumny.includes('wiek') && st.wiersze.some((w) => w.includes('dorosła, 30 lat')), 'wiek w tabeli strojów');
+  // karta postaci: stroje pogrupowane wg wieku, nowy strój w tym wieku ma już wpisany wiek
+  await okno.locator('.naglowek-wieku', { hasText: 'Wiek: dorosła, 30 lat' }).waitFor();
+  assert.equal(await okno.locator('.grupa-wieku[data-wiek="dorosła, 30 lat"] .karta-komiksu:not(.dodaj)').count(), 1);
+  if (ZRZUTY) { await okno.locator('.naglowek-wieku').last().scrollIntoViewIfNeeded(); await strona.screenshot({ path: path.join(ZRZUTY, 'obsada-wersje-wiekowe.png') }); }
+  await okno.locator('.grupa-wieku[data-wiek="dorosła, 30 lat"] [data-akcja-karty="dodaj-stroje"]').click();
+  await strona.waitForFunction(() => document.querySelector('#dlg-komiks input[name="wiek"]')?.value === 'dorosła, 30 lat', null, { timeout: 5000 });
   assert.deepEqual(bledy, []);
 });
 
