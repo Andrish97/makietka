@@ -18,6 +18,9 @@ import { wpisyProjektow, wczytajProjektZWpisu } from './projekty.js';
 import { t } from '../jezyk.js';
 import { RODZAJE_ZADAN, W_EDYTORZE, Z_KLUCZEM_GEMINI } from './zadania-ai.js';
 
+// Końcówka pliku w folderze eksportów konta (nazwa do pobrania jest osobno, w zleceniu).
+const koncowka = (z) => (z.rodzaj === 'png' ? 'png' : (z.rodzaj === 'plik' ? 'plik' : 'pdf'));
+
 // Ta karta – do blokady „jedna karta robi zlecenie”.
 const KARTA = `k-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
 const PIERWSZENSTWO_MS = 2500; // tyle czekają karty bez otwartego projektu zlecenia
@@ -133,7 +136,7 @@ export async function wykonajZTrasy(id) {
 
 async function pobierzGotowy(z) {
   try {
-    const blob = await chmura.r2.pobierz('zasoby', `${konto || stan.uzytkownik?.id}/_eksporty/${z.id}.${z.rodzaj === 'png' ? 'png' : 'pdf'}`);
+    const blob = await chmura.r2.pobierz('zasoby', `${konto || stan.uzytkownik?.id}/_eksporty/${z.id}.${koncowka(z)}`);
     pobierz(z.nazwa || `eksport.${z.rodzaj}`, URL.createObjectURL(blob));
   } catch (e) { powiadom(t('eksportAi.nieUdaloSiePobrac', { message: e.message }), true); }
 }
@@ -167,7 +170,7 @@ export { opcjePdf };
 
 async function wykonaj(z) {
   if (RODZAJE_ZADAN.includes(z.rodzaj)) { await (await import('./zadania-ai.js')).wykonajZadanie(z, { rpc, karta: KARTA }); return; }
-  const rodzaj = z.rodzaj === 'png' ? 'PNG' : 'PDF';
+  const rodzaj = z.rodzaj === 'plik' ? String(z.ustawienia?.format || '').toUpperCase() : (z.rodzaj === 'png' ? 'PNG' : 'PDF');
   const pasek = postep(t('eksportAi.aiZleciloEksport', { rodzaj }), { opoznienie: 0 });
   const uid = konto || stan.uzytkownik?.id;
   try {
@@ -181,7 +184,17 @@ async function wykonaj(z) {
     let nazwa;
     let strony = 0;
     let uwagi = sprawdzProjekt(projekt, ciag).map((x) => x.opis).filter(Boolean);
-    if (z.rodzaj === 'png') {
+    if (z.rodzaj === 'plik') {
+      // Silnik eksportów, krok 4: format ze spisu okna „Eksport” (js/eksport-plik.js). Raport przeniesienia
+      // (IDML, Scribus, Word) zamiast okna idzie do uwag dla AI.
+      const [{ zrobPlik }, { Raport }] = await Promise.all([import('../eksport-plik.js'), import('../raport-przeniesienia.js')]);
+      const raport = new Raport();
+      const w = await zrobPlik(projekt, u.format, u, { raport, obrazy: u.obrazy, postep: (i, n) => pasek.krok(i, n) });
+      blob = w.blob;
+      nazwa = w.nazwa;
+      strony = w.stron || 0;
+      uwagi = raport.tekst().split('\n').filter((x) => x.trim()).slice(0, 40);
+    } else if (z.rodzaj === 'png') {
       const egz = ciag.egzemplarze.filter((e) => e.strona?.id === u.strona);
       const e = egz[Math.max(0, Math.min(egz.length - 1, (Number(u.egzemplarz) || 1) - 1))];
       if (!e) throw new Error(t('kod.brakStrony', { strona: u.strona ?? '' }));
@@ -206,10 +219,10 @@ async function wykonaj(z) {
     }
     pasek.opis(t('eksportAi.aiZleciloEksportWysylanie'));
     pasek.razem(null);
-    const plik = `${uid}/_eksporty/${z.id}.${z.rodzaj === 'png' ? 'png' : 'pdf'}`;
+    const plik = `${uid}/_eksporty/${z.id}.${koncowka(z)}`;
     await chmura.r2.wyslij('zasoby', plik, blob, { cache: 'private, max-age=3600' });
     await rpc('zakoncz_eksport', {
-      p_id: z.id, p_karta: KARTA, p_plik: plik, p_nazwa: nazwa, p_typ: blob.type || (z.rodzaj === 'png' ? 'image/png' : 'application/pdf'),
+      p_id: z.id, p_karta: KARTA, p_plik: plik, p_nazwa: nazwa, p_typ: blob.type || (z.rodzaj === 'png' ? 'image/png' : (z.rodzaj === 'plik' ? 'application/octet-stream' : 'application/pdf')),
       p_rozmiar: blob.size, p_strony: strony, p_uwagi: uwagi.slice(0, 40), p_blad: null,
     });
     powiadom(t('eksportAi.gotowyPlikZleconyPrzez', { nazwa }), false, { etykieta: t('eksportAi.pobierz'), fn: () => pobierz(nazwa, URL.createObjectURL(blob)) });

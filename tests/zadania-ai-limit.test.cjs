@@ -34,14 +34,20 @@ test('zadania AI: bez limitu na godzinę (kolejka 5 zostaje), eksporty 30 na god
   assert.match(baza.ai('ai_zlec_eksport', { p_klucz: klucz, p_rodzaj: 'pdf', p_ustawienia: {} }).blad || '', /Za dużo eksportów w ciągu godziny/);
 });
 
-test('migracja #475: ai_zlec_zadanie bez limitu godzinowego, limit eksportów liczy tylko pdf i png', () => {
+test('migracja #475: ai_zlec_zadanie bez limitu godzinowego, limit eksportów liczy tylko pliki (pdf, png, plik)', () => {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261209120000_bez_limitu_zadan_ai.sql'), 'utf8');
   const zadanie = /function public\.ai_zlec_zadanie[\s\S]*?\$\$;/.exec(sql)[0];
   assert.doesNotMatch(zadanie, /interval '1 hour'/);
   assert.match(zadanie, />= 5 then/, 'kolejka zostaje');
   const eksport = /function public\.ai_zlec_eksport_bez_zakresu[\s\S]*?\$\$;/.exec(sql)[0];
   assert.match(eksport, /z\.rodzaj in \('pdf', 'png'\) and z\.utworzono > now\(\) - interval '1 hour'\) >= 30/);
-  // to ostatnia migracja, która zmienia te funkcje
-  const pozniejsze = fs.readdirSync(path.join(__dirname, '..', 'supabase', 'migrations')).filter((m) => m > '20261209120000_bez_limitu_zadan_ai.sql');
-  for (const m of pozniejsze) assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', m), 'utf8'), /function public\.ai_zlec_(zadanie|eksport_bez_zakresu)\(/, m);
+  // Później ai_zlec_zadanie się nie zmienia; ai_zlec_eksport_bez_zakresu zmienia tylko migracja plików w innych
+  // formatach (20261231180000) – limit liczy wtedy pdf, png i plik, nadal bez zadań.
+  const katalog = path.join(__dirname, '..', 'supabase', 'migrations');
+  const pozniejsze = fs.readdirSync(katalog).filter((m) => m > '20261209120000_bez_limitu_zadan_ai.sql');
+  for (const m of pozniejsze) assert.doesNotMatch(fs.readFileSync(path.join(katalog, m), 'utf8'), /function public\.ai_zlec_zadanie\(/, m);
+  const zmieniajace = pozniejsze.filter((m) => /function public\.ai_zlec_eksport_bez_zakresu\(/.test(fs.readFileSync(path.join(katalog, m), 'utf8')));
+  assert.deepEqual(zmieniajace, ['20261231180000_eksport_pliku_ai.sql']);
+  const nowy = /function public\.ai_zlec_eksport_bez_zakresu[\s\S]*?\$\$;/.exec(fs.readFileSync(path.join(katalog, zmieniajace[0]), 'utf8'))[0];
+  assert.match(nowy, /z\.rodzaj in \('pdf', 'png', 'plik'\) and z\.utworzono > now\(\) - interval '1 hour'\) >= 30/);
 });
