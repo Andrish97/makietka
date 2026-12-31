@@ -630,7 +630,7 @@ button.obraz-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-of
 .karta-komiksu.dodaj { border-style: dashed; }
 .obraz-karty img, .obraz-karty .bez-obrazu { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: var(--r-s); background: var(--akcent-tlo); }
 .czat-ai-do-skopiowania { max-height: 160px; overflow: auto; margin: 6px 0 0; padding: 8px; font-size: 11px; white-space: pre-wrap; word-break: break-word; background: var(--tlo-pola); border-radius: var(--r-s); }
-.kroki-montazu { max-height: min(56vh, 480px); overflow: auto; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.kroki-montazu { max-height: min(56vh, 480px); overflow: auto; padding-left: 2.4em; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 #dodaj-klucz-ai[data-tryb="czat"] [data-dla]:not([data-dla~="czat"]),
 #dodaj-klucz-ai[data-tryb="lacznik"] [data-dla]:not([data-dla~="lacznik"]),
 #dodaj-klucz-ai[data-tryb="zwykly"] [data-dla]:not([data-dla~="zwykly"]) { display: none !important; }

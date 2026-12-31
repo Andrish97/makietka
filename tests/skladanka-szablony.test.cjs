@@ -164,7 +164,8 @@ test('szablony składanek: geometria, kompensacja grubości, okno, rozłożenie 
   });
   await strona.click('[data-akcja="skladanka-szablon"]');
   await strona.waitForSelector('#dlg-szablon-skladanki[open]');
-  await strona.selectOption('#dlg-szablon-skladanki select[name="szablon"]', 'pudelko');
+  await strona.click('#szablon-pole-model .wybor-przycisk');
+  await strona.click('.wybor-lista [data-wartosc="pudelko"]');
   assert.match(await strona.textContent('#dlg-szablon-skladanki .grubosc-szablonu'), /0,39 mm/);
   await strona.fill('#dlg-szablon-skladanki input[name="p_dlugosc"]', '80');
   await strona.click('#dlg-szablon-skladanki button[value="tak"]');
@@ -188,7 +189,8 @@ test('szablony składanek: geometria, kompensacja grubości, okno, rozłożenie 
   for (const k of ['walec', 'stozek_sciety', 'popup', 'kula', 'domek', 'wazon', 'pudelko_klapa', 'popup_platforma', 'pudelko_zatrzask', 'popup_v', 'zolw', 'kolo_obrotowe', 'suwak', 'klapki', 'poduszka']) {
     await strona.click('[data-akcja="skladanka-szablon"]');
     await strona.waitForSelector('#dlg-szablon-skladanki[open]');
-    await strona.selectOption('#dlg-szablon-skladanki select[name="szablon"]', k);
+    await strona.click('#szablon-pole-model .wybor-przycisk');
+    await strona.click(`.wybor-lista [data-wartosc="${k}"]`);
     if (k === 'walec') await strona.fill('#dlg-szablon-skladanki input[name="p_wysokosc"]', '50');
     await strona.click('#dlg-szablon-skladanki button[value="tak"]');
     await strona.waitForFunction(() => !document.querySelector('#dlg-szablon-skladanki').open);
