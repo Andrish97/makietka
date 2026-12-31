@@ -63,3 +63,13 @@ a.przycisk.glowny { color: var(--akcent-tekst); }
   position: absolute; top: 6px; left: 32px; width: 18px; height: 18px; border-radius: 50%;
   display: grid; place-items: center; color: var(--na-kolorze); font-size: 10px; font-weight: 700; line-height: 1; pointer-events: none;
 }
+
+/* Okno „Współpraca” w układzie „Lista i szczegóły” (interfejs/src/okna/Wspolpraca.tsx): osoba na liście
+   z awatarem obok nazwy i opisu; w szczegółach ten sam awatar z pełnym opisem. */
+.lista-osob .link-wybor.osoba-wybor { flex-direction: row; align-items: center; gap: 10px; }
+.lista-osob .osoba-wybor > .osoba-tekst { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: inherit; white-space: normal; }
+.lista-osob .osoba-tekst > strong, .lista-osob .osoba-tekst > .ciche { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.lista-osob .osoba-tekst > .ciche { font-size: 12.5px; }
+.osoba-szczegoly { display: flex; flex-direction: column; gap: 14px; }
+.osoba-karta { display: flex; align-items: center; gap: 12px; }
+.osoba-karta p { margin: 0; overflow-wrap: anywhere; }

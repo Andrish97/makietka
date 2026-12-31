@@ -80,9 +80,9 @@ for (const tryb of ['komputer', 'telefon']) {
         const dodaj = strona.locator(`.sekcja-kluczy-ai[data-sposob="${z}"] [data-dodaj-klucz-ai]`);
         if (await dodaj.count() && await dodaj.first().isVisible()) {
           await dodaj.first().click();
-          await strona.waitForSelector('#dlg-klucz-ai[open]');
+          await strona.waitForSelector('#dodaj-klucz-ai:not([hidden])');
           await sp(`AI/${z}/Dodaj klucz`);
-          await strona.evaluate(() => document.querySelector('#dlg-klucz-ai').close());
+          await strona.click('#dodaj-klucz-ai [data-przed-utworzeniem]');
         }
       }
     }

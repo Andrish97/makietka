@@ -14,6 +14,8 @@ import { stan, trasa } from './kontekst.js';
 import { poprawnaNazwa, szukajNazw } from '../nazwa-uzytkownika.js';
 import { t as tt, jezykDat } from '../jezyk.js';
 import { ustawPasek } from '../pasek.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 // Adresat wyłączył e-maile o zaproszeniach (#206): zaproszenie czeka u niego w aplikacji.
 export const BEZ_MAILA = 'wspolpraca.bezMaila';
@@ -41,24 +43,79 @@ export function ustawZaleznosci(z) { zalezne = { ...zalezne, ...z }; }
 
 let otwarty = null; // { id, nazwa, wlasciciel (czy ja), rola }
 
+// Okno w React (interfejs/src/okna/Wspolpraca.tsx): magazyn – projekt, osoby, wybrana pozycja, widok (wąski
+// ekran: lista albo szczegóły), gotowe zaproszenie. Dane osób z bazy zostają tu (osobyDane), React dostaje opisy.
+let widokW = { projekt: '', wlasciciel: true, opis: '', osoby: null, blad: '', wybrana: 'zapros', widok: 'szczegoly', gotowe: null };
+const sluchaczeW = new Set();
+const ustawW = (zmiana) => { widokW = { ...widokW, ...zmiana }; flushSync(() => { for (const f of sluchaczeW) f(); }); };
+let osobyDane = new Map();
+let udostepnianie = null; // treść do „Udostępnij…” (navigator.share) ostatniego zaproszenia
+const akcjeWspolpracy = {
+  sluchaj: (f) => { sluchaczeW.add(f); return () => sluchaczeW.delete(f); },
+  stan: () => widokW,
+  wybierz: (id) => ustawW({ wybrana: id, widok: 'szczegoly' }),
+  doListy: () => ustawW({ widok: 'lista' }),
+  zmienRole: async (id, rola) => {
+    const o = osobyDane.get(id);
+    if (!o || rola === o.rola) return;
+    try { await wsp.zmienRole(otwarty.id, o.id, rola); powiadom(tt('wspolpraca.zmianaRoli', { kto: kto(o), rola: opisRoli(rola) })); } catch (e) { powiadom(komunikatBledu(e), true); }
+    odswiezOsoby();
+  },
+  odbierz: async (id) => {
+    const o = osobyDane.get(id);
+    if (!o || !await potwierdz(tt('wspolpraca.odebracDostep'), tt('wspolpraca.straciDostepDoProjektu', { kto: kto(o), nazwa: otwarty.nazwa }), tt('wspolpraca.odbierz'), true)) return;
+    try { await wsp.usunZProjektu(otwarty.id, o.id); powiadom(tt('wspolpraca.dostepOdebrany')); ustawW({ wybrana: 'zapros', widok: 'lista' }); } catch (e) { powiadom(komunikatBledu(e), true); }
+    odswiezOsoby();
+  },
+  kopiujLink: (kod) => kopiuj(wsp.linkZaproszenia(kod), tt('wspolpraca.linkSkopiowany')),
+  wyslijPonownie: async (id) => {
+    const o = osobyDane.get(id);
+    if (!o) return;
+    const m = await wsp.wyslijZaproszenieMailem(o.id);
+    if (m.wyslano) powiadom(o.email ? tt('wspolpraca.wyslanoEMailZ', { email: o.email }) : tt('wspolpraca.wyslanoEMailZ2', { ktoZaproszony: ktoZaproszony(o) }));
+    else if (m.powod === 'adresat-wylaczyl') powiadom(tt(BEZ_MAILA));
+    else powiadom(m.powod === 'brak-konfiguracji' ? tt('wspolpraca.aplikacjaNieWysylaJeszcze') : (m.blad || tt('wspolpraca.eMailNieWyszedl')), true);
+  },
+  cofnij: async (id) => {
+    const o = osobyDane.get(id);
+    if (!o) return;
+    try { await wsp.cofnijZaproszenie(o.id); powiadom(tt('wspolpraca.zaproszenieCofnieteLinkPrzestal')); ustawW({ wybrana: 'zapros', widok: 'lista' }); } catch (e) { powiadom(komunikatBledu(e), true); }
+    odswiezOsoby();
+  },
+  udostepnij: () => { if (udostepnianie) navigator.share(udostepnianie).catch(() => {}); },
+};
+const dlgWspolpracy = $('#dlg-wspolpraca');
+flushSync(() => zamontuj('wspolpraca', dlgWspolpracy, { akcje: akcjeWspolpracy }));
+dodajUchwyt(dlgWspolpracy);
+
+// Opis osoby dla listy i szczegółów (w języku interfejsu).
+function opisOsoby(o) {
+  if (o.typ === 'zaproszenie') return tt('wspolpraca.zaproszenieWyslaneWazneDo', { kiedy: kiedy(o.od), opisRoli: opisRoli(o.rola), toLocaleDateString: new Date(o.wazne_do).toLocaleDateString(jezykDat()) });
+  if (o.typ === 'wlasciciel') return tt('wspolpraca.wlasciciel2', { x: o.email ? `${o.email} · ` : '' });
+  return `${o.email ? `${o.email} · ` : ''}${opisRoli(o.rola)}`;
+}
+const osobaDoWidoku = (o) => ({
+  id: String(o.id), typ: o.typ, tytul: o.typ === 'zaproszenie' ? ktoZaproszony(o) : kto(o), opis: opisOsoby(o),
+  znak: o.typ === 'zaproszenie' ? '@' : inicjal(kto(o)), kolor: o.typ === 'zaproszenie' ? null : wsp.kolorOsoby(o.id),
+  rola: o.rola || '', kod: o.kod || null, ja: Boolean(o.ja),
+});
+const opisDostepu = () => (otwarty.wlasciciel
+  ? tt('wspolpraca.zaprosOsobyDoTego')
+  : tt('wspolpraca.udostepniaCiTenProjekt', { x: otwarty.udzial?.nazwa || tt('wspolpraca.wlasciciel'), x2: otwarty.udzial?.rola === 'edycja' ? tt('wspolpraca.mozeszGoEdytowacRazem') : tt('wspolpraca.mozeszGoOgladac') }));
+
 // projekt: { id, nazwa, wspolpraca_chmury? } – otwarty projekt albo wpis z listy.
 export async function otworzWspolprace(projekt) {
   if (!projekt) return;
   if (!stan.uzytkownik) { powiadom(tt('wspolpraca.wspolpracaWymagaZalogowania'), true); return; }
   const udzial = projekt.wspolpraca_chmury || projekt.wspolpraca || null;
-  otwarty = { id: projekt.id, nazwa: projekt.nazwa, wlasciciel: !udzial, rola: udzial?.rola || 'wlasciciel' };
-  const dlg = $('#dlg-wspolpraca');
-  $('#wspolpraca-projekt').textContent = `„${projekt.nazwa || 'Bez nazwy'}”`;
-  $('#form-zaproszenia').hidden = !otwarty.wlasciciel;
-  $('#wspolpraca-gotowe').hidden = true;
-  $('#wspolpraca-stopka').hidden = otwarty.wlasciciel;
-  $('#wspolpraca-opis').textContent = otwarty.wlasciciel
-    ? tt('wspolpraca.zaprosOsobyDoTego')
-    : tt('wspolpraca.udostepniaCiTenProjekt', { x: udzial.nazwa || tt('wspolpraca.wlasciciel'), x2: udzial.rola === 'edycja' ? tt('wspolpraca.mozeszGoEdytowacRazem') : tt('wspolpraca.mozeszGoOgladac') });
+  otwarty = { id: projekt.id, nazwa: projekt.nazwa, wlasciciel: !udzial, rola: udzial?.rola || 'wlasciciel', udzial };
+  osobyDane = new Map();
+  udostepnianie = null;
+  ustawW({ projekt: projekt.nazwa || tt('wspolpraca.bezNazwy'), wlasciciel: otwarty.wlasciciel, opis: opisDostepu(), osoby: null, blad: '', wybrana: otwarty.wlasciciel ? 'zapros' : 'dostep', widok: 'szczegoly', gotowe: null });
   $('#wspolpraca-email').value = '';
   $('#wspolpraca-rola').value = 'edycja';
-  $('#wspolpraca-osoby').replaceChildren(Object.assign(document.createElement('li'), { className: 'szkielet-wiersza', textContent: tt('wspolpraca.wczytuje') }));
-  if (!dlg.open) dlg.showModal();
+  $('#wspolpraca-rola').dispatchEvent(new Event('change', { bubbles: true }));
+  if (!dlgWspolpracy.open) dlgWspolpracy.showModal();
   if (otwarty.wlasciciel) {
     try { await zalezne.zapewnijNaKoncie(projekt); } catch (e) { powiadom(komunikatBledu(e), true); }
   }
@@ -66,103 +123,36 @@ export async function otworzWspolprace(projekt) {
 }
 
 export function zamknijWspolprace() {
-  $('#dlg-wspolpraca').close();
+  dlgWspolpracy.close();
 }
 
 async function odswiezOsoby() {
   if (!otwarty) return;
-  const ul = $('#wspolpraca-osoby');
   let osoby = [];
   try {
     osoby = await zPostepem('Wczytywanie osób z dostępem…', () => wsp.osobyProjektu(otwarty.id));
   } catch (e) {
-    ul.replaceChildren(Object.assign(document.createElement('li'), { className: 'podpowiedz', textContent: komunikatBledu(e) }));
+    ustawW({ osoby: [], blad: komunikatBledu(e) });
     return;
   }
-  ul.replaceChildren(...osoby.map((o) => wierszOsoby(o)));
+  osobyDane = new Map(osoby.map((o) => [String(o.id), o]));
+  const wybrana = osobyDane.has(widokW.wybrana) || ['zapros', 'dostep'].includes(widokW.wybrana) ? widokW.wybrana : (otwarty.wlasciciel ? 'zapros' : 'dostep');
+  ustawW({ osoby: osoby.map(osobaDoWidoku), blad: '', wybrana });
 }
-
-function wierszOsoby(o) {
-  const li = document.createElement('li');
-  li.className = `osoba osoba-${o.typ}`;
-  const znak = document.createElement('span');
-  znak.className = 'awatar-maly';
-  znak.textContent = o.typ === 'zaproszenie' ? '@' : inicjal(kto(o));
-  if (o.typ !== 'zaproszenie') znak.style.background = wsp.kolorOsoby(o.id);
-  const opis = document.createElement('div');
-  const tytul = document.createElement('strong');
-  tytul.textContent = o.typ === 'zaproszenie' ? ktoZaproszony(o) : `${kto(o)}${o.ja ? ' (Ty)' : ''}`;
-  const szczegoly = document.createElement('span');
-  szczegoly.className = 'ciche';
-  if (o.typ === 'zaproszenie') szczegoly.textContent = tt('wspolpraca.zaproszenieWyslaneWazneDo', { kiedy: kiedy(o.od), opisRoli: opisRoli(o.rola), toLocaleDateString: new Date(o.wazne_do).toLocaleDateString(jezykDat()) });
-  else if (o.typ === 'wlasciciel') szczegoly.textContent = tt('wspolpraca.wlasciciel2', { x: o.email ? `${o.email} · ` : '' });
-  else szczegoly.textContent = `${o.email ? `${o.email} · ` : ''}${opisRoli(o.rola)}`;
-  opis.append(tytul, szczegoly);
-  const akcje = document.createElement('div');
-  akcje.className = 'osoba-akcje';
-  if (otwarty.wlasciciel && o.typ === 'wspolpracownik') {
-    const rola = document.createElement('select');
-    rola.setAttribute('aria-label', tt('wspolpraca.rola', { kto: kto(o) }));
-    rola.innerHTML = `<option value="edycja">${tt('wspolpraca.mozeEdytowac')}</option><option value="odczyt">${tt('wspolpraca.mozeOgladac')}</option>`;
-    rola.value = o.rola;
-    rola.addEventListener('change', async () => {
-      try { await wsp.zmienRole(otwarty.id, o.id, rola.value); powiadom(tt('wspolpraca.zmianaRoli', { kto: kto(o), rola: opisRoli(rola.value) })); } catch (e) { powiadom(komunikatBledu(e), true); }
-      odswiezOsoby();
-    });
-    const odbierz = przycisk(tt('wspolpraca.odbierz'), 'niebezpieczny', async () => {
-      if (!await potwierdz(tt('wspolpraca.odebracDostep'), tt('wspolpraca.straciDostepDoProjektu', { kto: kto(o), nazwa: otwarty.nazwa }), tt('wspolpraca.odbierz'), true)) return;
-      try { await wsp.usunZProjektu(otwarty.id, o.id); powiadom(tt('wspolpraca.dostepOdebrany')); } catch (e) { powiadom(komunikatBledu(e), true); }
-      odswiezOsoby();
-    });
-    akcje.append(rola, odbierz);
-  }
-  if (otwarty.wlasciciel && o.typ === 'zaproszenie') {
-    if (o.kod) akcje.append(przyciskIkona('kopiuj', 'Kopiuj link zaproszenia', '', () => kopiuj(wsp.linkZaproszenia(o.kod), 'Link do zaproszenia skopiowany.')));
-    akcje.append(przyciskIkona('wyslij', 'Wyślij e-mail z zaproszeniem ponownie', '', async () => {
-      const m = await wsp.wyslijZaproszenieMailem(o.id);
-      if (m.wyslano) powiadom(o.email ? tt('wspolpraca.wyslanoEMailZ', { email: o.email }) : tt('wspolpraca.wyslanoEMailZ2', { ktoZaproszony: ktoZaproszony(o) }));
-      else if (m.powod === 'adresat-wylaczyl') powiadom(tt(BEZ_MAILA));
-      else powiadom(m.powod === 'brak-konfiguracji' ? tt('wspolpraca.aplikacjaNieWysylaJeszcze') : (m.blad || tt('wspolpraca.eMailNieWyszedl')), true);
-    }));
-    akcje.append(przyciskIkona('zamknij', 'Cofnij zaproszenie', 'niebezpieczny', async () => {
-      try { await wsp.cofnijZaproszenie(o.id); powiadom(tt('wspolpraca.zaproszenieCofnieteLinkPrzestal')); } catch (e) { powiadom(komunikatBledu(e), true); }
-      odswiezOsoby();
-    }));
-  }
-  li.append(znak, opis, akcje);
-  return li;
-}
-
-// Przycisk-ikona z podpowiedzią (czekające zaproszenie: kopiuj link, wyślij ponownie, cofnij – #103).
-function przyciskIkona(ik, opis, klasa, fn) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = `przycisk-ikona ${klasa}`.trim();
-  b.title = opis;
-  b.setAttribute('aria-label', opis);
-  b.innerHTML = ikona(ik, { rozmiar: 18 });
-  b.addEventListener('click', fn);
-  return b;
-}
-
-function przycisk(tekst, klasa, fn) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = `przycisk ${klasa}`.trim();
-  b.textContent = tekst;
-  b.addEventListener('click', fn);
-  return b;
-}
+// Zmiana języka: opisy osób i dostępu od nowa (napisy okna tłumaczy React).
+document.addEventListener('jezyk', () => {
+  if (!otwarty || !dlgWspolpracy.open) return;
+  ustawW({ opis: opisDostepu(), osoby: [...osobyDane.values()].map(osobaDoWidoku) });
+});
 
 async function kopiuj(tekst, komunikat) {
   try {
     await navigator.clipboard.writeText(tekst);
     powiadom(komunikat);
   } catch {
-    const pole = $('#wspolpraca-link');
-    pole.value = tekst;
-    $('#wspolpraca-gotowe').hidden = false;
-    pole.select();
+    // Bez schowka: link w polu „Zaproszenie gotowe” – zaznaczony do skopiowania skrótem.
+    ustawW({ wybrana: 'zapros', widok: 'szczegoly', gotowe: { link: tekst, opis: '', mail: null, udostepnij: false, ...(widokW.gotowe || {}), ...(widokW.gotowe?.link === tekst ? {} : { link: tekst }) } });
+    $('#wspolpraca-link')?.select();
     powiadom(tt('wspolpraca.zaznaczylemLinkSkopiujGo'));
   }
 }
@@ -190,8 +180,15 @@ async function zapros(e) {
     const rola = $('#wspolpraca-rola').value;
     const z = await wsp.zaprosDoProjektu(otwarty.id, email, rola);
     const link = wsp.linkZaproszenia(z.kod);
-    $('#wspolpraca-link').value = link;
-    $('#wspolpraca-gotowe-opis').textContent = tt('wspolpraca.wysylamEMailZ');
+    const mail = trescMaila(otwarty.nazwa, rola, link);
+    udostepnianie = { title: mail.temat, text: mail.tresc };
+    // Zaproszenie po nazwie: adresu tej osoby nie znamy (i nie pokazujemy) – bez „Wyślij ze swojej poczty”.
+    const gotowe = {
+      link, opis: tt('wspolpraca.wysylamEMailZ'), udostepnij: Boolean(navigator.share),
+      mail: z.email ? `mailto:${encodeURIComponent(z.email)}?subject=${encodeURIComponent(mail.temat)}&body=${encodeURIComponent(mail.tresc)}` : null,
+    };
+    ustawW({ gotowe });
+    const opisGotowych = (opis) => { if (widokW.gotowe?.link === link) ustawW({ gotowe: { ...widokW.gotowe, opis } }); };
     const gdzie = z.konto
       ? 'Zaproszenie czeka też u tej osoby w aplikacji (Projekty → Zaproszenia).'
       : 'Po założeniu konta projekt pojawi się na liście tej osoby.';
@@ -203,22 +200,14 @@ async function zapros(e) {
         'brak-konfiguracji': tt('dawne.aplikacjaNieWysylaJeszczeE'),
         'za-czesto': tt('wspolpraca.zaCzesto', { za: m.za || tt('wspolpraca.chwile') }),
       };
-      $('#wspolpraca-gotowe-opis').textContent = m.powod === 'adresat-wylaczyl'
+      opisGotowych(m.powod === 'adresat-wylaczyl'
         ? tt(BEZ_MAILA)
         : m.wyslano
         ? tt('wspolpraca.wyslanoEMailZ3', { x: z.email ? tt('wspolpraca.naAdres', { email: z.email }) : `do ${ktoZaproszony(z)}`, gdzie })
         : m.powod === 'w-kolejce'
           ? tt('wspolpraca.eMailZZaproszeniem', { x: z.email ? tt('wspolpraca.naAdres', { email: z.email }) : `do ${ktoZaproszony(z)}`, gdzie })
-          : tt('wspolpraca.wyslijLinkSamSkopiuj', { x: powody[m.powod] || tt('wspolpraca.eMailNieWyszedl2', { x: m.blad ? ` (${m.blad})` : '' }), gdzie });
-    }).catch(() => { $('#wspolpraca-gotowe-opis').textContent = tt('wspolpraca.wyslijLinkSamSkopiuj2', { gdzie }); });
-    const mail = trescMaila(otwarty.nazwa, rola, link);
-    // Zaproszenie po nazwie: adresu tej osoby nie znamy (i nie pokazujemy) – bez „Wyślij ze swojej poczty”.
-    $('#wspolpraca-mail').hidden = !z.email;
-    if (z.email) $('#wspolpraca-mail').href = `mailto:${encodeURIComponent(z.email)}?subject=${encodeURIComponent(mail.temat)}&body=${encodeURIComponent(mail.tresc)}`;
-    const udostepnij = $('#wspolpraca-udostepnij');
-    udostepnij.hidden = !navigator.share;
-    udostepnij.onclick = () => navigator.share({ title: mail.temat, text: mail.tresc }).catch(() => {});
-    $('#wspolpraca-gotowe').hidden = false;
+          : tt('wspolpraca.wyslijLinkSamSkopiuj', { x: powody[m.powod] || tt('wspolpraca.eMailNieWyszedl2', { x: m.blad ? ` (${m.blad})` : '' }), gdzie }));
+    }).catch(() => { opisGotowych(tt('wspolpraca.wyslijLinkSamSkopiuj2', { gdzie })); });
     pole.value = '';
     powiadom(tt('wspolpraca.zaproszono', { x: z.email || ktoZaproszony(z) }));
   } catch (err) {
@@ -288,7 +277,7 @@ polePodp.addEventListener('keydown', (e) => {
   }
 });
 
-export const kopiujLinkZaproszenia = () => kopiuj($('#wspolpraca-link').value, 'Link do zaproszenia skopiowany.');
+export const kopiujLinkZaproszenia = () => kopiuj(widokW.gotowe?.link || '', tt('wspolpraca.linkSkopiowany'));
 
 // Współpracownik opuszcza projekt: znika z jego listy (także kopia na tym urządzeniu).
 export async function opuscProjekt(projekt = otwarty) {
@@ -301,7 +290,7 @@ export async function opuscProjekt(projekt = otwarty) {
     powiadom(komunikatBledu(e), true);
     return;
   }
-  if ($('#dlg-wspolpraca').open) zamknijWspolprace();
+  if (dlgWspolpracy.open) zamknijWspolprace();
   await zalezne.usunKopieLokalna(projekt.id);
   powiadom(tt('wspolpraca.opuszczonoProjekt', { nazwa }));
   if (stan.projekt?.id === projekt.id) {
@@ -434,7 +423,7 @@ export async function wlaczWspolprace(uzytkownik) {
       },
       naDostep: () => {
         // Przyjęte zaproszenie albo zmiana dostępu: lista projektów i okno współpracy idą za tym.
-        if ($('#dlg-wspolpraca').open) odswiezOsoby();
+        if (dlgWspolpracy.open) odswiezOsoby();
         clearTimeout(timerListy);
         timerListy = setTimeout(() => { if (!stan.projekt && document.body.dataset.ekran === 'projekty') zalezne.pokazProjekty({ cicho: true }); }, 600);
       },

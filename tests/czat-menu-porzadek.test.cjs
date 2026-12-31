@@ -23,6 +23,8 @@ test('ustawienia AI: czym rozmawia asystent i jego uprawnienia; czat to pokazuje
   const { strona, bledy } = await otworz(t);
   await strona.evaluate(() => { location.hash = '#/konto/ai'; });
   await strona.waitForSelector('#asystent-dostawca option[value="schowek"]', { state: 'attached' });
+  // W wąskiej kolumnie Ustawień lista i szczegóły są na zmianę: wybór asystenta jest w „Jak to działa”.
+  await strona.click('.sekcja-kluczy-ai[data-sposob="czat"] .ls-lista button:has-text("Jak to działa")');
   await strona.selectOption('#asystent-rola', 'odczyt');
   await strona.selectOption('#asystent-dostawca', 'schowek');
   assert.deepEqual(await strona.evaluate(() => { const u = JSON.parse(localStorage.getItem('makietka-czat-ai')); return [u.dostawca, u.rola]; }), ['schowek', 'odczyt']);
@@ -68,11 +70,11 @@ test('ustawienia AI: OpenRouter – przycisk logowania w okienku klucza', async 
   await strona.evaluate(() => { location.hash = '#/konto/ai'; });
   await strona.waitForSelector('[data-dodaj-klucz-ai="czat"]');
   // Moduł ustawień AI wczytuje się chwilę po pokazaniu ekranu – klikamy, aż okienko się otworzy.
-  for (let i = 0; i < 20 && !(await strona.evaluate(() => document.querySelector('#dlg-klucz-ai').open)); i += 1) {
+  for (let i = 0; i < 20 && !(await strona.evaluate(() => !document.querySelector('#dodaj-klucz-ai').hidden)); i += 1) {
     await strona.click('[data-dodaj-klucz-ai="czat"]');
     await strona.waitForTimeout(300);
   }
-  await strona.waitForSelector('#dlg-klucz-ai[open]');
+  await strona.waitForSelector('#dodaj-klucz-ai:not([hidden])');
   assert.equal(await strona.isVisible('#ai-nowy-openrouter'), false);
   await strona.selectOption('#ai-nowy-dostawca', 'openrouter');
   assert.equal(await strona.isVisible('#ai-nowy-openrouter'), true, 'Zaloguj przez OpenRouter');

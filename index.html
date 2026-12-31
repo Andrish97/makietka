@@ -177,6 +177,10 @@
             <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustAi.ustawienia">Ustawienia</span></button>
             <h2 data-i18n="ustAi.sztucznaInteligencja">Sztuczna inteligencja</h2>
             <p class="ciche" id="ust-ai-opis" hidden data-i18n="ustAiOpis.sprawdzam">Sprawdzam…</p>
+            <!-- Panel AI (#247) w React (interfejs/src/okna/DostepAi.tsx): drogi pracy z AI, klucze w układzie „Lista i szczegóły”;
+                 dane i czynności – js/app/dostep-ai.js. Formularz nowego klucza to osobna wyspa, moduł wkłada go w szczegóły. -->
+            <div id="dostep-ai" class="formularz panel-ai" data-sekcja="czat" data-bez-tlumaczenia></div>
+            <div id="dodaj-klucz-ai" class="formularz nowy-klucz-ai" data-tryb="czat" data-bez-tlumaczenia hidden></div>
             <!-- Koszty AI (#372): limit wydatków w miesiącu (to urządzenie) i suma z tego miesiąca. -->
             <!-- Uwaga E4: koszt orientacyjny w jednym miejscu – czat i okna nie pytają o zgodę na każdy grosz. -->
             <div class="koszty-ai">
@@ -193,100 +197,6 @@
             </div>
             <div class="formularz limit-ai"><label class="pole waskie"><span data-i18n="ustAi.limitMiesieczny">Miesięczny limit wydatków na obrazy i teksty AI (zł, 0 – bez limitu)</span><input type="number" id="ust-ai-limit" min="0" step="1" inputmode="decimal"></label>
             <p class="ciche" id="ust-ai-wydatki"></p></div>
-            <!-- Panel AI (#247): wprost w ustawieniach, bez osobnego okna „Zarządzaj…”. -->
-            <div id="dostep-ai" class="formularz panel-ai" data-sekcja="czat">
-      <!-- #250: przełącznik na górze – jedna z trzech dróg naraz; w każdej wyjaśnienie, klucze (Edytuj) i Dodaj (okienko). -->
-      <p class="ciche">AI może czytać i – jeśli zechcesz – zmieniać Twoje projekty, równolegle z Tobą; zmiany widać w edytorze na żywo. Są cztery drogi – wybierz, z której korzystasz.</p>
-      <div class="przelacznik-segmentowy zakladki-ai" role="tablist" aria-label="Sposób pracy z AI">
-        <button type="button" role="tab" data-sekcja-ai="czat" aria-selected="true" data-i18n="dostepAi.czatWMakietce">Czat w Makietce</button>
-        <button type="button" role="tab" data-sekcja-ai="lacznik" aria-selected="false" data-i18n="dostepAi.lacznikWAplikacjiAi">Łącznik w aplikacji AI</button>
-        <button type="button" role="tab" data-sekcja-ai="kopiuj" aria-selected="false" data-i18n="dostepAi.kopiujIWklej">Kopiuj i wklej</button>
-        <button type="button" role="tab" data-sekcja-ai="zwykly" aria-selected="false" data-i18n="dostepAi.czatOtwierajacyStrony">Czat otwierający strony</button>
-      </div>
-
-      <section class="sekcja-kluczy-ai" data-sposob="czat" role="tabpanel">
-        <div class="wyjasnienie-ai">
-          <p><b>Rozmawiasz z AI wprost w edytorze Makietki</b> (menu AI → Asystent AI). Asystent widzi otwarty projekt i sam robi zmiany – widzisz je od razu na stronie.</p>
-          <ul class="punkty-ai">
-            <li><b>Czego potrzebujesz:</b> klucza API od dostawcy AI – Anthropic (Claude), OpenAI (ChatGPT), Google Gemini, DeepSeek, Mistral, xAI albo OpenRouter. Klucz zakładasz na stronie dostawcy („Gdzie wziąć klucz?” w okienku).</li>
-            <li><b>Ile kosztuje:</b> płacisz dostawcy za to, ile rozmawiasz – Makietka nic nie dolicza.</li>
-            <li><b>Bezpieczeństwo:</b> klucz szyfruje Twoja przeglądarka Twoim hasłem do kluczy i dopiero wtedy zapisuje na koncie – <b>nie odczyta go nikt poza Tobą, nawet administratorzy Makietki</b>.</li>
-            <li><b>Bez klucza i bez opłat:</b> wyżej wybierz „Dowolny czat bez klucza – kopiuj i wklej” – działa z każdym czatem w przeglądarce, także darmowym ChatGPT; tu nic nie dodajesz.</li>
-          </ul>
-        </div>
-        <!-- N1 (23.11): czym rozmawia Asystent AI – tu, nie w oknie czatu. -->
-        <div class="formularz asystent-ustawienia" id="asystent-ustawienia">
-          <label class="pole"><span data-i18n="dostepAi.asystentUzywa">Asystent AI w edytorze używa</span><select id="asystent-dostawca"></select></label>
-          <label class="pole"><span data-i18n="dostepAi.asystentMoze">Asystent może w otwartym projekcie</span><select id="asystent-rola"><option value="edycja" data-i18n="czatAiUstawienia.czytacIZmieniac">czytać i zmieniać</option><option value="odczyt" data-i18n="czatAiUstawienia.tylkoCzytac">tylko czytać</option></select></label>
-          <p class="podpowiedz" data-i18n="dostepAi.modelWKluczu">Model wybierasz przy kluczu dostawcy (Edytuj → Model domyślny); puste pole – Makietka wybierze zalecany.</p>
-        </div>
-        <div class="naglowek-kluczy-ai">
-          <h3 data-i18n="dostepAi.twojeKluczeApi">Twoje klucze API</h3>
-          <button type="button" class="przycisk glowny" data-dodaj-klucz-ai="czat" data-ikona="plus" data-i18n="dostepAi.dodajKlucz">Dodaj klucz</button>
-        </div>
-        <ul class="lista-dostawcow-ai" id="ai-dostawcy-lista"></ul>
-        <ul class="lista-dostepow" id="dostep-ai-lista-czat"></ul>
-        <p class="podpowiedz pusto-kluczy" data-i18n="dostepAi.nieMaszJeszczeKluczy">Nie masz jeszcze kluczy API.</p>
-        <div class="rzad-przyciskow" id="ai-sejf-akcje"></div>
-      </section>
-
-      <section class="sekcja-kluczy-ai" data-sposob="lacznik" role="tabpanel">
-        <div class="wyjasnienie-ai">
-          <p><b>Makietka jako narzędzie w Twojej aplikacji AI</b> – Claude (claude.ai, aplikacja na komputer i telefon), ChatGPT i inne aplikacje z łącznikami (MCP). Piszesz w swojej aplikacji, a ona sama czyta i zmienia projekty w Makietce.</p>
-          <ul class="punkty-ai">
-            <li><b>Czego potrzebujesz:</b> aplikacji AI, w której da się dodać własny łącznik. <b>Najprawdopodobniej płatnego planu</b> – w ChatGPT własne łączniki są w planach płatnych; w Claude darmowy plan pozwala na jeden własny łącznik.</li>
-            <li><b>Najprościej – bez klucza:</b> w aplikacji AI dodaj łącznik pod adresem <code>https://api.makietka.app/mcp</code> i wybierz logowanie. Zalogujesz się w Makietce i wybierzesz projekty – połączenie pojawi się tu na liście.</li>
-            <li><b>Albo z kluczem:</b> „Dodaj klucz” da Ci gotowy adres łącznika do wklejenia w aplikacji AI i polecenie, które poprowadzi Cię krok po kroku.</li>
-            <li><b>Ile kosztuje:</b> Makietka nic nie bierze – płacisz tylko za plan aplikacji AI.</li>
-          </ul>
-        </div>
-        <div class="naglowek-kluczy-ai">
-          <h3 data-i18n="dostepAi.twojeLaczniki">Twoje łączniki</h3>
-          <button type="button" class="przycisk glowny" data-dodaj-klucz-ai="lacznik" data-ikona="plus" data-i18n="dostepAi.dodajKlucz">Dodaj klucz</button>
-        </div>
-        <ul class="lista-dostepow" id="dostep-ai-lista-lacznik"></ul>
-        <p class="podpowiedz pusto-kluczy" data-i18n="dostepAi.nieMaszJeszczeLacznikow">Nie masz jeszcze łączników.</p>
-      </section>
-
-      <section class="sekcja-kluczy-ai" data-sposob="kopiuj" role="tabpanel">
-        <div class="wyjasnienie-ai">
-          <p><b>Dowolny czat w przeglądarce, bez klucza i bez opłat</b> – także darmowy ChatGPT, Claude, Gemini czy Copilot. Makietka i czat wymieniają się tekstem przez schowek: Ty tylko kopiujesz i wklejasz.</p>
-          <ol class="punkty-ai">
-            <li>Otwórz projekt z Asystentem AI w trybie „kopiuj i wklej” (niżej) i napisz, co zrobić.</li>
-            <li>Makietka kopiuje gotowe polecenie – zasady, narzędzia, stan projektu i Twoje zadanie. Wklej je w czacie.</li>
-            <li>Czat odpowie krótko i doda blok z poleceniami dla Makietki. Skopiuj całą odpowiedź i wklej ją do Asystenta AI – Makietka wykona zmiany i skopiuje wyniki.</li>
-            <li>Wklej wyniki czatowi – zobaczy, co się udało, i w razie potrzeby da kolejne polecenia.</li>
-          </ol>
-          <ul class="punkty-ai">
-            <li><b>Czego potrzebujesz:</b> niczego poza dowolnym czatem – bez klucza API, bez łączników, bez płatnego planu.</li>
-            <li><b>Bezpieczeństwo:</b> czat nie dostaje żadnego klucza ani adresu do Twojego konta – widzi tylko to, co wkleisz. Zmiany wykonuje Makietka u Ciebie.</li>
-          </ul>
-        </div>
-        <div class="rzad-przyciskow otworz-kopiuj-ai">
-          <label class="pole"><span data-i18n="dostepAi.projekt">Projekt</span><select id="ai-kopiuj-projekt"></select></label>
-          <button type="button" class="przycisk glowny" data-akcja="ai-kopiuj-otworz" data-i18n="dostepAi.otworzZAsystentemAi">Otwórz z Asystentem AI</button>
-        </div>
-        <p class="podpowiedz">W edytorze to samo: menu ⋯ → Asystent AI → dostawca „Dowolny czat bez klucza – kopiuj i wklej”.</p>
-      </section>
-
-      <section class="sekcja-kluczy-ai" data-sposob="zwykly" role="tabpanel">
-        <div class="wyjasnienie-ai">
-          <p><b>Czat, który sam otwiera strony internetowe</b> – bez łączników i bez kopiowania wyników. Wklejasz czatowi gotowe polecenie z adresami; czat otwiera je jak strony, widzi narzędzia Makietki i zmienia projekt, otwierając kolejne adresy. Działa tylko z czatami, które naprawdę otwierają dowolne adresy – gdy Twój czat tego nie robi, wybierz „Kopiuj i wklej”.</p>
-          <ul class="punkty-ai">
-            <li><b>Czego potrzebujesz:</b> czatu, który umie sam otwierać strony internetowe. <b>Nie każdy potrafi wszystko</b> – ChatGPT otwiera tylko adresy wklejone przez Ciebie, nie te, które sam zbuduje. Polecenie zawiera więc gotowe adresy do czytania (projekty, przegląd, format) – <b>czytać</b> będzie, ale <b>zmian</b> zwykle nie zrobi.</li>
-            <li><b>Do zmian bez płatnego planu:</b> zakładka „Kopiuj i wklej” – działa z każdym czatem, także darmowym ChatGPT.</li>
-            <li><b>Ile kosztuje:</b> Makietka nic nie bierze.</li>
-            <li><b>Bezpieczeństwo:</b> adres zawiera klucz – daj go tylko swojemu czatowi; klucz możesz w każdej chwili ograniczyć albo odebrać („Edytuj”).</li>
-          </ul>
-        </div>
-        <div class="naglowek-kluczy-ai">
-          <h3 data-i18n="dostepAi.twojeKluczeDlaCzatu">Twoje klucze dla czatu</h3>
-          <button type="button" class="przycisk glowny" data-dodaj-klucz-ai="zwykly" data-ikona="plus" data-i18n="dostepAi.dodajKlucz">Dodaj klucz</button>
-        </div>
-        <ul class="lista-dostepow" id="dostep-ai-lista-zwykly"></ul>
-        <p class="podpowiedz pusto-kluczy" data-i18n="dostepAi.nieMaszJeszczeKluczy2">Nie masz jeszcze kluczy dla zwykłego czatu.</p>
-      </section>
-            </div>
           </section>
 
           <div class="wyspa-ustawien" id="ustawienia-marka" data-bez-tlumaczenia></div>
@@ -605,96 +515,7 @@
   <!-- Sprawdź przed drukiem. Treść: React (interfejs/src/okna/Kontrola.tsx), montuje js/okno-kontroli.js. -->
   <dialog id="dlg-kontrola" class="dialog-szeroki" aria-labelledby="kontrola-tytul" data-bez-tlumaczenia></dialog>
 
-  <!-- #248: nowy klucz – zawsze w okienku, żeby nie mylić z kluczami już dodanymi. -->
-  <dialog id="dlg-klucz-ai" class="dialog-szeroki">
-    <div class="formularz" id="dodaj-klucz-ai" data-tryb="czat">
-      <div class="naglowek-dialogu">
-        <h2 id="dodaj-klucz-ai-tytul" data-i18n="dodajKluczAiTytul.nowyKlucz">Nowy klucz</h2>
-        <button type="button" class="przycisk-ikona" data-akcja="dodaj-klucz-ai-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dodajKluczAi.zamknij"></button>
-      </div>
-      <fieldset class="grupa-pol" data-dla="czat" id="ai-nowy-dostawca-pola">
-        <label class="pole"><span data-i18n="aiNowyDostawcaPola.dostawca">Dostawca</span><select id="ai-nowy-dostawca"></select></label>
-        <label class="pole"><span data-i18n="aiNowyDostawcaPola.kluczApi">Klucz API</span><input id="ai-nowy-klucz" type="password" autocomplete="off" spellcheck="false" placeholder="Wklej klucz API"></label>
-        <p class="podpowiedz"><a id="ai-nowy-gdzie" target="_blank" rel="noopener" href="#" data-i18n="aiNowyGdzie.gdzieWziacKlucz">Gdzie wziąć klucz?</a> Przeglądarka szyfruje klucz Twoim hasłem do kluczy i dopiero wtedy zapisuje go na koncie: <b>bez hasła nie odczyta go nikt poza Tobą, nawet administratorzy Makietki</b>.</p>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="ai-nowy-openrouter" data-akcja="ai-zaloguj-openrouter" data-ikona="klucz" hidden data-i18n="czatAiOpenrouter.zalogujPrzezOpenrouter">Zaloguj przez OpenRouter</button><button type="button" class="przycisk glowny" data-akcja="ai-zapisz-klucz-dostawcy" data-ikona="plus" data-i18n="aiNowyDostawcaPola.zapiszKlucz">Zapisz klucz</button></div>
-      </fieldset>
-      <div class="grupa-pol polacz-oauth" data-dla="lacznik">
-        <p><b>Najprościej – z logowaniem:</b> w aplikacji AI dodaj łącznik pod adresem <code>https://api.makietka.app/mcp</code> (bez klucza) i wybierz logowanie (OAuth). Aplikacja otworzy Makietkę – logujesz się swoim hasłem, wybierasz projekty i zakres. Nie kopiujesz żadnego klucza; połączenie widać niżej, w kluczach dostępu.</p>
-      </div>
-      <p class="podpowiedz uwaga-planu" data-dla="lacznik"><b>Najprawdopodobniej potrzebujesz płatnego planu.</b> Własne łączniki (MCP) w ChatGPT są w planach płatnych (tryb dewelopera); w Claude darmowy plan pozwala na jeden własny łącznik. Bez płatnego planu – zakładka „Zwykły czat” albo czat w Makietce.</p>
-      <p class="podpowiedz" data-dla="zwykly">Zwykła rozmowa w przeglądarce (także darmowy ChatGPT, Claude, Gemini) – bez łączników. Utwórz klucz i wklej czatowi gotowe polecenie: czat otworzy adres jak stronę, zobaczy narzędzia Makietki i będzie zmieniać projekt, otwierając kolejne adresy.</p>
-      <fieldset class="grupa-pol" id="dostep-ai-nowy" data-dla="lacznik zwykly">
-        <label class="pole"><span data-i18n="dostepAiNowy.opisDlaCiebie">Opis (dla Ciebie)</span><input id="dostep-ai-opis" maxlength="120" placeholder="np. Claude – poprawki kalendarza" data-i18n-placeholder="dostepAiOpis.npClaudePoprawkiKalendarza"></label>
-        <div class="rzad">
-          <label class="pole"><span data-i18n="dostepAiNowy.aiMoze">AI może</span><select id="dostep-ai-rola"><option value="edycja" data-i18n="dostepAiRola.czytacIZmieniac">czytać i zmieniać</option><option value="odczyt" data-i18n="dostepAiRola.tylkoCzytac">tylko czytać</option></select></label>
-          <label class="pole"><span data-i18n="dostepAiNowy.waznyPrzez">Ważny przez</span><select id="dostep-ai-dni"><option value="1" data-i18n="dostepAiDni.1Dzien">1 dzień</option><option value="7" data-i18n="dostepAiDni.7Dni">7 dni</option><option value="30" selected data-i18n="dostepAiDni.30Dni">30 dni</option><option value="90" data-i18n="dostepAiDni.90Dni">90 dni</option><option value="365" data-i18n="dostepAiDni.rok">rok</option><option value="bez" data-i18n="dostepAiDni.bezTerminu">bez terminu</option></select></label>
-        </div>
-        <div class="zakres-klucza" role="radiogroup" aria-label="Zakres klucza" data-i18n-aria-label="dostepAiNowy.zakresKlucza">
-          <label class="przelacznik"><input type="radio" name="dostep-ai-zakres" value="wybrane" checked><span data-i18n="dostepAiNowy.wybraneProjekty">Wybrane projekty</span></label>
-          <label class="przelacznik"><input type="radio" name="dostep-ai-zakres" value="pelny"><span data-i18n="dostepAiNowy.pelnyDostepWszystkieProjekty">Pełny dostęp – wszystkie projekty, także tworzenie i usuwanie</span></label>
-        </div>
-        <div class="lista-projektow-klucza" id="dostep-ai-projekty"></div>
-        <fieldset class="uprawnienia-klucza" id="dostep-ai-uprawnienia"><legend data-i18n="dostepAiUprawnienia.przyZmianachAiMoze">Przy zmianach AI może też</legend></fieldset>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk glowny" data-akcja="dostep-ai-utworz" data-ikona="plus" data-i18n="dostepAiNowy.utworzKlucz">Utwórz klucz</button></div>
-      </fieldset>
-      <fieldset class="grupa-pol" id="dostep-ai-gotowy" hidden>
-        <legend data-i18n="dostepAiGotowy.adresLacznikaSkopiujGo">Adres łącznika – skopiuj go teraz</legend>
-        <p class="podpowiedz">Adres zawiera klucz i widać go tylko teraz. Jeśli masz hasło do kluczy, Makietka zapamięta klucz zaszyfrowany – pokażesz go potem na liście („Pokaż klucz”).</p>
-        <label class="pole" data-dla="lacznik"><span data-i18n="dostepAiGotowy.adresLacznikaDlaAi">Adres łącznika dla AI</span>
-          <span class="z-przyciskiem">
-            <input id="dostep-ai-adres" type="text" readonly>
-            <button type="button" class="przycisk-ikona" data-akcja="dostep-ai-kopiuj-adres" data-ikona="kopiuj" title="Kopiuj adres" aria-label="Kopiuj adres łącznika" data-i18n-title="dostepAiGotowy.kopiujAdres" data-i18n-aria-label="dostepAiGotowy.kopiujAdresLacznika"></button>
-          </span>
-        </label>
-        <p class="podpowiedz" data-dla="lacznik" data-i18n="dostepAiGotowy.terazDodajTenAdres">Teraz dodaj ten adres w swojej aplikacji AI – zobacz „Jak podłączyć” niżej. W poleceniu do skopiowania adres jest już wpisany.</p>
-        <div class="dostep-ai-polecenie" data-dla="zwykly">
-          <div class="prompt-naglowek"><b>Zwykły czat bez łączników (np. darmowy ChatGPT, Claude, Gemini): skopiuj i wklej w rozmowie – AI pokaże Twoje projekty i zapyta, co zrobić.</b>
-            <button type="button" class="przycisk" data-akcja="dostep-ai-kopiuj-zwykly" data-ikona="kopiuj" data-i18n="dostepAiGotowy.kopiujDlaZwyklegoCzatu">Kopiuj dla zwykłego czatu</button></div>
-          <pre id="dostep-ai-polecenie-zwykly"></pre>
-          <p class="podpowiedz">Jeśli czat odpowie, że nie może otworzyć adresów, które sam zbudował – użyj w edytorze <b>Asystenta AI</b> z dostawcą „Dowolny czat bez klucza – kopiuj i wklej” (instrukcja 25.6).</p>
-        </div>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" data-akcja="dodaj-klucz-ai-zamknij" data-i18n="dostepAiGotowy.gotowe">Gotowe</button></div>
-        <details class="dostep-ai-jak" data-dla="lacznik">
-          <summary data-i18n="dostepAiGotowy.dlaZaawansowanychSamKlucz">Dla zaawansowanych: sam klucz, Claude Code, serwer u siebie</summary>
-          <label class="pole"><span data-i18n="dostepAiGotowy.kluczDostepu">Klucz dostępu</span>
-            <span class="z-przyciskiem">
-              <input id="dostep-ai-klucz" type="text" readonly>
-              <button type="button" class="przycisk-ikona" data-akcja="dostep-ai-kopiuj" data-ikona="kopiuj" title="Kopiuj klucz" aria-label="Kopiuj klucz" data-i18n-title="dostepAiGotowy.kopiujKlucz" data-i18n-aria-label="dostepAiGotowy.kopiujKlucz"></button>
-            </span>
-          </label>
-          <p class="podpowiedz" data-i18n="dostepAiGotowy.claudeCodeZdalnyLacznik">Claude Code (zdalny łącznik, nic do pobrania):</p>
-          <pre id="dostep-ai-claude-code"></pre>
-          <p class="podpowiedz">Serwer uruchamiany u siebie (Claude Desktop i inne programy z MCP; wymaga Node.js 18+): pobierz <a href="ai/mcp/makietka-mcp.mjs" download="makietka-mcp.mjs" data-i18n="dostepAiGotowy.makietkaMcpMjs">makietka-mcp.mjs</a> i dopisz do <code data-i18n="dostepAiGotowy.mcpservers">mcpServers</code> w ustawieniach (Developer → Edit Config), podając prawdziwą ścieżkę do pliku:</p>
-          <pre id="dostep-ai-claude-desktop"></pre>
-          <p class="podpowiedz">Opis narzędzi i formatu projektu: <a href="ai/api.md" target="_blank" rel="noopener" data-i18n="dostepAiGotowy.aiApiMd">ai/api.md</a>.</p>
-        </details>
-      </fieldset>
-      <fieldset class="grupa-pol dostep-ai-pomoc" data-dla="lacznik">
-        <legend data-i18n="dodajKluczAi.jakPodlaczyc">Jak podłączyć</legend>
-        <div class="dostep-ai-polecenie">
-          <div class="prompt-naglowek"><b data-i18n="dodajKluczAi.nieWieszJakPodlaczyc">Nie wiesz, jak podłączyć? Skopiuj to polecenie i wklej swojemu AI – poprowadzi Cię.</b>
-            <button type="button" class="przycisk glowny" data-akcja="dostep-ai-kopiuj-polecenie" data-ikona="kopiuj" data-i18n="dodajKluczAi.kopiujPolecenie">Kopiuj polecenie</button></div>
-          <pre id="dostep-ai-polecenie"></pre>
-        </div>
-        <div class="dostep-ai-rozszerzenie">
-          <a class="przycisk" id="dostep-ai-pobierz-mcpb" href="https://makietka.app/ai/mcp/makietka.mcpb" download="makietka.mcpb" data-ikona="pobierz" data-i18n="dostepAiPobierzMcpb.pobierzRozszerzenieDlaClaude">Pobierz rozszerzenie dla Claude Desktop</a>
-          <p class="podpowiedz" data-i18n="dodajKluczAi.kliknijDwukrotniePobranyPlik">Kliknij dwukrotnie pobrany plik – Claude Desktop zapyta o instalację – i wklej klucz.</p>
-        </div>
-        <details class="dostep-ai-jak" id="dostep-ai-aplikacje">
-          <summary data-i18n="dostepAiAplikacje.krotkoDlaKazdejAplikacji">Krótko dla każdej aplikacji</summary>
-          <ul class="dostep-ai-kroki">
-            <li><b data-i18n="dostepAiAplikacje.claude">Claude</b>: <i data-i18n="dostepAiAplikacje.dostosuj">Dostosuj</i> → <i data-i18n="dostepAiAplikacje.laczniki">Łączniki</i> → <b>+</b> → <i data-i18n="dostepAiAplikacje.dodajWlasnyLacznik">Dodaj własny łącznik</i>; wklej adres łącznika, logowanie: <i data-i18n="dostepAiAplikacje.bezLogowania">bez logowania</i>.</li>
-            <li><b data-i18n="dostepAiAplikacje.claudeDesktop">Claude Desktop</b>: rozszerzenie wyżej – czyta zdjęcia, foldery i ZIP-y prosto z dysku.</li>
-            <li><b data-i18n="dostepAiAplikacje.claudeCode">Claude Code</b>: <code id="dostep-ai-polecenie-code" data-i18n="dostepAiPolecenieCode.claudeMcpAddTransport">claude mcp add --transport http makietka https://api.makietka.app/mcp/&lt;klucz&gt;</code></li>
-            <li><b data-i18n="dostepAiAplikacje.chatgpt">ChatGPT</b>: <i data-i18n="dostepAiAplikacje.chatgptComPlugins">chatgpt.com/plugins</i> → <b>+</b> → <i data-i18n="dostepAiAplikacje.addCustomMcpServer">Add custom MCP server</i>; wklej adres, <i data-i18n="dostepAiAplikacje.noAuthentication">No Authentication</i>.</li>
-            <li><b data-i18n="dostepAiAplikacje.inne">Inne</b> (Cursor, Windsurf): łącznik MCP przez HTTP – podaj adres. Dla programistów: <a href="ai/api.md" target="_blank" rel="noopener" data-i18n="dostepAiAplikacje.aiApiMd">ai/api.md</a>.</li>
-          </ul>
-          <p class="podpowiedz"><b data-i18n="dostepAiAplikacje.ograniczenia">Ograniczenia:</b> nie każda aplikacja i nie każdy plan obsługuje własne łączniki. Claude w czacie nie przekazuje łącznikom zdjęć z rozmowy – większe zdjęcia wrzucisz przez link, który poda AI. AI widzi tylko projekty z klucza.</p>
-        </details>
-      </fieldset>
-    </div>
-  </dialog>
-  <dialog id="dlg-dostep-ai" class="dialog-szeroki">
+  <dialog id="dlg-dostep-ai" class="dialog-szeroki dialog-lista-szczegoly">
     <div class="formularz">
       <div class="naglowek-dialogu">
         <h2 data-i18n="dlgDostepAi.sztucznaInteligencja">Sztuczna inteligencja</h2>
@@ -704,46 +525,8 @@
     </div>
   </dialog>
 
-  <dialog id="dlg-wspolpraca" class="dialog-szeroki">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2>Współpraca <span class="ciche" id="wspolpraca-projekt"></span></h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="wspolpraca-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dlgWspolpraca.zamknij"></button>
-      </div>
-      <p class="ciche" id="wspolpraca-opis"></p>
-      <form class="grupa-pol" id="form-zaproszenia" novalidate>
-        <fieldset class="bez-ramki">
-          <legend data-i18n="formZaproszenia.zaprosOsobe">Zaproś osobę</legend>
-          <div class="rzad rzad-zaproszenia">
-            <div class="pole pole-z-podpowiedziami"><label for="wspolpraca-email"><span data-i18n="formZaproszenia.eMailAlboNazwa">E-mail albo nazwa użytkownika</span></label><input type="text" id="wspolpraca-email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="np. ola@przyklad.pl albo ola.kowalska" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="wspolpraca-podpowiedzi" data-i18n-placeholder="wspolpracaEmail.npOlaPrzykladPl"><ul class="lista-podpowiedzi" id="wspolpraca-podpowiedzi" role="listbox" hidden></ul></div>
-            <label class="pole"><span data-i18n="formZaproszenia.rola">Rola</span><select id="wspolpraca-rola"><option value="edycja" data-i18n="wspolpracaRola.mozeEdytowac">może edytować</option><option value="odczyt" data-i18n="wspolpracaRola.mozeOgladac">może oglądać</option></select></label>
-          </div>
-          <div class="rzad-przyciskow"><button type="submit" class="przycisk glowny" id="wspolpraca-zapros" data-ikona="koperta" data-i18n="wspolpracaZapros.zapros">Zaproś</button></div>
-        </fieldset>
-      </form>
-      <fieldset class="grupa-pol" id="wspolpraca-gotowe" hidden>
-        <legend data-i18n="wspolpracaGotowe.zaproszenieGotowe">Zaproszenie gotowe</legend>
-        <p class="podpowiedz" id="wspolpraca-gotowe-opis"></p>
-        <label class="pole"><span data-i18n="wspolpracaGotowe.linkDoZaproszeniaWazny">Link do zaproszenia (ważny 14 dni, działa raz)</span>
-          <span class="z-przyciskiem">
-            <input id="wspolpraca-link" type="text" readonly>
-            <button type="button" class="przycisk-ikona" data-akcja="wspolpraca-kopiuj" data-ikona="kopiuj" title="Kopiuj link" aria-label="Kopiuj link do zaproszenia" data-i18n-title="wspolpracaGotowe.kopiujLink" data-i18n-aria-label="wspolpracaGotowe.kopiujLinkDoZaproszenia"></button>
-          </span>
-        </label>
-        <div class="rzad-przyciskow">
-          <a class="przycisk" id="wspolpraca-mail" data-ikona="koperta" href="#" data-i18n="wspolpracaMail.wyslijZeSwojejPoczty">Wyślij ze swojej poczty</a>
-          <button type="button" class="przycisk" id="wspolpraca-udostepnij" data-ikona="wyslij" hidden data-i18n="wspolpracaUdostepnij.udostepnij">Udostępnij…</button>
-        </div>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgWspolpraca.osobyZDostepem">Osoby z dostępem</legend>
-        <ul class="lista-dostepow lista-osob" id="wspolpraca-osoby"></ul>
-      </fieldset>
-      <div class="przyciski-dialogu" id="wspolpraca-stopka" hidden>
-        <button type="button" class="przycisk niebezpieczny" data-akcja="wspolpraca-opusc" data-ikona="wyloguj" data-i18n="wspolpracaStopka.opuscProjekt">Opuść projekt</button>
-      </div>
-    </div>
-  </dialog>
+  <!-- Współpraca (decyzja #86): React (interfejs/src/okna/Wspolpraca.tsx), dane i czynności – js/app/wspolpraca.js. -->
+  <dialog id="dlg-wspolpraca" class="dialog-szeroki dialog-lista-szczegoly" aria-labelledby="wspolpraca-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Formularz kontaktowy (decyzja #95): wiadomość trafia do skrzynki kontakt@makietka.app w panelu administratora. -->
   <!-- Treść okna: React (interfejs/src/ekrany/Kontakt.tsx, montowane w js/app/kontakt.js). -->
