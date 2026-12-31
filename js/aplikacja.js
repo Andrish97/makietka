@@ -103,7 +103,6 @@ const akcje = {
   instrukcja: () => { zamknijMenu(); if (!wOsobnymOknie('instrukcja')) instrukcja.otworz(); },
   // Zestaw marki (#131D) – z ustawień konta i z edytora (Biblioteka); okno bez edytora.
   'marka-edytuj': async () => { zamknijMenu(); (await import('./marka-okno.js')).otworzMarke(); },
-  'marka-zamknij': () => document.getElementById('dlg-marka')?.close(),
   'zamknij-instrukcje': () => instrukcja.zamknij(),
   wyloguj: () => wyloguj(false),
   'bez-konta': () => wejdzBezKonta(),
