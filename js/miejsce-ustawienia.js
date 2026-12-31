@@ -30,6 +30,8 @@ function ustaw(zmiany) {
 function podsumuj(tekst) {
   import('./konto.js').then((k) => k.ustawPodsumowanie('miejsce', tekst)).catch(() => {});
 }
+// Podsumowanie w wierszu listy Ustawień w nowym języku.
+document.addEventListener('jezyk', () => { if (stan.m) podsumuj(opisKonta(stan.m)); });
 
 /** Opis zajętości konta: „1,2 MB z 2 GB (0,1%)”. */
 export const opisKonta = (m) => t('miejsceUstawienia.zajeteZLimitu', { zajete: rozmiar(m.konto), limit: rozmiar(m.limit_konta), procent: procent(udzialKonta(m)) });

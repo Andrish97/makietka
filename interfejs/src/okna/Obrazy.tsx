@@ -119,7 +119,7 @@ export function OknoObrazow({ akcje }: { akcje: AkcjeObrazow }) {
     <div className="formularz">
       <div className="naglowek-dialogu">
         <h2 id="obrazy-tytul"><span id="obrazy-tytul-tekst">{wybor ? t('obrazyOkno.wybierzObraz') : t('obrazyOkno.obrazyProjektu')}</span> <span className="licznik" id="obrazy-licznik">{s.obrazy.length}</span></h2>
-        <button type="button" className="przycisk-ikona" id="obrazy-zamknij" aria-label={t('obrazyZamknij.zamknij')} onClick={akcje.zamknij}><Ikona nazwa="zamknij" /></button>
+        <button type="button" className="przycisk-ikona x-okna" id="obrazy-zamknij" aria-label={t('obrazyZamknij.zamknij')} onClick={akcje.zamknij}><Ikona nazwa="zamknij" /></button>
       </div>
       <p className="ciche" id="obrazy-opis">{t('obrazyOpis.wszystkieObrazyProjektuWstawione')}</p>
       <div className="obrazy-porzadek tylko-zarzadzanie" id="obrazy-porzadek" role="status" hidden={wybor || !s.porzadek}>

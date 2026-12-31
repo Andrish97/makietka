@@ -96,7 +96,7 @@ test('język: klucze w index.html – kompletne słowniki, przełączanie w obie
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const uzyte = [...html.matchAll(/data-i18n(?:-[a-z-]+)?="([^"]+)"/g)].map((m) => m[1]);
   // Ekrany przeniesione na React biorą napisy z t() w komponentach, więc kluczy w index.html ubywa (było ponad 1000).
-  assert.ok(uzyte.length > 200, `napisy z kluczami: ${uzyte.length}`);
+  assert.ok(uzyte.length > 150, `napisy z kluczami: ${uzyte.length}`);
   assert.deepEqual(uzyte.filter((k) => pl[k] === undefined), [], 'każdy klucz z index.html jest w słowniku');
 
   const { strona, bledy } = await otworz(t);

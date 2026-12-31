@@ -9,11 +9,10 @@ import { kolumnySerii, brakujaceKolumny, szablonSerii, powtorzenia, opisKroku, s
 import { blokiSerii, bilansSerii, tabeleSerii, polePoTabelach, kolumnyZmiany, zapisZmiany, wierszPomijany, znacznikPomijania } from './serie.js';
 import { WSZYSTKIE_POLA_DOKUMENTU } from './pola.js';
 import { $, powiadom, potwierdz, pobierz, bezpiecznaNazwa } from './ui.js';
-import { wstawIkony } from './ikony.js';
 import { zPostepem } from './postep.js';
 import { przypnijZrodlo, odepnijZrodlo, zmienionaWMakietce, podpisDanych, porownajTabele, opisPorownania, zapamietajUchwyt, uchwytTabeli, plikZUchwytu, moznaZapamietacPlik, wybierzPlikZDostepem, plikZLinku } from './zrodla-danych.js';
 import { dataUrlZasobu } from './zasoby.js';
-import { wpiszNazwe, t as tt, jezykDat } from './jezyk.js';
+import { t as tt, jezykDat } from './jezyk.js';
 import { zapytajOListeKolumny } from './okna-pytan.js';
 import { zamontuj, flushSync } from './react/wyspy.js';
 import { dodajUchwyt } from './zaslonki.js';
@@ -33,7 +32,20 @@ export class Dane {
     this.poZamknieciu = poZamknieciu;
     this.idTabeli = null;
     this.dlg = $('#dlg-dane');
+    // Okno rysuje React (interfejs/src/okna/Dane.tsx); siatkę komórek (#dane-siatka) rysuje dalej ten moduł.
+    this._sluchaczeDanych = new Set();
+    this._widokDanych = null;
+    this._uwagi = { spoza: '', powtorzenia: '' };
+    this._uchwytZrodla = null; // id tabeli, której plik źródłowy da się wczytać ponownie z dysku
+    this.akcjeDanych = this._akcjeDanych();
+    flushSync(() => zamontuj('dane', this.dlg, { akcje: this.akcjeDanych }));
+    dodajUchwyt(this.dlg);
     this.siatka = $('#dane-siatka');
+    for (const id of ['plik-dane', 'plik-dane-wersja']) { // pliki poza oknem – jego treść rysuje React
+      const pole = document.createElement('input');
+      Object.assign(pole, { type: 'file', id, accept: '.csv,.txt,.tsv,.xlsx,.xls,.xlsm,.ods', hidden: true });
+      document.body.append(pole);
+    }
     this._zdarzeniaTabel();
     this._zdarzeniaSerii();
   }
@@ -41,7 +53,7 @@ export class Dane {
   // ---------- Tabele ----------
 
   tabela() {
-    return this.projekt().tabele.find((t) => t.id === this.idTabeli) || null;
+    return this.projekt()?.tabele.find((t) => t.id === this.idTabeli) || null;
   }
 
   otworz(idTabeli = null) {
@@ -52,49 +64,53 @@ export class Dane {
   }
 
   rysuj() {
-    this.rysujListe();
     this.rysujTabele();
-    wstawIkony(this.dlg);
+    this._zmianaDanych();
   }
 
-  rysujListe() {
+  _zmianaDanych() {
+    this._widokDanych = null;
+    this._sluchaczeDanych.forEach((f) => f());
+  }
+
+  // Wszystko poza siatką komórek: lista tabel, pasek, źródło danych, opisy.
+  _widok() {
     const p = this.projekt();
-    const lista = $('#dane-tabele');
-    lista.replaceChildren();
-    for (const t of p.tabele) {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('aria-current', String(t.id === this.idTabeli));
-      b.innerHTML = '<strong></strong><small></small>';
-      wpiszNazwe(b.querySelector('strong'), t.nazwa);
-      b.querySelector('small').textContent = tt('dane.tekst', { wierszeIle: t.wiersze.length, kolumnyIle: t.kolumny.length });
-      b.addEventListener('click', () => { this.idTabeli = t.id; this.rysuj(); });
-      li.append(b);
-      lista.append(li);
-    }
+    const t = this.tabela();
+    const z = t?.zrodlo;
+    const serie = t && p ? p.serie.filter((s) => s.tabela === t.id).map((s) => `„${s.nazwa}”`) : [];
+    const maWyglad = Boolean(t?.wyglad?.some(Boolean));
+    const pomijane = t ? t.wiersze.filter(wierszPomijany).length : 0;
+    const kiedy = z?.wczytano ? new Date(z.wczytano).toLocaleString(jezykDat(), { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    return {
+      tabele: (p?.tabele || []).map((x) => ({ id: x.id, nazwa: x.nazwa, opis: tt('dane.tekst', { wierszeIle: x.wiersze.length, kolumnyIle: x.kolumny.length }) })),
+      tabela: t ? {
+        id: t.id,
+        nazwa: t.nazwa,
+        opis: serie.length ? tt('dane.uzywanaWSeriach', { n: serie.length, serie: serie.join(', ') }) : tt('dane.nieUzywana'),
+        pomijane: pomijane ? tt('dane.wPierwszejKomorceMiejsce', { ile: pomijane, ZNACZNIK_POMIJANIA: znacznikPomijania() }) : '',
+        maWyglad,
+        wyglad: maWyglad && !t.wyglad_wyl,
+        zrodlo: z ? {
+          opis: tt('dane.daneZ', { x: z.plik || z.url, x2: z.arkusz && z.arkusz !== t.nazwa ? tt('dane.arkusz', { arkusz: z.arkusz }) : '', x3: kiedy ? tt('dane.wczytano2', { kiedy }) : '' }),
+          zmienione: zmienionaWMakietce(t),
+          link: z.rodzaj === 'link',
+          oryginal: Boolean(z.zasob && p.zasoby?.[z.zasob]),
+          odswiez: this._uchwytZrodla === t.id,
+        } : null,
+      } : null,
+      uwagi: this._uwagi,
+    };
   }
 
   rysujTabele() {
     const t = this.tabela();
-    $('#dane-pusto').hidden = Boolean(t);
-    $('#dane-edytor').hidden = !t;
-    if (!t) return;
-    $('#dane-nazwa').value = t.nazwa;
+    if (!t) { this.siatka.replaceChildren(); this._uwagi = { spoza: '', powtorzenia: '' }; return; }
     this.rysujZrodlo(t);
-    const serie = this.projekt().serie.filter((s) => s.tabela === t.id).map((s) => `„${s.nazwa}”`);
-    $('#dane-opis').textContent = [
-      serie.length ? tt('dane.uzywanaWSeriach', { n: serie.length, serie: serie.join(', ') }) : tt('dane.nieUzywana'),
-    ].filter(Boolean).join(' ');
-
-    // Przełącznik wyglądu z arkusza jest tylko przy tabeli, która taki wygląd ma.
-    const maWyglad = Boolean(t.wyglad?.some(Boolean));
-    $('#dane-wyglad-pole').hidden = !maWyglad;
-    $('#dane-wyglad').checked = maWyglad && !t.wyglad_wyl;
 
     const html = ['<thead><tr><th class="rog"></th>'];
     t.kolumny.forEach((k, i) => {
-      html.push(`<th><div class="naglowek-kolumny"><span class="nazwa-kolumny" contenteditable="plaintext-only" spellcheck="false" data-k="${i}" title="${tt('dane.nazwaKolumnyWTekscie')}"></span><button type="button" class="pilnuj-kolumne" data-k="${i}" aria-pressed="${Boolean(t.unikalne?.includes(k))}" title="${tt('dane.pilnujZebyWartosciW')}" aria-label="${tt('dane.pilnujPowtorzenWKolumnie')}">≠</button><button type="button" class="lista-kolumny" data-k="${i}" aria-pressed="${Boolean(t.listy?.[k]?.length)}" title="${tt('dane.listaDozwolonychWartosciKolumny')}" aria-label="${tt('dane.listaDozwolonychWartosciKolumny2')}">☰</button>${this.wypelnijKolumneAi ? `<button type="button" class="ai-kolumny" data-k="${i}" title="${tt('dane.wypelnijAi')}" aria-label="${tt('dane.wypelnijAi')}">✦</button>` : ''}<button type="button" class="usun-kolumne" data-k="${i}" title="Usuń kolumnę" aria-label="Usuń kolumnę">×</button></div></th>`);
+      html.push(`<th><div class="naglowek-kolumny"><span class="nazwa-kolumny" contenteditable="plaintext-only" spellcheck="false" data-k="${i}" title="${tt('dane.nazwaKolumnyWTekscie')}"></span><button type="button" class="pilnuj-kolumne" data-k="${i}" aria-pressed="${Boolean(t.unikalne?.includes(k))}" title="${tt('dane.pilnujZebyWartosciW')}" aria-label="${tt('dane.pilnujPowtorzenWKolumnie')}">≠</button><button type="button" class="lista-kolumny" data-k="${i}" aria-pressed="${Boolean(t.listy?.[k]?.length)}" title="${tt('dane.listaDozwolonychWartosciKolumny')}" aria-label="${tt('dane.listaDozwolonychWartosciKolumny2')}">☰</button>${this.wypelnijKolumneAi ? `<button type="button" class="ai-kolumny" data-k="${i}" title="${tt('dane.wypelnijAi')}" aria-label="${tt('dane.wypelnijAi')}">✦</button>` : ''}<button type="button" class="usun-kolumne" data-k="${i}" title="${tt('dane.usunKolumne')}" aria-label="${tt('dane.usunKolumne')}">×</button></div></th>`);
     });
     html.push('</tr></thead><tbody></tbody>');
     this.siatka.innerHTML = html.join('');
@@ -138,21 +154,18 @@ export class Dane {
       const k = t.kolumny.indexOf(kolumna);
       const znalezione = spozaListy(t, kolumna);
       for (const s of znalezione) for (const w of s.wiersze) this._komorka(w, k)?.classList.add('spoza-listy');
-      if (znalezione.length) spoza.push(`„${kolumna}”: ${znalezione.slice(0, 4).map((s) => tt('dane.tekst2', { wartosc: s.wartosc, wierszeIle: s.wiersze.length, join: s.wiersze.map((w) => w + 1).join(', ') })).join('; ')}${znalezione.length > 4 ? ` i ${znalezione.length - 4} więcej` : ''}`);
+      if (znalezione.length) spoza.push(`„${kolumna}”: ${znalezione.slice(0, 4).map((s) => tt('dane.tekst2', { wartosc: s.wartosc, wierszeIle: s.wiersze.length, join: s.wiersze.map((w) => w + 1).join(', ') })).join('; ')}${znalezione.length > 4 ? tt('dane.iWiecej', { n: znalezione.length - 4 }) : ''}`);
     }
-    const uwaga = $('#dane-spoza-listy');
-    uwaga.hidden = !spoza.length;
-    uwaga.textContent = spoza.length ? tt('dane.wartosciSpozaListy', { join: spoza.join('. ') }) : '';
+    const tekstSpoza = spoza.length ? tt('dane.wartosciSpozaListy', { join: spoza.join('. ') }) : '';
     const opisy = [];
     for (const kolumna of t.unikalne || []) {
       const k = t.kolumny.indexOf(kolumna);
       const znalezione = powtorzenia(t, kolumna);
       for (const p of znalezione) for (const w of p.wiersze) this._komorka(w, k)?.classList.add('powtorzona');
-      if (znalezione.length) opisy.push(`„${kolumna}”: ${znalezione.slice(0, 4).map((p) => tt('dane.wiersze', { wartosc: p.wartosc, join: p.wiersze.map((w) => w + 1).join(', ') })).join('; ')}${znalezione.length > 4 ? ` i ${znalezione.length - 4} więcej` : ''}`);
+      if (znalezione.length) opisy.push(`„${kolumna}”: ${znalezione.slice(0, 4).map((p) => tt('dane.wiersze', { wartosc: p.wartosc, join: p.wiersze.map((w) => w + 1).join(', ') })).join('; ')}${znalezione.length > 4 ? tt('dane.iWiecej', { n: znalezione.length - 4 }) : ''}`);
     }
-    const el = $('#dane-powtorzenia');
-    el.hidden = !opisy.length;
-    el.textContent = opisy.length ? tt('dane.powtorzoneWartosci', { join: opisy.join('. ') }) : '';
+    this._uwagi = { spoza: tekstSpoza, powtorzenia: opisy.length ? tt('dane.powtorzoneWartosci', { join: opisy.join('. ') }) : '' };
+    this._zmianaDanych();
   }
 
   _oznaczPomijany(tr, w) {
@@ -162,14 +175,8 @@ export class Dane {
     this._opiszPomijane();
   }
 
-  // Ile wierszy tabeli jest pomijanych – jedno zdanie pod nazwą tabeli.
-  _opiszPomijane() {
-    const t = this.tabela();
-    const ile = t ? t.wiersze.filter(wierszPomijany).length : 0;
-    const el = $('#dane-pomijane');
-    el.hidden = !ile;
-    el.textContent = ile ? tt('dane.wPierwszejKomorceMiejsce', { ile, ZNACZNIK_POMIJANIA: znacznikPomijania() }) : '';
-  }
+  // Ile wierszy tabeli jest pomijanych – zdanie pod nazwą tabeli liczy _widok().
+  _opiszPomijane() { this._zmianaDanych(); }
 
   // Wstawia wiersz pomijany nad wierszem `przed` (bez wskazania – na początku tabeli).
   _wstawPomijany(przed = 0) {
@@ -251,9 +258,6 @@ export class Dane {
     if (wyglad.some(Boolean)) t.wyglad = wyglad; else { delete t.wyglad; delete t.wyglad_wyl; }
     // Ustawiony wygląd ma być widać – także gdy przenoszenie było wyłączone.
     if (!zmiana.bez) delete t.wyglad_wyl;
-    const maWyglad = Boolean(t.wyglad?.some(Boolean));
-    $('#dane-wyglad-pole').hidden = !maWyglad;
-    $('#dane-wyglad').checked = maWyglad && !t.wyglad_wyl;
     for (const [w, k] of komorki) { const td = this.siatka.querySelector(`td[data-w="${w}"][data-k="${k}"]`); if (td) this._pokazKomorke(td, w, k); }
     this._zmieniono();
   }
@@ -269,7 +273,7 @@ export class Dane {
   }
 
   _zmieniono() {
-    this.rysujListe();
+    this._zmianaDanych();
     this.poZmianie();
   }
 
@@ -386,12 +390,6 @@ export class Dane {
       this._oznaczZaznaczone();
     });
     s.addEventListener('pointerup', () => { this._shift = false; });
-    // Przyciski wyglądu nie zabierają kursora z komórki.
-    for (const id of ['#dane-pogrubienie', '#dane-kursywa', '#dane-bez-wygladu']) $(id).addEventListener('pointerdown', (e) => e.preventDefault());
-    $('#dane-pogrubienie').addEventListener('click', () => this._ustawWyglad({ pogrubienie: 'przelacz' }));
-    $('#dane-kursywa').addEventListener('click', () => this._ustawWyglad({ kursywa: 'przelacz' }));
-    $('#dane-kolor').addEventListener('change', (e) => this._ustawWyglad({ kolor: e.target.value.toLowerCase() }));
-    $('#dane-bez-wygladu').addEventListener('click', () => this._ustawWyglad({ bez: true }));
     s.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.shiftKey) return; // Shift+Enter: nowa linia w komórce
       const naglowek = e.target.closest('.nazwa-kolumny');
@@ -466,69 +464,6 @@ export class Dane {
       this._zmieniono();
     });
 
-    $('#dane-nazwa').addEventListener('change', (e) => {
-      const t = this.tabela();
-      const stara = t.nazwa;
-      t.nazwa = e.target.value.trim().replace(/[{}:\n]/g, ' ').trim() || t.nazwa;
-      e.target.value = t.nazwa;
-      if (stara !== t.nazwa) zmienNazweTabeliWPolach(this.projekt(), stara, t.nazwa);
-      this._zmieniono();
-    });
-    // Wygląd przeniesiony z arkusza można wyłączyć – zostaje zapisany, ale strony go nie pokazują.
-    $('#dane-wyglad').addEventListener('change', (e) => {
-      const t = this.tabela();
-      if (e.target.checked) delete t.wyglad_wyl; else t.wyglad_wyl = true;
-      this.rysujTabele();
-      this._zmieniono();
-    });
-    $('#dane-wiersz').addEventListener('click', () => {
-      this._dodajWiersz();
-      this.rysujTabele();
-      this._komorka(this.tabela().wiersze.length - 1, 0)?.focus();
-      this._zmieniono();
-    });
-    $('#dane-pomijany').addEventListener('click', () => {
-      const gdzie = this._ostatniWiersz?.tabela === this.idTabeli ? this._ostatniWiersz.w : 0;
-      const w = this._wstawPomijany(gdzie);
-      this._ostatniWiersz = { tabela: this.idTabeli, w: w + 1 }; // kolejny pomijany stanie pod tym, nad tym samym wierszem danych
-      this.rysujTabele();
-      this._komorka(w, 0)?.scrollIntoView({ block: 'nearest' });
-      this._zmieniono();
-    });
-    $('#dane-kolumna').addEventListener('click', () => {
-      this._dodajKolumne();
-      this.rysujTabele();
-      const el = this.siatka.querySelector(`.nazwa-kolumny[data-k="${this.tabela().kolumny.length - 1}"]`);
-      el?.focus();
-      if (el) window.getSelection().selectAllChildren(el);
-      this._zmieniono();
-    });
-    $('#dane-csv').addEventListener('click', () => {
-      const t = this.tabela();
-      pobierz(`${bezpiecznaNazwa(t.nazwa)}.csv`, URL.createObjectURL(new Blob([doCsv(t)], { type: 'text/csv;charset=utf-8' })));
-    });
-    $('#dane-usun').addEventListener('click', async () => {
-      const t = this.tabela();
-      const p = this.projekt();
-      const serie = p.serie.filter((x) => x.tabela === t.id);
-      const opis = serie.length ? tt('dane.serieKtoreZNiej', { join: serie.map((x) => `„${x.nazwa}”`).join(', ') }) : 'Tej operacji nie da się cofnąć.';
-      if (!await potwierdz(tt('dane.usunacTabele', { nazwa: t.nazwa }), opis, tt('dane.usunTabele'), true)) return;
-      p.tabele = p.tabele.filter((x) => x !== t);
-      for (const x of serie) x.tabela = null;
-      for (const x of p.serie) x.dodatkowe = (x.dodatkowe || []).filter((d) => d.tabela !== t.id);
-      this.idTabeli = p.tabele[0]?.id || null;
-      this.rysuj();
-      this.poZmianie();
-    });
-    $('#dane-nowa').addEventListener('click', () => {
-      const p = this.projekt();
-      const t = nowaTabela(`Tabela ${p.tabele.length + 1}`, ['kolumna_1', 'kolumna_2'], [['', '']]);
-      p.tabele.push(t);
-      this.idTabeli = t.id;
-      this.rysuj();
-      this.poZmianie();
-    });
-    for (const id of ['#dane-importuj', '#dane-importuj-2']) $(id).addEventListener('click', () => $('#plik-dane').click());
     $('#plik-dane').addEventListener('change', async (e) => {
       const plik = e.target.files[0];
       if (plik) await this.importuj(plik);
@@ -541,61 +476,136 @@ export class Dane {
       const t = this.tabela();
       if (plik && t) await this.nowaWersja(t, plik);
     });
-    $('#dane-zrodlo-wersja').addEventListener('click', async () => {
-      const t = this.tabela();
-      if (!t) return;
-      if (moznaZapamietacPlik()) {
-        let w = null;
-        try { w = await wybierzPlikZDostepem(); } catch { $('#plik-dane-wersja').click(); return; }
-        if (w) await this.nowaWersja(t, w.plik, { uchwyt: w.uchwyt });
-      } else $('#plik-dane-wersja').click();
-    });
-    $('#dane-zrodlo-odswiez').addEventListener('click', async () => {
-      const t = this.tabela();
-      const uchwyt = t && await uchwytTabeli(this.projekt().id, t.id);
-      let plik = null;
-      try { plik = await plikZUchwytu(uchwyt); } catch { plik = null; }
-      if (!plik) { powiadom(tt('dane.nieMaDostepuDo'), true); return; }
-      await this.nowaWersja(t, plik, { uchwyt });
-    });
-    $('#dane-zrodlo-link').addEventListener('click', async () => {
-      const t = this.tabela();
-      if (!t?.zrodlo?.url) return;
-      try { await this.nowaWersja(t, await zPostepem('Pobieranie danych z linku…', () => plikZLinku(t.zrodlo.url)), { url: t.zrodlo.url }); } catch (e) { powiadom(e.message, true); }
-    });
-    $('#dane-zrodlo-oryginal').addEventListener('click', async () => {
-      const t = this.tabela();
-      const z = t?.zrodlo?.zasob && this.projekt().zasoby[t.zrodlo.zasob];
-      const url = z && await dataUrlZasobu(this.projekt(), t.zrodlo.zasob);
-      if (url) pobierz(z.nazwa, url); else powiadom(tt('dane.plikuZrodlowegoNieMa'), true);
-    });
-    $('#dane-zrodlo-xlsx').addEventListener('click', async () => {
-      const t = this.tabela();
-      if (!t) return;
-      const blob = await doXlsx([{ nazwa: t.nazwa, wiersze: [t.kolumny, ...t.wiersze] }]);
-      pobierz(`${bezpiecznaNazwa(t.nazwa)}.xlsx`, URL.createObjectURL(blob));
-    });
-    $('#dane-zrodlo-odepnij').addEventListener('click', async () => {
-      const t = this.tabela();
-      if (!t || !await potwierdz(tt('dane.odpiacZrodloDanych'), tt('dane.tabelaZostajeZObecnymi'), tt('dane.odepnij'))) return;
-      odepnijZrodlo(this.projekt(), t);
-      this.rysuj();
-      this.poZmianie();
-    });
-    $('#dane-z-linku').addEventListener('click', () => { $('#dane-link-form').hidden = !$('#dane-link-form').hidden; if (!$('#dane-link-form').hidden) $('#dane-link').focus(); });
-    $('#dane-link-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const url = $('#dane-link').value.trim();
-      if (!/^https?:\/\//i.test(url)) { powiadom(tt('dane.wklejAdresZaczynajacySie'), true); return; }
-      try {
-        const plik = await zPostepem('Pobieranie danych z linku…', () => plikZLinku(url));
-        await this.importuj(plik, { url });
-        $('#dane-link-form').hidden = true;
-        $('#dane-link').value = '';
-      } catch (er) { powiadom(er.message, true); }
-    });
-    $('#dane-zamknij').addEventListener('click', () => this.dlg.close());
     this.dlg.addEventListener('close', () => this.poZamknieciu());
+  }
+
+  // Czynności okna dla Reacta.
+  _akcjeDanych() {
+    return {
+      sluchaj: (f) => { this._sluchaczeDanych.add(f); return () => this._sluchaczeDanych.delete(f); },
+      stan: () => (this._widokDanych ??= this._widok()),
+      wybierz: (id) => { this.idTabeli = id; this.rysuj(); },
+      // Zwraca nazwę po poprawkach (bez nawiasów klamrowych, dwukropka i nowych linii).
+      nazwa: (tekst) => {
+        const t = this.tabela();
+        if (!t) return '';
+        const stara = t.nazwa;
+        t.nazwa = tekst.trim().replace(/[{}:\n]/g, ' ').trim() || t.nazwa;
+        if (stara !== t.nazwa) { zmienNazweTabeliWPolach(this.projekt(), stara, t.nazwa); this._zmieniono(); }
+        return t.nazwa;
+      },
+      // Wygląd przeniesiony z arkusza można wyłączyć – zostaje zapisany, ale strony go nie pokazują.
+      wyglad: (wl) => {
+        const t = this.tabela();
+        if (wl) delete t.wyglad_wyl; else t.wyglad_wyl = true;
+        this.rysujTabele();
+        this._zmieniono();
+      },
+      pogrubienie: () => this._ustawWyglad({ pogrubienie: 'przelacz' }),
+      kursywa: () => this._ustawWyglad({ kursywa: 'przelacz' }),
+      kolor: (k) => this._ustawWyglad({ kolor: k.toLowerCase() }),
+      bezWygladu: () => this._ustawWyglad({ bez: true }),
+      wiersz: () => {
+        this._dodajWiersz();
+        this.rysujTabele();
+        this._komorka(this.tabela().wiersze.length - 1, 0)?.focus();
+        this._zmieniono();
+      },
+      pomijany: () => {
+        const gdzie = this._ostatniWiersz?.tabela === this.idTabeli ? this._ostatniWiersz.w : 0;
+        const w = this._wstawPomijany(gdzie);
+        this._ostatniWiersz = { tabela: this.idTabeli, w: w + 1 }; // kolejny pomijany stanie pod tym, nad tym samym wierszem danych
+        this.rysujTabele();
+        this._komorka(w, 0)?.scrollIntoView({ block: 'nearest' });
+        this._zmieniono();
+      },
+      kolumna: () => {
+        this._dodajKolumne();
+        this.rysujTabele();
+        const el = this.siatka.querySelector(`.nazwa-kolumny[data-k="${this.tabela().kolumny.length - 1}"]`);
+        el?.focus();
+        if (el) window.getSelection().selectAllChildren(el);
+        this._zmieniono();
+      },
+      csv: () => {
+        const t = this.tabela();
+        pobierz(`${bezpiecznaNazwa(t.nazwa)}.csv`, URL.createObjectURL(new Blob([doCsv(t)], { type: 'text/csv;charset=utf-8' })));
+      },
+      usun: async () => {
+        const t = this.tabela();
+        const p = this.projekt();
+        const serie = p.serie.filter((x) => x.tabela === t.id);
+        const opis = serie.length ? tt('dane.serieKtoreZNiej', { join: serie.map((x) => `„${x.nazwa}”`).join(', ') }) : tt('dawne.tejOperacjiNieDaSie');
+        if (!await potwierdz(tt('dane.usunacTabele', { nazwa: t.nazwa }), opis, tt('dane.usunTabele'), true)) return;
+        p.tabele = p.tabele.filter((x) => x !== t);
+        for (const x of serie) x.tabela = null;
+        for (const x of p.serie) x.dodatkowe = (x.dodatkowe || []).filter((d) => d.tabela !== t.id);
+        this.idTabeli = p.tabele[0]?.id || null;
+        this.rysuj();
+        this.poZmianie();
+      },
+      nowa: () => {
+        const p = this.projekt();
+        const t = nowaTabela(tt('dane.domyslnaNazwaTabeli', { n: p.tabele.length + 1 }), ['kolumna_1', 'kolumna_2'], [['', '']]);
+        p.tabele.push(t);
+        this.idTabeli = t.id;
+        this.rysuj();
+        this.poZmianie();
+      },
+      importuj: () => $('#plik-dane').click(),
+      zrodloWersja: async () => {
+        const t = this.tabela();
+        if (!t) return;
+        if (moznaZapamietacPlik()) {
+          let w = null;
+          try { w = await wybierzPlikZDostepem(); } catch { $('#plik-dane-wersja').click(); return; }
+          if (w) await this.nowaWersja(t, w.plik, { uchwyt: w.uchwyt });
+        } else $('#plik-dane-wersja').click();
+      },
+      zrodloOdswiez: async () => {
+        const t = this.tabela();
+        const uchwyt = t && await uchwytTabeli(this.projekt().id, t.id);
+        let plik = null;
+        try { plik = await plikZUchwytu(uchwyt); } catch { plik = null; }
+        if (!plik) { powiadom(tt('dane.nieMaDostepuDo'), true); return; }
+        await this.nowaWersja(t, plik, { uchwyt });
+      },
+      zrodloLink: async () => {
+        const t = this.tabela();
+        if (!t?.zrodlo?.url) return;
+        try { await this.nowaWersja(t, await zPostepem(tt('dane.pobieranieDanychZLinku'), () => plikZLinku(t.zrodlo.url)), { url: t.zrodlo.url }); } catch (e) { powiadom(e.message, true); }
+      },
+      zrodloOryginal: async () => {
+        const t = this.tabela();
+        const z = t?.zrodlo?.zasob && this.projekt().zasoby[t.zrodlo.zasob];
+        const url = z && await dataUrlZasobu(this.projekt(), t.zrodlo.zasob);
+        if (url) pobierz(z.nazwa, url); else powiadom(tt('dane.plikuZrodlowegoNieMa'), true);
+      },
+      zrodloXlsx: async () => {
+        const t = this.tabela();
+        if (!t) return;
+        const blob = await doXlsx([{ nazwa: t.nazwa, wiersze: [t.kolumny, ...t.wiersze] }]);
+        pobierz(`${bezpiecznaNazwa(t.nazwa)}.xlsx`, URL.createObjectURL(blob));
+      },
+      zrodloOdepnij: async () => {
+        const t = this.tabela();
+        if (!t || !await potwierdz(tt('dane.odpiacZrodloDanych'), tt('dane.tabelaZostajeZObecnymi'), tt('dane.odepnij'))) return;
+        odepnijZrodlo(this.projekt(), t);
+        this.rysuj();
+        this.poZmianie();
+      },
+      // Dane z linku: true, gdy wczytane (pole linku się zamyka).
+      zLinku: async (adres) => {
+        const url = adres.trim();
+        if (!/^https?:\/\//i.test(url)) { powiadom(tt('dane.wklejAdresZaczynajacySie'), true); return false; }
+        try {
+          const plik = await zPostepem(tt('dane.pobieranieDanychZLinku'), () => plikZLinku(url));
+          await this.importuj(plik, { url });
+          return true;
+        } catch (er) { powiadom(er.message, true); return false; }
+      },
+      zamknij: () => this.dlg.close(),
+    };
   }
 
   // Import pliku. Tabela o tej samej nazwie dostaje nowe dane (serie zostają
@@ -604,7 +614,7 @@ export class Dane {
   async importuj(plik, { uchwyt = null, url = null } = {}) {
     const p = this.projekt();
     let wczytane;
-    try { wczytane = await zPostepem(`Wczytywanie „${plik.name || 'pliku'}”…`, () => wczytajPlik(plik)); } catch (e) { powiadom(tt('dane.nieUdaloSieWczytac', { message: e.message }), true); return; }
+    try { wczytane = await zPostepem(tt('dane.wczytywaniePliku', { nazwa: plik.name || tt('dane.pliku') }), () => wczytajPlik(plik)); } catch (e) { powiadom(tt('dane.nieUdaloSieWczytac', { message: e.message }), true); return; }
     let ostatnia = null;
     let zachowano = null; // wygląd zachowany przy imporcie pliku bez wyglądu: { ile, bylo }
     const doPrzypiecia = [];
@@ -682,7 +692,7 @@ export class Dane {
   async nowaWersja(t, plik, { uchwyt = null, url = null } = {}) {
     const p = this.projekt();
     let wczytane;
-    try { wczytane = await zPostepem(`Wczytywanie „${plik.name || 'pliku'}”…`, () => wczytajPlik(plik)); } catch (e) { powiadom(tt('dane.nieUdaloSieWczytac', { message: e.message }), true); return false; }
+    try { wczytane = await zPostepem(tt('dane.wczytywaniePliku', { nazwa: plik.name || tt('dane.pliku') }), () => wczytajPlik(plik)); } catch (e) { powiadom(tt('dane.nieUdaloSieWczytac', { message: e.message }), true); return false; }
     const surowa = wczytane.find((x) => t.zrodlo?.arkusz && x.arkusz === t.zrodlo.arkusz) || wczytane.find((x) => x.nazwa.trim().toLowerCase() === t.nazwa.trim().toLowerCase()) || wczytane[0];
     const nowa = normalizujTabele({ ...surowa, id: undefined });
     if (podpisDanych(nowa) === podpisDanych(t) && !zmienionaWMakietce(t)) {
@@ -703,19 +713,14 @@ export class Dane {
     return true;
   }
 
-  // Pasek źródła danych pod nazwą tabeli.
+  // Pasek źródła danych pod nazwą tabeli (opis liczy _widok()); tu tylko sprawdzenie, czy plik z dysku
+  // da się wczytać ponownie (zapamiętany dostęp – trwa chwilę).
   async rysujZrodlo(t) {
-    const el = $('#dane-zrodlo');
-    const z = t?.zrodlo;
-    el.hidden = !z;
-    if (!z) return;
-    const kiedy = z.wczytano ? new Date(z.wczytano).toLocaleString(jezykDat(), { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-    $('#dane-zrodlo-opis').textContent = tt('dane.daneZ', { x: z.plik || z.url, x2: z.arkusz && z.arkusz !== t.nazwa ? tt('dane.arkusz', { arkusz: z.arkusz }) : '', x3: kiedy ? tt('dane.wczytano2', { kiedy }) : '' });
-    $('#dane-zrodlo-zmiany').hidden = !zmienionaWMakietce(t);
-    $('#dane-zrodlo-link').hidden = z.rodzaj !== 'link';
-    $('#dane-zrodlo-oryginal').hidden = !(z.zasob && this.projekt().zasoby?.[z.zasob]);
-    const uchwyt = z.rodzaj === 'plik' ? await uchwytTabeli(this.projekt().id, t.id) : null;
-    if (this.tabela() === t) $('#dane-zrodlo-odswiez').hidden = !uchwyt;
+    this._zmianaDanych();
+    const uchwyt = t?.zrodlo?.rodzaj === 'plik' ? await uchwytTabeli(this.projekt().id, t.id) : null;
+    if (this.tabela() !== t) return; // spóźniona odpowiedź dla innej tabeli – nie ruszać stanu bieżącej
+    const id = uchwyt ? t.id : null;
+    if (id !== this._uchwytZrodla) { this._uchwytZrodla = id; this._zmianaDanych(); }
   }
 
   // ---------- Serie ----------
@@ -915,12 +920,9 @@ export class Dane {
         for (const s of p.strony) if (s.seria === seria.id) delete s.seria;
         this._dlgSerii.close('usun');
       },
+      // Zapis w chwili zamknięcia (zdarzenie „close”), razem z wczytaniem strony od nowa – jak w dawnym formularzu.
       zapisz: (f) => {
-        const seria = this.projekt()?.serie.find((s) => s.id === this._seria.id);
-        if (seria) {
-          const nowe = this._zFormy(f);
-          Object.assign(seria, nowe, { nazwa: nowe.nazwa || seria.nazwa });
-        }
+        this._seria.doZapisu = this._zFormy(f);
         this._dlgSerii.close('ok');
       },
       anuluj: () => this._dlgSerii.close('anuluj'),
@@ -945,6 +947,10 @@ export class Dane {
     flushSync(() => zamontuj('seria', dlg, { akcje: this.akcjeSerii }));
     dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
     dlg.addEventListener('close', () => {
+      const seria = this.projekt()?.serie.find((s) => s.id === this._seria.id);
+      const nowe = this._seria.doZapisu;
+      this._seria.doZapisu = null;
+      if (dlg.returnValue === 'ok' && seria && nowe) Object.assign(seria, nowe, { nazwa: nowe.nazwa || seria.nazwa });
       if (dlg.returnValue === 'ok' || dlg.returnValue === 'usun') this.poZmianie();
       this.poZamknieciu();
     });
