@@ -18,14 +18,14 @@ test('menu ⋯: inne formaty w jednym oknie „Eksport”, import tekstu osobno'
   assert.deepEqual(await strona.$$eval('#dlg-eksport [data-format]', (b) => b.map((x) => x.dataset.format)),
     ['pdf', 'drukuj', 'specyfikacja', 'ploter-svg', 'png', 'obrazy-stron', 'svg-strony', 'idml', 'scribus', 'docx-uklad', 'seria-programy', 'tekst-docx', 'tekst-epub']);
   // Format z ustawieniami: „Dalej…” otwiera jego okno; zwykły: „Eksportuj”. Ostatni wybór zostaje zapamiętany.
-  await strona.click('#dlg-eksport [data-format="obrazy-stron"]');
+  await strona.click('#dlg-eksport [data-format="drukuj"]');
   assert.equal((await strona.textContent('#eksport-wykonaj')).trim(), 'Dalej…');
   await strona.click('#eksport-wykonaj');
-  await strona.waitForSelector('#dlg-obrazy-stron[open]');
+  await strona.waitForSelector('#dlg-druk[open]');
   assert.equal(await strona.isVisible('#dlg-eksport'), false);
-  await strona.keyboard.press('Escape');
+  await strona.evaluate(() => document.querySelector('#dlg-druk').close());
   await strona.evaluate(async () => (await import('./js/app/eksport-okno.js')).otworzEksport());
-  assert.equal(await strona.textContent('#eksport-format'), 'Wszystkie strony jako obrazy');
+  assert.equal(await strona.textContent('#eksport-format'), 'Drukuj w domu');
   await strona.click('#dlg-eksport [data-format="idml"]');
   assert.equal((await strona.textContent('#eksport-wykonaj')).trim(), 'Eksportuj');
   assert.deepEqual(bledy, []);

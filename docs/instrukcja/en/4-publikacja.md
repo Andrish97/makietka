@@ -269,19 +269,19 @@ An element with a shadow, an element clipped by a mask and an SVG drawing with a
 of that one element — the rest of the page stays vector. Text in a font that can't be embedded
 goes into the file as outlines. After export the app tells you if this has happened.
 
-## 21.5 Page as PNG
+## 21.5 Pages as images
 
-[⋯] → [Other formats and import…] → [Download current page as PNG] saves an image of the open page at 300 dpi, with bleed —
+[⋯] → [Other formats…] → [The current page as an image] saves an image of the open page at 300 dpi, with bleed —
 e.g. to show someone in a message.
 
-**All pages as images.** [⋯] → [Other formats and import…] → [All pages as images (ZIP: PNG or JPG)…] downloads a ZIP archive with an image of every printed page (with series copies, in print order). In the window you choose:
+**Pages as images.** [⋯] → [Other formats…] → [Pages as images] downloads a ZIP archive with an image of every printed page (with series copies, in print order). In the **Export** window you choose:
 
 - **Format** — PNG (lossless, larger files) or JPG (smaller files, good for photos and screens),
 - **Resolution** — 96 dpi (preview, e-mail), 150 dpi (screen, web) or 300 dpi (print),
-- **Range** — all pages or chosen ones, as in Word: 1-5, 8, 11-,
+- **Range** — the whole project, selected sections or pages as in Word: 1-5, 8, 11-,
 - **With bleed** — the image including the trim strip.
 
-The files are named strona-01.png, strona-02.png… (with the section name when there are several sections). You can stop a long run with [Cancel] on the progress bar.
+The files are named strona-01.png, strona-02.png… (with the section name when there are several sections). The settings and range are saved in the project; other page formats (SVG, InDesign, Scribus, Word, e-book) and the PDF window use the same range. You can stop a long run with [Cancel] on the progress bar.
 
 ## 21.6 Booklet and several pages per sheet
 
@@ -408,7 +408,7 @@ line, closed pen shape, a whole group) stops being a drawing and becomes a line 
 | **Glue** | An area where glue goes (box or envelope flap). | green area | Glue |
 
 The lines are always visible on the page but don't print with ink — in a vector PDF they go onto separate plates (CutContour
-is recognized by most print & cut plotters). The **⋯** menu → [Other formats and import…] → [Plotter file (SVG, current page)] downloads just the
+is recognized by most print & cut plotters). The **⋯** menu → [Other formats…] → [File for a cutting plotter] downloads just the
 lines of the current page in millimeters — for Cricut, Silhouette or a print shop plotter (the line color says what to do).
 **Preflight check** makes sure it can be cut and folded: a cut from an open line, a crease or glue with no cut
 line, a crease or glue outside the cut-out piece. Ready-made die lines for envelopes, folders and boxes, with a 3D mockup, come from a section

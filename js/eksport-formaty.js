@@ -7,7 +7,8 @@
 // łącznika AI (export_pdf/export_png) z tego samego spisu.
 //
 // Format: { id (= data-akcja), grupa, ikona, nazwa, opis, zakres: 'projekt' | 'strona' | 'wybor', dalej?: true,
-// wyborZakresu?: true (zakres – cały projekt, sekcje, strony – wybiera się w oknie „Eksport”), rozszerzenie }
+// wyborZakresu?: true (zakres – cały projekt, sekcje, strony – wybiera się w oknie „Eksport”),
+// ustawienia?: 'obrazy' (rodzaj pliku, rozdzielczość, spad – też w oknie „Eksport”), rozszerzenie }
 // nazwa i opis to klucze tłumaczeń (js/jezyki/klucze).
 
 export const GRUPY_EKSPORTU = [
@@ -23,7 +24,7 @@ export const FORMATY_EKSPORTU = [
   { id: 'specyfikacja', grupa: 'druk', ikona: 'format', nazwa: 'eksport.specyfikacja', opis: 'eksport.specyfikacjaOpis', zakres: 'projekt', rozszerzenie: 'TXT + JSON' },
   { id: 'ploter-svg', grupa: 'druk', ikona: 'nozyczki', nazwa: 'eksport.ploter', opis: 'eksport.ploterOpis', zakres: 'strona', rozszerzenie: 'SVG' },
   { id: 'png', grupa: 'obrazy', ikona: 'obraz', nazwa: 'eksport.png', opis: 'eksport.pngOpis', zakres: 'strona', rozszerzenie: 'PNG' },
-  { id: 'obrazy-stron', grupa: 'obrazy', ikona: 'obraz', nazwa: 'eksport.obrazyStron', opis: 'eksport.obrazyStronOpis', zakres: 'wybor', dalej: true, rozszerzenie: 'ZIP' },
+  { id: 'obrazy-stron', grupa: 'obrazy', ikona: 'obraz', nazwa: 'eksport.obrazyStron', opis: 'eksport.obrazyStronOpis', zakres: 'projekt', wyborZakresu: true, ustawienia: 'obrazy', rozszerzenie: 'ZIP' },
   { id: 'svg-strony', grupa: 'obrazy', ikona: 'pioro', nazwa: 'eksport.svgStrony', opis: 'eksport.svgStronyOpis', zakres: 'projekt', wyborZakresu: true, rozszerzenie: 'ZIP' },
   { id: 'idml', grupa: 'programy', ikona: 'pobierz', nazwa: 'eksport.idml', opis: 'eksport.idmlOpis', zakres: 'projekt', wyborZakresu: true, rozszerzenie: 'IDML' },
   { id: 'scribus', grupa: 'programy', ikona: 'pobierz', nazwa: 'eksport.scribus', opis: 'eksport.scribusOpis', zakres: 'projekt', wyborZakresu: true, rozszerzenie: 'SLA' },
