@@ -28,6 +28,7 @@ import { PanelAi, NowyKluczAi } from './okna/DostepAi';
 import { OknoWspolpracy } from './okna/Wspolpraca';
 import { OknoCzatuAi } from './okna/CzatAi';
 import { OknoBiblioteki } from './okna/Biblioteka';
+import { PasekPodgladu } from './ekrany/PasekPodgladu';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
 import { OknoZrodlaObrazu } from './okna/ZrodloObrazu';
 import { OknoUsuwaniaTla } from './okna/UsunTlo';
@@ -85,6 +86,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'pasek-projektow': PasekProjektow,
   'zacheta-instalacji': ZachetaInstalacji,
   'pasek-ustawien': PasekUstawien,
+  'pasek-podgladu': PasekPodgladu,
   'projekty-lista': ProjektyLista,
   kontakt: OknoKontaktu,
   instrukcja: OknoInstrukcji,

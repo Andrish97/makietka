@@ -48,6 +48,14 @@
   .pasek-podgladu .tytul-ekranu ~ .odstep { display: block !important; flex: 1 1 auto; }
 }
 
+/* Uproszczony pasek (React, interfejs/src/ekrany/PasekPodgladu.tsx): na wąskim ekranie Separacje i Makieta 3D
+   (i pełny ekran) w menu „Więcej”, żeby przyciski mieściły się w jednym rzędzie. */
+.pasek-podgladu .menu-wiecej-podgladu { display: none; position: relative; }
+@media (max-width: 860px) {
+  .pasek-podgladu .poza-waskim-paskiem { display: none; }
+  .pasek-podgladu .menu-wiecej-podgladu { display: block; flex: none; }
+}
+
 /* ---------- Podgląd udostępniony linkiem ---------- */
 
 .tylko-gosc { display: none !important; }

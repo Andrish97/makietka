@@ -2315,6 +2315,7 @@ export default {
   "ekranPodgladu.wersjaKomiksu": "Wersja komiksu",
   "ekranPodgladu.wersjaKomiksuOpis": "Te same ujęcia jako strony do druku albo slajdy na ekran",
   "ekranPodgladu.wersjaSlajdy": "Slajdy",
+  "ekranPodgladu.wiecej": "Więcej: separacje, makieta 3D",
   "ekranPodgladu.wrocDoEdycji": "Wróć do edycji",
   "ekranPodgladu.wrocDoListyProjektow": "Wróć do listy projektów",
   "ekranProjektow.importujProjektZPliku": "Importuj projekt z pliku",
