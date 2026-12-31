@@ -33,6 +33,9 @@ test('eksport: zakres sekcji i stron, zapamiętany w projekcie, w oknach PDF i d
   assert.equal(await strona.textContent('#eksport-obejmuje'), '2 strony do eksportu');
   // Strony jak w Wordzie: zły numer – uwaga i wyłączony przycisk; dobry – liczba stron.
   await wybierz(strona, 'Wybrane strony');
+  await strona.fill('#eksport-pole-strony input', '');
+  assert.equal(await strona.textContent('#eksport-obejmuje'), '–'); // puste pole – nic, nie cały projekt
+  assert.equal(await strona.isDisabled('#eksport-wykonaj'), true);
   await strona.fill('#eksport-pole-strony input', '9');
   assert.ok(await strona.isVisible('#eksport-uwaga'));
   assert.equal(await strona.isDisabled('#eksport-wykonaj'), true);
@@ -63,5 +66,16 @@ test('eksport: zakres sekcji i stron, zapamiętany w projekcie, w oknach PDF i d
     p.eksport.obce = 1;
     return [normalizuj(p).eksport, normalizuj({ ...p, eksport: { zakres: 'sekcje', sekcje: [] } }).eksport];
   }), [{ format: 'svg-strony', zakres: 'strony', strony: '1, 3' }, undefined]);
+  // Tekst do Worda z zakresem: ramki połączonego tekstu tylko z wybranych stron.
+  assert.deepEqual(await strona.evaluate(async () => {
+    const { akapityProjektu } = await import('./js/eksport-tekstu.js');
+    const { rozwin } = await import('./js/serie.js');
+    const p = window.seriodruk.stan.projekt;
+    p.strony[0].obiekty.push({ type: 'textbox', id: 'w1', watek: 'w', watek_nr: 0, left: 10, top: 10, width: 50, text: 'Pierwsza' });
+    p.strony[1].obiekty.push({ type: 'textbox', id: 'w2', watek: 'w', watek_nr: 1, left: 10, top: 10, width: 50, text: 'Druga' });
+    const ciag = rozwin(p);
+    const tekst = (a) => a.map((x) => x.fragmenty.map((f) => f.t).join('')).join('|');
+    return [tekst(akapityProjektu(p, ciag)), tekst(akapityProjektu(p, { ...ciag, egzemplarze: ciag.egzemplarze.slice(0, 1) }, { tylkoTeStrony: true }))];
+  }), ['Pierwsza|Druga', 'Pierwsza']);
   assert.deepEqual(bledy, []);
 });
