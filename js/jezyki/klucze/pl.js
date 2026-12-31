@@ -3450,6 +3450,7 @@ export default {
   "komiks.ujeciaRysujTytul": "Narysować ujęcia?",
   "komiks.ujeciaRysuje": "Rysuję ujęcie {i} z {ile}…",
   "komiks.ujeciaWszystkie": "Wszystkie ujęcia mają obraz",
+  "komiks.ujeciaZPamieci": "Z pamięci (bez kosztu): {n} – te same zapytania były już kiedyś narysowane.",
   "komiks.ujeciaZlozStrone": "Złóż tę stronę",
   "komiks.ujeciaZlozWszystkie": "Złóż strony",
   "komiks.ujeciaZlozone": "Złożono {stron|# stronę|# strony|# stron}: {kadrow} kadrów, {obrazow} z obrazem.",

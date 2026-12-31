@@ -159,7 +159,7 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pas
     } finally { clearInterval(zegar); wlasny?.koniec(); }
     const nieudane = [...w.bledy.map((b) => `${b.ref} (${b.blad})`), ...w.pominiete.map((r) => `${r} (nie rysowano – przerwano po ${MAX_BLEDOW_Z_RZEDU} błędach z rzędu)`)];
     const gotoweRef = poz.map((x) => `${x.strona}/${x.kadr}`).filter((r) => !w.bledy.some((b) => b.ref === r) && !w.pominiete.includes(r));
-    return `Narysowano ${w.gotowe} z ${poz.length} ujęć (${wybrane.filter((u) => gotoweRef.includes(`${u.strona}/${u.kadr}`)).map((u) => `${u.strona}/${u.kadr} ${u.ksztalt}`).join(', ')}), koszt ok. ${opisKosztu(w.zl, j)}.${nieudane.length ? ` Nie udało się: ${nieudane.join('; ')} – narysuj je jeszcze raz (strona i kadry).` : ''}${w.pasy.length ? ` Uwaga: ujęcia ${w.pasy.join(', ')} mają pusty jednolity pas (miejsce zostawione na tekst) – narysuj je jeszcze raz (strona i kadry).` : ''} Teraz zloz_strony.`;
+    return `Narysowano ${w.gotowe} z ${poz.length} ujęć (${wybrane.filter((u) => gotoweRef.includes(`${u.strona}/${u.kadr}`)).map((u) => `${u.strona}/${u.kadr} ${u.ksztalt}`).join(', ')}), koszt ok. ${opisKosztu(w.zl, j)}.${w.zPamieci ? ` ${w.zPamieci} z pamięci wyników (to samo zapytanie było już narysowane – bez kosztu).` : ''}${w.wyciete ? ` ${w.wyciete} wyciętych z rysunku sceny (bez kosztu).` : ''}${nieudane.length ? ` Nie udało się: ${nieudane.join('; ')} – narysuj je jeszcze raz (strona i kadry).` : ''}${w.pasy.length ? ` Uwaga: ujęcia ${w.pasy.join(', ')} mają pusty jednolity pas (miejsce zostawione na tekst) – narysuj je jeszcze raz (strona i kadry).` : ''} Teraz zloz_strony.`;
   }
   if (nazwa === 'zloz_strony') {
     const czysty = (l) => l.map((r) => String(r).replace(/\s/g, ''));

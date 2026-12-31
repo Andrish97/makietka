@@ -1299,16 +1299,22 @@ export const bledyUjec = {
 export const MAX_BLEDOW_Z_RZEDU = 2;
 // osobno – refy ujęć („strona/kadr”), które AI ma narysować osobno, choć dałoby się je wyciąć z rysunku sceny
 // (użytkownik chce innej pozy, miny albo kompozycji).
-export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, poKazdym = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt), osobno = new Set() } = {}) {
-  const wynik = { zl: 0, gotowe: 0, ile: pozycje.length, puste: [], pasy: [], bledy: [], pominiete: [] };
+// zPamieci (domyślnie tak) – ujęcie bez obrazu albo scena bez rysunku bierze z pamięci wyników obraz z tym samym
+// zapytaniem, jeśli już kiedyś za niego zapłacono (np. rysowanie przerwane przed przypisaniem). Ujęcie, które ma obraz,
+// rysuje się zawsze od nowa („jeszcze raz”), a obraz, który zastąpiło, jest odrzucony i z pamięci już nie wraca.
+export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, poKazdym = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt), osobno = new Set(), zPamieci = true } = {}) {
+  const wynik = { zl: 0, gotowe: 0, ile: pozycje.length, puste: [], pasy: [], bledy: [], pominiete: [], zPamieci: 0 };
+  const uzyte = new Set(); // obrazy z tego rysowania – dwa kadry o tym samym opisie nie dostaną jednego obrazu
   let zRzedu = 0;
   // ujęcia bazowe scen (#482) – przed kadrami; nieudane: kadry tej sceny rysują się jak zwykle
   for (const b of planBazowych(pozycje)) {
     try {
       postep({ nr: 0, ile: pozycje.length, ref: `${b.grupa[0].strona}/*`, krok: 'bazowe' });
       const wz = (await Promise.all(b.obrazy.map(wzorzecKarty))).filter(Boolean);
-      const w = await generujIWstaw({ opis: b.opis, jakosc, rozdzielczosc: ROZDZIELCZOSC_SCENY, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
+      const w = await generujIWstaw({ opis: b.opis, jakosc, rozdzielczosc: ROZDZIELCZOSC_SCENY, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true, pamiec: zPamieci ? { pomin: uzyte } : null });
       wynik.zl += w.zl;
+      uzyte.add(w.id);
+      if (w.zPamieci) wynik.zPamieci += 1;
       stan.projekt.zasoby[w.id].bazowe = { klucz: b.klucz, strona: b.grupa[0].strona, miejsce: b.grupa[0].miejsce?.nazwa || '' };
       zaplanujZapis();
     } catch (e) { wynik.bledy.push({ ref: `${b.grupa[0].strona}/*`, blad: e?.message || String(e) }); }
@@ -1328,8 +1334,15 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
       }
       const wzorce = (await Promise.all([...(baza ? [stan.projekt.zasoby[baza].nazwa] : []), ...x.obrazy].map(wzorzecKarty))).filter(Boolean);
       krok('rysuje');
-      const w = await generujIWstaw({ opis: baza ? `${x.opis} ${tekstZBazowego(biezacyJezyk())}` : x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
+      const poprzedni = obrazUjecia(stan.projekt, x.strona, x.kadr, Boolean(x.slajd));
+      const zWersji = poprzedni && (stan.projekt.zasoby[poprzedni]?.ujecie?.wersja === 'slajdy') === Boolean(x.slajd) ? poprzedni : null;
+      const w = await generujIWstaw({ opis: baza ? `${x.opis} ${tekstZBazowego(biezacyJezyk())}` : x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true,
+        pamiec: zPamieci && !zWersji ? { pomin: uzyte } : null });
       wynik.zl += w.zl;
+      uzyte.add(w.id);
+      if (w.zPamieci) wynik.zPamieci += 1;
+      // obraz, który ten rysunek zastępuje, nie wraca już z pamięci wyników
+      if (zWersji && zWersji !== w.id && stan.projekt.zasoby[zWersji]?.ai) stan.projekt.zasoby[zWersji].ai.odrzucony = true;
       krok('sprawdza');
       const dane = await dataUrlZasobu(stan.projekt, w.id).catch(() => '');
       if (await obrazPusty(dane)) { wynik.puste.push(ref); bledyUjec.set(ref, t('komiks.ujecieBlad')); zRzedu += 1; continue; }
@@ -1367,6 +1380,7 @@ export function opisPostepuUjec({ nr, ile, ref, krok }, startMs, teraz = Date.no
 export function podsumowanieUjec(w) {
   return [
     t('komiks.ujeciaPodsumowanie', { gotowe: w.gotowe, ile: w.ile, zl: opisKosztu(w.zl, biezacyJezyk()) }),
+    w.zPamieci ? t('komiks.ujeciaZPamieci', { n: w.zPamieci }) : '',
     w.bledy.length ? t('komiks.ujeciaBledy', { lista: w.bledy.map((b) => `${b.ref} (${b.blad})`).join('; ') }) : '',
     w.pominiete.length ? t('komiks.ujeciaPominiete', { n: MAX_BLEDOW_Z_RZEDU, lista: w.pominiete.join(', ') }) : '',
   ].filter(Boolean).join(' ');

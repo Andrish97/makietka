@@ -3450,6 +3450,7 @@ export default {
   "komiks.ujeciaRysujTytul": "Намалювати кадри?",
   "komiks.ujeciaRysuje": "Малюю кадр {i} з {ile}…",
   "komiks.ujeciaWszystkie": "Усі кадри мають зображення",
+  "komiks.ujeciaZPamieci": "З пам’яті (без витрат): {n} – ті самі запити вже колись були намальовані.",
   "komiks.ujeciaZlozStrone": "Скласти цю сторінку",
   "komiks.ujeciaZlozWszystkie": "Скласти сторінки",
   "komiks.ujeciaZlozone": "Складено {stron|# сторінку|# сторінки|# сторінок}: {kadrow} кадрів, {obrazow} із зображенням.",

@@ -3450,6 +3450,7 @@ export default {
   "komiks.ujeciaRysujTytul": "Draw the shots?",
   "komiks.ujeciaRysuje": "Drawing shot {i} of {ile}…",
   "komiks.ujeciaWszystkie": "All shots have an image",
+  "komiks.ujeciaZPamieci": "From memory (no cost): {n} – the same requests had already been drawn before.",
   "komiks.ujeciaZlozStrone": "Compose this page",
   "komiks.ujeciaZlozWszystkie": "Compose pages",
   "komiks.ujeciaZlozone": "Composed {stron|# page|# pages}: {kadrow} panels, {obrazow} with an image.",

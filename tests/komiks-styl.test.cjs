@@ -40,6 +40,7 @@ test('styl: własny styl i obraz wzorcowy stylu – pierwszy obraz i styl na poc
 
   await krokKomiksu(strona, 'postacie');
   const dlg = strona.locator('#dlg-komiks');
+  await dlg.locator('.styl-rysunkow').first().waitFor(); // okno postaci (React) montuje się po otwarciu studia
   for (const id of ['polrealizm', 'fotorealizm', 'wlasny']) assert.equal(await dlg.locator(`.styl-rysunkow[data-styl="${id}"]`).count(), 1, id);
   for (const id of ['polrealizm', 'fotorealizm']) assert.equal(await dlg.locator(`.styl-rysunkow[data-styl="${id}"] img[src="img/style/${id}.webp"]`).count(), 1, `${id}: przykładowy obrazek`);
   assert.equal(await dlg.locator('.styl-wlasny').isVisible(), false);

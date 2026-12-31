@@ -67,7 +67,8 @@ export const akcjeScen = {
   // przestaje być rysunkiem tej sceny (zostaje w obrazach projektu).
   rysujScene: (klucz, { odNowa = false } = {}) => wykonaj(klucz, async () => {
     const p = stan.projekt;
-    if (odNowa) for (const id of Object.keys(p.zasoby || {})) if (p.zasoby[id]?.bazowe?.klucz === klucz) delete p.zasoby[id].bazowe;
+    // stary rysunek sceny odrzucony – nie wraca z pamięci wyników
+    if (odNowa) for (const id of Object.keys(p.zasoby || {})) if (p.zasoby[id]?.bazowe?.klucz === klucz) { delete p.zasoby[id].bazowe; if (p.zasoby[id].ai) p.zasoby[id].ai.odrzucony = true; }
     await K.rysujUjecia(pozycjeSceny(klucz));
   }),
   // Ramka wycinka przesunięta albo powiększona na rysunku sceny – kadr wycina się jeszcze raz (bez AI).
