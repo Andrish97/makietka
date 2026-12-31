@@ -1966,7 +1966,7 @@ const WARTOSCI_EN = {
   srodek_pionowo: 'middle', dol: 'bottom', elementy: 'elements', poziomo: 'horizontal', pionowo: 'vertical', sekcje: 'sections',
   wzorce: 'masters', style: 'styles', tabele: 'tables', serie: 'series', wszystko: 'all', strony: 'pages', drukarnia: 'print',
   ekran: 'screen', wektor: 'vector', obraz: 'image', zwykly: 'normal', broszura: 'booklet', skladki: 'signatures', dwie: 'two_up',
-  cztery: 'four_up', szkic: 'draft', dokladny: 'fine',
+  cztery: 'four_up', szkic: 'draft', dokladny: 'fine', oszczedny: 'economy',
 };
 // <TEKSTY_EN>
 const TEKSTY_EN = {
@@ -2139,7 +2139,6 @@ const TEKSTY_EN = {
  "Co ma być na obrazie – w języku użytkownika": "What the image should show – in the user’s language",
  "„strona:<id strony>” – strona z ramką albo strona, na którą wstawić obraz": "“page:<page id>” – the page with the frame, or the page to put the image on",
  "id ramki na tej stronie (opcjonalnie)": "frame id on this page (optional)",
- "szkic – najtaniej (domyślnie), dokladny – do druku, pro – najlepszy; lepszą jakość tylko, gdy użytkownik o nią prosi": "draft – cheapest (default), fine – for print, pro – best; higher quality only when the user asks for it",
  "kształt obrazu, np. 3:4 (pion), 4:3 (poziom), 1:1 – zgodny z ramką": "image shape, e.g. 3:4 (portrait), 4:3 (landscape), 1:1 – matching the frame",
  "true – popraw obraz, który już jest w elemencie (element wymagany): opis to TYLKO zmiana, np. „dodaj kapelusz”": "true – edit the image already in the element (element required): the prompt is ONLY the change, e.g. “add a hat”",
  "false – tylko zleć i od razu wróć z numerem zlecenia": "false – just place the job and return the job number right away",
@@ -2199,7 +2198,8 @@ const TEKSTY_EN = {
  "numery stron komiksu (opcjonalnie; domyślnie wszystkie)": "comic page numbers (optional; default all)",
  "kolejność ujęć „strona/kadr” w komiksie, gdy ma być inna niż w scenariuszu (opcjonalnie; brakujące ujęcia zostają za poprzednim ze scenariusza)": "order of the “page/panel” shots in the comic, when it should differ from the script (optional; missing shots stay after the previous one from the script)",
  "Komiks: obraz trafia prosto do karty, nie na stronę – „postacie:<imię>”, „miejsca:<nazwa>”, „rekwizyty:<nazwa>” albo „stroje:<nazwa stroju>”; gdzie wtedy niepotrzebne": "Comic: the image goes straight into a card, not onto a page – “postacie:<name>” (character), “miejsca:<name>” (place), “rekwizyty:<name>” (prop) or “stroje:<outfit name>” (outfit); gdzie is then not needed",
- "pole karty postaci: obraz (domyślnie; arkusz albo cała postać) albo twarz": "character card field: obraz (default; sheet or full figure) or twarz (face)"
+ "pole karty postaci: obraz (domyślnie; arkusz albo cała postać) albo twarz": "character card field: obraz (default; sheet or full figure) or twarz (face)",
+ "szkic – najtaniej (domyślnie), dokladny – do druku, oszczedny – do druku tańszym modelem (ok. połowa ceny), pro – najlepszy; lepszą jakość tylko, gdy użytkownik o nią prosi": "draft – cheapest (default), fine – for print, economy – for print with a cheaper model (about half the price), pro – best; higher quality only when the user asks for it"
 };
 // </TEKSTY_EN>
 const INSTRUKCJE_EN_PELNE = 'The tools read and change Makietka projects (an editor for calendars and data-driven print publications) in the key owner’s account – alongside them when they have the project open in the editor. Start with list_projects: the projects the key gives access to (and whether you can create and delete projects). Pass the project (id or name from the list) to every project tool; it can be omitted when the key covers one project. Then get_project_overview. Sizes are in millimetres (font size too: pt × 25.4 / 72). Project data (element fields, page and table JSON) uses Polish field names – get_format_spec describes them; read it before larger changes. Change things in small steps (update_elements, update_table, update_part; deleting: delete_table_data, delete_part); a Library element is changed afterwards with update_elements; use update_project only for changes the other tools don’t cover. Repeated pages are made as a series from a table, not as page copies. Comments on pages: list_comments; reply with reply_to_comment (resolve=true when the fix is already in the project), add new ones with add_comment. Comic panels are drawn by draw_comic_panels and pictures from a description by generate_image (done by the open app with the user’s Gemini key; it costs money – tell the user what you are drawing); speech bubbles are placed by place_speech_bubbles. Ready-made elements (frames, icons, calendars, charts, ornaments…): search_library and insert_library_element. Preview link: share_preview_link – only with the user’s explicit consent (suggest a password or expiry date). Delete a project (delete_project) only after asking directly. AI changes are undone by undo_ai_changes: first check_only=true, tell the user what will be undone, and undo only at their explicit request. Final file: export_pdf (whole project, a section or pages, for print or screen) and export_png (one page) return a download link – the file is made by the open Makietka app; when it isn’t open, give the user the app link from the result and check get_job_status. Images: upload_image (https url, SVG code, base64) adds a file to the project (an image from the web – give the source and respect copyright); replace_image swaps a used image for a new file (pages show the new one right away), place_image puts it on a page as a single element, list_images lists them. Files in your own environment (workspace, sandbox attachment) you upload yourself with upload_image_chunks – base64 chunks through the connector, no network access needed (unpack a ZIP locally). That’s a good way for graphics up to a few hundred KB; don’t lower file quality without the user’s consent. get_upload_url gives an address with a key – don’t show it. Large photos or files you can’t reach: call get_upload_link and give the user the link – they upload them themselves; then check list_images and carry on. Never answer that it’s impossible or that you have no access to their files. Don’t connect to the database from your own sandbox – use the Makietka connector tools and don’t ask the user to unblock domains or change network settings.';
@@ -2335,7 +2335,7 @@ export function utworzSerwer({ adres, kluczPubliczny, klucz, czytajOpis = null, 
     if (s.stan === 'blad') throw new BladBazy(opisZadania(s));
     return opisZadania(s);
   }
-  const JAKOSC_OBRAZU = { type: 'string', enum: ['szkic', 'dokladny', 'pro'], description: 'szkic – najtaniej (domyślnie), dokladny – do druku, pro – najlepszy; lepszą jakość tylko, gdy użytkownik o nią prosi' };
+  const JAKOSC_OBRAZU = { type: 'string', enum: ['szkic', 'dokladny', 'oszczedny', 'pro'], description: 'szkic – najtaniej (domyślnie), dokladny – do druku, oszczedny – do druku tańszym modelem (ok. połowa ceny), pro – najlepszy; lepszą jakość tylko, gdy użytkownik o nią prosi' };
 
   function opisEksportu(z) {
     const linkAplikacji = `${ADRES_APLIKACJI}#/p/${z.projekt_id}/eksport/${z.id}`;

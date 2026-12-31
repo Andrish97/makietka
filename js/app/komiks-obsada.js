@@ -11,9 +11,9 @@ import { zapiszBiezacyCel, zaplanujZapis } from './zapis.js';
 import { powiadom, potwierdz } from '../ui.js';
 import { stan } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
-import { STYLE_RYSUNKOW, STYL_DOMYSLNY, STYL_WLASNY, JAKOSC_KOMIKSU, wzorStyluProjektu, stylProjektu, opisWzorcaPostaci, opisWzorcaMiejsca, opisWzorcaRekwizytu, opisTwarzyPostaci, opisArkuszaPostaci, opisWzorcaStroju, dopisekStroju } from '../komiks-ai.js';
+import { STYLE_RYSUNKOW, STYL_DOMYSLNY, STYL_WLASNY, jakoscKomiksu, JAKOSCI_KOMIKSU, wzorStyluProjektu, stylProjektu, opisWzorcaPostaci, opisWzorcaMiejsca, opisWzorcaRekwizytu, opisTwarzyPostaci, opisArkuszaPostaci, opisWzorcaStroju, dopisekStroju } from '../komiks-ai.js';
 import { generujIWstaw } from './generuj-obraz.js';
-import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu } from '../ai-koszty.js';
+import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu, maWTle } from '../ai-koszty.js';
 
 export const RODZAJE = ['postacie', 'miejsca', 'rekwizyty'];
 // Style z przykładowym obrazkiem w img/style/.
@@ -55,7 +55,9 @@ function policz() {
     style: [...Object.keys(STYLE_RYSUNKOW), STYL_WLASNY].map((id) => ({ id, obrazek: OBRAZKI_STYLOW.has(id) ? `img/style/${id}.webp` : null })),
     wzorStylu: obrazInfo(p, wzorStyluProjektu(p), 'styl'), wzorZKadru: nazwaZKadru,
     karty: Object.fromEntries([...RODZAJE].map((r) => [r, lista(r)])),
-    koszt: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[JAKOSC_KOMIKSU], znakiOpisu: 500 }), biezacyJezyk()),
+    koszt: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[jakoscKomiksu(stan.projekt)], znakiOpisu: 500 }), biezacyJezyk()),
+    jakosc: jakoscKomiksu(p),
+    modele: JAKOSCI_KOMIKSU.map((id) => ({ id, koszt: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[id], znakiOpisu: 800, wzorce: 4 }), biezacyJezyk()), wTle: maWTle(id) ? opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[id], znakiOpisu: 800, wzorce: 4, wTle: true }), biezacyJezyk()) : null })),
     maKlucz, rysuje,
   };
 }
@@ -126,6 +128,7 @@ export const akcjeObsady = {
   ustawStyl: (id) => ustawKomiks({ styl: id }),
   ustawOpisStylu: (opis) => ustawKomiks({ styl_opis: opis }),
   ustawWzorStylu: (nazwa) => ustawKomiks({ wzor_stylu: nazwa || '' }),
+  ustawJakosc: (j) => { ustawKomiks({ jakosc: j }); akcjeObsady.poZmianie(); },
   // Plik z urządzenia → obraz projektu; zwraca jego nazwę (null – to nie obraz).
   wgraj: async (plik) => {
     if (!plik?.type?.startsWith('image/')) { powiadom(t('edytorStart.toNieJestPlik'), true); return null; }
@@ -157,7 +160,7 @@ export const akcjeObsady = {
       const zPostaci = rodzaj === 'stroje' && !referencja ? await wzorceStroju(karta) : [];
       const opisZRef = referencja ? `${opis.trim().replace(/[.!]?$/, '.')} ${co ? t('komiks.referencjaPolecenie', { co }) : t('komiks.referencjaPolecenieOgolne')}`
         : zPostaci.length ? `${opis.trim().replace(/[.!]?$/, '.')} ${dopisekStroju(karta.wiek, biezacyJezyk())}` : opis;
-      const w = await generujIWstaw({ opis: opisZRef, jakosc: JAKOSC_KOMIKSU, proporcja, styl: stylProjektu(stan.projekt), wzorStylu: wzorStyluProjektu(stan.projekt), wzorce: referencja ? [{ typ: referencja.typ, dane: referencja.dane }] : zPostaci, naStrone: false, potwierdzono: true });
+      const w = await generujIWstaw({ opis: opisZRef, jakosc: jakoscKomiksu(stan.projekt), proporcja, styl: stylProjektu(stan.projekt), wzorStylu: wzorStyluProjektu(stan.projekt), wzorce: referencja ? [{ typ: referencja.typ, dane: referencja.dane }] : zPostaci, naStrone: false, potwierdzono: true });
       const z = stan.projekt.zasoby[w.id];
       if (referencja || zPostaci.length) z.ai = { ...(z.ai || {}), zReferencja: true };
       if (akcja === 'arkusz') z.arkusz = true; // arkusz ma twarz z bliska – osobny obraz twarzy niepotrzebny

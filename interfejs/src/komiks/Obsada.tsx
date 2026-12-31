@@ -18,6 +18,7 @@ interface StanObsady {
   styl: string; stylOpis: string; style: { id: string; obrazek: string | null }[];
   wzorStylu: ObrazKarty; wzorZKadru: string | null;
   karty: Record<'postacie' | 'miejsca' | 'rekwizyty', Karta[]>; koszt: string; maKlucz: boolean; rysuje: string | null;
+  jakosc?: string; modele?: { id: string; koszt: string; wTle: string | null }[];
 }
 interface Referencja { typ: string; dane: string; url: string; co?: string }
 export interface AkcjeObsady {
@@ -26,6 +27,7 @@ export interface AkcjeObsady {
   ustawStyl: (id: string) => void;
   ustawOpisStylu: (opis: string) => void;
   ustawWzorStylu: (nazwa: string) => void;
+  ustawJakosc?: (j: string) => void;
   wgraj: (plik: File) => Promise<string | null>;
   wzorzecZPliku: (plik: File) => Promise<Referencja | null> | null;
   narysuj: (a: { rodzaj: Rodzaj; karta: Record<string, unknown>; pole: string; akcja: string; referencja?: Referencja | null }) => Promise<string | null>;
@@ -293,6 +295,17 @@ function Styl({ s, akcje }: { s: StanObsady; akcje: AkcjeObsady }) {
           onChange={(e) => { ustawOpis(e.target.value); akcje.ustawOpisStylu(e.target.value); }} />
       </label>
       <span className="ciche">{t('komiks.stylRysunkowOpis')}</span>
+      {s.modele && akcje.ustawJakosc && (
+        <div className="pole model-rysunkow" role="radiogroup" aria-label={t('komiksObsada.model')}>
+          <span>{t('komiksObsada.model')}</span>
+          {s.modele.map((m) => (
+            <label key={m.id} className="przelacznik">
+              <input type="radio" name="model-rysunkow" value={m.id} checked={s.jakosc === m.id} onChange={() => akcje.ustawJakosc?.(m.id)} />
+              <span>{t(`komiksObsada.model_${m.id}`, { koszt: m.koszt, wTle: m.wTle || '' })}</span>
+            </label>
+          ))}
+        </div>
+      )}
       <div className="pole wzor-stylu">
         <span>{t('komiks.wzorStylu')}</span>
         <div className="rzad">

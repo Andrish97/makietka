@@ -6,7 +6,7 @@ import { stan } from './kontekst.js';
 import { adresZasobu } from '../zasoby.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { opisKosztu, szacujObraz, JAKOSCI_OBRAZU } from '../ai-koszty.js';
-import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
+import { jakoscKomiksu } from '../komiks-ai.js';
 import { wymagaOsobnegoRysunku, jakoscWycinka, potrzebnePowiekszenie, PROG_DRUKU } from '../komiks-wycinki.js';
 import * as K from './komiks-narzedzia.js';
 
@@ -49,11 +49,11 @@ function policz() {
         : wycinek && obraz && szerMm ? jakoscWycinka({ wycinek, obraz, szerMm }) : null;
       const skala = !wyostrzony && wycinek && obraz && szerMm && jakosc?.ocena !== 'dobrze' ? potrzebnePowiekszenie({ wycinek, obraz, szerMm }) : 1;
       const pxKadru = wycinek && obraz ? Math.max(wycinek.w * obraz.szer, wycinek.h * obraz.wys) : 0;
-      const kosztWyostrzenia = skala > 1 ? opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[JAKOSC_KOMIKSU], rozdzielczosc: pxKadru * skala > 2048 ? '4K' : '2K', znakiOpisu: 400, wzorce: 1 }), biezacyJezyk()) : null;
+      const kosztWyostrzenia = skala > 1 ? opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[jakoscKomiksu(stan.projekt)], rozdzielczosc: pxKadru * skala > 2048 ? '4K' : '2K', znakiOpisu: 400, wzorce: 1 }), biezacyJezyk()) : null;
       return { ref, strona: x.strona, kadr: x.kadr, ujecie: x.ujecie || '', ksztalt: x.ksztalt, opis: x.scena || '',
         postacie: (x.postacie || []).map((q) => q.imie), osobny: wymagaOsobnegoRysunku(x.ujecie), idObrazu: id,
         adresObrazu: zk ? adresZasobu(zk) : null, wycinek, rysowanyOsobno: Boolean(id && !wycinek), jakosc, wyostrzony, skala, kosztWyostrzenia,
-        sposob: x.sposob?.sposob || 'rysunek', powod: x.sposob?.powod || '', kosztRysunku: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[JAKOSC_KOMIKSU], znakiOpisu: (x.opis || '').length + 300, wzorce: (x.obrazy || []).length + 1 }), biezacyJezyk()) };
+        sposob: x.sposob?.sposob || 'rysunek', powod: x.sposob?.powod || '', kosztRysunku: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[jakoscKomiksu(stan.projekt)], znakiOpisu: (x.opis || '').length + 300, wzorce: (x.obrazy || []).length + 1 }), biezacyJezyk()) };
     });
     return { klucz, strona: grupa[0].strona, miejsce: grupa[0].miejsce?.nazwa || '', idSceny, adres: z ? adresZasobu(z) : null, obraz,
       kadry, koszt: opisKosztu(K.szacujUjecia(grupa), biezacyJezyk()) };

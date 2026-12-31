@@ -67,7 +67,9 @@ export function zPamieciWynikow(p, odcisk, { pomin = null } = {}) {
   }) || null;
 }
 
-export async function generujIWstaw({ opis, jakosc = 'szkic', rozdzielczosc: rozdzielczoscWymuszona = null, proporcja, cel = null, wzorce = [], styl = '', wzorStylu = null, dopisek = '', potwierdzono = false, naStrone = true, poprawka = null, pamiec = null }) {
+// doWsadu – tablica: zamiast rysować od razu, zapytanie trafia tam do rysowania w tle (Batch API, js/app/komiks-w-tle.js);
+// zwraca wtedy { wsad: przygotowanie }. Wynik z tła zapisuje zapiszWynik(przygotowanie, obraz, { wTle: true }).
+export async function generujIWstaw({ opis, jakosc = 'szkic', rozdzielczosc: rozdzielczoscWymuszona = null, proporcja, cel = null, wzorce = [], styl = '', wzorStylu = null, dopisek = '', potwierdzono = false, naStrone = true, poprawka = null, pamiec = null, doWsadu = null }) {
   const { model, rozdzielczosc: rozdzielczoscJakosci } = JAKOSCI_OBRAZU[jakosc] || JAKOSCI_OBRAZU.szkic;
   // rysunek sceny komiksu w 4K (wycinki kadrów), gdy model to umie; inaczej rozdzielczość jakości
   const rozdzielczosc = rozdzielczoscWymuszona && CENY[model]?.tokenyObrazu?.[rozdzielczoscWymuszona] ? rozdzielczoscWymuszona : rozdzielczoscJakosci;
@@ -96,19 +98,26 @@ export async function generujIWstaw({ opis, jakosc = 'szkic', rozdzielczosc: roz
     if (naStrone) await wstaw(zPamieci, nazwa, cel);
     return { id: zPamieci, nazwa, zl: 0, zPamieci: true };
   }
-  const szac = szacujObraz({ model, rozdzielczosc, znakiOpisu: opis.length + 200, wzorce: wzorce.length });
-  if (!wLimicie(szac)) throw new Error(t('aiObraz.ponadLimit', { limit: opisKosztu(wydatki().limit) }));
+  const prz = { opis, opisZapisu, jakosc, model, proporcja, rozdzielczosc, styl, potwierdzono, odcisk, poprawka, pelny, wzorce,
+    szac: szacujObraz({ model, rozdzielczosc, znakiOpisu: opis.length + 200, wzorce: wzorce.length, wTle: Boolean(doWsadu) }) };
+  if (!wLimicie(prz.szac)) throw new Error(t('aiObraz.ponadLimit', { limit: opisKosztu(wydatki().limit) }));
+  if (doWsadu) { doWsadu.push(prz); return { wsad: prz }; }
   const sejf = await otwartySejf();
   const klucz = sejf?.klucz('gemini');
   if (!klucz) throw new Error(t('aiObraz.brakKlucza'));
   const w = await generujObraz({ klucz, model, fetchJson: zadanie, opis: pelny, proporcja, rozdzielczosc, wzorce });
-  const zl = kosztZUzycia(model, w.uzycie) ?? szac;
-  zapiszWydatek(zl, { projekt: stan.projekt, model, rodzaj: 'obraz' });
-  const roz = w.typ.includes('jpeg') ? 'jpg' : (w.typ.split('/')[1] || 'png');
-  const slowa = opis.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'obraz';
-  const { id, nazwa } = await przyjmijPlik(stan.projekt, blobZBase64(w.dane, w.typ), `ai-${slowa}.${roz}`);
-  stan.projekt.zasoby[id].ai = { opis: opisZapisu, jakosc, model, proporcja, rozdzielczosc, styl, zl: Math.round(zl * 10000) / 10000, data: new Date().toISOString(), potwierdzono, ...(odcisk ? { odcisk } : {}), ...(poprawka ? { poprawka: opis, z: poprawka } : {}) };
+  const { id, nazwa, zl } = await zapiszWynik(prz, w);
   if (naStrone) await wstaw(id, nazwa, cel);
+  return { id, nazwa, zl };
+}
+// Obraz z modelu (od razu albo z tła) → obraz projektu z opisem, modelem i kosztem; wydatek zapisany.
+export async function zapiszWynik(prz, w, { wTle = false } = {}) {
+  const zl = kosztZUzycia(prz.model, w.uzycie, { wTle }) ?? prz.szac;
+  zapiszWydatek(zl, { projekt: stan.projekt, model: prz.model, rodzaj: 'obraz' });
+  const roz = w.typ.includes('jpeg') ? 'jpg' : (w.typ.split('/')[1] || 'png');
+  const slowa = prz.opis.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'obraz';
+  const { id, nazwa } = await przyjmijPlik(stan.projekt, blobZBase64(w.dane, w.typ), `ai-${slowa}.${roz}`);
+  stan.projekt.zasoby[id].ai = { opis: prz.opisZapisu, jakosc: prz.jakosc, model: prz.model, proporcja: prz.proporcja, rozdzielczosc: prz.rozdzielczosc, styl: prz.styl, zl: Math.round(zl * 10000) / 10000, data: new Date().toISOString(), potwierdzono: prz.potwierdzono, ...(wTle ? { wTle: true } : {}), ...(prz.odcisk ? { odcisk: prz.odcisk } : {}), ...(prz.poprawka ? { poprawka: prz.opis, z: prz.poprawka } : {}) };
   zaplanujZapis();
   return { id, nazwa, zl };
 }

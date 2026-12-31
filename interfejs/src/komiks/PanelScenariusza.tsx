@@ -16,6 +16,7 @@ export interface KadrScenariusza { ref: string; nr: number; ujecie: string; idUj
 interface Swiat { postacie: KartaSwiata[]; miejsca: KartaSwiata[]; stroje: KartaSwiata[]; rekwizyty: KartaSwiata[]; bezObrazu: number }
 export interface StronaScenariusza { nr: number; miejsce: string; kadry: KadrScenariusza[] }
 export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean;
+  wTle?: { mozna: boolean; koszt: string; czeka: number; od: string };
   slownik?: { ujecia: { id: string; nazwa: string }[]; emocje: string[] };
   prawy: 'postacie' | 'miejsca' | 'rekwizyty' | 'styl' | null; kartaStart: { rodzaj: 'postacie' | 'miejsca' | 'rekwizyty' | 'stroje'; wiersz: number | null; nazwa?: string; postac?: string } | null; nrPanelu: number }
 export interface AkcjeWidoku {
@@ -28,6 +29,8 @@ export interface AkcjeWidoku {
   karta: (k: KartaSwiata) => void;
   wrocDoKadru: () => void;
   narysujBrakujace: () => void;
+  narysujWTle?: () => void;
+  odbierzWTle?: () => void;
   zmienKadr: (ref: string, zmiany: { ujecie?: string; gra?: GraPostaci[]; opis?: string }) => void;
 }
 
@@ -69,7 +72,8 @@ export function ZnaczekKarty({ k, akcje }: { k: KartaSwiata; akcje: AkcjeWidoku 
 // Historia: na górze „Narysuj brakujące kadry” (z kosztem) i ostrzeżenie o kartach świata bez obrazu wzorcowego.
 function GoraHistorii({ s, akcje }: { s: StanWidoku; akcje: AkcjeWidoku }) {
   const bez = s.swiat?.bezObrazu || 0;
-  if (!s.brakujace.n && !bez) return null;
+  const czeka = s.wTle?.czeka || 0;
+  if (!s.brakujace.n && !bez && !czeka) return null;
   return (
     <div className="gora-historii">
       {bez > 0 && <p className="uwaga-swiata">{t('komiksWidok.kartyBezObrazu', { n: bez })}</p>}
@@ -78,6 +82,16 @@ function GoraHistorii({ s, akcje }: { s: StanWidoku; akcje: AkcjeWidoku }) {
         <Przycisk rodzaj="glowny" ikona="iskry" maly disabled={s.rysuje} data-akcja-widoku="brakujace" onClick={akcje.narysujBrakujace}>
           {s.rysuje ? t('komiksSceny.trwa') : t('komiksWidok.narysujBrakujace', { n: s.brakujace.n, koszt: s.brakujace.koszt })}
         </Przycisk>
+      )}
+      {s.brakujace.n > 0 && s.wTle?.mozna && s.wTle.koszt && (
+        <Przycisk ikona="iskry" maly disabled={s.rysuje} data-akcja-widoku="w-tle" title={t('komiksWTle.opis')} onClick={akcje.narysujWTle}>
+          {t('komiksWTle.przycisk', { koszt: s.wTle.koszt })}
+        </Przycisk>
+      )}
+      {czeka > 0 && (
+        <p className="ciche stan-w-tle" role="status">
+          {t('komiksWTle.czeka', { n: czeka, od: s.wTle?.od || '' })} <button type="button" className="link" onClick={akcje.odbierzWTle}>{t('komiksWTle.sprawdz')}</button>
+        </p>
       )}
     </div>
   );

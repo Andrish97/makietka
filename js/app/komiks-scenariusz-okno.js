@@ -17,7 +17,7 @@ import * as K from './komiks-narzedzia.js';
 import { KSZTALTY, MIEJSCA_KSIAZKI, MIEJSCA_SLAJDU, MIEJSCA_KSIAZKA_SLAJDY, wymiarUjecia } from '../komiks-ujecia.js';
 import { nazwaKsztaltu, nazwaMiejsca, rysujZPotwierdzeniem } from './komiks-ujecia-okno.js';
 import { powiadom } from '../ui.js';
-import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
+import { jakoscKomiksu } from '../komiks-ai.js';
 
 const RODZAJE = ['mowa', 'mysl', 'krzyk', 'szept', 'narracja'];
 const ZAPIS_PO_MS = 600;
@@ -145,7 +145,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
   // Ujęcie kadru obok scenariusza (#454): obraz (albo ramka w kształcie ujęcia), miejsce na stronie z podpowiedzią
   // (tryb swobodny – kształt i wymiar), [Narysuj] / [Jeszcze raz] i [Wgraj…].
   let trwa = false;
-  let jakosc = JAKOSC_KOMIKSU;
+  let jakosc = jakoscKomiksu(stan.projekt);
   const stanUjec = el('p', { class: 'stan-ujec', 'aria-live': 'polite' });
   const rysujUjecia = async (wybrane, slajd = null) => {
     if (trwa) return;

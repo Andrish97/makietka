@@ -180,3 +180,9 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
   stroje i rekwizyt spójne, arkusz postaci trzyma wygląd lepiej niż opis; w szerokiej scenie postacie małe.
 - Dalej: sekcja komiksu jako osobny komiks (własny scenariusz i ujęcia, wspólne karty); potem „Nowa część historii”
   (nowy projekt albo nowa sekcja z wybranymi kartami i stylem, bez ujęć i scenariusza).
+
+## Tańszy model i rysowanie w tle (31.12, zrobione)
+
+- Styl → „Model rysunków”: dokładniejszy (dotychczasowy, ok. 0,41 zł za kadr 2K) albo tańszy (ok. 0,22 zł). Wybór w `komiks_ai.jakosc` (`jakoscKomiksu`), używają go historia, okna kart, łącznik (`jakosc: 'oszczedny'`).
+- Przy tańszym modelu w historii jest „W tle za pół ceny” (ok. 0,11 zł za kadr): kadry bez obrazu idą jednym zleceniem wsadowym (Batch API), wynik zwykle po kilku minutach, najpóźniej w 24 h. Zlecenia czekają w `komiks_ai.w_tle`; odbiera je otwarty projekt przy otwarciu, co minutę i przyciskiem „Sprawdź teraz” (klucz Gemini jest tylko w przeglądarce). Wycinki ze scen z tła wycinają się po odebraniu sceny. Kod: `js/app/komiks-w-tle.js`, `js/ai-obrazy.js` (zlecWsad, sprawdzWsad), test `tests/komiks-w-tle.test.cjs`.
+- Jakość tańszego modelu sprawdzimy płatną próbą, gdy Andrzej będzie miał otwartą aplikację.

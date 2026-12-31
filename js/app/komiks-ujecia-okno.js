@@ -6,7 +6,7 @@
 import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, opisPostepuUjec, podsumowanieUjec, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, ustawPoczatekStrony, przeniesUjecie, przesunUjecie, trybKomiksu, gotoweUkladyStrony, ustawUkladStrony, wstawUjecieNaStrone, stronaReczna } from './komiks-narzedzia.js';
 import { NAJWIECEJ_NA_SLAJDZIE } from '../kadry.js';
 import { rodzajKsztaltu, pakujUjecia, kadryZCzesci } from '../komiks-ujecia.js';
-import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
+import { jakoscKomiksu } from '../komiks-ai.js';
 import { opisKosztu } from '../ai-koszty.js';
 import { adresZasobu } from '../zasoby.js';
 import { ikona } from '../ikony.js';
@@ -36,7 +36,7 @@ export const nazwaMiejsca = (m, tryb = trybKomiksu()) => (tryb === 'slajdy' ? t(
 // Rysowanie ujęć z pytaniem o koszt (galeria i scenariusz). slajd – obraz dla slajdów. Zwraca wynik albo null.
 // Postęp (#459): pasek „Ujęcie 2/3 (3 z 8): AI rysuje obraz… · 0:42” (czas tyka co sekundę), postep(tekst) – ten sam
 // tekst dla okna, poKazdym – po każdym ujęciu (obraz widać od razu). Na końcu podsumowanie z nieudanymi ujęciami.
-export async function rysujZPotwierdzeniem(wybrane, { jakosc = JAKOSC_KOMIKSU, slajd = null, postep = () => {}, poKazdym = () => {} } = {}) {
+export async function rysujZPotwierdzeniem(wybrane, { jakosc = jakoscKomiksu(stan.projekt), slajd = null, postep = () => {}, poKazdym = () => {} } = {}) {
   const poz = pozycjeUjec(wybrane, { slajd });
   const zl = opisKosztu(szacujUjecia(poz, jakosc), biezacyJezyk());
   if (!await potwierdz(t('komiks.ujeciaRysujTytul'), t('komiks.ujeciaRysujPytanie', { ile: poz.length, zl }), t('komiks.ujeciaRysujTak'))) return null;

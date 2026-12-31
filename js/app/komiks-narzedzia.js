@@ -21,7 +21,7 @@ import { zmienFormat } from '../format-projektu.js';
 import { wygladDymka, maWygladDymkow, zastosujWygladDymkow } from '../dymki-wyglad.js';
 import { przeliczOkladki, jestOkladka, geometriaOkladki, przypiecie } from '../okladka.js';
 import { biblioteka } from '../biblioteki.js';
-import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, JAKOSC_KOMIKSU, opisUjeciaBazowego, tekstZBazowego } from '../komiks-ai.js';
+import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, jakoscKomiksu, opisUjeciaBazowego, tekstZBazowego } from '../komiks-ai.js';
 import { zapytanieScenariusza, scenariuszZOdpowiedzi, zapiszScenariusz } from '../komiks-scenariusz-ai.js';
 import { tekstZOdpowiedzi } from '../ai-tekst.js';
 import { zadanie } from '../ai-dostawcy.js';
@@ -771,7 +771,7 @@ export async function pustyPas(dataUrl) {
 // Rysowanie kadrów po kolei (okno [Rysuj kadry] i czat AI): obrazy wzorcowe kart, styl projektu, proporcje kadru.
 // Kadr, który po rysowaniu nie ma obrazu albo ma pusty, to błąd – nie sukces (#443).
 // wzorStylu (#448): obraz stylu tylko dla tego rysowania (nazwa obrazu projektu; "" – bez); domyślnie – z projektu.
-export async function rysujPozycje(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, wynik = { zl: 0, gotowe: 0 }, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
+export async function rysujPozycje(pozycje, { jakosc = jakoscKomiksu(stan.projekt), postep = () => {}, wynik = { zl: 0, gotowe: 0 }, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
   const puste = [];
   for (const x of pozycje) {
     postep(wynik.gotowe + 1);
@@ -790,7 +790,7 @@ export async function rysujPozycje(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = 
   return wynik;
 }
 const zWzoremStylu = () => (wzorStyluProjektu(stan.projekt) ? 1 : 0);
-export const szacujPozycje = (pozycje, jakosc = JAKOSC_KOMIKSU) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() }), 0);
+export const szacujPozycje = (pozycje, jakosc = jakoscKomiksu(stan.projekt)) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() }), 0);
 
 // Cała strona komiksu jednym obrazem (C3, E5): jeden obraz z ramkami kadrów narysowanymi przez AI – taniej niż kadr po
 // kadrze i spójniej (jedno światło, jedna kreska). Opisy kadrów w kolejności czytania, układ rzędów z kadrów strony,
@@ -805,7 +805,7 @@ export function opisCalejStrony(pozycje, opisy) {
   const uklad = rzedy.map((r, i) => `row ${i + 1}: ${r.ile} panel${r.ile > 1 ? 's' : ''}`).join(', ');
   return `One complete comic book page with ${pozycje.length} panels in reading order (${uklad}), thin black panel borders and narrow white gutters between panels. Every panel is filled with its scene to the panel borders – never leave space for speech bubbles or text: no empty bands, blank or solid-colour areas; do not draw any speech bubbles, caption boxes or empty frames (bubbles are laid over the finished page later). ${opisy.map((o) => o.trim()).join(' ')}`;
 }
-export async function rysujCalaStrone(pozycje, opisy, { jakosc = JAKOSC_KOMIKSU } = {}) {
+export async function rysujCalaStrone(pozycje, opisy, { jakosc = jakoscKomiksu(stan.projekt) } = {}) {
   zapiszBiezacyCel();
   const strona = stan.projekt.strony[stan.indeks];
   const { szerokosc_mm: w, wysokosc_mm: h, spad_mm: spad = 0 } = biezacaSekcja().wydruk;
@@ -1249,12 +1249,12 @@ export function planBazowych(pozycje, p = stan.projekt) {
 // (w 4K, żeby wycinki miały dość pikseli) i za kadry z innym punktem widzenia kamery.
 export const ROZDZIELCZOSC_SCENY = '4K';
 const wycinanyZeSceny = (x, p = stan.projekt) => maUjecieBazowe(p) && (x.sposob ? x.sposob.sposob === 'wycinek' : !wymagaOsobnegoRysunku(x.ujecie));
-export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => {
+export const szacujUjecia = (pozycje, jakosc = jakoscKomiksu(stan.projekt), { wTle = false } = {}) => {
   const sceny = planBazowych(pozycje);
   const zeScen = new Set(sceny.flatMap((b) => b.grupa));
   const maScene = (x) => zeScen.has(x) || Boolean(maUjecieBazowe() && obrazBazowy(stan.projekt, x));
-  return pozycje.filter((x) => !(maScene(x) && wycinanyZeSceny(x))).reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() + (maUjecieBazowe() ? 1 : 0) }), 0)
-    + sceny.reduce((a, b) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], rozdzielczosc: b.rozdzielczosc, znakiOpisu: b.opis.length + 300, wzorce: b.obrazy.length + zWzoremStylu() }), 0);
+  return pozycje.filter((x) => !(maScene(x) && wycinanyZeSceny(x))).reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() + (maUjecieBazowe() ? 1 : 0), wTle }), 0)
+    + sceny.reduce((a, b) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], rozdzielczosc: b.rozdzielczosc, znakiOpisu: b.opis.length + 300, wzorce: b.obrazy.length + zWzoremStylu(), wTle }), 0);
 };
 const wczytajObrazUrl = (url) => new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = zle; i.src = url; });
 // Położenie postaci na rysunku sceny (zasob.bazowe.postacie) – odczytane raz tanim modelem tekstowym i zapamiętane;
@@ -1309,7 +1309,7 @@ export async function wytnijZeSceny(idSceny, x, { wycinek = null, p = stan.proje
 // ten sam obraz w większej rozdzielczości jako poprawkę obrazu (treść, kadr i styl bez zmian). Wynik docięty do proporcji
 // wycinka trafia do kadru; ramka wycinka zostaje (przesunięcie ramki wycina od nowa zwykły wycinek).
 export const OPIS_WYOSTRZENIA = 'Upscale this image: redraw it at a higher resolution with crisp, clean lines and fine detail. Do not change the content, framing, characters, faces, colours or style – only make it sharper and more detailed.';
-export async function wyostrzWycinek(idKadru, x, { skala = 2, jakosc = JAKOSC_KOMIKSU, p = stan.projekt } = {}) {
+export async function wyostrzWycinek(idKadru, x, { skala = 2, jakosc = jakoscKomiksu(stan.projekt), p = stan.projekt } = {}) {
   const z = p.zasoby[idKadru];
   if (!z) return null;
   const img = await wczytajObrazUrl(await dataUrlZasobu(p, idKadru));
@@ -1370,8 +1370,13 @@ export function starszyWyglad(p, idObrazu) {
 // zPamieci (domyślnie tak) – ujęcie bez obrazu albo scena bez rysunku bierze z pamięci wyników obraz z tym samym
 // zapytaniem, jeśli już kiedyś za niego zapłacono (np. rysowanie przerwane przed przypisaniem). Ujęcie, które ma obraz,
 // rysuje się zawsze od nowa („jeszcze raz”), a obraz, który zastąpiło, jest odrzucony i z pamięci już nie wraca.
-export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, poKazdym = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt), osobno = new Set(), zPamieci = true } = {}) {
-  const wynik = { zl: 0, gotowe: 0, ile: pozycje.length, puste: [], pasy: [], bledy: [], pominiete: [], zPamieci: 0 };
+// wTle – zbiera zapytania do rysowania w tle (js/app/komiks-w-tle.js) zamiast rysować: wynik.wsad = { sceny: [{ prz, klucz,
+// strona, miejsce, wzorceKart }], kadry: [{ prz, strona, kadr, slajd, wzorceKart }], doWyciecia: [{ strona, kadr, slajd }] }.
+// Wycinki ze scen, które już są, robią się od razu (bez kosztu).
+export async function rysujUjecia(pozycje, { jakosc = jakoscKomiksu(stan.projekt), postep = () => {}, poKazdym = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt), osobno = new Set(), zPamieci = true, wTle = false } = {}) {
+  const wynik = { zl: 0, gotowe: 0, ile: pozycje.length, puste: [], pasy: [], bledy: [], pominiete: [], zPamieci: 0, ...(wTle ? { wsad: { sceny: [], kadry: [], doWyciecia: [] } } : {}) };
+  const doWsadu = wTle ? [] : null;
+  const scenyWTle = new Set();
   const uzyte = new Set(); // obrazy z tego rysowania – dwa kadry o tym samym opisie nie dostaną jednego obrazu
   let zRzedu = 0;
   // ujęcia bazowe scen (#482) – przed kadrami; nieudane: kadry tej sceny rysują się jak zwykle
@@ -1379,7 +1384,8 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
     try {
       postep({ nr: 0, ile: pozycje.length, ref: `${b.grupa[0].strona}/*`, krok: 'bazowe' });
       const wz = (await Promise.all(b.obrazy.map(wzorzecKarty))).filter(Boolean);
-      const w = await generujIWstaw({ opis: b.opis, jakosc, rozdzielczosc: b.rozdzielczosc, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true, pamiec: zPamieci ? { pomin: uzyte } : null });
+      const w = await generujIWstaw({ opis: b.opis, jakosc, rozdzielczosc: b.rozdzielczosc, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true, pamiec: zPamieci ? { pomin: uzyte } : null, doWsadu });
+      if (w.wsad) { wynik.wsad.sceny.push({ prz: w.wsad, klucz: b.klucz, strona: b.grupa[0].strona, miejsce: b.grupa[0].miejsce?.nazwa || '', wzorceKart: idyKart(b.obrazy) }); wynik.zl += w.wsad.szac; scenyWTle.add(b.klucz); continue; }
       wynik.zl += w.zl;
       uzyte.add(w.id);
       if (w.zPamieci) wynik.zPamieci += 1;
@@ -1395,6 +1401,8 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
     try {
       krok('wzorce');
       const baza = maUjecieBazowe() ? obrazBazowy(stan.projekt, x) : null;
+      // wycinek ze sceny, która rysuje się w tle – wytnie się po odebraniu sceny
+      if (wTle && !baza && scenyWTle.has(kluczSceny(x)) && wycinanyZeSceny(x) && !osobno.has(ref)) { wynik.wsad.doWyciecia.push({ strona: x.strona, kadr: x.kadr, slajd: Boolean(x.slajd) }); continue; }
       // kadr z tym samym punktem widzenia co rysunek sceny – wycinek zamiast nowego rysunku (bez kosztu)
       if (baza && wycinanyZeSceny(x) && !osobno.has(ref)) {
         krok('wycina');
@@ -1406,7 +1414,8 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
       const poprzedni = obrazUjecia(stan.projekt, x.strona, x.kadr, Boolean(x.slajd));
       const zWersji = poprzedni && (stan.projekt.zasoby[poprzedni]?.ujecie?.wersja === 'slajdy') === Boolean(x.slajd) ? poprzedni : null;
       const w = await generujIWstaw({ opis: baza ? `${x.opis} ${tekstZBazowego(biezacyJezyk())}` : x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true,
-        pamiec: zPamieci && !zWersji ? { pomin: uzyte } : null });
+        pamiec: zPamieci && !zWersji ? { pomin: uzyte } : null, doWsadu });
+      if (w.wsad) { wynik.wsad.kadry.push({ prz: w.wsad, strona: x.strona, kadr: x.kadr, slajd: Boolean(x.slajd), wzorceKart: idyKart(x.obrazy) }); wynik.zl += w.wsad.szac; continue; }
       wynik.zl += w.zl;
       uzyte.add(w.id);
       if (w.zPamieci) wynik.zPamieci += 1;

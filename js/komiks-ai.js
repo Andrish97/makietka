@@ -35,6 +35,10 @@ export function stylProjektu(projekt) {
 export const wzorStyluProjektu = (projekt) => String(projekt?.komiks_ai?.wzor_stylu || '').trim() || null;
 // Jakość rysunków komiksu domyślnie (#444): dokładna – szkic rysuje płasko, a różnica w cenie jest niewielka.
 export const JAKOSC_KOMIKSU = 'dokladny';
+// Jakość rysunków komiksu wybrana w projekcie (Styl → Model rysunków): dokladny (obecny model) albo oszczedny
+// (Nano Banana 3 – połowa ceny, rysowanie w tle za kolejne pół).
+export const JAKOSCI_KOMIKSU = ['dokladny', 'oszczedny'];
+export const jakoscKomiksu = (p) => (JAKOSCI_KOMIKSU.includes(p?.komiks_ai?.jakosc) ? p.komiks_ai.jakosc : JAKOSC_KOMIKSU);
 
 const bez = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase();
 const zawiera = (tekst, slowo) => slowo && new RegExp(`(^|[^\\p{L}])${bez(slowo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(bez(tekst));

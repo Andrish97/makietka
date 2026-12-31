@@ -12,12 +12,12 @@ import { otwartySejf } from './sejf-ai.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu, kosztZUzycia, zapiszWydatek, wLimicie, wydatki } from '../ai-koszty.js';
 import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu, listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, opisPostepuUjec, MAX_BLEDOW_Z_RZEDU, zlozStrony, ukladyStrony, ustawPodzial, ustawKolejnosc } from './komiks-narzedzia.js';
 import { postep as pasekPostepu } from '../postep.js';
-import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
+import { jakoscKomiksu } from '../komiks-ai.js';
 import { stan } from './kontekst.js';
 import { komorkaKarty as komorka } from '../postacie.js';
 import { biezacyJezyk, t } from '../jezyk.js';
 
-const JAKOSC = { type: 'string', enum: ['szkic', 'dokladny', 'pro'], description: 'szkic – najtaniej, płaski rysunek (domyślnie dla zwykłych obrazów), dokladny – do druku (domyślnie dla kadrów komiksu), pro – najlepszy; pro tylko, gdy użytkownik o nią prosi' };
+const JAKOSC = { type: 'string', enum: ['szkic', 'dokladny', 'oszczedny', 'pro'], description: 'szkic – najtaniej, płaski rysunek (domyślnie dla zwykłych obrazów), dokladny – do druku (domyślnie dla kadrów komiksu), oszczedny – do druku tańszym modelem (ok. połowa ceny), pro – najlepszy; pro tylko, gdy użytkownik o nią prosi' };
 
 export const NARZEDZIA_LOKALNE = [
   {
@@ -82,7 +82,7 @@ const limit = (zl, j) => { if (!wLimicie(zl)) throw new Error(`To przekroczyłob
 export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pasek = null }) {
   const j = biezacyJezyk();
   if (nazwa === 'szacuj_koszt') {
-    if (a.strona) { await naStronieKomiksu(a.strona); const p = wybraneKadry(a); return `Strona ${a.strona}: ${p.length} kadrów do narysowania, ok. ${opisKosztu(szacujPozycje(p, a.jakosc || JAKOSC_KOMIKSU), j)}.`; }
+    if (a.strona) { await naStronieKomiksu(a.strona); const p = wybraneKadry(a); return `Strona ${a.strona}: ${p.length} kadrów do narysowania, ok. ${opisKosztu(szacujPozycje(p, a.jakosc || jakoscKomiksu(stan.projekt)), j)}.`; }
     const q = JAKOSCI_OBRAZU[a.jakosc || 'szkic'];
     return `${a.obrazow || 1} obraz(ów), jakość ${a.jakosc || 'szkic'}: ok. ${opisKosztu(szacujObraz({ ...q, ile: a.obrazow || 1 }), j)}.`;
   }
@@ -138,11 +138,11 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pas
     await naStronieKomiksu(a.strona);
     const p = wybraneKadry(a);
     if (!p.length) return `Na stronie ${a.strona} nie ma kadrów do narysowania.`;
-    const zl = szacujPozycje(p, a.jakosc || JAKOSC_KOMIKSU);
+    const zl = szacujPozycje(p, a.jakosc || jakoscKomiksu(stan.projekt));
     limit(zl, j);
     informuj(t('czatAi.rysujeKadry', { strona: a.strona, ile: p.length, zl: opisKosztu(zl, j) }));
     if (a.wzor_stylu) await obrazyProjektuDoModelu([a.wzor_stylu]); // nieznany obraz – błąd przed wydatkiem
-    const w = await rysujPozycje(p, { jakosc: a.jakosc || JAKOSC_KOMIKSU, ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}) });
+    const w = await rysujPozycje(p, { jakosc: a.jakosc || jakoscKomiksu(stan.projekt), ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}) });
     return `Narysowano ${w.gotowe} kadr(y) strony ${a.strona} (koszt ok. ${opisKosztu(w.zl, j)}).${w.pasy?.length ? ` Uwaga: kadry ${w.pasy.join(', ')} mają pusty jednolity pas (miejsce zostawione na tekst) – narysuj je jeszcze raz (kadry: […]).` : ''}`;
   }
   if (nazwa === 'rysuj_ujecia') {
@@ -150,7 +150,7 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pas
     const wybrane = listaUjec().filter((u) => (!a.strona || u.strona === a.strona) && (a.kadry?.length ? a.strona && a.kadry.includes(u.kadr) : !u.obraz));
     if (!wybrane.length) return a.strona ? `Na stronie ${a.strona} scenariusza nie ma ujęć do narysowania.` : 'Wszystkie ujęcia scenariusza mają już obraz (albo nie ma scenariusza). Złóż strony: zloz_strony.';
     const poz = pozycjeUjec(wybrane);
-    const zl = szacujUjecia(poz, a.jakosc || JAKOSC_KOMIKSU);
+    const zl = szacujUjecia(poz, a.jakosc || jakoscKomiksu(stan.projekt));
     limit(zl, j);
     informuj(t('czatAi.rysujeUjecia', { ile: poz.length, zl: opisKosztu(zl, j) }));
     if (a.wzor_stylu) await obrazyProjektuDoModelu([a.wzor_stylu]); // nieznany obraz – błąd przed wydatkiem
@@ -163,7 +163,7 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pas
     const zegar = setInterval(pokaz, 1000);
     let w;
     try {
-      w = await rysujUjecia(poz, { jakosc: a.jakosc || JAKOSC_KOMIKSU, ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}), postep: (info) => { if (info.ref !== teraz?.ref) start = Date.now(); teraz = info; p.krok?.(info.nr - 1, info.ile); pokaz(); }, poKazdym: (x) => p.krok?.(x.gotowe + x.bledy.length + x.puste.length, poz.length) });
+      w = await rysujUjecia(poz, { jakosc: a.jakosc || jakoscKomiksu(stan.projekt), ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}), postep: (info) => { if (info.ref !== teraz?.ref) start = Date.now(); teraz = info; p.krok?.(info.nr - 1, info.ile); pokaz(); }, poKazdym: (x) => p.krok?.(x.gotowe + x.bledy.length + x.puste.length, poz.length) });
     } finally { clearInterval(zegar); wlasny?.koniec(); }
     const nieudane = [...w.bledy.map((b) => `${b.ref} (${b.blad})`), ...w.pominiete.map((r) => `${r} (nie rysowano – przerwano po ${MAX_BLEDOW_Z_RZEDU} błędach z rzędu)`)];
     const gotoweRef = poz.map((x) => `${x.strona}/${x.kadr}`).filter((r) => !w.bledy.some((b) => b.ref === r) && !w.pominiete.includes(r));

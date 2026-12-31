@@ -8,6 +8,8 @@ export const CENY = {
   'gemini-3.1-flash-lite-image': { wejscie: 0.25, tekst: 1.5, obraz: 30, tokenyObrazu: { '1K': 1120, '2K': 1680 } },
   'gemini-3.1-flash-image': { wejscie: 0.5, tekst: 3, obraz: 60, tokenyObrazu: { '512': 747, '1K': 1120, '2K': 1680, '4K': 2520 } },
   'gemini-3-pro-image': { wejscie: 2, tekst: 12, obraz: 120, tokenyObrazu: { '1K': 1120, '2K': 1120, '4K': 2000 } },
+  // Nano Banana 3 (cennik 31.12.2026): 1K/2K/4K = 0,0336/0,0504/0,113 $ za obraz; w tle (Batch API) połowa ceny
+  'gemini-nano-banana-3': { wejscie: 1.5, tekst: 7.5, obraz: 30, tokenyObrazu: { '1K': 1120, '2K': 1680, '4K': 3767 }, wTle: 0.5 },
   'gemini-3.1-flash-lite': { wejscie: 0.25, tekst: 1.5 },
   'gemini-3.5-flash-lite': { wejscie: 0.3, tekst: 2.5 },
 };
@@ -17,16 +19,20 @@ export const JAKOSCI_OBRAZU = {
   szkic: { model: 'gemini-3.1-flash-lite-image', rozdzielczosc: '1K' },
   dokladny: { model: 'gemini-3.1-flash-image', rozdzielczosc: '2K' },
   pro: { model: 'gemini-3-pro-image', rozdzielczosc: '2K' },
+  oszczedny: { model: 'gemini-nano-banana-3', rozdzielczosc: '2K' },
 };
+// Rysowanie w tle (Batch API) za ułamek ceny – tylko modele, które je mają w cenniku.
+export const maWTle = (jakosc) => Boolean(CENY[JAKOSCI_OBRAZU[jakosc]?.model]?.wTle);
 export const MODEL_TEKSTU = 'gemini-3.1-flash-lite';
 
 const usd = (tokeny, cenaZaMln) => ((tokeny || 0) * (cenaZaMln || 0)) / 1e6;
 export const naZl = (dolary) => dolary * KURS_USD_PLN;
 
 // Szacunek kosztu w zł przed wywołaniem: obraz (wyjście) + opis i obrazy wzorcowe (wejście, ok. 560 tokenów obrazu).
-export function szacujObraz({ model, rozdzielczosc = '1K', ile = 1, znakiOpisu = 300, wzorce = 0 }) {
+export function szacujObraz({ model, rozdzielczosc = '1K', ile = 1, znakiOpisu = 300, wzorce = 0, wTle = false }) {
   const c = CENY[model];
   if (!c) return null;
+  if (wTle && c.wTle) return szacujObraz({ model, rozdzielczosc, ile, znakiOpisu, wzorce }) * c.wTle;
   const tokWy = c.tokenyObrazu?.[rozdzielczosc] ?? c.tokenyObrazu?.['1K'] ?? 1300;
   const tokWe = Math.ceil(znakiOpisu / 3) + wzorce * 560;
   return naZl(usd(tokWy, c.obraz) + usd(tokWe, c.wejscie)) * ile;
@@ -37,9 +43,10 @@ export function szacujTekst({ model = MODEL_TEKSTU, znakiWe = 1000, znakiWy = 10
 }
 
 // Koszt z usageMetadata odpowiedzi Gemini (w zł): tokeny wejścia, tekstu (z myśleniem) i obrazu wyjścia.
-export function kosztZUzycia(model, u) {
+export function kosztZUzycia(model, u, { wTle = false } = {}) {
   const c = CENY[model];
   if (!c || !u) return null;
+  if (wTle && c.wTle) return kosztZUzycia(model, u) * c.wTle;
   const szczeg = u.candidatesTokensDetails || [];
   const tokObraz = szczeg.filter((d) => d.modality === 'IMAGE').reduce((a, d) => a + (d.tokenCount || 0), 0);
   const tokWy = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);

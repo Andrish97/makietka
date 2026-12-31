@@ -14,7 +14,9 @@ import { akcjeScen } from './komiks-sceny.js';
 import { karty, strojPostaci } from '../postacie.js';
 import { poNazwie } from '../obrazy-projektu.js';
 import { adresZasobu } from '../zasoby.js';
-import { opisKosztu } from '../ai-koszty.js';
+import { opisKosztu, maWTle } from '../ai-koszty.js';
+import { jakoscKomiksu } from '../komiks-ai.js';
+import { zlecWTle, odbierzWTle, stanWTle, pilnujWTle, sluchajWTle } from './komiks-w-tle.js';
 
 let wybrany = null; // „strona/kadr” scenariusza
 let biezacy = null;
@@ -105,11 +107,18 @@ function policz() {
     }),
   }));
   for (const st of strony) for (const kd of st.kadry) if (!kd.obraz) brak.push({ strona: st.nr, kadr: kd.nr });
-  let koszt = '';
-  try { koszt = brak.length ? opisKosztu(K.szacujUjecia(K.pozycjeUjec(brak)), biezacyJezyk()) : ''; } catch { koszt = ''; }
+  let koszt = ''; let kosztWTle = '';
+  const wTleMozna = maWTle(jakoscKomiksu(p));
+  try {
+    const poz = brak.length ? K.pozycjeUjec(brak) : [];
+    koszt = poz.length ? opisKosztu(K.szacujUjecia(poz), biezacyJezyk()) : '';
+    kosztWTle = poz.length && wTleMozna ? opisKosztu(K.szacujUjecia(poz, undefined, { wTle: true }), biezacyJezyk()) : '';
+  } catch { koszt = ''; }
+  const wt = stanWTle(p);
+  const wTle = { mozna: wTleMozna, koszt: kosztWTle, czeka: wt.kadrow, od: wt.od ? new Date(wt.od).toLocaleTimeString(biezacyJezyk(), { hour: '2-digit', minute: '2-digit' }) : '' };
   const j = biezacyJezyk();
   const slownik = { ujecia: Object.entries(UJECIA).map(([id, u]) => ({ id, nazwa: u[j] || u.pl })), emocje: Object.values(EMOCJE).map((e) => e[j] || e.pl) };
-  return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, rysuje, slownik, ...panel };
+  return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, wTle, rysuje, slownik, ...panel };
 }
 
 export const akcjeWidoku = {
@@ -181,6 +190,18 @@ export const akcjeWidoku = {
     powiadom();
     akcjeScen.odswiez();
   },
+  // „W tle za pół ceny”: kadry bez obrazu idą do rysowania w tle; wynik odbiera otwarty projekt.
+  narysujWTle: async () => {
+    const st = akcjeWidoku.stan();
+    const brak = st.strony.flatMap((x) => x.kadry.filter((k) => !k.obraz).map((k) => ({ strona: x.nr, kadr: k.nr })));
+    if (!brak.length || rysuje) return;
+    rysuje = true; powiadom();
+    try {
+      const w = await zlecWTle(K.pozycjeUjec(brak));
+      import('../ui.js').then(({ powiadom: p }) => p(t('komiksWTle.zlecone', { n: w.zlecone, zl: opisKosztu(w.zl, biezacyJezyk()) })));
+    } catch (e) { import('../ui.js').then(({ powiadom: p }) => p(e?.message || String(e), true)); } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
+  },
+  odbierzWTle: async () => { await odbierzWTle(); powiadom(); akcjeScen.odswiez(); },
   t: (k, z) => t(k, z),
   jezyk: () => biezacyJezyk(),
 };
@@ -209,6 +230,8 @@ export function podlaczWidok() {
   const c = edytor.canvas;
   if (podlaczone || !c) return;
   podlaczone = true;
+  pilnujWTle();
+  sluchajWTle(() => { powiadom(); akcjeScen.odswiez(); });
   const zZaznaczenia = () => {
     const ref = refZObiektu(c.getActiveObject());
     // kadr albo dymek zaznaczony na stronie – prawy panel wraca do kadru

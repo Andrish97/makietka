@@ -168,7 +168,6 @@
  "Co ma być na obrazie – w języku użytkownika": "What the image should show – in the user’s language",
  "„strona:<id strony>” – strona z ramką albo strona, na którą wstawić obraz": "“page:<page id>” – the page with the frame, or the page to put the image on",
  "id ramki na tej stronie (opcjonalnie)": "frame id on this page (optional)",
- "szkic – najtaniej (domyślnie), dokladny – do druku, pro – najlepszy; lepszą jakość tylko, gdy użytkownik o nią prosi": "draft – cheapest (default), fine – for print, pro – best; higher quality only when the user asks for it",
  "kształt obrazu, np. 3:4 (pion), 4:3 (poziom), 1:1 – zgodny z ramką": "image shape, e.g. 3:4 (portrait), 4:3 (landscape), 1:1 – matching the frame",
  "true – popraw obraz, który już jest w elemencie (element wymagany): opis to TYLKO zmiana, np. „dodaj kapelusz”": "true – edit the image already in the element (element required): the prompt is ONLY the change, e.g. “add a hat”",
  "false – tylko zleć i od razu wróć z numerem zlecenia": "false – just place the job and return the job number right away",
@@ -228,5 +227,6 @@
  "numery stron komiksu (opcjonalnie; domyślnie wszystkie)": "comic page numbers (optional; default all)",
  "kolejność ujęć „strona/kadr” w komiksie, gdy ma być inna niż w scenariuszu (opcjonalnie; brakujące ujęcia zostają za poprzednim ze scenariusza)": "order of the “page/panel” shots in the comic, when it should differ from the script (optional; missing shots stay after the previous one from the script)",
  "Komiks: obraz trafia prosto do karty, nie na stronę – „postacie:<imię>”, „miejsca:<nazwa>”, „rekwizyty:<nazwa>” albo „stroje:<nazwa stroju>”; gdzie wtedy niepotrzebne": "Comic: the image goes straight into a card, not onto a page – “postacie:<name>” (character), “miejsca:<name>” (place), “rekwizyty:<name>” (prop) or “stroje:<outfit name>” (outfit); gdzie is then not needed",
- "pole karty postaci: obraz (domyślnie; arkusz albo cała postać) albo twarz": "character card field: obraz (default; sheet or full figure) or twarz (face)"
+ "pole karty postaci: obraz (domyślnie; arkusz albo cała postać) albo twarz": "character card field: obraz (default; sheet or full figure) or twarz (face)",
+ "szkic – najtaniej (domyślnie), dokladny – do druku, oszczedny – do druku tańszym modelem (ok. połowa ceny), pro – najlepszy; lepszą jakość tylko, gdy użytkownik o nią prosi": "draft – cheapest (default), fine – for print, economy – for print with a cheaper model (about half the price), pro – best; higher quality only when the user asks for it"
 }
