@@ -1,6 +1,5 @@
 // Wzorce: wejście do edycji wzorca i powrót do stron, dodawanie, kopiowanie, zmiana nazwy, kolejność, usuwanie.
 
-import { ikona } from '../ikony.js';
 import { nowyWzorzec, kopiujWzorzec, stronyZWzorcem, WZORCE_Z_SEKCJI } from '../projekt.js';
 import { WZORCE_STANDARDOWE, GRUPY_WZORCOW, zbudujWzorzecStandardowy, markaDoWzorcow, podgladSvgWzorca } from '../wzorce-standardowe.js';
 import { biezacaMarka } from '../zestaw-marki.js';
@@ -10,7 +9,9 @@ import { zapiszBiezacyCel, zaladujCel, zaplanujZapis, cofnijKrok } from './zapis
 import { odswiezPasekEdytora, poZmianieWzorcowStrony } from './panel-strony.js';
 import { panel } from './skladniki.js';
 import { ustawZakladke, renderujListe, generujMiniatury } from './lista-stron.js';
-import { wpiszNazwe, t } from '../jezyk.js';
+import { t } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 // ---------- Wzorce ----------
 
@@ -106,39 +107,39 @@ export async function przesunWzorzec(id, kierunek) {
 
 // ---------- Okno „Wzorce” ----------
 
+// Treść okna rysuje React (interfejs/src/okna/Wzorce.tsx) – od razu przy wczytaniu, bo js/app/edytor-start.js
+// podpina kliknięcia do jego list, a lista stron rysuje w nim wzorce projektu.
+const GRUPY_KLUCZE = { Numeracja: 'wzorceOkno.grupaNumeracja', 'Nagłówki i stopki': 'wzorceOkno.grupaNaglowki', 'Tła i papier': 'wzorceOkno.grupaTla', Ramki: 'wzorceOkno.grupaRamki', 'Kalendarz i planer': 'wzorceOkno.grupaKalendarz', 'Książka': 'wzorceOkno.grupaKsiazka', 'Katalog i oferta': 'wzorceOkno.grupaKatalog', Gazetka: 'wzorceOkno.grupaGazetka', Zaproszenie: 'wzorceOkno.grupaZaproszenie' };
+let widok = { sekcja: '', grupy: [] };
+const sluchacze = new Set();
+const dlgWzorce = $('#dlg-wzorce');
+flushSync(() => zamontuj('wzorce', dlgWzorce, { akcje: {
+  sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
+  stan: () => widok,
+  zamknij: () => dlgWzorce.close(),
+} }));
+dodajUchwyt(dlgWzorce);
+
 export function otworzWzorce() {
   if (!stan.projekt) return;
   zapiszBiezacyCel();
   renderujListe();
   const sekcja = biezacaSekcja();
-  $('#wzorce-sekcja').textContent = `„${sekcja.nazwa}”`;
-  const lista = $('#wzorce-standardowe');
   const marka = markaDoWzorcow(biezacaMarka());
-  const elementy = [];
-  for (const grupa of GRUPY_WZORCOW) {
-    const naglowek = document.createElement('li');
-    naglowek.className = 'grupa-wzorcow';
-    naglowek.textContent = grupa;
-    elementy.push(naglowek);
-    for (const w of WZORCE_STANDARDOWE.filter((x) => x.grupa === grupa)) {
-      const li = document.createElement('li');
-      li.className = 'wzorzec standardowy';
-      // Cała karta jest przyciskiem: podgląd, nazwa, opis i „+ Dodaj” (#109, #164).
-      li.innerHTML = `<button type="button" class="karta-wzorca dodaj-standardowy"><span class="podglad-wzorca"></span><span class="opis-wzorca"><strong class="nazwa"></strong><small></small></span><span class="znak-dodaj">${ikona('plus', { rozmiar: 16 })}<span>${t('wzorce.dodaj')}</span></span></button>`;
-      wpiszNazwe(li.querySelector('.nazwa'), w.nazwa);
-      li.querySelector('small').textContent = w.opis;
-      const b = li.querySelector('button');
-      b.dataset.standard = w.klucz;
-      b.title = t('wzorce.dodajWzorzecDoStron', { nazwa: w.nazwa, nazwa2: sekcja.nazwa });
-      b.setAttribute('aria-label', b.title);
-      // Podgląd schematyczny w formacie sekcji i kolorach marki (#164) – miniatura prawdziwej strony była
-      // za mała, żeby rozpoznać numer czy stopkę; tu elementy wzorca są wyraźne, treść strony blada.
-      li.querySelector('.podglad-wzorca').innerHTML = podgladSvgWzorca(w, sekcja.wydruk, marka);
-      elementy.push(li);
-    }
-  }
-  lista.replaceChildren(...elementy);
-  if (!$('#dlg-wzorce').open) $('#dlg-wzorce').showModal();
+  // Podgląd schematyczny w formacie sekcji i kolorach marki (#164) – miniatura prawdziwej strony była
+  // za mała, żeby rozpoznać numer czy stopkę; tu elementy wzorca są wyraźne, treść strony blada.
+  widok = {
+    sekcja: sekcja.nazwa,
+    grupy: GRUPY_WZORCOW.map((grupa) => ({
+      nazwa: GRUPY_KLUCZE[grupa] ? t(GRUPY_KLUCZE[grupa]) : grupa,
+      karty: WZORCE_STANDARDOWE.filter((x) => x.grupa === grupa).map((w) => ({
+        klucz: w.klucz, nazwa: w.nazwa, opis: w.opis, svg: podgladSvgWzorca(w, sekcja.wydruk, marka),
+        tytul: t('wzorce.dodajWzorzecDoStron', { nazwa: w.nazwa, nazwa2: sekcja.nazwa }),
+      })),
+    })),
+  };
+  flushSync(() => { for (const f of sluchacze) f(); });
+  if (!dlgWzorce.open) dlgWzorce.showModal();
 }
 
 // Gotowy wzorzec zbudowany dla formatu bieżącej sekcji (i kolorów marki) trafia do projektu jako zwykły

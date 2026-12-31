@@ -103,8 +103,75 @@ function atrapaPoczty(stan) {
     return { zmienione: lista.length, klucze: [] };
   };
 
+  const kontoAdmina = (x) => ({
+    id: x.id, email: x.email, nazwa: x.nazwa || null, utworzono: x.utworzono || null, logowanie: x.logowanie || null,
+    zablokowane: Boolean(x.zablokowane), powod: x.zablokowane?.powod ?? null, zablokowane_od: x.zablokowane?.od ?? null,
+  });
+  const linkiKonta = (id) => [...(stan.krotkie || new Map())].filter(([, w]) => w.konto === id).map(([krotki, w]) => {
+    const u = (stan.chronione || new Map()).get(`${w.konto}/${w.projekt}/${w.kod}`);
+    return {
+      projekt: w.projekt, projekt_nazwa: stan.projekty.find((pr) => pr.id === w.projekt)?.nazwa || null, kod: w.kod, krotki,
+      utworzono: w.utworzono || null, chroniony: Boolean(u), haslo: Boolean(u?.haslo), wazny_do: u?.wazny_do || null,
+    };
+  });
   const funkcje = {
     czy_administrator: (_p, k) => Boolean(k && stan.administratorzy.has(k.id)),
+    // Egzekwowanie regulaminu (migracja 20261231230000_egzekwowanie_regulaminu.sql) – zakładka „Konta” panelu.
+    admin_konta_szukaj: ({ p_tekst = '', p_limit = 30 }, k) => {
+      admin(k);
+      const sz = String(p_tekst || '').trim().toLowerCase();
+      return stan.konta.filter((x) => !sz || x.email.toLowerCase().includes(sz) || String(x.nazwa || '').toLowerCase().includes(sz) || x.id.startsWith(sz))
+        .slice(0, p_limit).map((x) => ({ ...kontoAdmina(x), projekty: stan.projekty.filter((pr) => pr.owner_id === x.id).length, linki: linkiKonta(x.id).length }));
+    },
+    admin_konto: ({ p_konto }, k) => {
+      admin(k);
+      const x = stan.konta.find((y) => y.id === p_konto);
+      if (!x) return null;
+      return {
+        ...kontoAdmina(x),
+        projekty: stan.projekty.filter((pr) => pr.owner_id === x.id).map((pr) => ({ id: pr.id, nazwa: pr.nazwa, zmieniono: pr.zmieniono || pr.updated_at || null })),
+        linki: linkiKonta(x.id),
+      };
+    },
+    admin_zablokuj_konto: ({ p_konto, p_powod = '' }, k) => {
+      admin(k);
+      const x = stan.konta.find((y) => y.id === p_konto);
+      if (!x) throw blad('Nie ma takiego konta.');
+      x.zablokowane = { powod: String(p_powod || '').trim().slice(0, 2000), od: x.zablokowane?.od || teraz() };
+      return funkcje.admin_konto({ p_konto }, k);
+    },
+    admin_odblokuj_konto: ({ p_konto }, k) => {
+      admin(k);
+      const x = stan.konta.find((y) => y.id === p_konto);
+      if (x) delete x.zablokowane;
+      return funkcje.admin_konto({ p_konto }, k);
+    },
+    admin_wylacz_link: ({ p_projekt, p_kod_linku }, k) => {
+      admin(k);
+      let konto = null;
+      for (const [kod, w] of stan.krotkie || new Map()) if (w.projekt === p_projekt && w.kod === p_kod_linku) { konto = w.konto; stan.krotkie.delete(kod); }
+      for (const klucz of [...(stan.chronione || new Map()).keys()]) {
+        const [kk, pp, kod] = klucz.split('/');
+        if (pp === p_projekt && kod === p_kod_linku) { konto = konto || kk; stan.chronione.delete(klucz); }
+      }
+      konto = konto || stan.projekty.find((pr) => pr.id === p_projekt)?.owner_id;
+      if (!konto) throw blad('Nie ma takiego linku.');
+      return { konto, folder: `${konto}/${p_projekt}/${p_kod_linku}` };
+    },
+    admin_usun_projekt: ({ p_projekt }, k) => {
+      admin(k);
+      const pr = stan.projekty.find((x) => x.id === p_projekt);
+      if (!pr) throw blad('Nie ma takiego projektu.');
+      stan.projekty = stan.projekty.filter((x) => x.id !== p_projekt);
+      for (const [kod, w] of stan.krotkie || new Map()) if (w.projekt === p_projekt) stan.krotkie.delete(kod);
+      return { wlasciciel: pr.owner_id, nazwa: pr.nazwa, folder: `${pr.owner_id}/${p_projekt}/` };
+    },
+    uslugodawca: () => ({ nazwa: stan.uslugodawca?.nazwa || '', adres: stan.uslugodawca?.adres || '' }),
+    admin_uslugodawca_ustaw: ({ p_nazwa = '', p_adres = '' }, k) => {
+      admin(k);
+      stan.uslugodawca = { nazwa: String(p_nazwa || '').trim().slice(0, 200), adres: String(p_adres || '').trim().slice(0, 500) };
+      return { ...stan.uslugodawca, zmieniono: teraz() };
+    },
     // Przerwa techniczna (migracja 20261230170000_przerwa_techniczna.sql) – włącza ją panel administratora.
     admin_przerwa_ustaw: ({ p_wlaczona, p_koniec = null, p_tresc = '' }, k) => {
       admin(k);

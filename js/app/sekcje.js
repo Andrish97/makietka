@@ -18,11 +18,23 @@ import { zapiszBiezacyCel, zaladujCel, zaplanujZapis, cofnijKrok } from './zapis
 import { panel } from './skladniki.js';
 import { ustawZakladke, przelejPoZmianieKolejnosci } from './lista-stron.js';
 import { wpiszNazwe, t as tt } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
+
+// Treść okna rysuje React (interfejs/src/okna/Sekcja.tsx) – od razu, bo niżej moduł podpina się pod pola formularza.
+{
+  const dlg = $('#dlg-sekcja');
+  flushSync(() => zamontuj('sekcja', dlg, {}));
+  dodajUchwyt(dlg);
+}
 
 // ---------- Sekcje ----------
 
 // Karty typów sekcji (#177): ikona, nazwa i jedno zdanie opisu. Typ ustala geometrię i zachowanie sekcji.
-$('#lista-typow-sekcji').innerHTML = Object.entries(TYPY_SEKCJI).map(([k, t]) => `<label class="karta-typu" data-typ="${k}"><input type="radio" name="typ" value="${k}">${ikona(t.ikona)}<span><strong>${t.nazwa}</strong><small>${t.opis}</small></span></label>`).join('');
+function rysujTypy() {
+  $('#lista-typow-sekcji').innerHTML = Object.entries(TYPY_SEKCJI).map(([k, t]) => `<label class="karta-typu" data-typ="${k}"><input type="radio" name="typ" value="${k}">${ikona(t.ikona)}<span><strong>${tt(t.nazwa)}</strong><small>${tt(t.opis)}</small></span></label>`).join('');
+}
+rysujTypy();
 
 // Typ wybrany w oknie i rodzaj parametrów, który z niego wynika ('strony', 'okladka' albo rodzaj sekcji specjalnej).
 const typOkna = (f) => (TYPY_SEKCJI[f.elements.typ.value] ? f.elements.typ.value : 'zwykla');
@@ -141,8 +153,8 @@ function odswiezPolaSekcji() {
   $('#sekcja-specjalna').hidden = !rodzajSp;
   $('#opis-rodzaju-sekcji').hidden = !rodzajSp;
   if (rodzajSp) {
-    $('#opis-rodzaju-sekcji').textContent = RODZAJE_SEKCJI[rodzajSp].opis;
-    $('#legenda-specjalnej').textContent = RODZAJE_SEKCJI[rodzajSp].nazwa;
+    $('#opis-rodzaju-sekcji').textContent = tt(RODZAJE_SEKCJI[rodzajSp].opis);
+    $('#legenda-specjalnej').textContent = tt(RODZAJE_SEKCJI[rodzajSp].nazwa);
     const ksztalt = f.elements.sp_ksztalt.value;
     for (const el of $$('[data-sp]', f)) el.hidden = el.dataset.sp !== rodzajSp || (el.dataset.spKsztalt !== undefined && el.dataset.spKsztalt !== ksztalt);
     for (const el of $$('[data-sp-ksztalt]:not([data-sp])', f)) el.hidden = el.dataset.spKsztalt !== ksztalt;
@@ -245,7 +257,7 @@ function wypelnijOkladke(f, sekcja, jakoOkladka = false) {
   f.elements.ok_gramatura.value = o.papier.gramatura;
   f.elements.ok_grubosc.value = o.papier.grubosc_mm;
   const rodzaj = f.elements.ok_rodzaj;
-  rodzaj.replaceChildren(...Object.entries(PAPIERY).map(([k, p]) => new Option(p.nazwa, k)));
+  rodzaj.replaceChildren(...Object.entries(PAPIERY).map(([k, p]) => new Option(tt(p.nazwa), k)));
   rodzaj.value = o.papier.rodzaj;
   f.elements.ok_zawiniecie.value = o.zawiniecie_mm;
   f.elements.ok_big.value = o.big_mm;
@@ -254,11 +266,11 @@ function wypelnijOkladke(f, sekcja, jakoOkladka = false) {
   f.elements.ok_ksztalt_grzbietu.value = o.grzbiet;
   // Materiał i wykończenie (#214).
   const wyk = o.wykonczenie || { material: 'druk', folia: 'mat', rogi_mm: 0 };
-  f.elements.ok_material.replaceChildren(...Object.entries(MATERIALY).map(([k, m]) => new Option(m.nazwa, k)));
+  f.elements.ok_material.replaceChildren(...Object.entries(MATERIALY).map(([k, m]) => new Option(tt(m.nazwa), k)));
   f.elements.ok_material.value = wyk.material;
-  f.elements.ok_folia.replaceChildren(...Object.entries(FOLIE_OKLADKI).map(([k, n]) => new Option(n, k)));
+  f.elements.ok_folia.replaceChildren(...Object.entries(FOLIE_OKLADKI).map(([k, n]) => new Option(tt(n), k)));
   f.elements.ok_folia.value = wyk.folia || 'mat';
-  f.elements.ok_rogi.replaceChildren(...ROGI.map((r) => new Option(r ? tt('sekcje.zaokragloneMm', { r }) : 'proste', String(r))));
+  f.elements.ok_rogi.replaceChildren(...ROGI.map((r) => new Option(r ? tt('sekcje.zaokragloneMm', { r }) : tt('sekcje.rogiProste'), String(r))));
   f.elements.ok_rogi.value = String(ROGI.includes(wyk.rogi_mm) ? wyk.rogi_mm : 0);
   odswiezMaterial(f, wyk.kolor);
   f.elements.ok_tasiemka.checked = Boolean(o.tasiemka);
@@ -289,7 +301,7 @@ function odswiezMaterial(f, kolor = null) {
   $('#pole-ok-kolor-materialu').hidden = m.druk;
   if (!m.druk) {
     const sel = f.elements.ok_kolor_materialu;
-    sel.replaceChildren(...m.kolory.map(([k, n]) => new Option(n, k)), new Option('Inny kolor…', 'wlasny'));
+    sel.replaceChildren(...m.kolory.map(([k, n]) => new Option(tt(n), k)), new Option(tt('sekcje.innyKolor'), 'wlasny'));
     const znany = m.kolory.some(([k]) => k === kolor);
     sel.value = !kolor ? m.kolory[0][0] : znany ? kolor : 'wlasny';
     if (kolor && !znany) f.elements.ok_kolor_wlasny.value = kolor;
@@ -297,7 +309,7 @@ function odswiezMaterial(f, kolor = null) {
   $('#pole-ok-kolor-wlasny').hidden = m.druk || f.elements.ok_kolor_materialu.value !== 'wlasny';
   $('#opis-materialu').textContent = m.druk
     ? tt('sekcje.nadrukNaKartonieZabezpieczony')
-    : tt('sekcje.grafikaOkladkiSieNie', { opis: m.opis });
+    : tt('sekcje.grafikaOkladkiSieNie', { opis: tt(m.opis) });
 }
 function wykonczenieZPol(f) {
   const material = f.elements.ok_material.value;
@@ -355,10 +367,10 @@ function rysujOkladke() {
     }
     if (['tyl', 'przod', 'grzbiet'].includes(z.rodzaj)) {
       const opis = document.createElement('span');
-      opis.textContent = STREFY[z.rodzaj];
+      opis.textContent = tt(STREFY[z.rodzaj]);
       d.append(opis);
     }
-    d.title = `${STREFY[z.rodzaj]}: ${liczba(z.x2 - z.x1)} mm`;
+    d.title = `${tt(STREFY[z.rodzaj])}: ${liczba(z.x2 - z.x1)} mm`;
     return d;
   }));
   const zeszyt = g.oprawa === 'zeszytowa';
@@ -501,9 +513,9 @@ function rysujSpecjalna() {
       const pomocnicza = z.rodzaj.startsWith('klej') || ['okienko', 'wizytowka'].includes(z.rodzaj);
       const r = dodaj('rect', { x: z.x1, y: z.y1 + dy, width: z.x2 - z.x1, height: z.y2 - z.y1, class: `sp-strefa${pomocnicza ? ' pomocnicza' : ''}${z.x2 - z.x1 < g.szerokosc * 0.06 ? ' waska' : ''}` });
       const t = document.createElementNS(NS, 'title');
-      t.textContent = `${z.nazwa}: ${liczba(z.x2 - z.x1)} × ${liczba(z.y2 - z.y1)} mm`;
+      t.textContent = `${tt(z.nazwa)}: ${liczba(z.x2 - z.x1)} × ${liczba(z.y2 - z.y1)} mm`;
       r.append(t);
-      if (z.x2 - z.x1 > fs * z.nazwa.length * 0.6 && z.y2 - z.y1 > fs * 1.6 && !z.rodzaj.startsWith('zapas')) dodaj('text', { x: (z.x1 + z.x2) / 2, y: (z.y1 + z.y2) / 2 + dy, 'font-size': fs }, z.nazwa);
+      if (z.x2 - z.x1 > fs * z.nazwa.length * 0.6 && z.y2 - z.y1 > fs * 1.6 && !z.rodzaj.startsWith('zapas')) dodaj('text', { x: (z.x1 + z.x2) / 2, y: (z.y1 + z.y2) / 2 + dy, 'font-size': fs }, tt(z.nazwa));
     }
     for (const l of (g.bigi || []).filter(tu)) dodaj('line', { x1: l.x1, y1: l.y1 + dy, x2: l.x2, y2: l.y2 + dy, class: 'sp-big' });
     for (const l of g.perforacje || []) dodaj('line', { x1: l.x1, y1: l.y1 + dy, x2: l.x2, y2: l.y2 + dy, class: 'sp-perforacja' });
@@ -692,3 +704,17 @@ export async function dopelnijSkladke(id) {
 }
 
 $('#dlg-sekcja [name="siatka_bazowa"]').addEventListener('change', (e) => { $('#siatka-bazowa-liczby').hidden = !e.target.checked; });
+
+// Zmiana języka: karty typów i napisy ustawiane przez kod rysują się od nowa (resztę tłumaczy React).
+document.addEventListener('jezyk', () => {
+  const dlg = $('#dlg-sekcja');
+  const f = dlg.querySelector('form');
+  const typ = f.elements.typ?.value;
+  rysujTypy();
+  if (typ) f.elements.typ.value = typ;
+  if (!dlg.open) return;
+  const istniejaca = Boolean(dlg.dataset.id);
+  $('#tytul-sekcji').textContent = istniejaca ? tt('sekcje.ustawieniaSekcji') : tt('sekcje.nowaSekcja');
+  $('#zapisz-sekcje').textContent = istniejaca ? tt('sekcje.zapisz') : tt('sekcje.dodajSekcje');
+  odswiezPolaSekcji();
+});

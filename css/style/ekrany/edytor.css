@@ -264,6 +264,8 @@
 /* ---------- Dane: tabele ---------- */
 .dialog-dane { width: min(1180px, calc(100vw - 24px)); height: min(780px, calc(100dvh - 24px)); padding: 0; }
 .dane { position: relative; height: 100%; display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+/* Zamknięcie w prawym górnym rogu, w linii z paskiem tabeli (miejsce trzymają .dane-pasek i na telefonie .dane-lista). */
+.dane > #dane-zamknij { position: absolute; top: 18px; right: 16px; z-index: 2; }
 .dane-lista { padding: 22px 12px 16px 20px; background: var(--powierzchnia-2); border-right: 1px solid var(--linia); display: flex; flex-direction: column; gap: 12px; overflow: auto; }
 .dane-lista h2 { margin-left: 8px; }
 .dane-naglowek { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -324,7 +326,8 @@
 .dane-powtorzenia, .uwaga-danych { color: var(--blad); }
 .wiersz-dodatkowej { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--linia); }
 .wiersz-dodatkowej [hidden] { display: none; }
-.wiersz-dodatkowej .pole { flex: 1 1 0; min-width: 0; }
+.wiersz-dodatkowej .pole { flex: 1 1 200px; min-width: 0; } /* listy zawijają się, zamiast ściskać napisy */
+.wiersz-dodatkowej [data-usun-dodatkowa] { margin-left: auto; }
 .wiersz-dodatkowej .pole.waskie { flex: 0 1 132px; }
 @media (max-width: 640px) { .wiersz-dodatkowej { flex-wrap: wrap; } .wiersz-dodatkowej .pole { flex: 1 1 100%; } .wiersz-dodatkowej .pole.waskie { flex: 1 1 40%; } }
 .formularz .rzad-przyciskow { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -362,7 +365,8 @@ body.w-komiksie.komiks-bez-kadrow .pasek-narzedzi [data-akcja="komiks-kadry"] { 
 .uklad-kadrow:has(input:focus-visible) { outline: 2px solid var(--akcent); outline-offset: 2px; }
 /* Szersze okna komiksu i AI (#377–#378): domyślne okno ma 480 px */
 #dlg-rysuj-kadry, #dlg-scenariusz-ai { width: min(840px, calc(100vw - 24px)); }
-#dlg-ai-obraz, #dlg-ai-tekst, #dlg-ai-kolumna { width: min(560px, calc(100vw - 24px)); }
+/* na telefonie arkusz od dołu na całą szerokość (urzadzenia.css) */
+:root:not([data-urzadzenie="telefon"]) :is(#dlg-ai-obraz, #dlg-ai-tekst, #dlg-ai-kolumna) { width: min(560px, calc(100vw - 24px)); }
 /* Studio komiksu na cały ekran (#450): góra, z lewej menu sekcji, z prawej treść */
 #dlg-komiks.studio-komiksu { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; background: var(--papier); }
 .formularz-studia { display: flex; flex-direction: column; height: 100%; }
@@ -592,6 +596,165 @@ button.obraz-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-of
 .strona-ujec.cel-upuszczenia, .nowa-strona-ujec.cel-upuszczenia { border-color: var(--akcent); background: var(--akcent-tlo); }
 .nowa-strona-ujec { padding: 18px; border: 2px dashed var(--linia-mocna); border-radius: var(--r-m); text-align: center; color: var(--cichy); font-size: 13px; }
 .inna-droga { margin: 22px 0 8px; font-size: 15px; color: var(--tusz-2); }
+/* Sceny i kadry (docs/PLAN-KOMIKS-AI-2.md): rysunek sceny z ramkami wycinków, lista kadrów sceny */
+.sceny-komiksu { max-width: 1100px; }
+.sceny-komiksu.wylaczone { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia); }
+.sceny-komiksu.wylaczone p { margin: 0; max-width: 640px; }
+.szczegoly-sceny { display: grid; gap: 10px; min-width: 0; }
+.szczegoly-sceny[aria-busy] .rysunek-sceny { opacity: .7; pointer-events: none; }
+.rysunek-sceny { position: relative; width: 100%; max-height: 62dvh; overflow: hidden; border-radius: var(--r-s); background: var(--wypelnienie); touch-action: none; user-select: none; }
+.rysunek-sceny img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.ramka-wycinka { position: absolute; box-sizing: border-box; border: 2px solid var(--szklo); outline: 1px solid var(--zaslona); cursor: move; border-radius: 2px; }
+.ramka-wycinka:hover, .ramka-wycinka:focus-visible { border-color: var(--akcent); outline-color: var(--akcent); }
+.ramka-wycinka.wybrana { border-color: var(--akcent); outline: 2px solid var(--akcent-tekst); z-index: 2; box-shadow: 0 0 0 9999px var(--zaslona); }
+.nr-wycinka { position: absolute; left: 4px; top: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--akcent); color: var(--akcent-tekst); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; }
+.rog-wycinka { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border-radius: 3px; background: var(--akcent); border: 2px solid var(--kartka); cursor: nwse-resize; }
+.podpowiedz-sceny, .opis-sceny { margin: 0; }
+.stan-sceny { margin: 0; font-weight: 600; }
+.blad-sceny { margin: 0 auto 0 0; color: var(--blad); }
+.kadry-sceny { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kadr-sceny { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px; border: 1px solid var(--linia); border-radius: var(--r-s); background: var(--powierzchnia); }
+.kadr-sceny.wybrany { border-color: var(--akcent); background: var(--akcent-tlo); }
+.miniatura-wycinka { display: flex; align-items: center; justify-content: center; width: 96px; height: auto; min-height: 0; max-height: 120px; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--wypelnienie); cursor: pointer; color: var(--cichy); }
+.miniatura-wycinka:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+.miniatura-wycinka img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.opis-kadru-sceny { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
+.opis-kadru-sceny .ciche { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.uwaga-wyostrzenia { color: var(--tusz-2); font-size: 12px; }
+.znaczki-kadru { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.znaczek-zrodla, .znaczek-pikseli { padding: 1px 8px; border-radius: 10px; font-size: 12px; background: var(--wypelnienie); color: var(--tusz-2); }
+.znaczek-zrodla.wycinek { background: var(--akcent-tlo); color: var(--akcent); }
+.znaczek-pikseli.dobrze { background: var(--sukces-tlo); color: var(--sukces); }
+.znaczek-pikseli.slabo { background: var(--uwaga-tlo); color: var(--uwaga); }
+.znaczek-pikseli.za-malo { background: var(--blad-tlo); color: var(--blad); }
+.przyciski-kadru-sceny { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .kadr-sceny { grid-template-columns: 72px minmax(0, 1fr); }
+  .miniatura-wycinka { width: 72px; }
+  .przyciski-kadru-sceny { grid-column: 1 / -1; justify-content: flex-start; }
+}
+/* Jeden widok komiksu (js/app/komiks-widok.js): w sekcji komiksu lewy panel ma zakładki Scenariusz / Strony */
+.zakladki-lewego, .scenariusz-komiksu { display: none; }
+body.w-komiksie .zakladki-lewego { display: flex; gap: 4px; padding: 8px 8px 0; border-bottom: 1px solid var(--linia); }
+.zakladki-lewego [role="tab"] { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--tusz-2); font: inherit; font-weight: 600; cursor: pointer; }
+.zakladki-lewego [aria-selected="true"] { color: var(--akcent); border-bottom-color: var(--akcent); }
+body.w-komiksie.lewy-scenariusz .scenariusz-komiksu { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+body.w-komiksie.lewy-scenariusz .panel-strony > :is(.naglowek-panelu, .postep-miniatur, .lista-stron, #stopka-strony) { display: none; }
+@media (min-width: 1181px) { body.w-komiksie.lewy-scenariusz .uklad-edytora { grid-template-columns: 300px minmax(0, 1fr) 300px; } }
+@media (min-width: 861px) and (max-width: 1180px) { body.w-komiksie.lewy-scenariusz .uklad-edytora { grid-template-columns: 250px minmax(0, 1fr) 280px; } }
+/* edycja scenariusza w lewym panelu potrzebuje miejsca na pola kadru */
+@media (min-width: 1181px) { body.w-komiksie.lewy-scenariusz.edycja-scenariusza .uklad-edytora { grid-template-columns: 420px minmax(0, 1fr) 300px; } }
+@media (min-width: 861px) and (max-width: 1180px) { body.w-komiksie.lewy-scenariusz.edycja-scenariusza .uklad-edytora { grid-template-columns: 340px minmax(0, 1fr) 260px; } }
+.panel-scenariusza { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.panel-scenariusza.pusty { gap: 10px; padding: 16px; }
+.lista-historii { flex: 1; min-height: 0; overflow: auto; padding: 10px 8px; }
+.strona-historii h3 { margin: 6px 4px 6px; font-size: 13px; }
+.strona-historii ol { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.kadr-historii { width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia); color: var(--tusz); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.kadr-historii:hover { border-color: var(--linia-mocna); }
+.kadr-historii.wybrany { border-color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent); }
+.tytul-kadru-historii { display: flex; align-items: center; gap: 6px; }
+.kropka-obrazu { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--linia-mocna); flex: none; }
+.kropka-obrazu.jest { background: var(--sukces); border-color: var(--sukces); }
+.opis-kadru-historii { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12px; }
+.kwestia-historii { font-size: 12.5px; }
+.kwestia-historii b { font-weight: 600; color: var(--tusz-2); }
+.stopka-scenariusza { padding: 8px; border-top: 1px solid var(--linia); }
+/* Pasek w sekcji komiksu (Andrzej 31.12: zbędne przyciski precz): bez Ujęć (są w scenariuszu i w zakładce Kadr), bez Tabeli;
+   w górnym pasku bez „Dane” – zostają w menu „⋯”. Postacie, Miejsca, Rekwizyty i Styl otwierają się w prawym panelu. */
+body.w-komiksie .pasek-narzedzi :is(.poza-komiksem-widok, [data-akcja="dodaj-tabele"]) { display: none; }
+body.w-komiksie .pasek-edytora .poza-waskim-paskiem[data-akcja="dane"] { display: none; }
+body.w-komiksie .menu .tylko-waski-telefon[data-akcja="dane"] { display: flex; }
+/* Karty świata (postacie, miejsca, stroje, rekwizyty) – te same obrazy wzorcowe w każdym kadrze */
+.swiat-komiksu { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 10px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia); }
+.swiat-komiksu h3 { margin: 0; font-size: 13px; }
+.rzad-swiata { display: flex; flex-direction: column; gap: 4px; }
+.rodzaj-swiata { font-size: 12px; }
+.znaczki-swiata { display: flex; flex-wrap: wrap; gap: 6px; }
+.znaczek-karty { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 30px; padding: 2px 10px 2px 2px; border: 1px solid var(--linia); border-radius: 16px; background: var(--powierzchnia); color: var(--tusz); font: inherit; font-size: 12.5px; cursor: pointer; }
+.znaczek-karty:hover { border-color: var(--linia-mocna); }
+.znaczek-karty img, .znaczek-karty .inicjal { flex: none; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.znaczek-karty .inicjal { display: grid; place-items: center; background: var(--wypelnienie); color: var(--tusz-2); font-weight: 600; }
+.znaczek-karty .nazwa-karty { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.znaczek-karty[data-rodzaj="miejsca"] img, .znaczek-karty[data-rodzaj="miejsca"] .inicjal, .znaczek-karty[data-rodzaj="rekwizyty"] img, .znaczek-karty[data-rodzaj="rekwizyty"] .inicjal { border-radius: var(--r-s); }
+.znaczek-karty.bez-karty { border-style: dashed; color: var(--tusz-2); }
+.uwaga-swiata { margin: 0; padding: 6px 8px; border-radius: var(--r-s); background: var(--akcent-tlo); color: var(--tusz); font-size: 12.5px; }
+.podpowiedz-kart { margin: 0; font-size: 12px; }
+.gora-historii { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.swiat-w-panelu { display: flex; flex-direction: column; min-height: 0; }
+.naglowek-swiata { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--linia); text-align: left; }
+.naglowek-swiata h3 { margin: 0; font-size: 15px; }
+.link-wroc { border: 0; background: none; padding: 0; color: var(--akcent); font: inherit; font-size: 13px; cursor: pointer; }
+.swiat-w-panelu > .formularz { padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+.swiat-w-panelu > .formularz h2 { margin: 0; font-size: 15px; }
+.swiat-w-panelu .formularz .przyciski-dialogu { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin: 0 -14px -12px; padding: 10px 14px; background: var(--powierzchnia); border-top: 1px solid var(--linia); }
+.swiat-w-panelu .karty-w-panelu { margin: 0; padding: 12px 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.swiat-w-panelu .rzad { display: flex; gap: 10px; align-items: flex-start; }
+.swiat-w-panelu .przyciski-obrazu-karty { flex: 1; min-width: 0; flex-direction: column; align-items: stretch; gap: 6px; }
+.swiat-w-panelu .przyciski-obrazu-karty .przycisk { max-width: 100%; height: auto; min-height: 32px; white-space: normal; text-align: left; line-height: 1.3; padding-top: 5px; padding-bottom: 5px; }
+.swiat-w-panelu .style-rysunkow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.swiat-komiksu .przycisk, .sekcja-kadru .rzad-przyciskow .przycisk { max-width: 100%; height: auto; min-height: 32px; white-space: normal; text-align: left; line-height: 1.3; padding-top: 5px; padding-bottom: 5px; }
+/* Zakładka „Kadr” w prawym panelu – tylko w sekcji komiksu (na telefonie: osobny krok) */
+.kadr-komiksu, body:not(.w-komiksie) .zakladki-inspektora .tylko-komiks { display: none; }
+@media (min-width: 861px) {
+  body.w-komiksie .zakladki-inspektora .tylko-komiks { display: flex; }
+  body.w-komiksie .zakladki-inspektora [role="tab"] { flex: 1 1 auto; padding: 0 4px; gap: 4px; font-size: 12.5px; }
+  body.w-komiksie[data-prawy="kadr"] .panel-inspektor > :is(.naglowek-wlasciwosci, .wlasciwosci, .dok-warstw) { display: none; }
+  body.w-komiksie[data-prawy="kadr"] .kadr-komiksu { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: auto; }
+}
+.pusty-kadr { margin: 0; padding: 16px; }
+.panel-kadru { display: flex; flex-direction: column; }
+.naglowek-kadru { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 4px; padding: 12px 14px; border-bottom: 1px solid var(--linia); }
+.naglowek-kadru h3 { margin: 0; font-size: 15px; }
+.naglowek-kadru p { margin: 0; font-size: 13px; }
+.sekcja-kadru { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--linia); }
+.sekcja-kadru h4 { margin: 0; font-size: 13px; color: var(--tusz-2); }
+.sekcja-kadru > p { margin: 0; font-size: 13px; }
+.sekcja-kadru .rysunek-sceny { max-height: none; }
+.panel-kadru[aria-busy] .rysunek-sceny { opacity: .7; pointer-events: none; }
+.sekcja-kadru .znaczki-kadru { display: flex; flex-wrap: wrap; gap: 6px; }
+.sekcja-kadru .rzad-przyciskow { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Opis ujęcia krok po kroku i sposób obrazu kadru (wycinek sceny albo nowy rysunek) */
+.opis-ujecia .pole { margin: 0; }
+.opis-ujecia textarea { resize: vertical; min-height: 64px; }
+.gra-postaci { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.gra-postaci legend { grid-column: 1 / -1; padding: 0; font-size: 12.5px; font-weight: 600; color: var(--tusz-2); }
+.gra-postaci input { min-width: 0; }
+.sposob-kadru { display: flex; flex-direction: column; gap: 4px; }
+.sposob-kadru p { margin: 0; font-size: 12.5px; }
+.sposob-kadru .link { background: none; border: 0; padding: 0; color: var(--akcent); text-decoration: underline; cursor: pointer; font: inherit; }
+.znaczek-starszy { margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--ostrzezenie-tlo, var(--tlo-2)); color: var(--tusz-2); }
+.najpierw-karty { margin: 0; font-size: 12.5px; }
+.stan-w-tle { margin: 0; font-size: 12.5px; }
+.naglowek-wieku { margin: 8px 0 2px; font-size: 13px; font-weight: 600; color: var(--tusz); }
+.grupa-wieku .karty-komiksu { margin-bottom: 8px; }
+.nowa-czesc { margin: 14px 0 4px; font-size: 13px; }
+.okno-nowej-czesci { width: min(560px, 100vw - 24px); }
+.wybor-czesci { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.wybor-czesci .przelacznik { align-items: flex-start; }
+.grupa-kart-czesci { border: 0; padding: 0; margin: 6px 0 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.grupa-kart-czesci legend { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.karta-czesci { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 1px solid var(--linia); border-radius: var(--r-s); font-size: 13px; cursor: pointer; min-height: 44px; }
+.karta-czesci img, .karta-czesci .bez-obrazu { width: 32px; height: 32px; object-fit: cover; border-radius: calc(var(--r-s) - 2px); background: var(--akcent-tlo); flex: none; }
+.powieksz-obraz { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.powieksz-obraz img { width: 100%; height: 100%; object-fit: contain; }
+.podglad-obrazu-karty { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--zaslona-ciemna); cursor: zoom-out; }
+.podglad-obrazu-karty img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; background: var(--papier); }
+.x-podgladu { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--papier); color: var(--tusz); font-size: 22px; line-height: 1; cursor: pointer; }
+.polecenia-karty summary { cursor: pointer; font-size: 13px; }
+.polecenia-karty textarea { font-size: 12.5px; resize: vertical; }
+.polecenia-karty .link, .pole .link { background: none; border: 0; padding: 0; color: var(--akcent); text-decoration: underline; cursor: pointer; font: inherit; font-weight: 400; }
+.kwestie-kadru { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.kwestie-kadru strong { font-weight: 600; color: var(--tusz-2); }
+/* Obsada (docs/PLAN-KOMIKS-AI-2.md): skąd jest obraz karty – „Twój”, „Z AI”, „Z AI według Twojego obrazu” */
+.znaczek-obsady { align-self: flex-start; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 500; background: var(--wypelnienie); color: var(--tusz-2); }
+.znaczek-obsady.twoje { background: var(--sukces-tlo); color: var(--sukces); }
+.znaczek-obsady.ai, .znaczek-obsady.ai-ref { background: var(--akcent-tlo); color: var(--akcent); }
+.stan-obrazu-karty { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.przyciski-obrazu-karty { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.uwaga-obsady { margin: 0; padding: 8px 10px; border-radius: var(--r-s); background: var(--akcent-tlo); color: var(--tusz); font-size: 13px; }
+.grupa-kart h3 { margin: 6px 0 8px; }
+.karta-komiksu[aria-current] { border-color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent); }
 /* Karty postaci w studiu (#450): z lewej lista, z prawej formularz */
 .postacie-studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 20px; align-items: start; }
 .postacie-studio .formularz { padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -600,6 +763,15 @@ button.obraz-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-of
 .formularz-karty h2 { margin: 0; }
 .postacie-studio .rzad { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 @media (max-width: 900px) { .postacie-studio { grid-template-columns: 1fr; } .formularz-karty { position: static; max-height: none; } }
+/* formularze kart leżą w ramce .formularz-karty – bez drugiego wcięcia okna (też w zasłonce na telefonie) */
+#dlg-komiks .postacie-studio .formularz { padding: 0; }
+/* stopka formularza na całą szerokość ramki i przy samej jej krawędzi – treść nie prześwituje pod przyciskami */
+#dlg-komiks .formularz-karty:has(.przyciski-dialogu) { padding-bottom: 0; }
+#dlg-komiks .postacie-studio .formularz > .przyciski-dialogu:last-child { margin: 4px -18px 0; padding: 12px 18px 16px; border-radius: 0 0 var(--r-m) var(--r-m); }
+@media (max-width: 600px) {
+  .formularz-karty { padding: 12px 14px; }
+  #dlg-komiks .postacie-studio .formularz > .przyciski-dialogu:last-child { margin: 4px -14px 0; padding: 10px 14px calc(12px + var(--bezp-dol, 0px)); }
+}
 /* Okno „Generuj obraz (AI)” (#372) */
 #dlg-ai-obraz .rzad { display: flex; gap: 12px; flex-wrap: wrap; }
 #dlg-ai-obraz .rzad .pole { flex: 1 1 160px; }
@@ -626,14 +798,29 @@ button.obraz-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-of
 .karta-komiksu.dodaj { border-style: dashed; }
 .obraz-karty img, .obraz-karty .bez-obrazu { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: var(--r-s); background: var(--akcent-tlo); }
 .czat-ai-do-skopiowania { max-height: 160px; overflow: auto; margin: 6px 0 0; padding: 8px; font-size: 11px; white-space: pre-wrap; word-break: break-word; background: var(--tlo-pola); border-radius: var(--r-s); }
-.kroki-montazu { max-height: min(56vh, 480px); overflow: auto; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.kroki-montazu { max-height: min(56vh, 480px); overflow: auto; padding-left: 2.4em; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 #dodaj-klucz-ai[data-tryb="czat"] [data-dla]:not([data-dla~="czat"]),
 #dodaj-klucz-ai[data-tryb="lacznik"] [data-dla]:not([data-dla~="lacznik"]),
 #dodaj-klucz-ai[data-tryb="zwykly"] [data-dla]:not([data-dla~="zwykly"]) { display: none !important; }
-/* #248: trzy sekcje kluczy w ustawieniach; nowy klucz w okienku. */
-/* #250: przełącznik sekcji na górze (przełącznik segmentowy – wariant zakładek z components.css), jedna sekcja naraz. */
+/* Nowy klucz: przed utworzeniem „Anuluj” i „Utwórz klucz”, po utworzeniu tylko „Gotowe”. */
+#dodaj-klucz-ai[data-gotowy] [data-przed-utworzeniem], #dodaj-klucz-ai:not([data-gotowy]) [data-po-utworzeniu] { display: none !important; }
+/* #250: przełącznik dróg na górze (przełącznik segmentowy – wariant zakładek z components.css), jedna droga naraz.
+   Drogi z kluczami mają układ „Lista i szczegóły” (components.css); szczegóły to wyjaśnienie, nowy klucz albo ustawienia klucza. */
 .zakladki-ai { display: flex; margin: 4px 0 4px; }
-@media (max-width: 720px) { .zakladki-ai { flex-direction: column; } }
+/* Panel stoi w wąskiej kolumnie Ustawień albo w szerszym oknie edytora – układ zależy od jego szerokości, nie ekranu. */
+#dostep-ai { container-type: inline-size; }
+.sekcja-kluczy-ai { container-type: inline-size; }
+@container (max-width: 700px) { .zakladki-ai { display: grid; grid-template-columns: 1fr 1fr; } }
+@container (max-width: 420px) { .zakladki-ai { grid-template-columns: 1fr; } }
+/* Wąsko (kolumna Ustawień, telefon): lista i szczegóły na zmianę, jak w components.css poniżej 820 px. */
+@container (max-width: 679px) {
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista { display: flex; border: 0; border-radius: 0; overflow: visible; }
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista .ls-kolumna-listy { border: 1px solid var(--linia); border-radius: var(--r-m); }
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista:not(.ls-widok-szczegoly) > .ls-szczegoly { display: none; }
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista.ls-widok-szczegoly > .ls-kolumna-listy { display: none; }
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista .ls-wstecz { display: inline-flex; }
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista .ls-szczegoly { padding: 0; border: 0; }
+}
 #dostep-ai[data-sekcja="czat"] .sekcja-kluczy-ai:not([data-sposob="czat"]),
 #dostep-ai[data-sekcja="lacznik"] .sekcja-kluczy-ai:not([data-sposob="lacznik"]),
 #dostep-ai[data-sekcja="kopiuj"] .sekcja-kluczy-ai:not([data-sposob="kopiuj"]),
@@ -645,11 +832,14 @@ ol.punkty-ai { padding-left: 20px; }
 .wyjasnienie-ai p { margin: 0; }
 .punkty-ai { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; color: var(--tusz-2); }
 .sekcja-kluczy-ai { display: flex; flex-direction: column; gap: 10px; padding: 8px 0 0; }
-.naglowek-kluczy-ai { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
-.naglowek-kluczy-ai h3 { margin: 0 0 2px; font-size: 15px; }
-.naglowek-kluczy-ai .podpowiedz { margin: 0; }
-.naglowek-kluczy-ai .przycisk { flex: none; }
-.sekcja-kluczy-ai .lista-dostawcow-ai:empty, .sekcja-kluczy-ai .lista-dostepow:empty { display: none; }
+.lista-kluczy-ai:empty { display: none; }
+.sekcja-kluczy-ai .ls-tytul-listy { margin-top: 6px; }
+.sekcja-kluczy-ai .pusto-kluczy { margin: 0; padding: 0 2px; }
+.ai-sejf-akcje { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 4px; }
+.ls-tresc:empty { display: none; }
+.ls-tresc > .formularz { gap: 14px; padding: 0; }
+/* Pierwsza grupa bez nagłówka pod nagłówkiem szczegółów – bez drugiej linii. */
+#ai-nowy-dostawca-pola, #dostep-ai-nowy { border-top: 0; padding-top: 0; }
 .wynik-polaczenia.dobrze { color: var(--sukces); }
 .wynik-polaczenia.blad { color: var(--blad); }
 #ai-nowy-dostawca-pola .grupa-pol { margin: 4px 0 0; padding: 0; border: 0; }
@@ -659,13 +849,6 @@ ol.punkty-ai { padding-left: 20px; }
 .klucz-pokazany { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .klucz-pokazany pre { white-space: pre-wrap; word-break: break-all; margin: 0; }
 .uwaga-planu { border-left: 3px solid var(--ostrzezenie); padding: 8px 12px; background: var(--ostrzezenie-tlo); border-radius: var(--r-s); }
-.lista-dostawcow-ai { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.lista-dostawcow-ai li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--linia); border-radius: var(--r-s); }
-.lista-dostawcow-ai .nazwa-dostawcy { flex: 1 1 180px; font-weight: 600; font-size: 14px; }
-.lista-dostawcow-ai .stan-klucza { font-size: 12.5px; color: var(--cichy); }
-.lista-dostawcow-ai li > div { display: flex; flex-direction: column; gap: 2px; flex: 1 1 200px; min-width: 0; }
-.klucz-akcje { display: flex; flex-wrap: wrap; gap: 6px; }
-.lista-dostawcow-ai input { flex: 1 1 200px; min-width: 0; }
 .lista-polaczen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .lista-polaczen button { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 6px 8px; border: 1px solid var(--linia); border-radius: var(--r-s); background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
 .lista-polaczen button:hover { border-color: var(--para); background: var(--para-tlo); }
@@ -979,11 +1162,11 @@ details[open] > summary::before { transform: rotate(45deg); margin-bottom: 3px; 
 details > summary:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; border-radius: 4px; }
 
 /* ---------- Okno „Obrazy projektu” (js/app/obrazy-okno.js) ---------- */
-.dialog-obrazy { width: min(780px, calc(100vw - 24px)); }
+.dialog-obrazy { width: min(960px, calc(100vw - 24px)); }
 .obrazy-pasek { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 34px; padding: 4px 8px; border-radius: var(--r-s); background: var(--wypelnienie); }
 .obrazy-pasek-opis { font-size: 12.5px; color: var(--cichy); }
 .obrazy-pasek .odstep { flex: 1; }
-.siatka-obrazow { list-style: none; margin: 0; padding: 2px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; max-height: min(58vh, 560px); overflow-y: auto; }
+.siatka-obrazow { list-style: none; margin: 0; padding: 2px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; max-height: min(62vh, 720px); overflow-y: auto; }
 .siatka-obrazow li { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--linia); border-radius: var(--r-s); min-width: 0; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .siatka-obrazow li:focus-visible { outline: 2px solid var(--akcent); outline-offset: 1px; }
 .siatka-obrazow li.nieuzywany { border-style: dashed; }
@@ -1010,6 +1193,8 @@ details > summary:focus-visible { outline: 2px solid var(--akcent); outline-offs
 .duplikat-porownanie img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--wypelnienie); border-radius: var(--r-s); }
 .duplikat-porownanie figcaption { font-size: 12px; color: var(--cichy); }
 .duplikat-przyciski { flex-wrap: wrap; }
+.duplikat-opis { display: grid; gap: 6px; }
+.duplikat-opis p { margin: 0; }
 /* Okno obrazów jako zasłonka (telefon, tablet): nagłówek, pasek zaznaczenia i przyciski na dole stoją w miejscu,
    a przewija się tylko siatka obrazów – nic nie ucieka poza ekran. */
 :root[data-zaslonka] .dialog-obrazy > .formularz { display: flex; flex-direction: column; gap: 10px; }
@@ -1119,20 +1304,21 @@ details > summary:focus-visible { outline: 2px solid var(--akcent); outline-offs
 }
 
 /* ---------- Kolory do druku (#127): okno kolorów dodatkowych, sekcja w wyborze koloru ---------- */
-.lista-spotow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.lista-spotow .spot {
-  display: grid; grid-template-columns: 32px minmax(0, 1fr) repeat(4, 54px) auto; align-items: end; gap: 6px;
-  padding: 8px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia-2);
-}
-.lista-spotow .probka-spotu { width: 32px; height: 32px; border-radius: 6px; box-shadow: var(--cien-probki-mocny); align-self: center; }
-.lista-spotow .pole span { font-size: 11.5px; }
-.lista-spotow .cmyk input { text-align: right; padding-left: 4px; padding-right: 4px; }
-@media (max-width: 560px) {
-  .lista-spotow .spot { grid-template-columns: 32px repeat(4, minmax(0, 1fr)) auto; }
-  .lista-spotow .nazwa-spotu { grid-column: 2 / -1; }
-  .lista-spotow .spot > .przycisk-ikona { grid-row: 2; grid-column: 6; }
-  .lista-spotow .spot > .probka-spotu { grid-row: 1; }
-}
+/* Kolory dodatkowe w „Lista i szczegóły”: po lewej farby z próbką, po prawej nazwa i zapas CMYK wybranej. */
+.kolory-dodatkowe-puste { display: flex; flex-direction: column; gap: 10px; }
+.kolory-dodatkowe-puste .ls-dodaj { align-self: flex-start; width: auto; }
+.probka-spotu { flex: none; width: 28px; height: 28px; border-radius: 6px; box-shadow: var(--cien-probki-mocny); }
+.probka-spotu.duza { width: 36px; height: 36px; border-radius: 8px; }
+.lista-linkow.lista-spotow .spot-wybor:not(.ls-dodaj) { flex-direction: row; align-items: center; gap: 10px; width: 100%; min-width: 0; text-align: left; }
+.lista-linkow.lista-spotow .spot-wybor > .spot-tekst { display: flex; font-size: inherit; flex-direction: column; min-width: 0; }
+.spot-tekst b, .spot-tekst small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-tekst small { color: var(--cichy); font-variant-numeric: tabular-nums; }
+.spot-tytul { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.spot-cmyk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.spot-cmyk .pole span { font-size: 11.5px; }
+.spot-cmyk input { text-align: right; padding-left: 6px; padding-right: 6px; }
+@media (min-width: 820px) { .lista-szczegoly.z-lista.kolory-dodatkowe { grid-template-columns: 240px minmax(0, 1fr); } }
+.kolory-dodatkowe .ls-dodaj { white-space: normal; text-align: center; }
 .kolor-dodatkowe { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--linia); }
 .kolor-dodatkowe .kolor-podpis { font-size: 11.5px; color: var(--cichy); }
 .kolor-dodatkowe .kolor-paleta:empty { display: none; }
@@ -1198,7 +1384,11 @@ details > summary:focus-visible { outline: 2px solid var(--akcent); outline-offs
 @media (hover: hover) { .chip-biblioteki:hover { border-color: var(--linia-mocna); } }
 :root[data-dotyk] .chip-biblioteki { height: 38px; }
 /* Telefon: kategorie w jednym przewijanym rzędzie. */
-@media (max-width: 860px) { .kategorie-biblioteki { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; } }
+/* Telefon i tablet: kategorie w jednym rzędzie przewijanym w poziomie; zanikanie przy prawej krawędzi mówi, że jest ich więcej. */
+@media (max-width: 860px) {
+  .kategorie-biblioteki { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px;
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 32px), transparent); mask-image: linear-gradient(to right, black calc(100% - 32px), transparent); }
+}
 .elementy-biblioteki {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; overflow-y: auto; min-height: 120px;
   align-content: start; overscroll-behavior: contain; padding: 2px;
@@ -1336,6 +1526,7 @@ body.malarz-aktywny .upper-canvas { cursor: copy !important; }
 /* Wymiary z proporcji strony (#154): przy „width: 100%” i ograniczonej wysokości białe tło płótna było szersze od strony. */
 #separacje-plotno { width: auto; height: auto; max-width: 100%; max-height: 68vh; align-self: center; background: var(--kartka); box-shadow: var(--cien-1); border-radius: 2px; }
 .separacje-ustawienia { display: flex; flex-direction: column; gap: 10px; }
+.separacje-ustawienia > .pole { flex: none; } /* w kolumnie „flex: 1” i podstawa .waskie (120px) robiły dziurę między polami */
 .lista-plyt { display: flex; flex-direction: column; gap: 6px; }
 .lista-plyt .plyta { gap: 8px; }
 .probka-plyty { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--linia); flex: none; }
@@ -1418,6 +1609,7 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .podpowiedzi-wzmianek { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .akcje-watku { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .akcje-watku .odstep { flex: 1; }
+.akcje-watku > .glowny:last-child { margin-left: auto; } /* „Odpowiedz” zawsze z prawej, także gdy przejdzie do nowego wiersza */
 #nowy-komentarz { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--akcent); border-radius: var(--r-s); background: var(--akcent-tlo); }
 #nowy-komentarz[hidden] { display: none; }
 #nowy-komentarz-gdzie { margin: 0; font-size: 12.5px; font-weight: 600; }
@@ -1446,6 +1638,7 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .kolor-marki { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--linia); border-radius: var(--r-m); }
 .kolor-marki .nazwa { flex: 1 1 160px; min-width: 0; }
 .kolor-marki .kod { width: 86px; font-variant-numeric: tabular-nums; }
+.kolor-marki > .przycisk-ikona { margin-left: auto; }
 .kolor-marki .cmyk { display: flex; gap: 6px; flex: 1 1 100%; }
 .kolor-marki .cmyk label { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--cichy); }
 .kolor-marki .cmyk input { width: 58px; }
@@ -1459,6 +1652,15 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .probki-marki .probka, .mapowanie-marki .probka { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--linia-mocna); flex: none; }
 .mapowanie-marki li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mapowanie-marki select { flex: 1 1 160px; min-width: 0; }
+/* Okno „Zastosuj markę” (React): jedna siatka na listę (wiersze display: contents) – strzałki i listy wyboru
+   stoją jedna pod drugą, kolumna nazw ma szerokość najdłuższej nazwy (i obcina się, gdy brakuje miejsca). */
+.mapowanie-marki.mapowanie-kolory, .mapowanie-marki.mapowanie-czcionki, .mapowanie-marki.mapowanie-style { display: grid; align-items: center; gap: 8px; }
+.mapowanie-marki.mapowanie-kolory { grid-template-columns: 26px minmax(0, max-content) auto 26px minmax(7rem, 1fr); }
+.mapowanie-marki.mapowanie-czcionki { grid-template-columns: 34px minmax(0, max-content) auto minmax(7rem, 1fr); }
+.mapowanie-marki.mapowanie-style { grid-template-columns: 34px minmax(0, max-content) 1fr; }
+.mapowanie-marki.mapowanie-kolory li, .mapowanie-marki.mapowanie-czcionki li, .mapowanie-marki.mapowanie-style li { display: contents; }
+.mapowanie-marki .nazwa-mapowania { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapowanie-marki .wybor { min-width: 0; }
 .mapowanie-marki .czcionka-proba { width: 34px; font-size: 20px; text-align: center; }
 .kolor-okienko .kolor-z-marki { display: flex; flex-direction: column; gap: 6px; }
 .kolor-z-marki .kolor-podpis { font-size: 11.5px; color: var(--cichy); }
@@ -1478,7 +1680,6 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .makieta-ulozenie { min-width: 110px; flex: 0 0 auto; }
 .makieta-kartki { display: flex; align-items: center; gap: 6px; }
 #makieta-polozenie { min-width: 9em; text-align: center; font-variant-numeric: tabular-nums; }
-.makieta-sterowanie [data-akcja="makieta-pobierz"] { margin-left: auto; }
 .makieta-podpowiedz { margin: 0; font-size: 12.5px; }
 /* Gotowe ujęcia, „Ujęcie i światło”, eksport, zapisane ujęcia (#181) */
 .makieta-ujecia { display: flex; flex: 0 0 auto; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; }
@@ -1523,8 +1724,9 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 @media (max-width: 640px) {
   .makieta-scena { height: 52vh; }
   .makieta-model { flex: 1 1 100%; }
-  .makieta-sterowanie [data-akcja="makieta-pobierz"] { margin-left: 0; flex: 1 1 100%; justify-content: center; }
-  .makieta-ujecie { width: 80px; min-height: 58px; font-size: 11.5px; }
+  /* Telefon: wszystkie ujęcia widać od razu (siatka zamiast paska przewijanego w bok, w którym ostatnie się chowały). */
+  .makieta-ujecia { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); overflow: visible; padding: 0; }
+  .makieta-ujecie { width: auto; min-width: 0; min-height: 58px; padding: 6px 4px; font-size: 11px; text-align: center; }
   .makieta-grupy { --etykieta-makiety: 112px; }
   .makieta-suwak { grid-template-columns: var(--etykieta-makiety, 112px) minmax(0, 1fr) 3em; }
 }
@@ -1667,8 +1869,10 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .dialog-makieta.makieta-pelna .makieta-scena { flex: 1 1 auto; height: auto; min-height: 0; }
 .dialog-makieta.makieta-pelna > .formularz > :not(.naglowek-dialogu, .makieta-scena, .makieta-sterowanie) { display: none; }
 .dialog-makieta:fullscreen { background: var(--powierzchnia); }
-.dialog-makieta.makieta-pelna .makieta-model, .dialog-makieta.makieta-pelna [data-akcja="makieta-pobierz"] { display: none; }
-#dlg-ai-obraz .tryb-ai { border: 0; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; } #dlg-ai-obraz .tryb-ai legend { padding: 0; margin-bottom: 4px; }
+.dialog-makieta .naglowek-dialogu [data-akcja="makieta-pelny-ekran"] { margin-left: auto; } /* obok krzyżyka, nie na środku nagłówka */
+.dialog-makieta.makieta-pelna .makieta-model, .dialog-makieta.makieta-pelna .przyciski-dialogu { display: none; }
+.koszty-ai { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--linia); }
+.limit-ai > .pole { flex: none; max-width: 360px; } /* w kolumnie podstawa .waskie (120px) robiła dziurę pod polem */
 .koszty-ai h3 { margin: 0 0 4px; font-size: 1rem; } .tabela-kosztow-ai { border-collapse: collapse; margin: 6px 0; width: 100%; max-width: 520px; font-size: .9rem; } .tabela-kosztow-ai td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--linia); } .tabela-kosztow-ai td:last-child { text-align: right; white-space: nowrap; }
 /* Uwaga E1: z rozwiniętymi dymkami i AI pasek bywa szerszy niż obszar – nie wychodzi poza ekran, przewija się w bok. */
 .pasek-narzedzi { max-width: calc(100% - 16px); overflow-x: auto; scrollbar-width: none; }
@@ -1781,3 +1985,53 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .referencja-karty .rzad { align-items: center; flex-wrap: wrap; gap: 6px; }
 .referencja-podglad img { display: block; width: 64px; height: 64px; object-fit: cover; border-radius: var(--r-s); }
 .referencja-karty textarea { width: 100%; }
+/* Zakładka „Kadr” uproszczona (Andrzej 31.12): obraz i jeden przycisk, kto i gdzie, przybliżenie, co się dzieje, reszta w „Więcej” */
+.naglowek-kadru h3 .ciche { font-weight: 400; font-size: 13px; }
+.obraz-kadru { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--linia); }
+.podglad-ujecia { position: relative; display: flex; align-items: center; justify-content: center; border-radius: var(--r-m); background: var(--powierzchnia-2); overflow: hidden; }
+.podglad-ujecia img { display: block; width: 100%; max-height: 240px; object-fit: contain; }
+.podglad-ujecia.pusty { height: 110px; border: 1px dashed var(--linia-mocna); background: var(--powierzchnia); font-size: 12.5px; }
+.podglad-ujecia .znaczek-pikseli { position: absolute; right: 6px; bottom: 6px; }
+.obraz-kadru .narysuj-ujecie { width: 100%; justify-content: center; }
+.obraz-kadru p { margin: 0; font-size: 12.5px; }
+.kto-gdzie .znaczki-swiata { display: flex; flex-wrap: wrap; gap: 8px; }
+.kto-gdzie .znaczek-karty { flex-direction: column; gap: 4px; width: 68px; min-height: 0; padding: 4px; border-radius: var(--r-m); font-size: 12px; text-align: center; }
+.kto-gdzie .znaczek-karty img, .kto-gdzie .znaczek-karty .inicjal { width: 56px; height: 56px; border-radius: var(--r-s); }
+.kto-gdzie .znaczek-karty .inicjal { display: flex; align-items: center; justify-content: center; background: var(--powierzchnia-2); font-size: 20px; }
+.kto-gdzie .znaczek-karty .nazwa-karty { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kto-gdzie .miejsce-znaczka.wybrany .znaczek-karty { border-color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent); background: var(--akcent-tlo); }
+.kto-gdzie .gra-postaci { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 10px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia); }
+.kto-gdzie .gra-postaci .pole { margin: 0; }
+.kto-gdzie .gra-postaci .pole:has(input), .kto-gdzie .gra-postaci > .link { grid-column: 1 / -1; }
+.kto-gdzie .gra-postaci .link, .dymki-kadru .link { justify-self: start; align-self: flex-start; background: none; border: 0; padding: 0; color: var(--akcent); text-decoration: underline; cursor: pointer; font: inherit; font-size: 12.5px; }
+.kafelki-ujec { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.kafelek-ujecia { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border: 1px solid var(--linia); border-radius: var(--r-s); background: var(--powierzchnia); color: var(--tusz-2); font: inherit; font-size: 11.5px; line-height: 1.2; text-align: center; cursor: pointer; }
+.kafelek-ujecia:hover { border-color: var(--linia-mocna); }
+.kafelek-ujecia[aria-checked="true"] { border-color: var(--akcent); background: var(--akcent-tlo); color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent); }
+.co-sie-dzieje textarea { resize: vertical; min-height: 64px; }
+.wiecej-kadru { border-bottom: 1px solid var(--linia); }
+.wiecej-kadru > summary { padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--tusz-2); cursor: pointer; }
+.wiecej-kadru > .sekcja-kadru:last-child { border-bottom: 0; }
+/* Panel „Komiks” (zamiast dawnego studia) */
+.panel-komiksu { display: flex; flex-direction: column; }
+.czesc-komiksu { border-bottom: 1px solid var(--linia); }
+.czesc-komiksu > summary { padding: 11px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.czesc-komiksu > :not(summary) { margin: 0 14px 10px; }
+.czesc-komiksu > p { font-size: 12.5px; }
+.czesc-komiksu .rzad-przyciskow { display: flex; flex-wrap: wrap; gap: 6px; }
+.wstawka-komiksu { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wstawka-komiksu .galeria-ujec { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.wiecej-karty { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--linia); padding-top: 8px; }
+.wiecej-karty > summary { font-size: 13px; font-weight: 600; color: var(--tusz-2); cursor: pointer; }
+.wiecej-karty[open] > summary { margin-bottom: 4px; }
+.panel-komiksu .blok-trybu { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
+.panel-komiksu .blok-trybu > h4, .panel-komiksu .blok-trybu .slajd-tytulowy > .ciche { display: none; }
+/* Edycja scenariusza w lewym panelu (dawna sekcja „Historia” studia) */
+.edycja-scenariusza { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.naglowek-edycji { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--linia); }
+.naglowek-edycji h3 { margin: 0 auto 0 0; font-size: 14px; }
+.naglowek-edycji .link { background: none; border: 0; padding: 0; color: var(--akcent); text-decoration: underline; cursor: pointer; font: inherit; font-size: 12.5px; }
+.scenariusz-w-panelu { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 12px; }
+.scenariusz-w-panelu .uklad-scenariusza { display: block; }
+.scenariusz-w-panelu .spis-stron { display: none; }
+.scenariusz-w-panelu .przycisk { max-width: 100%; box-sizing: border-box; }

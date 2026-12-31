@@ -54,6 +54,13 @@ ustawia `data-desktop` (platforma) na `<html>`, a `css/style/urzadzenia.css` rob
 nakładka systemowa z prawej (`titleBarOverlay`, odstęp z `env(titlebar-area-*)`). `js/motyw.js` zgłasza motyw przez
 `ustawMotywOkna(ciemny)`, a proces główny zmienia barwy tła okna i nakładki.
 
+Miejsce na przyciski okna mówią dwie zmienne CSS wspólne dla wszystkich pasków (logowanie, projekty, Ustawienia,
+edytor, podgląd, Instrukcja, osobne okna): `--okno-lewo` (macOS, 84 px) i `--okno-prawo` (Windows i Linux, z
+`env(titlebar-area-*)`). Powłoka ustawia kółka macOS pionowo na środku paska (`--pasek`, 56 px – środek 28 px), żeby
+logo, tytuł i przyciski stały z nimi w jednej linii. W osobnym oknie (`data-okno`) Instrukcja i Kontakt nie mają
+własnego „Wróć”/✕ – zamyka się je natywnie. Test: `tests/desktop-pasek-okna.test.cjs` (macOS i Windows udawane
+atrybutem `data-desktop` i zmienną `--okno-prawo`).
+
 ## Pliki projektu z systemu
 
 Skojarzenie `.makietka` w instalatorach. Plik otwarty podwójnym kliknięciem, z argumentów (Windows, Linux, drugie

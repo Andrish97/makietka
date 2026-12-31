@@ -35,7 +35,7 @@ test('język: przełączenie na angielski i ukraiński, zapamiętanie, powrót d
   assert.notEqual(await strona.textContent('#komunikat-logowania'), 'Nieprawidłowy e-mail lub hasło.');
 
   await strona.reload();
-  await strona.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('#pole-email > span').textContent === 'Email or username');
+  await strona.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('#pole-email > span')?.textContent === 'Email or username');
 
   await wybierz('uk');
   assert.equal(await napis(), 'Ел. пошта або ім’я користувача');
@@ -95,25 +95,27 @@ test('język: klucze w index.html – kompletne słowniki, przełączanie w obie
   }
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const uzyte = [...html.matchAll(/data-i18n(?:-[a-z-]+)?="([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(uzyte.length > 1000, `napisy z kluczami: ${uzyte.length}`);
+  // Ekrany przeniesione na React biorą napisy z t() w komponentach, więc kluczy w index.html ubywa (było ponad 1000).
+  assert.ok(uzyte.length > 150, `napisy z kluczami: ${uzyte.length}`);
   assert.deepEqual(uzyte.filter((k) => pl[k] === undefined), [], 'każdy klucz z index.html jest w słowniku');
 
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Klucze');
   const stan = () => strona.evaluate(() => ({
-    pdf: document.querySelector('[data-akcja="pdf"][data-i18n]')?.textContent,
+    // napis z kluczem w index.html (menu „⋯” rysuje już React) – zakładka „Strony” panelu edytora
+    pdf: document.querySelector('[data-i18n="ekranEdytora.strony"]')?.textContent,
     zmieniony: document.querySelector('#nazwa-projektu')?.getAttribute('aria-label'),
   }));
   const pdfPl = (await stan()).pdf;
   await strona.evaluate(async () => {
     // element z kluczem, któremu kod wpisał własną treść – zostaje
-    const el = document.querySelector('[data-i18n]:not(title)');
+    const el = document.querySelector('[data-i18n]:not(title):not([data-i18n="ekranEdytora.strony"])');
     el.dataset.test = '1';
     el.textContent = 'Treść z kodu 123';
     await (await import('./js/jezyk.js')).ustawJezyk('en', { zapamietaj: false });
   });
   const en = await stan();
-  assert.equal(en.pdf, 'Export to PDF…', 'napis z kluczem po angielsku');
+  assert.equal(en.pdf, 'Pages', 'napis z kluczem po angielsku');
   assert.equal(await strona.$eval('[data-test="1"]', (e) => e.textContent), 'Treść z kodu 123', 'treść wpisana przez kod nietknięta');
   await strona.evaluate(async () => { await (await import('./js/jezyk.js')).ustawJezyk('uk', { zapamietaj: false }); });
   assert.notEqual((await stan()).pdf, en.pdf, 'przełączenie en → uk');

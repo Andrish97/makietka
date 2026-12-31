@@ -26,14 +26,16 @@ function atrapaEksportu(stan) {
       const d = sprawdzKlucz(tresc.p_klucz, zadanie);
       if (d.blad) return d;
       if (zadanie && !['link', 'obraz', 'kadry', 'dymki', 'biblioteka'].includes(tresc.p_rodzaj)) return { blad: 'Rodzaj zadania: link, obraz, kadry, dymki albo biblioteka.' };
-      if (!zadanie && !['pdf', 'png'].includes(tresc.p_rodzaj)) return { blad: 'Rodzaj pliku: pdf albo png.' };
+      if (!zadanie && !['pdf', 'png', 'plik'].includes(tresc.p_rodzaj)) return { blad: 'Rodzaj pliku: pdf, png albo plik.' };
       const ust = tresc.p_ustawienia ?? {};
       if (!ust || typeof ust !== 'object' || Array.isArray(ust)) return { blad: 'Ustawienia eksportu to obiekt JSON.' };
+      // Migracja 20261231180000_eksport_pliku_ai.sql: plik w formacie ze spisu (js/eksport-plik.js).
+      if (tresc.p_rodzaj === 'plik' && !['idml', 'scribus', 'docx-uklad', 'svg-strony', 'tekst-docx', 'tekst-epub', 'obrazy-stron', 'specyfikacja'].includes(ust.format)) return { blad: 'Nieznany format pliku.' };
       const moje = stan.eksporty.filter((z) => z.wlasciciel === d.owner_id);
       if (moje.filter((z) => ['czeka', 'w_toku'].includes(z.stan) && zyje(z)).length >= 5) return { blad: 'W kolejce czeka już 5 eksportów – poczekaj, aż aplikacja je zrobi (narzędzie stan_eksportu).' };
       // #475 (migracja 20261209120000_bez_limitu_zadan_ai.sql): zadania AI bez limitu godzinowego; eksporty – 30 na
-      // godzinę, liczone tylko pliki (pdf, png)
-      if (!zadanie && moje.filter((z) => ['pdf', 'png'].includes(z.rodzaj) && Date.now() - new Date(z.utworzono).getTime() < 3600000).length >= 30) return { blad: 'Za dużo eksportów w ciągu godziny – spróbuj później.' };
+      // godzinę, liczone tylko pliki (pdf, png, plik)
+      if (!zadanie && moje.filter((z) => ['pdf', 'png', 'plik'].includes(z.rodzaj) && Date.now() - new Date(z.utworzono).getTime() < 3600000).length >= 30) return { blad: 'Za dużo eksportów w ciągu godziny – spróbuj później.' };
       const z = {
         id: crypto.randomUUID(), wlasciciel: d.owner_id, projekt_id: d.projekt_id, rodzaj: tresc.p_rodzaj, ustawienia: ust, stan: 'czeka',
         podpis: (d.opis || '').trim() || 'AI', karta: null, przyjeto: null, plik: null, nazwa: null, typ: null, rozmiar: null, strony: null,

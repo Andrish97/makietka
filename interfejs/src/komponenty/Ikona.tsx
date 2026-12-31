@@ -7,6 +7,6 @@ export function Ikona({ nazwa, rozmiar = 20, klasa = '' }: { nazwa: string; rozm
   const tresc = svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'));
   return (
     <svg className={`ikona ${klasa}`.trim()} width={rozmiar} height={rozmiar} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: tresc }} />
+      strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ikona-nazwa={nazwa} dangerouslySetInnerHTML={{ __html: tresc }} />
   );
 }

@@ -49,7 +49,7 @@
 
 /* Ustawienia konta jako lista jak w telefonie (#109): wiersz „Tytuł · wartość ›” otwiera jedną sekcję.
    Szeroki ekran: lista po lewej, wybrana sekcja po prawej. Wąski: sama lista albo sama sekcja z „‹ Ustawienia”. */
-#ekran-konta .konto-uklad { grid-template-columns: 280px minmax(0, 1fr); }
+#ekran-konta .konto-uklad { grid-template-columns: 340px minmax(0, 1fr); }
 #ekran-konta .konto-lista {
   gap: 0; border: 1px solid var(--linia); border-radius: var(--r-l, 12px); background: var(--powierzchnia, var(--tlo));
   overflow: hidden;
@@ -175,7 +175,7 @@
 .uzycie-projektow { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .uzycie-sortowanie { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--cichy); }
 .uzycie-sortowanie select { width: auto; min-width: 0; }
-.uzycie-paski { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.uzycie-paski { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; } /* dwa paski obok siebie tylko, gdy opis mieści się w jednej linii */
 .uzycie-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .uzycie-projekt {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "opis akcje" "slupek slupek";
@@ -221,3 +221,4 @@
 /* Numer wersji aplikacji pod listą działów (#328). */
 .konto-lista .wersja-aplikacji { margin: 0; padding: var(--odstep-2, 8px) 12px; font-size: 12px; }
 .konto-lista .wersja-aplikacji:empty { display: none; }
+.wyspa-ustawien { display: contents; }

@@ -38,15 +38,15 @@ test('komiks AI: styl, obraz wzorcowy z opisu, rysowanie kadrów strony z odnies
   await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
 
   // C1: styl – akwarela; C2: obraz wzorcowy Ali z opisu.
-  await krokKomiksu(strona, 'postacie');
-  const dlg = strona.locator('#dlg-komiks');
+  await krokKomiksu(strona, 'styl');
+  const dlg = strona.locator('.kadr-komiksu'); // karty i styl w prawym panelu (dawne studio usunięte)
   await dlg.locator('input[name="styl"][value="akwarela"]').check({ force: true });
+  await krokKomiksu(strona, 'postacie');
   await dlg.locator('.karta-komiksu:not(.dodaj)').first().click();
   await dlg.locator('[data-akcja-karty="obraz-ai"]').click();
   await dlg.locator('.obraz-karty img').waitFor();
   await dlg.locator('button[value="zapisz"]').click();
   await dlg.locator('.karty-komiksu').first().waitFor();
-  await dlg.locator('button[value="zamknij"]').click();
   const wzor = zapytania[0];
   assert.match(wzor.contents[0].parts.at(-1).text, /^Style: delicate watercolour.*\. Obraz wzorcowy postaci: Ala, 8 lat, rude warkocze, zielona sukienka; znak rozpoznawczy: żółty plecak\. Cała sylwetka/);
   assert.equal(wzor.generationConfig.imageConfig.aspectRatio, '3:4');

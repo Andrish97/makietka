@@ -60,9 +60,9 @@ test('ustawienia konta → Dostęp dla AI: klucz z pełnym dostępem; AI tworzy 
   assert.match(await strona.locator('#dostep-ai .sekcja-kluczy-ai:visible .wyjasnienie-ai').textContent(), /płatnego planu.*api\.makietka\.app\/mcp/s);
   assert.equal(await strona.isVisible('#dostep-ai-nowy'), false);
   await strona.click('[data-dodaj-klucz-ai="lacznik"]');
-  await strona.waitForSelector('#dlg-klucz-ai[open]');
-  assert.match(await strona.textContent('#dodaj-klucz-ai-tytul'), /łącznik/);
-  assert.match(await strona.textContent('#dlg-klucz-ai .uwaga-planu'), /płatnego planu/);
+  await strona.waitForSelector('#dodaj-klucz-ai:not([hidden])');
+  assert.match(await strona.textContent('#dostep-ai .sekcja-kluczy-ai:visible .ls-tytul'), /łącznik/i);
+  assert.match(await strona.textContent('#dodaj-klucz-ai .uwaga-planu'), /płatnego planu/);
   await strona.waitForFunction(() => document.querySelectorAll('#dostep-ai-projekty input').length === 1);
   assert.equal(await strona.locator('#dostep-ai-projekty input:checked').count(), 0, 'z ustawień konta nic nie jest zaznaczone z góry');
   await strona.check('#dostep-ai-nowy input[value="pelny"]');
@@ -73,22 +73,22 @@ test('ustawienia konta → Dostęp dla AI: klucz z pełnym dostępem; AI tworzy 
   await strona.waitForSelector('#dostep-ai-gotowy:not([hidden])');
   const klucz = await strona.inputValue('#dostep-ai-klucz');
   assert.equal(await strona.isVisible('#dostep-ai-nowy'), false, 'po utworzeniu okienko pokazuje tylko wynik');
-  await strona.click('#dostep-ai-gotowy [data-akcja="dodaj-klucz-ai-zamknij"]');
-  await strona.waitForFunction(() => !document.querySelector('#dlg-klucz-ai').open);
+  await strona.click('#dodaj-klucz-ai [data-po-utworzeniu]');
+  await strona.waitForFunction(() => document.querySelector('#dodaj-klucz-ai').hidden);
   await strona.waitForFunction(() => /pełny dostęp.*bez terminu/s.test(document.querySelector('#dostep-ai-lista-lacznik').textContent));
   assert.equal(await strona.textContent('#dostep-ai-lista-zwykly'), '', 'klucz łącznika tylko w sekcji łącznika');
-  // Edycja w okienku (jak dodawanie): na liście tylko „Edytuj”.
+  // Ustawienia klucza po prawej stronie listy (jak dodawanie): cała pozycja listy otwiera ustawienia.
   const wiersz = strona.locator('#dostep-ai-lista-lacznik li', { hasText: 'Claude – całe konto' });
-  assert.deepEqual(await wiersz.locator('button').allTextContents(), ['Edytuj']);
-  await wiersz.locator('button', { hasText: 'Edytuj' }).click();
-  await strona.waitForSelector('#dlg-edytuj-klucz-ai[open]');
+  assert.equal(await wiersz.locator('button').count(), 1, 'cała pozycja otwiera ustawienia klucza');
+  await wiersz.locator('button').click();
+  await strona.waitForSelector('#edytuj-klucz-ai');
   // „Pokaż klucz” bez hasła do kluczy – klucz nie był zapamiętany.
-  await strona.locator('#dlg-edytuj-klucz-ai button', { hasText: 'Pokaż klucz' }).click();
-  await strona.waitForFunction(() => /nie zapamiętała/.test(document.querySelector('#dlg-edytuj-klucz-ai .klucz-pokazany').textContent));
+  await strona.locator('#edytuj-klucz-ai button', { hasText: 'Pokaż klucz' }).click();
+  await strona.waitForFunction(() => /nie zapamiętała/.test(document.querySelector('#edytuj-klucz-ai .klucz-pokazany').textContent));
   // Ważność: z „bez terminu” na 7 dni od dziś – ten sam klucz.
   await strona.selectOption('#edytuj-klucz-dni', '7');
-  await strona.locator('#dlg-edytuj-klucz-ai button', { hasText: 'Zapisz zmiany' }).click();
-  await strona.waitForFunction(() => !document.querySelector('#dlg-edytuj-klucz-ai').open);
+  await strona.locator('#edytuj-klucz-ai button', { hasText: 'Zapisz zmiany' }).click();
+  await strona.waitForFunction(() => !document.querySelector('#edytuj-klucz-ai'));
   await strona.waitForFunction(() => /ważny do/.test(document.querySelector('#dostep-ai-lista-lacznik').textContent));
   await strona.waitForFunction(() => /Aktywne klucze: 1 – „Claude – całe konto” \(pełny dostęp\)/.test(document.querySelector('#ust-ai-opis').textContent));
 
@@ -126,7 +126,7 @@ test('okno Sztuczna inteligencja: zakładki, klucz dostawcy zapisany w sejfie z 
   await strona.waitForSelector('#dlg-dostep-ai[open]');
   assert.match(await strona.textContent('#dlg-dostep-ai'), /nawet administratorzy Makietki/);
   await strona.click('[data-dodaj-klucz-ai="czat"]');
-  await strona.waitForSelector('#dlg-klucz-ai[open]');
+  await strona.waitForSelector('#dodaj-klucz-ai:not([hidden])');
   await strona.selectOption('#ai-nowy-dostawca', 'anthropic');
   assert.equal(await strona.isVisible('#ai-nowy-gdzie'), true);
   await strona.fill('#ai-nowy-klucz', 'sk-ant-z-okna-1234');
@@ -135,32 +135,32 @@ test('okno Sztuczna inteligencja: zakładki, klucz dostawcy zapisany w sejfie z 
   await strona.fill('#dlg-sejf-ai [name="haslo"]', 'haslo-do-kluczy');
   await strona.fill('#dlg-sejf-ai [name="powtorz"]', 'haslo-do-kluczy');
   await strona.click('#dlg-sejf-ai button[value="tak"]');
-  await strona.waitForFunction(() => !document.querySelector('#dlg-klucz-ai').open && /zaszyfrowany \(…1234\)/.test([...document.querySelectorAll('#ai-dostawcy-lista li')].find((li) => li.textContent.includes('Anthropic'))?.textContent || ''));
+  await strona.waitForFunction(() => document.querySelector('#dodaj-klucz-ai').hidden && /zaszyfrowany \(…1234\)/.test([...document.querySelectorAll('#ai-dostawcy-lista li')].find((li) => li.textContent.includes('Anthropic'))?.textContent || ''));
   assert.equal(await strona.locator('#ai-dostawcy-lista li').count(), 1, 'na liście tylko zapisane klucze');
   assert.ok(!JSON.stringify([...baza.sejfy.values()]).includes('sk-ant-z-okna'), 'na koncie szyfrogram');
   // „Pokaż klucz” dostawcy – z sejfu.
-  await strona.locator('#ai-dostawcy-lista li button', { hasText: 'Edytuj' }).click();
-  await strona.waitForSelector('#dlg-edytuj-klucz-ai[open]');
-  await strona.locator('#dlg-edytuj-klucz-ai button', { hasText: 'Pokaż klucz' }).click();
-  await strona.waitForFunction(() => /sk-ant-z-okna-1234/.test(document.querySelector('#dlg-edytuj-klucz-ai .klucz-pokazany').textContent));
-  await strona.click('#dlg-edytuj-klucz-ai [aria-label="Zamknij"]');
+  await strona.locator('#ai-dostawcy-lista li button', { hasText: 'Anthropic' }).click();
+  await strona.waitForSelector('#edytuj-klucz-ai');
+  await strona.locator('#edytuj-klucz-ai button', { hasText: 'Pokaż klucz' }).click();
+  await strona.waitForFunction(() => /sk-ant-z-okna-1234/.test(document.querySelector('#edytuj-klucz-ai .klucz-pokazany').textContent));
+  await strona.click('#edytuj-klucz-ai button:has-text("Anuluj")');
   // Zwykły czat: okienko z formularzem, bez uwagi o płatnym planie; sejf otwarty – klucz zapamiętany od razu.
   await strona.click('[data-sekcja-ai="zwykly"]');
   await strona.click('[data-dodaj-klucz-ai="zwykly"]');
-  await strona.waitForSelector('#dlg-klucz-ai[open]');
+  await strona.waitForSelector('#dodaj-klucz-ai:not([hidden])');
   assert.equal(await strona.isVisible('#dostep-ai-nowy'), true);
-  assert.equal(await strona.isVisible('#dlg-klucz-ai .uwaga-planu'), false);
+  assert.equal(await strona.isVisible('#dodaj-klucz-ai .uwaga-planu'), false);
   await strona.fill('#dostep-ai-opis', 'Darmowy czat');
   await strona.waitForSelector('#dostep-ai-projekty input');
   await strona.check('#dostep-ai-projekty input >> nth=0');
   await strona.click('[data-akcja="dostep-ai-utworz"]');
   await strona.waitForSelector('#dostep-ai-gotowy:not([hidden])');
   const kluczZwykly = await strona.inputValue('#dostep-ai-klucz');
-  await strona.click('#dostep-ai-gotowy [data-akcja="dodaj-klucz-ai-zamknij"]');
+  await strona.click('#dodaj-klucz-ai [data-po-utworzeniu]');
   const wZwyklym = strona.locator('#dostep-ai-lista-zwykly li', { hasText: 'Darmowy czat' });
-  await wZwyklym.locator('button', { hasText: 'Edytuj' }).click();
-  await strona.locator('#dlg-edytuj-klucz-ai button', { hasText: 'Pokaż klucz' }).click();
-  const pokazany = await strona.locator('#dlg-edytuj-klucz-ai .klucz-pokazany pre').textContent();
+  await wZwyklym.locator('button').click();
+  await strona.locator('#edytuj-klucz-ai button', { hasText: 'Pokaż klucz' }).click();
+  const pokazany = await strona.locator('#edytuj-klucz-ai .klucz-pokazany pre').textContent();
   assert.ok(pokazany.includes(kluczZwykly) && /n\/projekty/.test(pokazany), 'pokazane jeszcze raz polecenie z kluczem');
   assert.ok(!JSON.stringify([...baza.sejfy.values()]).includes(kluczZwykly), 'klucz dostępu w sejfie zaszyfrowany');
   assert.deepEqual(bledy, []);

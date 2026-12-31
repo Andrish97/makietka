@@ -1,6 +1,6 @@
 // #460: komiks na slajdach – połówki parami (bez pustej połowy slajdu), liczba slajdów w scenariuszu zamiast
-// „nie zmieści się”, puste strony z szablonu znikają po złożeniu slajdów, miniatury od nowa; w podglądzie trybu
-// „książka + slajdy” przełącznik Druk / Slajdy. Atrapa Gemini – bez kosztów.
+// „nie zmieści się”, puste strony z szablonu znikają po złożeniu slajdów, miniatury od nowa; w podglądzie bez
+// przełącznika Druk / Slajdy (tryb łączony odszedł 31.12). Atrapa Gemini – bez kosztów.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -15,7 +15,7 @@ function png(w, h, [r, g, b]) {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), kawalek('IHDR', ihdr), kawalek('IDAT', zlib.deflateSync(Buffer.concat(Array(h).fill(wiersz)))), kawalek('IEND', Buffer.alloc(0))]);
 }
 
-test('slajdy: połówki parami, liczba slajdów, bez pustych slajdów z szablonu, miniatury; podgląd Druk / Slajdy', async (t) => {
+test('slajdy: połówki parami, liczba slajdów, bez pustych slajdów z szablonu, miniatury; podgląd bez przełącznika wersji', async (t) => {
   const { strona, bledy } = await otworz(t);
   let n = 0;
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
@@ -55,18 +55,18 @@ test('slajdy: połówki parami, liczba slajdów, bez pustych slajdów z szablonu
 
   // Scenariusz: liczba slajdów strony zamiast „nie zmieści się”.
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
-  const dlg = strona.locator('#dlg-komiks');
-  const z1 = dlg.locator('[data-strona="1"] .zajetosc-strony');
+  const dlg = strona.locator('body'); // scenariusz w lewym panelu, strony w panelu „Komiks” (dawne studio usunięte)
+  const z1 = dlg.locator('.scenariusz-w-panelu [data-strona="1"] .zajetosc-strony');
   await z1.waitFor();
   assert.equal(await z1.textContent(), '2 slajdy');
   assert.doesNotMatch(await z1.getAttribute('class'), /ponad/);
-  assert.equal(await dlg.locator('[data-strona="2"] .zajetosc-strony').textContent(), '2 slajdy');
+  assert.equal(await dlg.locator('.scenariusz-w-panelu [data-strona="2"] .zajetosc-strony').textContent(), '2 slajdy');
 
   // Rysowanie i składanie: tyle slajdów, ile trzeba – puste strony z szablonu znikają.
   await dlg.locator('[data-scenariusz-akcja="rysuj-brakujace"]').click();
   await strona.click('#potwierdz-tak');
   await strona.waitForFunction(() => !document.querySelector('.postep') && document.querySelectorAll('.obraz-ujecia-kadru img').length === 5, null, { timeout: 30000 });
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
   const przed = await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).stronyKomiksu(window.seriodruk.stan.projekt).length);
   assert.ok(przed > 4, 'szablon ma więcej stron niż potrzeba');
   await dlg.locator('[data-ujecia-akcja="zloz"]').click();
@@ -76,36 +76,13 @@ test('slajdy: połówki parami, liczba slajdów, bez pustych slajdów z szablonu
   assert.deepEqual(slajdy, ['1/1', '1/2+1/3', '2/1', '2/2']);
   // miniatury złożonych slajdów narysowane od nowa
   await strona.waitForFunction(async () => (await import('./js/app/komiks-narzedzia.js')).stronyKomiksu(window.seriodruk.stan.projekt).every((s) => window.seriodruk.stan.miniatury.has(s.id)), null, { timeout: 20000 });
-  await dlg.locator('button[value="zamknij"]').click();
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
 
-  // Podgląd: w trybie slajdów bez przełącznika; w „książka + slajdy” – Druk / Slajdy.
+  // Podgląd: w trybie slajdów bez przełącznika Druk / Slajdy.
   await strona.evaluate(async () => (await import('./js/app/podglad-ekran.js')).pokazPodglad());
   await strona.waitForFunction(() => document.body.dataset.ekran === 'podglad');
   await strona.waitForTimeout(300);
   assert.equal(await strona.locator('#podglad-wersja').isVisible(), false);
   await strona.evaluate(async () => (await import('./js/app/podglad-ekran.js')).zamknijPodglad());
-  await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).ustawTrybKomiksu('ksiazka-slajdy'));
-  // książka + slajdy (#467 – dwie sekcje): w sekcji slajdów bez samotnej połówki – jedno ujęcie na slajdzie zajmuje cały slajd
-  await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).zlozStrony({ zPlotna: false, sila: true }));
-  const samotne = await strona.evaluate(async () => {
-    const K = await import('./js/app/komiks-narzedzia.js');
-    const p = window.seriodruk.stan.projekt; const sek = K.sekcjaSlajdow(p); const w = sek.wydruk.szerokosc_mm;
-    const sl = p.strony.filter((s) => s.sekcja === sek.id);
-    return { ile: sl.length, samotne: sl.map((s) => (s.obiekty || []).filter((o) => o.z_ujecia)).filter((k) => k.length === 1 && k[0].width * (k[0].scaleX || 1) < w * 0.9).length };
-  });
-  assert.ok(samotne.ile > 0);
-  assert.equal(samotne.samotne, 0, 'bez pustej połowy slajdu w trybie książka + slajdy');
-  // podgląd: obie sekcje; przełącznik przewija do wybranej wersji
-  await strona.evaluate(async () => (await import('./js/app/podglad-ekran.js')).pokazPodglad());
-  const grupa = strona.locator('#podglad-wersja');
-  await grupa.waitFor();
-  assert.equal(await grupa.locator('[data-akcja="podglad-druk"]').getAttribute('aria-pressed'), 'true');
-  const pierwszySlajd = await strona.evaluate(async () => { const K = await import('./js/app/komiks-narzedzia.js'); const p = window.seriodruk.stan.projekt; return p.strony.find((s) => s.sekcja === K.sekcjaSlajdow(p).id).id; });
-  await grupa.locator('[data-akcja="podglad-slajdy"]').click();
-  await strona.waitForFunction(() => document.querySelector('#podglad-wersja [data-akcja="podglad-slajdy"]').getAttribute('aria-pressed') === 'true');
-  await strona.waitForFunction((id) => { const e = document.querySelector(`#podglad-tresc .podglad-strona[data-id="${id}"]`); const r = e?.getBoundingClientRect(); return r && r.top < innerHeight && r.bottom > 0; }, pierwszySlajd, { timeout: 5000 });
-  await grupa.locator('[data-akcja="podglad-druk"]').click();
-  await strona.waitForFunction(() => document.querySelector('#podglad-wersja [data-akcja="podglad-druk"]').getAttribute('aria-pressed') === 'true');
-  assert.equal(await strona.evaluate(() => document.body.dataset.ekran), 'podglad', 'bez wyjścia do edytora');
   assert.deepEqual(bledy, []);
 });

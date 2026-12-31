@@ -67,6 +67,33 @@ test('AI zleca PDF i PNG: otwarta aplikacja robi pliki, wgrywa je na konto i zam
   assert.deepEqual(bledy, []);
 });
 
+test('AI zleca plik w formacie ze spisu okna „Eksport”: IDML i specyfikacja; zły format odrzucony (silnik eksportów, krok 4)', async (t) => {
+  const { strona, baza, bledy } = await otworz(t);
+  const { konto, klucz } = await projektZKluczem(strona, baza);
+  const zlec = (ustawienia) => baza.ai('ai_zlec_eksport', { p_klucz: klucz, p_rodzaj: 'plik', p_ustawienia: ustawienia });
+  assert.equal(zlec({ format: 'exe' }).blad, 'Nieznany format pliku.');
+  // Sekcja nazwą (jak w eksporcie PDF) i nieznana sekcja – błąd z opisem zamiast pustego pliku.
+  const nazwaSekcji = await strona.evaluate(() => window.seriodruk.stan.projekt.sekcje[0].nazwa);
+  for (const [sekcje, stanZ] of [[[nazwaSekcji], 'gotowe'], [['Nie ma takiej'], 'blad']]) {
+    const z = zlec({ format: 'svg-strony', zakres: 'sekcje', sekcje });
+    const x = await poczekaj(() => { const w = baza.ai('ai_stan_eksportu', { p_klucz: klucz, p_id: z.id }); return w.stan === 'gotowe' || w.stan === 'blad' ? w : null; });
+    assert.equal(x.stan, stanZ, x.blad);
+    if (stanZ === 'gotowe') assert.equal(x.strony, 1);
+  }
+  for (const [format, koniec, poczatek] of [['idml', /\.idml$/, 'PK'], ['specyfikacja', /specyfikacja\.txt$/, null]]) {
+    const z = zlec({ format });
+    assert.equal(z.stan, 'czeka', JSON.stringify(z));
+    const s = await poczekaj(() => { const x = baza.ai('ai_stan_eksportu', { p_klucz: klucz, p_id: z.id }); return x.stan === 'gotowe' || x.stan === 'blad' ? x : null; });
+    assert.equal(s.stan, 'gotowe', s.blad);
+    assert.match(s.nazwa, koniec);
+    const plik = baza.pliki.get(`zasoby/${konto.id}/_eksporty/${z.id}.plik`);
+    assert.ok(plik, `${format}: plik w folderze _eksporty konta`);
+    if (poczatek) assert.equal(plik.tresc.subarray(0, 2).toString(), poczatek, `${format}: archiwum ZIP`);
+    else assert.ok(plik.tresc.length > 20, `${format}: treść`);
+  }
+  assert.deepEqual(bledy, []);
+});
+
 test('AI zleca PDF, gdy aplikacja jest zamknięta: zlecenie czeka, link #/p/…/eksport/… otwiera projekt i robi plik (#175)', async (t) => {
   const { strona, baza, kontekst, adres, bledy } = await otworz(t);
   const { pid, konto, klucz } = await projektZKluczem(strona, baza);

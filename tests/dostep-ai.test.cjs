@@ -45,8 +45,8 @@ test('dostęp dla AI: klucz pokazany raz, zmiana z klucza dochodzi do edytora i 
   assert.doesNotMatch(await strona.textContent('#dlg-dostep-ai'), /dozwolon|allowlist|odblokuj domen/i);
   assert.ok((await strona.textContent('#dostep-ai-claude-code')).includes(`/functions/v1/mcp/${klucz}`), 'polecenie dla Claude Code używa zdalnego łącznika');
   assert.ok((await strona.textContent('#dostep-ai-claude-desktop')).includes(klucz), 'gotowa konfiguracja serwera u siebie zawiera klucz');
-  await strona.waitForFunction(() => document.querySelectorAll('#dostep-ai .lista-dostepow li').length === 1);
-  assert.match(await strona.textContent('#dostep-ai .lista-dostepow li'), /Claude – test.*„Projekt dla AI”.*czyta i zmienia.*ważny do.*jeszcze nieużyty/s);
+  await strona.waitForFunction(() => document.querySelectorAll('#dostep-ai [id^="dostep-ai-lista-"] li').length === 1);
+  assert.match(await strona.textContent('#dostep-ai [id^="dostep-ai-lista-"] li'), /Claude – test.*„Projekt dla AI”.*czyta i zmienia.*ważny do.*jeszcze nieużyty/s);
   // Po zamknięciu i ponownym otwarciu klucza już nie widać.
   await zamknijAi(strona);
   await oknoAi(strona, { zaznacz: false });
@@ -90,18 +90,19 @@ test('dostęp dla AI: klucz pokazany raz, zmiana z klucza dochodzi do edytora i 
 
   // Odebranie z listy „Twoje klucze”: klucz przestaje działać.
   await oknoAi(strona, { zaznacz: false, tryb: 'lista' });
-  await strona.waitForFunction(() => document.querySelectorAll('#dostep-ai .lista-dostepow li').length === 2);
+  await strona.waitForFunction(() => document.querySelectorAll('#dostep-ai [id^="dostep-ai-lista-"] li').length === 2);
   assert.match(await strona.textContent('#dostep-ai'), /ostatnio użyty/);
   // Zmiana zakresu w okienku edycji: pełny dostęp – ten sam klucz widzi teraz wszystkie projekty konta.
-  await strona.click('#dostep-ai .lista-dostepow li:has-text("Claude – test") button:has-text("Edytuj")');
-  await strona.click('#dlg-edytuj-klucz-ai .zmiana-zakresu input[value="pelny"]');
-  await strona.click('#dlg-edytuj-klucz-ai button:has-text("Zapisz zmiany")');
+  await strona.click('#dostep-ai [id^="dostep-ai-lista-"] li:has-text("Claude – test") button');
+  await strona.click('#edytuj-klucz-ai .zmiana-zakresu input[value="pelny"]');
+  await strona.click('#edytuj-klucz-ai button:has-text("Zapisz zmiany")');
+  await strona.waitForFunction(() => !document.querySelector('#edytuj-klucz-ai'));
   await strona.waitForFunction(() => /pełny dostęp/.test(document.querySelector('#dostep-ai').textContent));
   assert.equal(baza.ai('ai_projekty', { p_klucz: klucz }).dostep.zakres, 'pelny');
-  await strona.click('#dostep-ai .lista-dostepow li:has-text("Claude – test") button:has-text("Edytuj")');
-  await strona.click('#dlg-edytuj-klucz-ai button:has-text("Odbierz klucz")');
+  await strona.click('#dostep-ai [id^="dostep-ai-lista-"] li:has-text("Claude – test") button');
+  await strona.click('#edytuj-klucz-ai button:has-text("Odbierz klucz")');
   await strona.click('#potwierdz-tak');
-  await strona.waitForFunction(() => document.querySelectorAll('#dostep-ai .lista-dostepow li').length === 1);
+  await strona.waitForFunction(() => document.querySelectorAll('#dostep-ai [id^="dostep-ai-lista-"] li').length === 1);
   assert.match(baza.ai('ai_projekt', { p_klucz: klucz }).blad, /odebrany/);
   assert.deepEqual(bledy, []);
 });

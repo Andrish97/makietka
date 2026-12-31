@@ -11,12 +11,13 @@ test('ikony przycisków zostają po angielsku i po ukraińsku; napis przetłumac
     return { wszystkie: b.length, zIkona: b.filter((x) => x.querySelector('svg')).length };
   });
   const pl = await stan();
-  assert.ok(pl.wszystkie > 50 && pl.zIkona === pl.wszystkie, JSON.stringify(pl));
+  // Coraz więcej okien rysuje React (napisy przez t(), bez data-i18n) – w HTML zostaje mniej takich przycisków.
+  assert.ok(pl.wszystkie > 10 && pl.zIkona === pl.wszystkie, JSON.stringify(pl));
   await strona.evaluate(async () => (await import('./js/jezyk.js')).ustawJezyk('en'));
   await strona.waitForFunction(() => document.documentElement.lang === 'en');
   assert.deepEqual(await stan(), pl, 'po angielsku');
   const przycisk = await strona.evaluate(() => {
-    const b = document.querySelector('[data-ikona][data-i18n="widokFormularz.zobaczJakToDziala"]');
+    const b = document.querySelector('#ekran-logowania .zobacz-jak'); // ekran logowania jest w React
     return { tekst: b.textContent.trim(), svg: Boolean(b.querySelector('svg')) };
   });
   assert.equal(przycisk.svg, true);

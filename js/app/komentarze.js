@@ -12,12 +12,10 @@ import { edytor, stan } from './kontekst.js';
 import { naPlotnie } from './zapis.js';
 import { przejdzDoStrony } from './lista-stron.js';
 import { t as tt } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 const dlg = $('#dlg-komentarze');
-const lista = $('#lista-komentarzy');
-const pusto = $('#komentarze-pusto');
-const forma = $('#nowy-komentarz');
-const poleNowego = $('#nowy-komentarz-tresc');
 
 let projektId = null;
 let komentarze = [];
@@ -29,7 +27,6 @@ let osoby = []; // nazwy osób projektu (do wzmianek)
 let wczytywanie = null;
 
 const naKomputerze = () => window.matchMedia('(pointer: fine)').matches && window.innerWidth > 860;
-const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
 const watki = () => komentarze.filter((k) => !k.watek);
 const odpowiedzi = (id) => komentarze.filter((k) => k.watek === id);
 const numery = () => new Map(watki().map((k, i) => [k.id, i + 1]));
@@ -44,18 +41,17 @@ function wymiaryStrony(id) {
 function nazwaStrony(id) {
   const p = stan.projekt;
   const i = p ? p.strony.findIndex((s) => s.id === id) : -1;
-  return i < 0 ? tt('komentarze.stronaUsunieta') : `${tt('komentarze.stronaNr', { n: i + 1 })}${p.strony[i].nazwa ? ` „${p.strony[i].nazwa}”` : ''}`;
+  if (i < 0) return tt('komentarze.stronaUsunieta');
+  const nr = tt('komentarze.stronaNr', { n: i + 1 });
+  const nazwa = p.strony[i].nazwa;
+  // Nazwa domyślna („Strona 1”) powtarzałaby numer – dopisujemy tylko nazwę nadaną przez użytkownika.
+  return nazwa && nazwa !== nr && !/^Strona \d+$/.test(nazwa) ? `${nr} „${nazwa}”` : nr;
 }
 function opisElementu(st, id) {
   const o = st?.obiekty?.find((x) => x.id === id);
   if (!o) return tt('komentarze.typ.element');
   if (/text/i.test(o.type)) return tt('komentarze.tekst', { slice: String(o.text || '').replace(/\s+/g, ' ').slice(0, 30), x: String(o.text || '').length > 30 ? '…' : '' });
   return tt(({ rect: 'komentarze.typ.rect', ellipse: 'komentarze.typ.ellipse', image: 'komentarze.typ.image', group: 'komentarze.typ.group', line: 'komentarze.typ.line', path: 'komentarze.typ.path', polygon: 'komentarze.typ.polygon' })[String(o.type).toLowerCase()] || 'komentarze.typ.element');
-}
-
-// Treść z wyróżnionymi wzmiankami.
-function trescHtml(t) {
-  return esc(t).replace(/(^|\s)@([A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż_.-]{2,40})/g, '$1<span class="wzmianka">@$2</span>').replace(/\n/g, '<br>');
 }
 
 // ---------- Dane ----------
@@ -74,7 +70,7 @@ async function wczytaj() {
 function odswiez() {
   const ile = watki().filter((k) => !k.rozwiazany).length;
   for (const l of $$('.licznik-komentarzy')) { l.textContent = String(ile); l.hidden = !ile; }
-  if (dlg.open) pokazListe();
+  zmiana();
   rysujPinezki();
   pinezkiPodgladu();
 }
@@ -96,16 +92,14 @@ export function wlaczKomentarze(projekt) {
 }
 
 // Osoby projektu do podpowiedzi @wzmianek – przy każdym otwarciu panelu i nowym komentarzu (dochodzą nowe osoby).
+// Pole z „@Bar” wpisanym, zanim lista doszła, dostaje podpowiedzi od razu (#184) – React rysuje je z magazynu.
 function odswiezOsoby() {
   const id = projektId;
   if (!id) return;
   osobyProjektu(id).then((l) => {
     if (id !== projektId) return;
     osoby = l.filter((o) => o.nazwa && o.typ !== 'zaproszenie' && !o.ja).map((o) => o.nazwa);
-    // Lista osób przychodzi z sieci – „@Bar” wpisane, zanim doszła, dostaje podpowiedzi teraz, nie dopiero
-    // po kolejnym znaku (#184).
-    const pole = document.activeElement;
-    if (pole?.matches?.('#dlg-komentarze textarea') && /(^|\s)@[^\s@]*$/.test(pole.value.slice(0, pole.selectionStart))) podpowiedziWzmianek(pole);
+    zmiana();
   }).catch(() => {});
 }
 
@@ -113,101 +107,81 @@ document.addEventListener('seriodruk:projekt', (e) => wlaczKomentarze(e.detail))
 // Nowy projekt trafia na konto dopiero po pierwszym zapisie – wtedy komentarze zaczynają działać.
 document.addEventListener('seriodruk:zapisano-na-koncie', () => { if (projektId && !komentarze.length) wczytaj(); });
 
-// ---------- Panel ----------
+// ---------- Panel (rysuje React: interfejs/src/okna/Komentarze.tsx) ----------
 
-export async function otworzKomentarze({ watek = null } = {}) {
-  if (!stan.projekt) return;
-  if (!stan.uzytkownik) { powiadom(tt('komentarze.komentarzeSaDostepnePo'), true); return; }
-  if (!dlg.open) {
-    dlg.classList.toggle('obok-strony', naKomputerze());
-    if (naKomputerze()) dlg.show(); else dlg.showModal();
-  }
-  if (watek) { otwartyWatek = watek; filtr = 'wszystkie'; }
-  odswiezOsoby();
-  await (wczytywanie || wczytaj());
-  pokazListe();
-  if (watek) idzDo(watek);
-}
-
-// Pisana odpowiedź albo poprawka nie może zniknąć, gdy lista buduje się od nowa – np. bo ktoś inny właśnie
-// dodał komentarz (zmiana na żywo, #172). Zapamiętujemy treść, fokus i kursor pól i wstawiamy je z powrotem.
-function zapamietajPola() {
-  const pola = new Map();
-  for (const t of $$('textarea[data-pole]', lista)) {
-    pola.set(t.dataset.pole, { v: t.value, fokus: document.activeElement === t, a: t.selectionStart, b: t.selectionEnd });
-  }
-  return pola;
-}
-function przywrocPola(pola) {
-  for (const t of $$('textarea[data-pole]', lista)) {
-    const p = pola.get(t.dataset.pole);
-    if (!p) continue;
-    t.value = p.v;
-    if (p.fokus) { t.focus(); t.setSelectionRange(p.a, p.b); }
-  }
-}
 let edytowany = null; // id komentarza, którego treść właśnie poprawiam
+let nowyWidoczny = false; // formularz nowego komentarza
+let fokusNowego = 0; // rośnie przy każdym nowym szkicu – React czyści pole i daje w nim kursor
+const sluchacze = new Set();
+let widokPamiec = null;
+function zmiana() {
+  widokPamiec = null;
+  sluchacze.forEach((f) => f());
+}
 
-function pokazListe() {
-  const pola = zapamietajPola();
-  for (const b of $$('.filtry-komentarzy [data-filtr]', dlg)) b.setAttribute('aria-pressed', String(b.dataset.filtr === filtr));
+const zmieniony = (x) => Boolean(x.zmieniono && x.utworzono && new Date(x.zmieniono) - new Date(x.utworzono) > 2000);
+
+// Gotowe do narysowania dane panelu: wątki po filtrze, opisy miejsc i uprawnienia.
+function widok() {
   const nr = numery();
   const ja = stan.uzytkownik?.id;
   const wlasciciel = !stan.projekt?.wspolpraca_chmury;
   const widoczne = watki().filter((k) => (filtr === 'wszystkie' ? true
     : filtr === 'moje' ? (k.autor === ja && k.zrodlo === 'konto') || odpowiedzi(k.id).some((o) => o.autor === ja) || (k.wzmianki || []).includes(ja)
       : !k.rozwiazany));
-  pusto.hidden = widoczne.length > 0;
-  pusto.textContent = komentarze.length
-    ? tt('komentarze.brakKomentarzyWTym')
-    : tt('komentarze.nieMaJeszczeKomentarzy');
-  lista.replaceChildren(...widoczne.map((k) => {
-    const li = document.createElement('li');
-    li.className = `watek-komentarza${k.rozwiazany ? ' rozwiazany' : ''}${otwartyWatek === k.id ? ' otwarty' : ''}`;
-    li.dataset.id = k.id;
-    const st = strona(k.strona_id);
-    const gdzie = `${nazwaStrony(k.strona_id)}${k.element_id ? ` · ${opisElementu(st, k.element_id)}` : ''}`;
-    const odp = odpowiedzi(k.id);
-    const mozeUsunac = (k.moj || wlasciciel);
-    const zmieniony = (x) => (x.zmieniono && x.utworzono && new Date(x.zmieniono) - new Date(x.utworzono) > 2000 ? ' <small class="zmieniony">(poprawiony)</small>' : '');
-    // Treść albo – przy poprawianiu własnego komentarza – pole z przyciskami.
-    const tresc = (x, korzen = false) => (edytowany === x.id
-      ? `<div class="poprawa-komentarza" data-id="${x.id}"><textarea rows="2" maxlength="4000" data-pole="z-${x.id}" aria-label="Popraw komentarz">${esc(x.tresc)}</textarea>
-          <div class="akcje-watku"><span class="odstep"></span><button type="button" class="przycisk maly" data-op="anuluj-zmiane">${tt('komentarze.anuluj')}</button><button type="button" class="przycisk maly glowny" data-op="zapisz-zmiane">${tt('komentarze.zapisz')}</button></div></div>`
-      : `<p${korzen ? ' class="tresc-komentarza"' : ''}>${trescHtml(x.tresc)}${zmieniony(x)}</p>`);
-    const stronaJest = Boolean(st);
-    li.innerHTML = `<button type="button" class="naglowek-watku" data-op="otworz">
-        <span class="numer-pinezki">${nr.get(k.id)}</span>
-        <span class="opis-watku"><strong>${esc(k.autor_nazwa)}${k.zrodlo === 'ai' ? ' <small class="plakietka-ai">AI</small>' : ''}</strong><small>${esc(gdzie)} · ${esc(kiedy(k.utworzono))}</small></span>
-        ${k.rozwiazany ? `<span class="stan-watku">${tt('komentarze.rozwiazany')}</span>` : ''}${odp.length ? `<span class="licznik">${odp.length}</span>` : ''}
-      </button>
-      ${tresc(k, true)}
-      <div class="szczegoly-watku">
-        <ol class="odpowiedzi">${odp.map((o) => `<li data-id="${o.id}"><strong>${esc(o.autor_nazwa)}${o.zrodlo === 'ai' ? ' <small class="plakietka-ai">AI</small>' : ''}</strong> <small>${esc(kiedy(o.utworzono))}</small>${o.moj && edytowany !== o.id ? `<button type="button" class="przycisk-ikona maly" data-op="zmien" data-ikona="olowek" data-rozmiar="14" aria-label="${tt('komentarze.poprawOdpowiedz')}" title="${tt('komentarze.poprawOdpowiedz')}"></button>` : ''}${o.moj || wlasciciel ? `<button type="button" class="przycisk-ikona maly" data-op="usun-odp" data-ikona="kosz" data-rozmiar="14" aria-label="${tt('komentarze.usunOdpowiedz')}" title="${tt('komentarze.usunOdpowiedz')}"></button>` : ''}${tresc(o)}</li>`).join('')}</ol>
-        <div class="odpowiedz-komentarz">
-          <textarea rows="2" maxlength="4000" data-pole="o-${k.id}" placeholder="Odpowiedz… (@nazwa wspomina osobę)" aria-label="${tt('komentarze.odpowiedz')}"></textarea>
-          <div class="podpowiedzi-wzmianek" hidden></div>
-        </div>
-        <div class="akcje-watku">
-          <button type="button" class="przycisk maly" data-op="pokaz" data-ikona="oko"${stronaJest ? '' : ` disabled title="${tt('komentarze.stronyNieMa')}"`}>${tt('komentarze.pokazNaStronie')}</button>
-          <button type="button" class="przycisk maly" data-op="rozwiaz" data-ikona="${k.rozwiazany ? 'cofnij' : 'ok'}">${k.rozwiazany ? 'Otwórz ponownie' : 'Rozwiąż'}</button>
-          ${k.moj && edytowany !== k.id ? `<button type="button" class="przycisk-ikona maly" data-op="zmien" data-ikona="olowek" aria-label="${tt('komentarze.poprawKomentarz')}" title="${tt('komentarze.poprawKomentarz')}"></button>` : ''}
-          ${mozeUsunac ? `<button type="button" class="przycisk-ikona maly niebezpieczny-ikona" data-op="usun" data-ikona="kosz" aria-label="${tt('komentarze.usunWatek')}" title="${tt('komentarze.usunWatek')}"></button>` : ''}
-          <span class="odstep"></span>
-          <button type="button" class="przycisk maly glowny" data-op="odpowiedz">${tt('komentarze.odpowiedz2')}</button>
-        </div>
-      </div>`;
-    return li;
-  }));
-  przywrocPola(pola);
-  import('../ikony.js').then((m) => m.wstawIkony(lista)).catch(() => {});
+  return {
+    filtr,
+    osoby,
+    edytowany,
+    nowy: nowyWidoczny && szkic ? { opis: szkic.opis, fokus: fokusNowego } : null,
+    pusto: widoczne.length ? '' : komentarze.length ? tt('komentarze.brakKomentarzyWTym') : tt('komentarze.nieMaJeszczeKomentarzy'),
+    watki: widoczne.map((k) => {
+      const st = strona(k.strona_id);
+      return {
+        id: k.id,
+        nr: nr.get(k.id),
+        rozwiazany: Boolean(k.rozwiazany),
+        otwarty: otwartyWatek === k.id,
+        autor: k.autor_nazwa || '',
+        ai: k.zrodlo === 'ai',
+        gdzie: `${nazwaStrony(k.strona_id)}${k.element_id ? ` · ${opisElementu(st, k.element_id)}` : ''}`,
+        kiedy: kiedy(k.utworzono),
+        tresc: k.tresc || '',
+        zmieniony: zmieniony(k),
+        moj: Boolean(k.moj),
+        mozeUsunac: Boolean(k.moj || wlasciciel),
+        stronaJest: Boolean(st),
+        odpowiedzi: odpowiedzi(k.id).map((o) => ({
+          id: o.id, autor: o.autor_nazwa || '', ai: o.zrodlo === 'ai', kiedy: kiedy(o.utworzono), tresc: o.tresc || '',
+          zmieniony: zmieniony(o), moj: Boolean(o.moj), mozeUsunac: Boolean(o.moj || wlasciciel),
+        })),
+      };
+    }),
+  };
+}
+
+export async function otworzKomentarze({ watek = null } = {}) {
+  if (!stan.projekt) return;
+  if (!stan.uzytkownik) { powiadom(tt('komentarze.komentarzeSaDostepnePo'), true); return; }
+  otworzOkno();
+  if (watek) { otwartyWatek = watek; filtr = 'wszystkie'; }
+  odswiezOsoby();
+  zmiana();
+  await (wczytywanie || wczytaj());
+  if (watek) idzDo(watek);
+}
+
+function otworzOkno() {
+  if (dlg.open) return;
+  dlg.classList.toggle('obok-strony', naKomputerze());
+  if (naKomputerze()) dlg.show(); else dlg.showModal();
 }
 
 async function idzDo(id) {
   const k = komentarze.find((x) => x.id === id);
   if (!k) return;
   otwartyWatek = id;
-  for (const li of $$('.watek-komentarza', lista)) li.classList.toggle('otwarty', li.dataset.id === id);
+  zmiana();
   if (wPodgladzie()) {
     document.querySelector(`#podglad-tresc .podglad-strona[data-strona="${CSS.escape(k.strona_id || '')}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     pinezkiPodgladu();
@@ -217,162 +191,95 @@ async function idzDo(id) {
     if (k.element_id && edytor.canvas.getObjects().some((o) => o.id === k.element_id)) edytor.zaznacz(k.element_id);
     rysujPinezki();
   }
-  if (!naKomputerze() && dlg.open && !wPodgladzie()) { /* na telefonie zasłonka zostaje – strona widoczna nad nią */ }
-  lista.querySelector(`.watek-komentarza[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
+  // Na telefonie zasłonka zostaje – strona widoczna nad nią. Lista przewija się do wątku po narysowaniu.
+  requestAnimationFrame(() => dlg.querySelector(`.watek-komentarza[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' }));
 }
 
-lista.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-op]');
-  const li = e.target.closest('.watek-komentarza');
-  if (!b || !li) return;
-  const id = li.dataset.id;
-  const op = b.dataset.op;
+// Czynność z panelu: błąd kończy się komunikatem, wynik – true, gdy się udało.
+async function wykonaj(f) {
   try {
-    if (op === 'otworz') {
-      if (otwartyWatek === id) { otwartyWatek = null; edytowany = null; li.classList.remove('otwarty'); rysujPinezki(); return; }
-      await idzDo(id);
-    } else if (op === 'pokaz') {
-      await idzDo(id);
-      if (!naKomputerze()) dlg.close();
-    } else if (op === 'rozwiaz') {
-      const k = komentarze.find((x) => x.id === id);
-      await km.rozwiazKomentarz(id, !k?.rozwiazany);
-      await wczytaj();
-    } else if (op === 'usun') {
-      if (!await potwierdz(tt('komentarze.usunacWatek'), tt('komentarze.komentarzIWszystkieOdpowiedzi'), tt('komentarze.usun'), true)) return;
-      await km.usunKomentarz(id);
-      await wczytaj();
-    } else if (op === 'zmien') {
-      edytowany = b.closest('li[data-id]:not(.watek-komentarza)')?.dataset.id || id;
-      otwartyWatek = id;
-      pokazListe();
-      const pole = lista.querySelector(`.poprawa-komentarza[data-id="${edytowany}"] textarea`);
-      pole?.focus();
-      pole?.setSelectionRange(pole.value.length, pole.value.length);
-    } else if (op === 'anuluj-zmiane') {
-      edytowany = null;
-      pokazListe();
-    } else if (op === 'zapisz-zmiane') {
-      const box = b.closest('.poprawa-komentarza');
-      const nowa = box.querySelector('textarea').value.trim();
-      if (!nowa) { box.querySelector('textarea').focus(); return; }
-      b.disabled = true;
-      await km.zmienKomentarz(box.dataset.id, nowa);
-      edytowany = null;
-      await wczytaj();
-    } else if (op === 'usun-odp') {
-      await km.usunKomentarz(b.closest('li[data-id]').dataset.id);
-      await wczytaj();
-    } else if (op === 'odpowiedz') {
-      const pole = li.querySelector('.odpowiedz-komentarz textarea');
-      const tresc = pole.value.trim();
-      if (!tresc) { pole.focus(); return; }
-      b.disabled = true;
-      await km.dodajKomentarz({ projekt: projektId, tresc, watek: id });
-      pole.value = '';
-      pole.blur();
-      otwartyWatek = id;
-      await wczytaj();
-    }
+    await f();
+    return true;
   } catch (err) {
     powiadom(tt('komentarze.nieUdaloSie', { x: err.message || err }), true);
-  } finally {
-    b.disabled = false;
+    return false;
   }
-});
-
-for (const b of $$('.filtry-komentarzy [data-filtr]', dlg)) {
-  b.addEventListener('click', () => { filtr = b.dataset.filtr; pokazListe(); });
 }
-$('#komentarze-zamknij').addEventListener('click', () => dlg.close());
-dlg.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.matches(':modal')) { e.preventDefault(); dlg.close(); } });
-dlg.addEventListener('close', () => { if (!tryb) szkic = null; forma.hidden = true; rysujPinezki(); });
-$('#komentarze-nowy').addEventListener('click', () => {
-  ustawTryb(true);
-  if (!naKomputerze()) dlg.close();
-});
 
-// ---------- Wzmianki (@nazwa) ----------
-
-function podpowiedziWzmianek(pole) {
-  const box = pole.parentElement.querySelector('.podpowiedzi-wzmianek') || pole.closest('form, .odpowiedz-komentarz')?.querySelector('.podpowiedzi-wzmianek');
-  if (!box) return;
-  const przed = pole.value.slice(0, pole.selectionStart);
-  const m = /(^|\s)@([^\s@]*)$/.exec(przed);
-  const pasujace = m ? osoby.filter((n) => n.toLowerCase().startsWith(m[2].toLowerCase())).slice(0, 6) : [];
-  box.hidden = !pasujace.length;
-  box.replaceChildren(...pasujace.map((n) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'chip-biblioteki';
-    b.textContent = `@${n}`;
-    b.addEventListener('mousedown', (ev) => ev.preventDefault());
-    b.addEventListener('click', () => {
-      const poczatek = przed.length - m[2].length - 1;
-      pole.value = `${pole.value.slice(0, poczatek)}@${n} ${pole.value.slice(pole.selectionStart)}`;
-      const kursor = poczatek + n.length + 2;
-      pole.setSelectionRange(kursor, kursor);
-      box.hidden = true;
-      pole.focus();
-    });
-    return b;
-  }));
-}
-dlg.addEventListener('input', (e) => { if (e.target.matches('textarea')) podpowiedziWzmianek(e.target); });
-// Ctrl+Enter wysyła odpowiedź albo zapisuje poprawkę (jak przy nowym komentarzu); Esc w poprawce – anuluje.
-lista.addEventListener('keydown', (e) => {
-  const t = e.target.closest('textarea');
-  if (!t) return;
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-    e.preventDefault();
-    (t.closest('.poprawa-komentarza')?.querySelector('[data-op="zapisz-zmiane"]') || t.closest('.watek-komentarza')?.querySelector('[data-op="odpowiedz"]'))?.click();
-  } else if (e.key === 'Escape' && t.closest('.poprawa-komentarza')) {
-    e.preventDefault();
-    e.stopPropagation();
+export const akcjeKomentarzy = {
+  sluchaj(f) { sluchacze.add(f); return () => sluchacze.delete(f); },
+  stan() { return widokPamiec ??= widok(); },
+  filtruj(f) { filtr = f; zmiana(); },
+  async otworz(id) {
+    if (otwartyWatek === id) { otwartyWatek = null; edytowany = null; zmiana(); rysujPinezki(); pinezkiPodgladu(); return; }
+    await idzDo(id);
+  },
+  async pokaz(id) {
+    await idzDo(id);
+    if (!naKomputerze()) dlg.close();
+  },
+  rozwiaz: (id) => wykonaj(async () => {
+    const k = komentarze.find((x) => x.id === id);
+    await km.rozwiazKomentarz(id, !k?.rozwiazany);
+    await wczytaj();
+  }),
+  async usun(id) {
+    if (!await potwierdz(tt('komentarze.usunacWatek'), tt('komentarze.komentarzIWszystkieOdpowiedzi'), tt('komentarze.usun'), true)) return false;
+    return wykonaj(async () => { await km.usunKomentarz(id); await wczytaj(); });
+  },
+  zmien(watek, id) { edytowany = id; otwartyWatek = watek; zmiana(); },
+  anulujZmiane() { edytowany = null; zmiana(); },
+  zapiszZmiane: (id, tresc) => wykonaj(async () => {
+    await km.zmienKomentarz(id, tresc);
     edytowany = null;
-    pokazListe();
-  }
-});
+    await wczytaj();
+  }),
+  usunOdpowiedz: (id) => wykonaj(async () => { await km.usunKomentarz(id); await wczytaj(); }),
+  odpowiedz: (watek, tresc) => wykonaj(async () => {
+    await km.dodajKomentarz({ projekt: projektId, tresc, watek });
+    otwartyWatek = watek;
+    await wczytaj();
+  }),
+  async dodaj(tresc) {
+    if (!szkic) return false;
+    try {
+      const k = await km.dodajKomentarz({ projekt: projektId, strona: szkic.strona, element: szkic.element, x: szkic.x, y: szkic.y, tresc });
+      szkic = null;
+      nowyWidoczny = false;
+      otwartyWatek = k?.id || null; // nowy wątek jest otwarty i mój – widać go w filtrach „Nierozwiązane” i „Moje”
+      await wczytaj();
+      return true;
+    } catch (err) {
+      powiadom(tt('komentarze.nieUdaloSieDodac', { x: err.message || err }), true);
+      return false;
+    }
+  },
+  anulujNowy() { szkic = null; nowyWidoczny = false; zmiana(); rysujPinezki(); pinezkiPodgladu(); },
+  nowy() {
+    ustawTryb(true);
+    if (!naKomputerze()) dlg.close();
+  },
+  zamknij() { dlg.close(); },
+};
+
+flushSync(() => zamontuj('komentarze', dlg, { akcje: akcjeKomentarzy }));
+dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
+// Esc zamyka panel obok strony (bez tła); React zatrzymuje Esc w poprawianym komentarzu (preventDefault).
+dlg.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !dlg.matches(':modal')) { e.preventDefault(); dlg.close(); } });
+dlg.addEventListener('close', () => { if (!tryb) szkic = null; nowyWidoczny = false; zmiana(); rysujPinezki(); });
 
 // ---------- Nowy komentarz ----------
 
 function pokazSzkic() {
   if (!szkic) return;
-  if (!dlg.open) {
-    dlg.classList.toggle('obok-strony', naKomputerze());
-    if (naKomputerze()) dlg.show(); else dlg.showModal();
-  }
+  otworzOkno();
   odswiezOsoby();
-  pokazListe();
-  forma.hidden = false;
-  $('#nowy-komentarz-gdzie').textContent = tt('komentarze.nowyKomentarz2', { opis: szkic.opis });
-  poleNowego.value = '';
-  poleNowego.focus();
+  nowyWidoczny = true;
+  fokusNowego += 1;
+  zmiana();
   rysujPinezki();
   pinezkiPodgladu();
 }
-
-forma.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const tresc = poleNowego.value.trim();
-  if (!tresc || !szkic) { poleNowego.focus(); return; }
-  const przycisk = $('#nowy-komentarz-dodaj');
-  przycisk.disabled = true;
-  try {
-    const k = await km.dodajKomentarz({ projekt: projektId, strona: szkic.strona, element: szkic.element, x: szkic.x, y: szkic.y, tresc });
-    szkic = null;
-    forma.hidden = true;
-    otwartyWatek = k?.id || null;
-    if (filtr === 'moje' || filtr === 'otwarte') { /* nowy wątek jest otwarty i mój – widać go w obu */ }
-    await wczytaj();
-  } catch (err) {
-    powiadom(tt('komentarze.nieUdaloSieDodac', { x: err.message || err }), true);
-  } finally {
-    przycisk.disabled = false;
-  }
-});
-$('#nowy-komentarz-anuluj').addEventListener('click', () => { szkic = null; forma.hidden = true; rysujPinezki(); pinezkiPodgladu(); });
-poleNowego.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) forma.requestSubmit(); });
 
 function szkicZPunktu(stronaId, x, y, elementId = null) {
   const st = strona(stronaId);

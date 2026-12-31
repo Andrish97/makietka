@@ -43,7 +43,7 @@ The items are grouped:
 | Search and notes | [Find and replace…] (→ 5.15), [Comments] (→ 24.7). |
 | Project resources | [Project images…] (→ 7.5), [Project fonts…] (→ 5.8), [Project colors…] — project and section colors, extra colors, finishes (→ 22.1, 22.5); on a phone also [Master pages…] and [Data…]. |
 | Format and brand | [Change project format…] (→ 10.9), [Apply brand to project…] (→ 27.9). |
-| Print and export | [Preflight check] (→ 20), [Export to PDF…] (→ 21), [Print at home…] (→ 21.8), [Other formats and import…] — one submenu: PNG of the current page (→ 21.5), Word, EPUB, InDesign, Scribus, SVG, plotter file, series for another program, print shop specification and inserting text from a file (→ 1). |
+| Print and export | [Preflight check] (→ 20), [Export to PDF…] (→ 21), [Print at home…] (→ 21.8), [Other formats…] — the **Export** window with every format: page images (→ 21.5), Word, EPUB, InDesign, Scribus, SVG, plotter file, series for another program, print shop specification (→ 10.6), [Insert text from file…] (→ 1). |
 | Other | [Collaboration…] (→ 24) and the theme switch (→ 27.4). |
 
 ## 3.4 Insert bar
@@ -1201,7 +1201,7 @@ On a covering, the cover artwork is not printed — only elements with gold foil
 Finishing). The 3D mockup shows the covering in the chosen color, with a cloth, leather or paper texture,
 and the foil and embossing on it. **Preflight check** reminds you about the covering and corners.
 
-**Print specification** (the **⋯** menu → [Other formats and import…]) downloads two files: text for an order or email, and JSON. They contain
+**Print specification** (the **⋯** menu → [Other formats…]) downloads two files: text for an order or email, and JSON. They contain
 the formats and page counts of the sections, binding and spine, body paper, cover material, laminate and corners, ribbon, signatures,
 substrate, color mode, spot colors and finishes.
 
@@ -1366,7 +1366,7 @@ In this section the insert bar has extra tools:
 - **Glue areas** and **Slots** – pair number, dimensions, on the underside, deleting.
 
 On the sheet, tabs are light grey with a pair number, and the same number stands by the edge or at the spot they are
-glued to – after cutting out you know what to glue to what. The plotter file (menu **⋯** → [Other formats and import…]) and the PDF for the printer get
+glued to – after cutting out you know what to glue to what. The plotter file (menu **⋯** → [Other formats…]) and the PDF for the printer get
 the cut outline of the parts with tabs and slots, folds (also at the base of each tab) and glue areas.
 
 **What joins what.** When nothing is selected, the page panel in a paper-model section has a **Connections** list:
@@ -1432,7 +1432,7 @@ In the template you choose the comic's **Form**:
 |---|---|
 | [Panels] | A ready panel layout for this page, the gap between panels, bleed; in the same window [Split panel]. |
 | [Speech bubble ▾] | A menu: a **Speech**, **Thought**, **Shout**, **Whisper** or **Caption** bubble (→ 4.14), **Sound effect** (a big outlined “BOOM!” lettering) and **Bridge** (joins two selected bubbles of one character). |
-| [Comic] | The **Comic step by step** window – the whole comic in five steps (described below). |
+| [Comic] | The **Comic** panel on the right: mode and format, pages from shots, bubbles and the finished comic (described below). |
 
 The comic AI tools – **Script with AI**, **Reference pictures of characters and places**, **Draw panels** – are in the
 [AI ▾] menu (→ 7.11), and the chat with the AI – under [AI assistant] on the top bar (→ 25.6). When you have no Google
@@ -1441,36 +1441,46 @@ generating pictures and texts – add a key…** (→ 7.11).
 
 **Comic in the Library.** [Library] (→ 4.8) has a **Comic** category: bubbles of every kind and the sound effect, ready
 panel layouts (a click replaces the panels on this page; pictures and bubbles stay), halftone and motion lines, and on a
-comic page also **Comic windows**: **Comic step by step**, **Script**, **Characters, places and props**, **Upload ready
+comic page also **Comic windows**: **Comic panel**, **Script**, **Characters, places and props**, **Upload ready
 pages** and **Webtoon – for reading on a phone**. It is a good way on a phone, where the bar is shorter.
 
-### Comic step by step
+### One comic view
 
-[Comic] opens the **full-screen comic studio**. On the left, a menu of sections: **Overview**, **Script and shots**, **Characters and
-world**, **Pages**, **Speech bubbles**, **Finished** – each with a small badge showing what is already there (e.g.
-the number of lines or “4/9” drawn panels). On the right, the chosen section. **Overview** shows the five steps with their
-state (e.g. “Done: 5 lines on 2 pages.”) – do them in order or go back to any of them. The script and the character cards
-open inside the studio; buttons that change pages (panel layout, drawing, bubbles, PDF) close the studio so you can see the
-result. [Done] at the top closes the studio. On a phone the section menu is a bar at the top.
+On a comic page the editor itself becomes the comic view – no separate windows:
 
-![The Comic step by step window](k-komiks-okno.png)
+- **On the left – Script**: the pages and panels of the story. A dot by a panel says whether it already has a picture.
+  At the top [Draw missing panels] (with the cost) and [In the background at half price]. At the bottom [Edit the script] –
+  in the same panel you add pages, panels, who is in a panel and the lines (described below, “Step 1”); [Done] goes back
+  to the list.
+- **On the right – Panel**: everything about the selected panel. At the top the shot picture and one button
+  [Draw the shot] with its cost (Makietka itself decides whether to cut the panel from the scene drawing or draw it
+  separately). Below it three things: **Who and where** – thumbnails of the cards in the panel; a click on a character
+  shows its **emotion**, **outfit** and **what they do**, a click on a place or prop opens its card; **Distance and
+  angle** – picture tiles (wide shot, full shot, medium, close-up, detail, from above, from below, over the shoulder or
+  “Choose for me”); **What is happening** – one field. Below, the panel's **Speech bubbles** in short. The rest – the
+  scene drawing with the crop frame, the method (crop or new drawing), [Sharpen for print], [Draw separately] and the
+  layout on the page – is folded under **More**.
+- **On the bar**: [Characters], [Places], [Props] and [Style] open the cards in the right panel (the picture and the
+  essentials at the top; the rest – distinguishing mark, face, bubble colour – under **More**). [Comic] opens the
+  **Comic** panel: **Mode and format**, **Pages from shots** (arranging shots on pages; in the manual mode also
+  [Panel layout…], [Draw this page's panels…] and [Upload ready pages…]), **Speech bubbles** ([Place bubbles] and the
+  look of all bubbles) and **Finished comic** ([Preview], [PDF…], [Webtoon]).
 
-1. **Script and shots** – [Open the script] (the **Script** window, below) or [Write with AI…] (Script with AI, below).
-2. **Characters, places and props** – [Characters, places and props…]: character, place and prop cards and the **Drawing style**.
-   The thumbnails show the reference images.
-3. **Pages** – shots on pages (below), [Panel layout…], [Draw this page's panels…] (AI) or [Upload finished pages…].
-4. **Speech bubbles** – [Place bubbles]: texts from the script go into bubbles in the panels.
-5. **Finished comic** – [Preview], [PDF…] (for print or for the screen) and [Webtoon] (a strip for reading on a phone).
+A drawn shot goes straight into its panel on the page. A panel where you put your own picture is protected: new shots,
+[Draw missing panels] and [Compose pages] don't replace it.
+
+On a phone the script is in the **Pages** sheet, and the panel, the cards and the **Comic** panel – in the **Panel**
+sheet of the bottom menu.
+
+![The Comic panel in the right column](k-komiks-okno.png)
 
 ### Step 1. Script
 
-The **Script and shots** section shows the comic's script page by page: panels in each page, lines in each panel. You don't have to
-type numbers or remember column names. On the left, a **page list** (e.g. “Page 2 · 3 panels · 5 lines”) – a click scrolls
-to the page. Each panel is a card: shot and place at the top, then **What's in the panel**, characters in the panel as tiles
+[Edit the script] in the left panel shows the comic's script page by page: panels in each page, lines in each panel (the
+panel gets wider while you edit). You don't have to type numbers or remember column names. Each panel is a card: shot and place at the top, then **What's in the panel**, characters in the panel as tiles
 with a face from the character card (a character in the panel unfolds emotion, costume and what they do), props, and lines
-like a chat – the speaker's face, bubble type and text. In a narrower window the page list moves to the top and the
-panel’s shot goes below the panel fields; nothing overlaps. On a phone the whole script scrolls, and the page list stays
-pinned at the top.
+like a chat – the speaker's face, bubble type and text. The panel’s shot stands below the panel fields; nothing overlaps.
+On a phone editing is in the **Pages** sheet and scrolls as a whole.
 
 **The shot next to the panel.** On the right of each panel is its **shot** – the image (or a frame in its shape), below
 it **Place on the page** and the [Draw] / [Again] (AI) and [Upload…] buttons. You write a panel and see its shot at once.

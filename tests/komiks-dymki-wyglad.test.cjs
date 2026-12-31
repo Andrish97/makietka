@@ -59,14 +59,14 @@ test('wygląd dymków: jedno miejsce w studiu, wszystkie dymki, wyjątki z edyto
   await K(() => window.seriodruk.przeladuj());
 
   await K(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('dymki'));
-  const blok = strona.locator('#dlg-komiks [data-blok="wyglad-dymkow"]');
+  const blok = strona.locator('.panel-komiksu [data-blok="wyglad-dymkow"]'); // panel „Komiks” → Dymki (dawne studio usunięte)
   await blok.waitFor();
   assert.equal(await blok.locator('.rodzaje-dymkow .wiersz[data-rodzaj]').count(), 5);
   // podgląd – prawdziwe dymki narysowane
   await strona.waitForFunction(() => { const c = document.querySelector('.podglad-dymkow'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let biale = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 250 && d[i + 1] > 250 && d[i + 2] > 250) biale += 1; return biale > 500; });
   assert.match(await blok.textContent(), /Dymki z własnym wyglądem \(zmienione w edytorze\): 1/);
   // bez koloru postaci, mowa – żółte tło, grubszy obrys
-  const zmien = (nazwa, v) => K(([n, w]) => { const i = document.querySelector(`#dlg-komiks [name="${n}"]`); if (i.type === 'checkbox') i.checked = w; else i.value = w; i.dispatchEvent(new Event('change', { bubbles: true })); }, [nazwa, v]);
+  const zmien = (nazwa, v) => K(([n, w]) => { const i = document.querySelector(`.panel-komiksu [name="${n}"]`); if (i.type === 'checkbox') i.checked = w; else i.value = w; i.dispatchEvent(new Event('change', { bubbles: true })); }, [nazwa, v]);
   await zmien('kolor-postaci', false);
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.komiks_dymki?.kolorPostaci === false);
   await zmien('wypelnienie-mowa', '#ffeeaa');
@@ -80,7 +80,7 @@ test('wygląd dymków: jedno miejsce w studiu, wszystkie dymki, wyjątki z edyto
   // tekst: styl Dialog – wielkość 12 pt we wszystkich dymkach
   await zmien('dialog-rozmiar', '12');
   await strona.waitForFunction(async () => { const M = await import('./js/app/komiks-narzedzia.js'); return M.stronyKomiksu(window.seriodruk.stan.projekt).flatMap((s) => s.obiekty || []).filter((o) => o.dymek && o.styl).every((o) => Math.abs(o.fontSize - 12 * 25.4 / 72) < 0.05); }, null, { timeout: 10000 });
-  await strona.locator('#dlg-komiks .gora-studia button[value="zamknij"]').click();
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); (await import('./js/app/dok-warstw.js')).ustawZakladkePrawa('wlasciwosci'); });
 
   // edytor: wyjątek z przyciskiem „Przywróć wygląd z Dymków”
   await K(async (id) => { const p = window.seriodruk.stan.projekt; await window.seriodruk.przejdzDoStrony(p.strony.findIndex((s) => (s.obiekty || []).some((o) => o.id === id))); }, wyj);

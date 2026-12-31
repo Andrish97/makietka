@@ -132,3 +132,64 @@ export function kawalkiWebtoonu(wysokosci, max = 1280) {
   }
   return kawalki;
 }
+
+// ---------- Swobodny układ kadrów (PLAN-KOMIKS-AI-2, Andrzej 31.12: gotowy układ to punkt startu) ----------
+const ramka = (k) => ({ x0: Math.min(...k.map((p) => p.x)), x1: Math.max(...k.map((p) => p.x)), y0: Math.min(...k.map((p) => p.y)), y1: Math.max(...k.map((p) => p.y)) });
+// Rynna pod punktem p (mm) między kadrami ustawionymi w osi: { os: 'x' | 'y', a, b, przed: [indeksy], za: [indeksy] } –
+// a to krawędź kadrów przed rynną (z lewej / u góry), b – za nią. Do rynny należą wszystkie kadry z tą samą krawędzią,
+// które przylegają do niej w ciągłym pasie (np. cała kolumna). null – punkt nie leży w rynnie.
+export function rynnaPodPunktem(kadry, p, { tol = 0.6, maxRynna = 30 } = {}) {
+  const r = kadry.map(ramka);
+  for (const os of ['x', 'y']) {
+    const [lo, hi, plo, phi, pp, pq] = os === 'x' ? ['x0', 'x1', 'y0', 'y1', p.x, p.y] : ['y0', 'y1', 'x0', 'x1', p.y, p.x];
+    // kadr przed punktem (krawędź hi ≤ pp) i za nim (lo ≥ pp), oba obejmują pq w drugiej osi
+    const przed = r.map((q, i) => ({ q, i })).filter(({ q }) => q[hi] <= pp + tol && pp - q[hi] <= maxRynna && q[plo] - tol <= pq && pq <= q[phi] + tol);
+    const za = r.map((q, i) => ({ q, i })).filter(({ q }) => q[lo] >= pp - tol && q[lo] - pp <= maxRynna && q[plo] - tol <= pq && pq <= q[phi] + tol);
+    if (!przed.length || !za.length) continue;
+    const A = przed.sort((u, v) => v.q[hi] - u.q[hi])[0]; const B = za.sort((u, v) => u.q[lo] - v.q[lo])[0];
+    const a = A.q[hi]; const b = B.q[lo];
+    if (b - a > maxRynna || b < a - tol) continue;
+    // żaden kadr nie zasłania punktu w rynnie
+    if (r.some((q) => q.x0 < p.x - tol && p.x + tol < q.x1 && q.y0 < p.y - tol && p.y + tol < q.y1)) return null;
+    // pas rynny: rozszerzaj zakres w drugiej osi o kadry z tą samą krawędzią
+    const sPrzed = new Set([A.i]); const sZa = new Set([B.i]);
+    let od = Math.min(A.q[plo], B.q[plo]); let doo = Math.max(A.q[phi], B.q[phi]);
+    for (let zmiana = true; zmiana;) {
+      zmiana = false;
+      r.forEach((q, i) => {
+        const styka = q[plo] <= doo + maxRynna && q[phi] >= od - maxRynna;
+        if (!styka) return;
+        if (!sPrzed.has(i) && Math.abs(q[hi] - a) <= tol) { sPrzed.add(i); zmiana = true; }
+        else if (!sZa.has(i) && Math.abs(q[lo] - b) <= tol) { sZa.add(i); zmiana = true; }
+        else return;
+        od = Math.min(od, q[plo]); doo = Math.max(doo, q[phi]);
+      });
+    }
+    return { os, a, b, przed: [...sPrzed], za: [...sZa] };
+  }
+  return null;
+}
+// Przesunięcie rynny o d (mm): krawędzie kadrów po obu stronach idą razem, rynna zostaje tej samej szerokości.
+// Kadr nie robi się węższy niż min. Zwraca { kadry, d } (d po ograniczeniu).
+export function przesunRynne(kadry, rynna, d, { min = 10, tol = 0.6 } = {}) {
+  const os = rynna.os;
+  const [lo, hi] = os === 'x' ? ['x0', 'x1'] : ['y0', 'y1'];
+  let dd = d;
+  for (const i of rynna.przed) { const q = ramka(kadry[i]); dd = Math.max(dd, q[lo] + min - q[hi]); }
+  for (const i of rynna.za) { const q = ramka(kadry[i]); dd = Math.min(dd, q[hi] - min - q[lo]); }
+  const wynik = kadry.map((k, i) => {
+    const kraw = rynna.przed.includes(i) ? rynna.a : rynna.za.includes(i) ? rynna.b : null;
+    if (kraw == null) return k;
+    return k.map((p) => (Math.abs(p[os] - kraw) <= tol ? { ...p, [os]: p[os] + dd } : p));
+  });
+  return { kadry: wynik, d: dd };
+}
+// Dwa kadry w jeden: otoczka wypukła obu (sąsiednie kadry z jednej siatki dają prostokąt bez rynny między nimi).
+export function polaczKadry(a, b) {
+  const pkt = [...a, ...b].map((p) => ({ x: Math.round(p.x * 1000) / 1000, y: Math.round(p.y * 1000) / 1000 }))
+    .sort((u, v) => u.x - v.x || u.y - v.y);
+  const kr = (o, u, v) => (u.x - o.x) * (v.y - o.y) - (u.y - o.y) * (v.x - o.x);
+  const dol = []; for (const p of pkt) { while (dol.length >= 2 && kr(dol.at(-2), dol.at(-1), p) <= 0) dol.pop(); dol.push(p); }
+  const gora = []; for (const p of [...pkt].reverse()) { while (gora.length >= 2 && kr(gora.at(-2), gora.at(-1), p) <= 0) gora.pop(); gora.push(p); }
+  return [...dol.slice(0, -1), ...gora.slice(0, -1)];
+}

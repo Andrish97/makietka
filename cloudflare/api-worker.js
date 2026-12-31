@@ -362,12 +362,26 @@ async function linkChronionyWazny(env, konto, projekt, folder) {
   return tak;
 }
 
+// Konto zablokowane przez administratora (migracja 20261231230000_egzekwowanie_regulaminu.sql): jego linki
+// nie wydają obrazów stron, a zapis plików jest odrzucany. Błąd bazy – nie blokujemy.
+const pamiecBlokad = new Map(); // konto → { tak }
+async function kontoZablokowane(env, konto) {
+  if (!konto) return false;
+  const w = zPamieci(pamiecBlokad, konto);
+  if (w) return w.tak;
+  let tak = false;
+  try { tak = (await rpc(env, kluczBazy(env), 'konto_zablokowane', { p_konto: konto })) === true; } catch { tak = false; }
+  doPamieci(pamiecBlokad, konto, { tak });
+  return tak;
+}
+
 async function obsluzPodglady(zapytanie, env, u, cors) {
   const czesci = czesciSciezki(u.pathname.slice('/podglady/'.length));
   if (!czesci || czesci.length < 2) return json(400, { blad: 'Nieprawidłowa ścieżka.' }, cors);
   const klucz = `podglady/${czesci.join('/')}`;
   const chroniony = czesci.length >= 4 && czesci[2].includes('.');
   if (zapytanie.method === 'GET' || zapytanie.method === 'HEAD') {
+    if (await kontoZablokowane(env, czesci[0])) return json(404, { blad: 'Nie ma takiego pliku.' }, { ...cors, 'cache-control': 'no-store' });
     if (chroniony && !await linkChronionyWazny(env, czesci[0], czesci[1], czesci[2])) return json(404, { blad: 'Nie ma takiego pliku.' }, cors);
     return wyslijObiekt(env, zapytanie, klucz, cors, chroniony ? 'private, max-age=3600' : 'public, max-age=3600');
   }
@@ -413,6 +427,42 @@ async function obsluzEksport(zapytanie, env, u) {
   return new Response(odp.body, { status: odp.status, headers: h });
 }
 
+// Panel administratora (klucz serwisowy, egzekwowanie regulaminu): pliki dowolnego konta.
+//   GET  /pliki/_admin/lista?bucket=zasoby|podglady&prefiks=<konto>/<projekt>/   → [{ klucz, rozmiar, czas }]
+//   GET  /pliki/_admin/plik?bucket=…&klucz=…                                     → plik (podgląd w panelu)
+//   POST /pliki/_admin/usun { bucket, klucze?, prefiksy? }                        → { usuniete }
+// Prefiks musi zaczynać się od „<uuid konta>/” – nie da się usunąć całego magazynu jednym zapytaniem.
+async function obsluzAdmina(zapytanie, env, u, co, cors) {
+  const kubelek = (b) => (b === 'podglady' ? 'podglady' : 'zasoby');
+  const prefiksOk = (p) => typeof p === 'string' && /^[0-9a-f-]{36}\//.test(p) && !p.includes('..');
+  if (co === 'lista' && zapytanie.method === 'GET') {
+    const bucket = kubelek(u.searchParams.get('bucket'));
+    const prefiks = u.searchParams.get('prefiks') || '';
+    if (!prefiksOk(prefiks)) return json(400, { blad: 'Nieprawidłowy prefiks.' }, cors);
+    const lista = await wszystkie(env.PLIKI, `${bucket}/${prefiks}`);
+    return json(200, lista.map((o) => ({ klucz: o.key.slice(bucket.length + 1), rozmiar: o.size, czas: new Date(o.uploaded).getTime() })), cors);
+  }
+  if (co === 'plik' && zapytanie.method === 'GET') {
+    const klucz = u.searchParams.get('klucz') || '';
+    if (!prefiksOk(klucz)) return json(400, { blad: 'Nieprawidłowa ścieżka.' }, cors);
+    return wyslijObiekt(env, zapytanie, `${kubelek(u.searchParams.get('bucket'))}/${klucz}`, cors, 'private, no-store');
+  }
+  if (co === 'usun' && zapytanie.method === 'POST') {
+    let dane;
+    try { dane = await zapytanie.json(); } catch { return json(400, { blad: 'Nieprawidłowe dane.' }, cors); }
+    const bucket = kubelek(dane?.bucket);
+    const klucze = (Array.isArray(dane?.klucze) ? dane.klucze : []).filter(prefiksOk).map((k) => `${bucket}/${k}`);
+    for (const p of (Array.isArray(dane?.prefiksy) ? dane.prefiksy : []).filter(prefiksOk)) {
+      for (const o of await wszystkie(env.PLIKI, `${bucket}/${p}`)) klucze.push(o.key);
+    }
+    for (let i = 0; i < klucze.length; i += 1000) await env.PLIKI.delete(klucze.slice(i, i + 1000));
+    pamiecZajetosci.clear();
+    pamiecRazem = null;
+    return json(200, { usuniete: klucze.length }, cors);
+  }
+  return json(404, { blad: 'Nieznana operacja.' }, cors);
+}
+
 async function obsluzPliki(zapytanie, env, u) {
   const publiczne = u.pathname.startsWith('/podglady/');
   const cors = naglowkiCors(zapytanie, publiczne);
@@ -422,8 +472,9 @@ async function obsluzPliki(zapytanie, env, u) {
   const reszta = u.pathname.slice('/pliki/'.length);
   // Klucz serwisowy: kolejka maili (Funkcja Edge poczta) czyta załączniki skrzynki, a panel administratora
   // (admin.makietka.app, serwer za Cloudflare Access dokłada klucz) obsługuje załączniki i widzi zajętość plików.
-  if (zapytanie.headers.get('x-service-key') && (reszta.startsWith('_poczta/') || reszta === '_miejsce')) {
+  if (zapytanie.headers.get('x-service-key') && (reszta.startsWith('_poczta/') || reszta === '_miejsce' || reszta.startsWith('_admin/'))) {
     if (!await kluczSerwisowyOk(env, zapytanie.headers.get('x-service-key'))) return json(403, { blad: 'Nieprawidłowy klucz.' }, cors);
+    if (reszta.startsWith('_admin/')) return obsluzAdmina(zapytanie, env, u, reszta.slice('_admin/'.length), cors);
     if (reszta === '_miejsce') {
       if (zapytanie.method !== 'GET') return json(405, { blad: 'Niedozwolona metoda.' }, cors);
       return json(200, { projekty: {}, obrazy: 0, czcionki: 0, podglady: 0, plikow: 0, konto: 0, limit_konta: LIMITY.konto, limit_pliku: LIMITY.plik, pliki_razem: await zajetoscRazem(env), limit_plikow: LIMITY.razem }, cors);
@@ -435,6 +486,9 @@ async function obsluzPliki(zapytanie, env, u) {
   const uid = await uzytkownik(env, token);
   if (!uid) return json(401, { blad: 'Zaloguj się ponownie.' }, cors);
   if (reszta === '_miejsce' && zapytanie.method === 'GET') return miejsceKonta(env, uid, cors);
+  if (!['GET', 'HEAD'].includes(zapytanie.method) && await kontoZablokowane(env, uid)) {
+    return json(403, { blad: 'To konto jest zablokowane. Napisz na kontakt@makietka.app.', kod: 'konto_zablokowane' }, cors);
+  }
   if (!['GET', 'HEAD'].includes(zapytanie.method) && !reszta.startsWith('_poczta/') && await trwaPrzerwa(env, token)) {
     return json(503, { blad: 'Trwa przerwa techniczna – zapis na koncie jest chwilowo wstrzymany.', kod: 'przerwa_techniczna' }, { ...cors, 'retry-after': '300' });
   }
@@ -545,6 +599,7 @@ export function wyczyscPamiec() {
   pamiecDostepu.clear();
   pamiecZajetosci.clear();
   pamiecLinkow.clear();
+  pamiecBlokad.clear();
   pamiecSerwisu.clear();
   pamiecRazem = null;
 }

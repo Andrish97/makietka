@@ -14,11 +14,10 @@ import { zapiszTeraz, sprawdzKonto, synchronizuj } from './zapis.js';
 import { wymagaZgody } from '../zgoda-ai.js';
 import { NARZEDZIA_LOKALNE, nazwyLokalne, wykonajLokalne } from './czat-narzedzia-lokalne.js';
 import { t as tt, biezacyJezyk } from '../jezyk.js';
-import { ikona } from '../ikony.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 const dlg = $('#dlg-czat-ai');
-const lista = $('#czat-ai-wiadomosci');
-const pole = $('#czat-ai-tekst');
 const PAMIEC = 'makietka-czat-ai';
 const PAMIEC_KLUCZY = 'makietka-czat-ai-dostep';
 
@@ -28,52 +27,26 @@ let przerwano = false;
 let trwa = false;
 let zawszePozwalaj = false; // „Zawsze pozwalaj w tej rozmowie” (#255) – do nowej rozmowy
 
-// Zgoda na groźną zmianę (#255): pytanie w rozmowie z przyciskami. Zwraca true – wolno, false – nie.
+// Zgoda na groźną zmianę (#255): pytanie w rozmowie z przyciskami (React: interfejs/src/okna/CzatAi.tsx).
+// Zwraca true – wolno, false – nie.
+const czekaNaZgode = new Map(); // id wiadomości → gotowe(wolno)
 function zapytajOZgode(opis) {
   if (zawszePozwalaj) return Promise.resolve(true);
-  return new Promise((gotowe) => {
-    const li = dopisz('zgoda', tt('kod.czatAi.aiChce', { opis }));
-    const rzad = Object.assign(document.createElement('div'), { className: 'rzad-przyciskow' });
-    const koniec = (wolno, zawsze = false) => {
-      if (zawsze) zawszePozwalaj = true;
-      rzad.remove();
-      li.append(Object.assign(document.createElement('span'), { className: 'zgoda-wynik', textContent: wolno ? (zawsze ? tt('czatAi.pozwolonoDoKoncaRozmowy') : tt('czatAi.pozwolono')) : tt('czatAi.niePozwolono') }));
-      gotowe(wolno);
-    };
-    const przycisk = (tekst, klasa, fn) => { const b = Object.assign(document.createElement('button'), { type: 'button', className: `przycisk maly ${klasa}`, textContent: tekst }); b.addEventListener('click', fn); return b; };
-    rzad.append(przycisk(tt('czatAi.pozwol'), 'glowny', () => koniec(true)), przycisk(tt('czatAi.zawszePozwalajWTej'), '', () => koniec(true, true)), przycisk(tt('czatAi.niePozwalaj'), 'niebezpieczny', () => koniec(false)));
-    li.append(rzad);
-    lista.scrollTop = lista.scrollHeight;
-    rzad.querySelector('button').focus();
-  });
+  return new Promise((gotowe) => { czekaNaZgode.set(dopisz('zgoda', tt('kod.czatAi.aiChce', { opis }), { zgoda: 'pyta' }), gotowe); });
 }
 // ---------- Zdjęcia w rozmowie (#260) ----------
 // Dołączone zdjęcia: AI widzi je w wiadomości (pomniejszone do 1568 px – tyle i tak biorą modele), a oryginał
 // Makietka wgrywa do projektu (okno „Obrazy projektu”), żeby AI mogło go wstawić na stronę.
 let zalaczniki = []; // [{ plik, url }]
 const MAKS_ZALACZNIK = 5 * 1024 * 1024;
-function rysujZalaczniki() {
-  const ul = $('#czat-ai-zalaczniki');
-  ul.hidden = !zalaczniki.length;
-  ul.replaceChildren(...zalaczniki.map((z, i) => {
-    const li = document.createElement('li');
-    const img = Object.assign(document.createElement('img'), { src: z.url, alt: '' });
-    const usun = Object.assign(document.createElement('button'), { type: 'button', className: 'przycisk-ikona maly', textContent: '×', title: tt('czatAi.usun') });
-    usun.setAttribute('aria-label', tt('czatAi.usun2', { name: z.plik.name }));
-    usun.addEventListener('click', () => { URL.revokeObjectURL(z.url); zalaczniki.splice(i, 1); rysujZalaczniki(); });
-    li.append(img, Object.assign(document.createElement('span'), { textContent: z.plik.name }), usun);
-    return li;
-  }));
-}
-$('#czat-ai-zalacz').addEventListener('click', () => $('#czat-ai-plik').click());
-$('#czat-ai-plik').addEventListener('change', (e) => {
-  for (const plik of e.target.files) {
+function rysujZalaczniki() { ustaw({ zalaczniki: zalaczniki.map((z) => ({ url: z.url, nazwa: z.plik.name })) }); }
+function dolacz(pliki) {
+  for (const plik of pliki) {
     if (plik.size > MAKS_ZALACZNIK) { powiadom(tt('czatAi.maPonad5Mb', { name: plik.name }), true); continue; }
     zalaczniki.push({ plik, url: URL.createObjectURL(plik) });
   }
-  e.target.value = '';
   rysujZalaczniki();
-});
+}
 const base64Pliku = (plik) => new Promise((ok, zle) => { const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, '')); r.onerror = () => zle(r.error); r.readAsDataURL(plik); });
 async function podgladDlaAi(z) {
   const img = await new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = zle; i.src = z.url; });
@@ -115,30 +88,28 @@ const ustawienia = () => czytaj(PAMIEC, { dostawca: 'anthropic', rola: 'edycja',
 const ustDostawcy = (u = ustawienia(), id = u.dostawca) => ({ model: DOSTAWCY[id]?.modele[0] || '', ...(u.dostawcy[id] || {}), klucz: sejfKonta()?.klucz(id) || '' });
 
 
-function dopisz(rodzaj, tekst) {
-  const li = document.createElement('li');
-  li.className = rodzaj;
-  if (rodzaj === 'ai' || rodzaj === 'ja') {
-    // Wiadomość z przyciskiem „Kopiuj” (#428: na telefonie zaznaczenie przytrzymaniem bywa kłopotliwe). Tekst
-    // w osobnym elemencie – odpowiedź dopisywana na bieżąco (streaming) nie kasuje przycisku.
-    li.tresc = Object.assign(document.createElement('span'), { className: 'czat-ai-tresc', textContent: tekst });
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'przycisk-ikona czat-ai-kopiuj', title: tt('czatAi.kopiujWiadomosc'), ariaLabel: tt('czatAi.kopiujWiadomosc') });
-    b.innerHTML = ikona('kopiuj', { rozmiar: 16 });
-    b.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(li.tresc.textContent); powiadom(tt('czatAi.wiadomoscSkopiowana')); } catch { powiadom(tt('czatAi.przegladarkaNiePozwolilaSkopiowac'), true); }
-    });
-    li.append(li.tresc, b);
-  } else li.textContent = tekst;
-  lista.append(li);
-  lista.scrollTop = lista.scrollHeight;
-  return li;
+// ---------- Widok (React rysuje go w interfejs/src/okna/CzatAi.tsx) ----------
+const sluchacze = new Set();
+let widok = { kto: '', wiadomosci: [], zalaczniki: [], trwa: false, moznaPrzerwac: false };
+const ustaw = (zmiany) => { widok = { ...widok, ...zmiany }; for (const f of sluchacze) f(); };
+let nrWiadomosci = 0;
+// Dopisuje wiadomość do rozmowy, zwraca jej id (do zmiany tekstu przy streamingu albo usunięcia).
+function dopisz(rodzaj, tekst, dodatki = {}) {
+  nrWiadomosci += 1;
+  ustaw({ wiadomosci: [...widok.wiadomosci, { id: nrWiadomosci, rodzaj, tekst, ...dodatki }] });
+  return nrWiadomosci;
+}
+const wiadomosc = (id) => widok.wiadomosci.find((w) => w.id === id);
+const zmienW = (id, zmiany) => ustaw({ wiadomosci: widok.wiadomosci.map((w) => (w.id === id ? { ...w, ...(typeof zmiany === 'function' ? zmiany(w) : zmiany) } : w)) });
+const usunW = (id) => { if (wiadomosc(id)) ustaw({ wiadomosci: widok.wiadomosci.filter((w) => w.id !== id) }); };
+async function doSchowka(tekst) {
+  try { await navigator.clipboard.writeText(tekst); return true; } catch { powiadom(tt('czatAi.przegladarkaNiePozwolilaSkopiowac'), true); return false; }
 }
 
 // ---------- Ustawienia (N1, 23.11) ----------
 // Dostawca, model i uprawnienia ustawia się w Ustawieniach konta → Sztuczna inteligencja; czat tylko je pokazuje.
 
 const otworzUstawieniaAi = async () => { dlg.close(); (await import('./dostep-ai.js')).otworzDostepAi(); };
-$('#czat-ai-ustawienia').addEventListener('click', otworzUstawieniaAi);
 
 // Krótko nad rozmową: czym rozmawiasz („Claude (Anthropic) · claude-… · czyta i zmienia”).
 function pokazKto() {
@@ -148,16 +119,11 @@ function pokazKto() {
   const czesci = [d ? (d.bezKlucza ? tt('czatAi.kopiujIWklej') : d.nazwa) : tt('czatAi.brakDostawcy')];
   if (d && !d.bezKlucza) czesci.push(ust.model || tt('czatAi.modelZalecanyKrotko'));
   czesci.push(tt(u.rola === 'odczyt' ? 'czatAi.tylkoCzyta' : 'czatAi.czytaIZmienia'));
-  $('#czat-ai-kto').textContent = czesci.join(' · ');
+  ustaw({ kto: czesci.join(' · ') });
 }
 
 // Brak klucza wybranego dostawcy: wiadomość w rozmowie z przyciskiem do ustawień zamiast pól w oknie czatu.
-function brakKlucza() {
-  const li = dopisz('blad', tt('czatAi.brakKluczaDostawcy'));
-  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'przycisk maly glowny', textContent: tt('czatAi.ustawieniaAi') });
-  b.addEventListener('click', otworzUstawieniaAi);
-  li.append(' ', b);
-}
+function brakKlucza() { dopisz('blad', tt('czatAi.brakKluczaDostawcy'), { ustawienia: true }); }
 
 // OpenRouter: po powrocie z logowania (sessionStorage) – obsługa w ustawieniach konta.
 // ---------- Narzędzia projektu ----------
@@ -260,15 +226,9 @@ function systemDla(n) {
 
 // Wiadomość z przyciskiem „Kopiuj” (schowek z przycisku działa zawsze; samoczynne kopiowanie – gdy przeglądarka pozwoli).
 function dopiszDoSkopiowania(rodzaj, opis, tresc) {
-  const li = dopisz(rodzaj, opis);
-  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'przycisk maly', textContent: tt('czatAi.kopiuj') });
-  b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(tresc); b.textContent = tt('czatAi.skopiowano'); } catch { powiadom(tt('czatAi.przegladarkaNiePozwolilaSkopiowac'), true); }
-  });
-  const pre = Object.assign(document.createElement('pre'), { className: 'czat-ai-do-skopiowania', textContent: tresc });
-  li.append(b, pre);
-  navigator.clipboard?.writeText(tresc).then(() => { b.textContent = tt('czatAi.skopiowano'); }, () => {});
-  return li;
+  const id = dopisz(rodzaj, opis, { doSkopiowania: tresc });
+  navigator.clipboard?.writeText(tresc).then(() => zmienW(id, { skopiowano: true }), () => {});
+  return id;
 }
 
 // Wywołania narzędzi z odpowiedzi czatu: bloki ```makietka / ```json z [{ narzedzie, parametry }] (albo jednym obiektem).
@@ -297,9 +257,8 @@ function opisNarzedzi(lista) {
 async function wyslijPrzezSchowek(tekst) {
   if (!stan.uzytkownik) { powiadom(tt('czatAi.asystentAiDzialaNa'), true); return; }
   trwa = true;
-  $('#czat-ai-wyslij').disabled = true;
-  pole.value = '';
-  dopasujPole();
+  ustaw({ trwa: true });
+  wyczyscPole();
   try {
     await zapiszTeraz();
     await synchronizuj({ wymus: true }).catch(() => {});
@@ -338,7 +297,7 @@ ${tt('czatAi.jakOdpowiadac', { narzedzia: opisNarzedzi(n.lista), przeglad, tekst
     dopisz('blad', e.message);
   } finally {
     trwa = false;
-    $('#czat-ai-wyslij').disabled = false;
+    ustaw({ trwa: false });
   }
 }
 
@@ -359,12 +318,12 @@ async function wyslij(tekst) {
   if (!stan.uzytkownik) { powiadom(tt('czatAi.asystentAiDzialaNa'), true); return; }
   trwa = true;
   przerwano = false;
-  $('#czat-ai-wyslij').disabled = true;
-  $('#czat-ai-przerwij').hidden = false;
+  ustaw({ trwa: true, moznaPrzerwac: true });
   dopisz('ja', tekst);
-  pole.value = '';
-  dopasujPole();
-  const czeka = dopisz('narzedzie', tt('czatAi.mysle'));
+  wyczyscPole();
+  // „Myślę…” / „Narzędzie: …” – jedna wiadomość stanu, zawsze na końcu rozmowy, dopóki AI pracuje.
+  let czeka = dopisz('narzedzie', tt('czatAi.mysle'));
+  const stanCzekania = (tekst) => { if (wiadomosc(czeka)) zmienW(czeka, { tekst }); else czeka = dopisz('narzedzie', tekst); };
   try {
     await zapiszTeraz(); // AI ma widzieć to, co teraz na ekranie – także projekt, którego jeszcze nie ma na koncie
     await synchronizuj({ wymus: true }).catch(() => {});
@@ -379,21 +338,21 @@ async function wyslij(tekst) {
       obrazy: zal.podglady,
       przerwij: () => przerwano,
       naTekst: (fragment) => {
-        if (!dymek) { czeka.remove(); dymek = dopisz('ai', ''); }
-        (dymek.tresc || dymek).textContent += fragment;
+        if (!dymek) { usunW(czeka); dymek = dopisz('ai', ''); }
+        zmienW(dymek, (w) => ({ tekst: w.tekst + fragment }));
         strumien = true;
-        lista.scrollTop = lista.scrollHeight;
       },
       naKrok: (k) => {
         if (k.tekst && k.wywolania.length && !dymek) dopisz('ai', k.tekst);
-        if (k.wywolania.length) { dymek = null; if (!czeka.isConnected) lista.append(czeka); }
+        if (k.wywolania.length) { dymek = null; if (!wiadomosc(czeka)) czeka = dopisz('narzedzie', tt('czatAi.mysle')); }
       },
       wykonaj: async (nazwa, argumenty) => {
-        czeka.textContent = tt('czatAi.narzedzie', { nazwa });
+        usunW(czeka);
         dopisz('narzedzie', `🔧 ${nazwa}`);
+        czeka = dopisz('narzedzie', tt('czatAi.narzedzie', { nazwa }));
         const opisZgody = wymagaZgody(nazwa, argumenty);
         if (opisZgody) {
-          czeka.textContent = tt('czatAi.czekamNaTwojaZgode');
+          stanCzekania(tt('czatAi.czekamNaTwojaZgode'));
           if (!await zapytajOZgode(opisZgody)) return { tekst: ODMOWA, blad: true };
         }
         if (nazwyLokalne.has(nazwa)) {
@@ -412,26 +371,46 @@ async function wyslij(tekst) {
         return { tekst: (r?.content || []).map((c) => c.text || '').join('\n') || '(brak treści)', blad: Boolean(r?.isError) };
       },
     });
-    czeka.remove();
-    if (!dymek || wynik.przerwano) dopisz('ai', wynik.przerwano ? (wynik.tekst && !strumien ? wynik.tekst : 'Przerwano.') : (wynik.tekst || 'Gotowe.'));
+    usunW(czeka);
+    if (!dymek || wynik.przerwano) dopisz('ai', wynik.przerwano ? (wynik.tekst && !strumien ? wynik.tekst : tt('dawne.przerwano')) : (wynik.tekst || tt('dawne.gotowe')));
     if (zmiany) sprawdzKonto(); // zmiany AI – od razu w edytorze
   } catch (e) {
-    czeka.remove();
+    usunW(czeka);
     dopisz('blad', e.message);
   } finally {
     trwa = false;
-    $('#czat-ai-wyslij').disabled = false;
-    $('#czat-ai-przerwij').hidden = true;
+    ustaw({ trwa: false, moznaPrzerwac: false });
   }
 }
 
-$('#czat-ai-pisz').addEventListener('submit', (e) => { e.preventDefault(); wyslij(pole.value); });
-// Pole pisania rośnie z tekstem (do max-height z CSS) i wraca do jednej linijki po wysłaniu.
-const dopasujPole = () => { pole.style.height = 'auto'; pole.style.height = `${pole.scrollHeight}px`; };
-pole.addEventListener('input', dopasujPole);
-pole.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); wyslij(pole.value); } });
-$('#czat-ai-przerwij').addEventListener('click', () => { przerwano = true; });
-$('#czat-ai-zamknij').addEventListener('click', () => dlg.close());
+// Pole pisania (niesterowane, rysuje je React): po wysłaniu puste i znów na jedną linijkę.
+function wyczyscPole() { const p = $('#czat-ai-tekst'); if (p) { p.value = ''; p.style.height = 'auto'; } }
+
+flushSync(() => zamontuj('czat-ai', dlg, {
+  akcje: {
+    sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
+    stan: () => widok,
+    wyslij: (tekst) => wyslij(tekst),
+    przerwij: () => { przerwano = true; },
+    zamknij: () => dlg.close(),
+    ustawienia: otworzUstawieniaAi,
+    zgoda: (id, wolno, zawsze = false) => {
+      const gotowe = czekaNaZgode.get(id);
+      if (!gotowe) return;
+      czekaNaZgode.delete(id);
+      if (zawsze) zawszePozwalaj = true;
+      zmienW(id, { zgoda: wolno ? (zawsze ? 'zawsze' : 'tak') : 'nie' });
+      gotowe(wolno);
+    },
+    kopiuj: async (id) => { const w = wiadomosc(id); if (w && await doSchowka(w.klucz ? tt(w.klucz) : w.tekst)) powiadom(tt('czatAi.wiadomoscSkopiowana')); },
+    kopiujPolecenie: async (id) => { const w = wiadomosc(id); if (w && await doSchowka(w.doSkopiowania)) zmienW(id, { skopiowano: true }); },
+    dolacz,
+    usunZalacznik: (i) => { const z = zalaczniki[i]; if (!z) return; URL.revokeObjectURL(z.url); zalaczniki.splice(i, 1); rysujZalaczniki(); },
+  },
+}));
+dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
+// Pasek „dostawca · model · uprawnienia” liczy pokazKto() – po zmianie języka od nowa.
+document.addEventListener('jezyk', () => { if (dlg.open) pokazKto(); });
 
 // dostawca – od razu ten dostawca (np. 'schowek' – „kopiuj i wklej” z ustawień konta, #254).
 export async function otworzCzatAi({ dostawca = null } = {}) {
@@ -444,6 +423,6 @@ export async function otworzCzatAi({ dostawca = null } = {}) {
   // (N5: pasek narzędzi, zoom i dolne zakładki edytora nie zasłaniają rozmowy ani pola pisania).
   if (dlg.open && dlg.classList.contains('obok-strony') === dlg.matches(':modal')) dlg.close(); // zmiana szerokości okna – inny tryb
   if (!dlg.open) { if (dlg.classList.contains('obok-strony')) dlg.show(); else dlg.showModal(); }
-  if (!lista.childElementCount) dopisz('ai', tt('czatAi.powitanie'));
-  pole.focus();
+  if (!widok.wiadomosci.length) dopisz('ai', '', { klucz: 'czatAi.powitanie' });
+  $('#czat-ai-tekst').focus();
 }

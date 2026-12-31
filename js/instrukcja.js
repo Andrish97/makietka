@@ -12,6 +12,7 @@ import { SKROTY, opisKlawiszy } from './skroty.js';
 import { POLA_DOKUMENTU, ZAPISY_LICZB, nazwaPola } from './pola.js';
 import { czyCiemny } from './motyw.js';
 import { biezacyJezyk, t as tt } from './jezyk.js';
+import { zamontuj, flushSync } from './react/wyspy.js';
 import { CZESCI as CZESCI_PL, ROZDZIALY as ZRODLO_PL } from './instrukcja-tresc.js';
 // Klawisze skrótu: „Ctrl++” to Ctrl i plus – plus jako klawisz nie może zniknąć przy dzieleniu (#174).
 const klawiszeSkrotu = (t) => t.split(/\+(?!$)/).map((k) => k || '+');
@@ -69,40 +70,41 @@ async function kopiujTekst(tekst) {
 const idSekcji = (id) => `s-${String(id).replace(/\./g, '-')}`;
 const rozdzialNr = (nr) => ROZDZIALY.findIndex((r) => r.nr === String(nr));
 
+// Okno rysuje React (interfejs/src/ekrany/Instrukcja.tsx); ta klasa trzyma stan, buduje treść i otwiera okno.
 export class Instrukcja {
   constructor() {
     this.dlg = document.getElementById('dlg-instrukcja');
-    this.uklad = this.dlg.querySelector('.instrukcja');
-    this.spis = document.getElementById('instrukcja-rozdzialy');
-    this.tresc = document.getElementById('instrukcja-tresc');
-    this.numer = document.getElementById('instrukcja-numer');
-    this.wstecz = document.getElementById('instrukcja-wstecz');
-    this.dalej = document.getElementById('instrukcja-dalej');
-    this.wybor = document.getElementById('instrukcja-wybor');
-    this.szukaj = document.getElementById('instrukcja-szukaj');
-    this.indeks = -1; // -1 = strona główna instrukcji
+    this.stanOkna = { indeks: -1, sekcja: null, skok: 0, przewin: true, spisOtwarty: false, zapytanie: '', lupa: null, wersja: 0 }; // -1 = strona główna
+    this.sluchacze = new Set();
     this.przygotujTresc();
+    flushSync(() => zamontuj('instrukcja', this.dlg, {
+      ster: {
+        sluchaj: (f) => { this.sluchacze.add(f); return () => this.sluchacze.delete(f); },
+        stan: () => this.stanOkna,
+        ustaw: (z) => this.ustaw(z),
+        dane: () => ({ czesci: CZESCI, rozdzialy: ROZDZIALY, teksty: this.teksty }),
+        html: (i) => this.html(i),
+        poRysowaniu: (el) => wstawIkony(el),
+        przewinDo: (tresc, el) => this.przewinDo(tresc, el),
+        pokaz: (i) => this.pokaz(i),
+      },
+    }));
+    this.tresc = document.getElementById('instrukcja-tresc');
     // Zmiana motywu przy otwartej instrukcji podmienia zrzuty na pasujące.
-    document.addEventListener('motyw', () => { if (this.dlg?.open) this.pokaz(this.indeks, { przewin: false }); });
+    document.addEventListener('motyw', () => this.ustaw({ wersja: this.stanOkna.wersja + 1, sekcja: null, przewin: false }));
     // Nowy język: treść instrukcji i zrzuty w tym języku (#334, #346).
     document.addEventListener('jezyk', async () => {
       await wczytajTrescInstrukcji();
       this.przygotujTresc();
-      if (this.dlg?.open) this.pokaz(this.indeks, { przewin: false });
+      this.ustaw({ wersja: this.stanOkna.wersja + 1, sekcja: null, przewin: false });
     });
-    this.szukaj?.addEventListener('input', () => this.filtruj(this.szukaj.value));
-    this.wybor?.addEventListener('click', () => this.przelaczSpis());
-    this.dlg.querySelector('[data-akcja="instrukcja-spis-zamknij"]')?.addEventListener('click', () => this.przelaczSpis(false));
-    this.dlg.querySelector('.instrukcja-tlo-spisu')?.addEventListener('click', () => this.przelaczSpis(false));
 
-    // Kliknięcia w spisie, okruszkach, na stronie głównej i w treści: rozdział, podrozdział, kopiowanie, powiększenie obrazu.
+    // Kliknięcia w spisie, na stronie głównej i w treści: rozdział, podrozdział, kopiowanie, powiększenie obrazu.
     this.dlg.addEventListener('click', async (e) => {
       const start = e.target.closest('[data-instrukcja-start]');
-      if (start) { e.preventDefault(); this.pokaz(-1); this.przelaczSpis(false); return; }
+      if (start) { e.preventDefault(); this.pokaz(-1); return; }
       const cel = e.target.closest('[data-cel]');
-      if (cel) { e.preventDefault(); this.przejdz(cel.dataset.cel); this.przelaczSpis(false); return; }
-      const czesc = e.target.closest('[data-czesc-przelacz]');
-      if (czesc) { e.preventDefault(); this.przelaczCzesc(czesc.closest('li.czesc-spisu')); return; }
+      if (cel) { e.preventDefault(); this.przejdz(cel.dataset.cel); return; }
       const kop = e.target.closest('[data-kopiuj-prompt]');
       if (kop) {
         const ok = await kopiujTekst(kop.closest('.prompt-instrukcji').querySelector('pre').textContent);
@@ -113,24 +115,17 @@ export class Instrukcja {
         return;
       }
       const obraz = e.target.closest('.instrukcja-tresc figure img');
-      if (obraz) { this.powieksz(obraz); return; }
-      if (e.target.closest('.instrukcja-lupa')) this.powieksz(null);
-    });
-    this.wstecz.addEventListener('click', () => this.pokaz(this.indeks - 1));
-    this.dalej.addEventListener('click', () => {
-      if (this.indeks < ROZDZIALY.length - 1) this.pokaz(this.indeks + 1);
-      else this.pokaz(-1);
+      if (obraz) this.ustaw({ lupa: { src: obraz.getAttribute('src'), alt: obraz.alt } });
     });
     this.dlg.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.uklad.classList.contains('spis-otwarty')) { e.preventDefault(); this.przelaczSpis(false); return; }
-      if (e.key === 'Escape' && this.dlg.querySelector('.instrukcja-lupa')) { e.preventDefault(); this.powieksz(null); return; }
+      if (e.key === 'Escape' && this.stanOkna.spisOtwarty) { e.preventDefault(); this.ustaw({ spisOtwarty: false }); return; }
+      if (e.key === 'Escape' && this.stanOkna.lupa) { e.preventDefault(); this.ustaw({ lupa: null }); return; }
       if (e.target.closest('input, textarea')) return;
-      if (e.key === 'ArrowRight' && this.indeks < ROZDZIALY.length - 1) this.pokaz(this.indeks + 1);
-      if (e.key === 'ArrowLeft' && this.indeks >= 0) this.pokaz(this.indeks - 1);
+      if (e.key === 'ArrowRight' && this.stanOkna.indeks < ROZDZIALY.length - 1) this.pokaz(this.stanOkna.indeks + 1);
+      if (e.key === 'ArrowLeft' && this.stanOkna.indeks >= 0) this.pokaz(this.stanOkna.indeks - 1);
     });
     this.dlg.addEventListener('close', () => {
-      this.przelaczSpis(false);
-      this.powieksz(null);
+      this.ustaw({ spisOtwarty: false, lupa: null });
       // Instrukcja otwarta z adresu #/instrukcja – po zamknięciu adres wraca na poprzedni. Zdarzenie „close”
       // przychodzi z opóźnieniem: gdy instrukcja zdążyła się już otworzyć na nowo (np. z adresu), adres zostaje.
       const zAdresu = this.zAdresu;
@@ -140,39 +135,23 @@ export class Instrukcja {
     });
   }
 
-  // Spis: części (zwijane) z rozdziałami; rozdział otwarty pokazuje swoje podrozdziały.
+  get indeks() { return this.stanOkna.indeks; }
+
+  // Zmiana stanu rysuje okno od razu (flushSync): kod i testy zaraz po otwarciu czytają treść.
+  ustaw(zmiany) {
+    this.stanOkna = { ...this.stanOkna, ...zmiany };
+    flushSync(() => { for (const f of this.sluchacze) f(); });
+  }
+
   przygotujTresc() {
     this.teksty = ROZDZIALY.map((r) => r.sekcje.map((s) => naTekst(`${r.tytul} ${s.tytul} ${s.html}`)));
-    this.zbudujSpis();
-    if (this.szukaj?.value) this.filtruj(this.szukaj.value);
   }
 
-  zbudujSpis() {
-    const html = CZESCI.map((c) => `<li class="czesc-spisu" data-czesc="${c.nr}">`
-      + `<button type="button" class="czesc-przycisk" data-czesc-przelacz aria-expanded="false"><span data-ikona="${c.ikona}" data-rozmiar="16"></span><span class="tytul">${esc(c.tytul)}</span><span class="strzalka" data-ikona="dalej" data-rozmiar="14"></span></button>`
-      + `<ol class="rozdzialy-spisu">${c.rozdzialy.map((nr) => {
-        const i = rozdzialNr(nr);
-        const r = ROZDZIALY[i];
-        return `<li data-i="${i}"><button type="button" class="rozdzial-przycisk" data-cel="${nr}"><small>${nr}</small><span>${esc(r.tytul)}</span></button>`
-          + `<ol class="podrozdzialy-spisu">${r.sekcje.map((s) => `<li data-sekcja="${s.id}"><button type="button" data-cel="${s.id}"><small>${s.id}</small><span>${esc(s.tytul)}</span></button></li>`).join('')}</ol></li>`;
-      }).join('')}</ol></li>`).join('');
-    this.spis.innerHTML = html;
-    wstawIkony(this.spis);
-  }
-
-  przelaczCzesc(li, otworz = null) {
-    if (!li) return;
-    const tak = otworz ?? !li.classList.contains('otwarta');
-    li.classList.toggle('otwarta', tak);
-    li.querySelector('.czesc-przycisk').setAttribute('aria-expanded', String(tak));
-  }
-
-  // Spis jako zasłonka na wąskim ekranie.
-  przelaczSpis(otworz = null) {
-    const tak = otworz ?? !this.uklad.classList.contains('spis-otwarty');
-    this.uklad.classList.toggle('spis-otwarty', tak);
-    this.wybor?.setAttribute('aria-expanded', String(tak));
-    if (tak) this.przewinSpis(this.spis.querySelector('[aria-current="true"]'), true);
+  html(i) {
+    const r = ROZDZIALY[i];
+    return (r ? this.stronaRozdzialu(r, i) : this.stronaGlowna())
+      .replace(/<div[^>]*data-wstaw="pola"[^>]*><\/div>/g, () => tabelaPol())
+      .replace(/<div[^>]*data-wstaw="skroty"[^>]*><\/div>/g, () => tabelaSkrotow());
   }
 
   otworz(indeks = -1) {
@@ -206,56 +185,13 @@ export class Instrukcja {
     this.pokaz(i, { sekcja: String(cel).includes('.') ? cel : null });
   }
 
-  filtruj(zapytanie) {
-    const slowa = String(zapytanie || '').toLowerCase().split(/\s+/).filter(Boolean);
-    this.uklad.classList.toggle('szukanie', slowa.length > 0);
-    this.spis.querySelectorAll('li.czesc-spisu').forEach((cz) => {
-      let jest = false;
-      cz.querySelectorAll(':scope > ol > li[data-i]').forEach((li) => {
-        const i = Number(li.dataset.i);
-        let trafione = 0;
-        li.querySelectorAll('li[data-sekcja]').forEach((p, j) => {
-          const tak = slowa.length > 0 && slowa.every((s) => this.teksty[i][j].includes(s));
-          p.hidden = slowa.length > 0 && !tak;
-          if (tak) trafione += 1;
-        });
-        const tytulTak = slowa.length > 0 && slowa.every((s) => ROZDZIALY[i].tytul.toLowerCase().includes(s));
-        if (tytulTak && !trafione) li.querySelectorAll('li[data-sekcja]').forEach((p) => { p.hidden = false; });
-        const widac = !slowa.length || trafione > 0 || tytulTak;
-        li.hidden = !widac;
-        li.classList.toggle('trafiony', slowa.length > 0 && trafione > 0);
-        if (widac) jest = true;
-      });
-      cz.hidden = !jest;
-      if (slowa.length) this.przelaczCzesc(cz, jest);
-    });
-    if (!slowa.length) this.zaznaczWSpisie();
-  }
-
-  zaznaczWSpisie() {
-    const r = ROZDZIALY[this.indeks];
-    this.spis.querySelectorAll('li[data-i]').forEach((li) => {
-      const tak = Number(li.dataset.i) === this.indeks;
-      li.classList.toggle('otwarty', tak);
-      li.querySelector('.rozdzial-przycisk').setAttribute('aria-current', String(tak));
-    });
-    if (this.uklad.classList.contains('szukanie')) return;
-    this.spis.querySelectorAll('li.czesc-spisu').forEach((cz) => this.przelaczCzesc(cz, Boolean(r) && cz.dataset.czesc === CZESCI.find((c) => c.rozdzialy.includes(r.nr))?.nr));
-  }
-
   zamknij() {
     this.dlg.close();
   }
 
-  powieksz(img) {
-    this.dlg.querySelector('.instrukcja-lupa')?.remove();
-    if (!img) return;
-    const lupa = document.createElement('div');
-    lupa.className = 'instrukcja-lupa';
-    lupa.setAttribute('role', 'button');
-    lupa.setAttribute('aria-label', tt('instrukcja.zamknijPowiekszenie'));
-    lupa.innerHTML = `<img src="${img.getAttribute('src')}" alt="${esc(img.alt)}">`;
-    this.uklad.append(lupa);
+  pokaz(i, { sekcja = null } = {}) {
+    if (i < -1 || i >= ROZDZIALY.length) return;
+    this.ustaw({ indeks: i, sekcja, przewin: true, skok: this.stanOkna.skok + 1, spisOtwarty: false });
   }
 
   stronaGlowna() {
@@ -281,38 +217,10 @@ export class Instrukcja {
       + `</header><div class="instrukcja-dokument">${html}</div>`;
   }
 
-  pokaz(i, { sekcja = null, przewin = true } = {}) {
-    if (i < -1 || i >= ROZDZIALY.length) return;
-    const gora = this.tresc.scrollTop;
-    this.indeks = i;
-    const r = ROZDZIALY[i];
-    this.tresc.innerHTML = r ? this.stronaRozdzialu(r, i) : this.stronaGlowna();
-    this.tresc.querySelectorAll('[data-wstaw="pola"]').forEach((d) => { d.outerHTML = tabelaPol(); });
-    this.tresc.querySelectorAll('[data-wstaw="skroty"]').forEach((d) => { d.outerHTML = tabelaSkrotow(); });
-    wstawIkony(this.tresc);
-    this.zaznaczWSpisie();
-    // Bieżący rozdział na przycisku spisu (wąski ekran) i numer w stopce.
-    const tytul = this.wybor?.querySelector('.instrukcja-wybor-tytul');
-    if (tytul) tytul.textContent = r ? `${r.nr}. ${r.tytul}` : tt('instrukcja.spisTresci');
-    const podpis = this.wybor?.querySelector('.instrukcja-wybor-czesc');
-    if (podpis) podpis.textContent = r ? r.czesc : tt('instrukcja.instrukcja');
-    this.numer.textContent = r ? tt('instrukcja.numerZ', { nr: i + 1, razem: ROZDZIALY.length }) : '';
-    this.wstecz.disabled = i < 0;
-    // Strona główna instrukcji (spis) – bez stopki: „Zacznij czytać” był zbędny (27.12), rozdziały są w spisie.
-    this.dalej.closest('.instrukcja-stopka').hidden = !r;
-    this.dalej.textContent = r && i === ROZDZIALY.length - 1 ? tt('instrukcja.spisTresci') : tt('instrukcja.nastepny');
-    if (sekcja) {
-      const el = this.tresc.querySelector(`#${idSekcji(sekcja)}`);
-      if (el) { this.przewinDo(el); el.classList.add('wskazany'); setTimeout(() => el.classList.remove('wskazany'), 1600); }
-    } else this.tresc.scrollTop = przewin ? 0 : gora;
-    this.przewinSpis(this.spis.querySelector(`li[data-i="${i}"]`));
-  }
-
   // Podrozdział u góry treści. Zrzuty nad nim doczytują się leniwie i bez zapisanych wymiarów, więc po doczytaniu
   // przesuwały go w dół – na wolniejszym komputerze lądował w połowie ekranu albo niżej. Zrzuty nad celem ładujemy
   // od razu i po każdym doczytaniu wracamy do podrozdziału, dopóki czytelnik sam nie przewinie (najwyżej 5 s).
-  przewinDo(el) {
-    const t = this.tresc;
+  przewinDo(t, el) {
     const doCelu = () => { t.scrollTop += el.getBoundingClientRect().top - t.getBoundingClientRect().top - 8; };
     doCelu();
     const nad = [...t.querySelectorAll('img')].filter((img) => !img.complete && (el.compareDocumentPosition(img) & window.Node.DOCUMENT_POSITION_PRECEDING));
@@ -325,15 +233,5 @@ export class Instrukcja {
       img.loading = 'eager';
       img.addEventListener('load', () => { if (el.isConnected) doCelu(); }, { once: true, signal: ctrl.signal });
     }
-  }
-
-  // Przewija tylko spis (scrollIntoView przesunąłby też okno, gdy spis jest schowaną zasłonką).
-  przewinSpis(el, naSrodek = false) {
-    if (!el) return;
-    const s = this.spis.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    if (naSrodek) this.spis.scrollTop += r.top - s.top - s.height / 2 + r.height / 2;
-    else if (r.top < s.top) this.spis.scrollTop += r.top - s.top - 8;
-    else if (r.bottom > s.bottom) this.spis.scrollTop += Math.min(r.bottom - s.bottom + 8, r.top - s.top - 8);
   }
 }

@@ -2,7 +2,7 @@
 // 2 albo 4 strony na kartce; papier A4/A3/Letter; bez spadu. „Drukuj” składa gotowy, ułożony PDF i otwiera
 // systemowe okno drukowania (ukryta ramka z plikiem); na telefonie, gdzie to nie działa, plik otwiera się
 // w nowej karcie (Udostępnij → Drukuj). Pomoc krok po kroku: druk dwustronny, test na jednej kartce, 100%.
-// Ustawienia zapamiętuje się dla projektu (localStorage).
+// Ustawienia zapamiętuje się dla projektu (localStorage). Treść okna rysuje React (interfejs/src/okna/Druk.tsx).
 
 import { $, pobierz, powiadom, bezpiecznaNazwa } from './ui.js';
 import { rozwin } from './serie.js';
@@ -11,8 +11,10 @@ import { opisPlanu, planImpozycji, wymiaryArkusza, ARKUSZE } from './impozycja.j
 import { biblioteka } from './biblioteki.js';
 import { pokazPlanArkuszy } from './okno-pdf.js';
 import { postep } from './postep.js';
-import { wypelnijSekcje, wybraneSekcje, uwagaZakresu } from './zakres-eksportu.js';
+import { wypelnijSekcje, wybraneSekcje, uwagaZakresu, zakresProjektu, zapamietajEksport } from './zakres-eksportu.js';
 import { t as tt } from './jezyk.js';
+import { zamontuj, flushSync } from './react/wyspy.js';
+import { dodajUchwyt } from './zaslonki.js';
 
 const KLUCZ = (id) => `makietka:druk:${id}`;
 const POLA = ['uklad', 'papier', 'dopasowanie', 'zakres', 'szarosc', 'znaki'];
@@ -96,14 +98,14 @@ function pomoc(uklad) {
   const kartka = (x, txt) => `<g transform="translate(${x} 6)"><rect width="46" height="32" rx="2" class="kartka"/><text x="23" y="21" text-anchor="middle">${txt}</text></g>`;
   const krok = (svg, tekst) => `<li>${svg ? `<svg viewBox="0 0 110 44" aria-hidden="true">${svg}</svg>` : ''}<span>${tekst}</span></li>`;
   return `<ol class="druk-kroki">${[
-    krok('', 'Najpierw wydrukuj <b>jedną kartkę na próbę</b> (w oknie drukarki: strony 1–2) i sprawdź, czy strony stoją dobrze.'),
+    krok('', tt('drukOkno.krokProba')),
     broszura
-      ? krok(`${kartka(4, '8 | 1')}<path d="M52 22h7m-3-3 3 3-3 3" class="strzalka"/>${kartka(62, '2 | 7')}`, 'Broszura: drukuj <b>dwustronnie, obracanie po krótszej krawędzi</b> (kartka leży poziomo). Na odwrocie kartki 1 są strony 2 i 7.')
-      : krok('', uklad === 'jedna' ? 'Dwustronnie: obracanie po <b>dłuższej</b> krawędzi (kartka pionowo).' : 'Dwustronnie: kartka z kilkoma stronami leży poziomo – obracanie po <b>krótszej</b> krawędzi.'),
+      ? krok(`${kartka(4, '8 | 1')}<path d="M52 22h7m-3-3 3 3-3 3" class="strzalka"/>${kartka(62, '2 | 7')}`, tt('drukOkno.krokBroszura'))
+      : krok('', tt(uklad === 'jedna' ? 'drukOkno.krokDluzsza' : 'drukOkno.krokKrotsza')),
     krok(`${kartka(4, '1 3 5')}<path d="M52 22h7m-3-3 3 3-3 3" class="strzalka"/><g transform="translate(62 6)"><rect width="46" height="32" rx="2" class="kartka"/><path d="M8 26c6-14 24-14 30 0" class="strzalka"/><text x="23" y="14" text-anchor="middle">2 4 6</text></g>`,
-      'Drukarka bez druku dwustronnego: wydrukuj najpierw <b>tylko strony nieparzyste</b>, włóż stos z powrotem (zadrukowaną stroną zgodnie z instrukcją drukarki), potem <b>parzyste</b>.'),
-    broszura ? krok('<path d="M8 8h40v28H8zM28 8v28" class="kartka"/><path d="M62 22h40M82 10v24" class="strzalka"/>', 'Złóż kartki razem na pół (pierwsza kartka na wierzchu), wyrównaj i <b>zszyj w zgięciu</b> (2 zszywki). Grubą broszurę podziel na składki po kilka kartek.') : '',
-    broszura ? krok('', 'Jeśli wybrałeś znaki cięcia, po zszyciu przytnij brzegi wzdłuż znaków (nożykiem przy linijce albo w punkcie ksero).') : '',
+      tt('drukOkno.krokBezDupleksu')),
+    broszura ? krok('<path d="M8 8h40v28H8zM28 8v28" class="kartka"/><path d="M62 22h40M82 10v24" class="strzalka"/>', tt('drukOkno.krokZszyj')) : '',
+    broszura ? krok('', tt('drukOkno.krokPrzytnij')) : '',
   ].join('')}</ol>`;
 }
 
@@ -121,19 +123,39 @@ function opisSkali(egz, plan, o) {
     : tt('oknoDruku.stronyBedaPowiekszoneDo', { proc });
 }
 
+const POCZATEK = { uklad: 'jedna', papier: 'A4', dopasowanie: 'rzeczywisty', zakres: 'wszystko', szarosc: false, znaki: false, strony: '' };
+
 export class OknoDruku {
-  constructor({ projekt, biezacaStrona, przedDrukiem }) {
-    this.zrodlo = { projekt, biezacaStrona, przedDrukiem };
+  constructor({ projekt, biezacaStrona, przedDrukiem, zapiszProjekt = () => {} }) {
+    this.zrodlo = { projekt, biezacaStrona, przedDrukiem, zapiszProjekt };
     this.okno = $('#dlg-druk');
-    this.f = $('#form-druk');
-    this.f.addEventListener('change', () => { this.zapamietaj(); this.odswiez(); });
-    this.f.addEventListener('input', (e) => { if (e.target.type === 'number' || e.target.name === 'strony') this.odswiez(); });
-    this.f.addEventListener('submit', (e) => { e.preventDefault(); this.wykonaj(true); });
-    $('#druk-pobierz').addEventListener('click', () => this.wykonaj(false));
-    $('#druk-probna').addEventListener('click', async () => {
-      try { drukujPlik(URL.createObjectURL(await stronaProbnaPdf(this.opcje().papier))); } catch (e) { $('#druk-komunikat').textContent = e.message; }
-    });
-    for (const b of this.okno.querySelectorAll('[data-akcja="druk-zamknij"]')) b.addEventListener('click', () => this.okno.close());
+    this.widok = { opcje: { ...POCZATEK }, opis: '', skala: '', komunikat: '', pomoc: '', trwa: false };
+    this.sluchacze = new Set();
+    flushSync(() => zamontuj('druk', this.okno, {
+      akcje: {
+        sluchaj: (f) => { this.sluchacze.add(f); return () => this.sluchacze.delete(f); },
+        stan: () => this.widok,
+        ustaw: (z) => {
+          this.ustaw({ opcje: { ...this.widok.opcje, ...z } });
+          if (!('strony' in z)) this.zapamietaj();
+          this.odswiez();
+        },
+        drukuj: () => this.wykonaj(true),
+        pobierz: () => this.wykonaj(false),
+        probna: async () => {
+          try { drukujPlik(URL.createObjectURL(await stronaProbnaPdf(this.opcje().papier))); } catch (e) { this.ustaw({ komunikat: e.message }); }
+        },
+        zamknij: () => this.okno.close(),
+      },
+    }));
+    dodajUchwyt(this.okno); // React wyczyścił okno przy pierwszym rysowaniu
+    this.sekcje = $('#druk-lista-sekcji'); // pola sekcji rysuje js/zakres-eksportu.js – poza Reactem
+    this.sekcje.addEventListener('change', () => this.odswiez());
+  }
+
+  ustaw(zmiany) {
+    this.widok = { ...this.widok, ...zmiany };
+    for (const f of this.sluchacze) f();
   }
 
   otworz() {
@@ -142,24 +164,27 @@ export class OknoDruku {
     this.ciag = rozwin(p);
     const ile = this.ciag.egzemplarze.length;
     // Zakres (#312): wybrane sekcje (na start – sekcja bieżącej strony) i strony jak w Wordzie.
+    // Zakres zapisany w projekcie (projekt.eksport – wspólny z oknem „Eksport” i PDF) ma pierwszeństwo przed
+    // zapamiętanym na urządzeniu; „Bieżąca strona” zostaje wyborem tego okna.
     const biezaca = p.strony.find((x) => x.id === this.zrodlo.biezacaStrona?.());
-    wypelnijSekcje($('#druk-lista-sekcji'), p, this.ciag, [biezaca?.sekcja || p.sekcje[0]?.id].filter(Boolean));
-    if (!this.f.elements.strony.value.trim()) this.f.elements.strony.value = ile > 1 ? `1-${ile}` : '1';
+    const zap = zakresProjektu(p, this.ciag);
+    wypelnijSekcje(this.sekcje, p, this.ciag, zap.zakres === 'sekcje' ? zap.sekcje : [biezaca?.sekcja || p.sekcje[0]?.id].filter(Boolean));
+    const opcje = { ...this.widok.opcje, ...(zap.strony ? { strony: zap.strony } : {}) };
+    if (!opcje.strony.trim()) opcje.strony = ile > 1 ? `1-${ile}` : '1';
     let zapisane = {};
     try { zapisane = JSON.parse(localStorage.getItem(KLUCZ(p.id)) || '{}'); } catch { /* bez zapamiętanych ustawień */ }
     for (const k of POLA) {
-      const el = this.f.elements[k];
-      if (!el || zapisane[k] === undefined) continue;
-      if (el.type === 'checkbox') el.checked = Boolean(zapisane[k]); else el.value = zapisane[k];
+      if (zapisane[k] === undefined) continue;
+      opcje[k] = typeof POCZATEK[k] === 'boolean' ? Boolean(zapisane[k]) : String(zapisane[k]);
     }
-    $('#druk-komunikat').textContent = '';
+    if (zap.zapisany && opcje.zakres !== 'biezaca') opcje.zakres = zap.zakres;
+    flushSync(() => this.ustaw({ opcje, komunikat: '' }));
     this.odswiez();
     if (!this.okno.open) this.okno.showModal();
   }
 
   opcje() {
-    const e = this.f.elements;
-    return { uklad: e.uklad.value, papier: e.papier.value, dopasowanie: e.dopasowanie.value, zakres: e.zakres.value, szarosc: e.szarosc.checked, znaki: e.znaki.checked, strony: e.strony.value, sekcje: wybraneSekcje($('#druk-lista-sekcji')) };
+    return { ...this.widok.opcje, sekcje: wybraneSekcje(this.sekcje) };
   }
 
   zapamietaj() {
@@ -177,32 +202,30 @@ export class OknoDruku {
   }
 
   odswiez() {
+    if (!this.ciag) return;
     const o = this.opcje();
-    $('#druk-pole-strony').hidden = o.zakres !== 'strony';
-    $('#druk-pole-sekcje').hidden = o.zakres !== 'sekcje';
-    $('#druk-pole-znaki').hidden = o.uklad !== 'broszura';
     const egz = this.egzemplarze(o);
     const plan = { uklad: o.uklad, skladka: 16 };
     const kartek = o.uklad === 'broszura' ? planImpozycji(egz.length, plan).strony.length / 2 : planImpozycji(egz.length, plan).strony.length;
     this.kartek = kartek;
-    $('#druk-opis').textContent = o.uklad === 'jedna'
-      ? `${egz.length} ${egz.length === 1 ? 'strona' : 'stron'} na ${o.papier}, ${o.dopasowanie === 'dopasuj' ? 'dopasowane do kartki' : 'w rzeczywistym rozmiarze (zmniejszone tylko, gdy się nie mieszczą)'}.`
+    let opis = o.uklad === 'jedna'
+      ? tt('drukOkno.opisJedna', { n: egz.length, papier: o.papier, sposob: tt(o.dopasowanie === 'dopasuj' ? 'drukOkno.dopasowaneDoKartki' : 'drukOkno.rzeczywistyRozmiar') })
       : tt('oknoDruku.papier', { opisPlanu: opisPlanu(egz.length, plan), papier: o.papier });
-    $('#druk-skala').textContent = opisSkali(egz, plan, o);
     const uwagaStron = o.zakres === 'strony' ? uwagaZakresu(o.strony, this.ciag.egzemplarze.length) : null;
-    if (uwagaStron) $('#druk-opis').textContent = `${uwagaStron} ${$('#druk-opis').textContent}`;
+    if (uwagaStron) opis = `${uwagaStron} ${opis}`;
+    flushSync(() => this.ustaw({ opis, skala: opisSkali(egz, plan, o), pomoc: pomoc(o.uklad) }));
     pokazPlanArkuszy($('#druk-plan'), egz, plan);
-    $('#druk-pomoc-tresc').innerHTML = pomoc(o.uklad);
   }
 
   async wykonaj(drukuj) {
     if (this.trwa) return;
     const o = this.opcje();
     const egz = this.egzemplarze(o);
-    if (!egz.length) { $('#druk-komunikat').textContent = tt('oknoDruku.wWybranymZakresieNie'); return; }
+    if (!egz.length) { this.ustaw({ komunikat: tt('oknoDruku.wWybranymZakresieNie') }); return; }
+    const zakres = o.zakres === 'biezaca' ? {} : { zakres: o.zakres, sekcje: o.sekcje, strony: o.strony };
+    if (zapamietajEksport(this.zrodlo.projekt(), { format: 'drukuj', ...zakres })) this.zrodlo.zapiszProjekt();
     this.trwa = true;
-    const przyciski = this.okno.querySelectorAll('.przyciski-dialogu button');
-    przyciski.forEach((b) => { b.disabled = true; });
+    this.ustaw({ trwa: true });
     const pasek = postep(tt('oknoDruku.skladaniePlikuDoDruku'), { razem: egz.length });
     try {
       this.zrodlo.przedDrukiem?.();
@@ -218,10 +241,10 @@ export class OknoDruku {
       }
       this.ostatni = { blob, url };
     } catch (e) {
-      $('#druk-komunikat').textContent = tt('oknoDruku.nieUdaloSiePrzygotowac', { message: e.message });
+      this.ustaw({ komunikat: tt('oknoDruku.nieUdaloSiePrzygotowac', { message: e.message }) });
     } finally {
       pasek.koniec();
-      przyciski.forEach((b) => { b.disabled = false; });
+      this.ustaw({ trwa: false });
       this.trwa = false;
     }
   }

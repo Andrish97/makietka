@@ -43,7 +43,7 @@ Pozycje są w grupach:
 | Szukanie i uwagi | [Znajdź i zamień…] (→ 5.15), [Komentarze] (→ 24.7). |
 | Zasoby projektu | [Obrazy projektu…] (→ 7.5), [Czcionki projektu…] (→ 5.8), [Kolory projektu…] — kolory projektu i sekcji, kolory dodatkowe, wykończenia (→ 22.1, 22.5); na telefonie też [Wzorce stron…] i [Dane…]. |
 | Format i marka | [Zmień format projektu…] (→ 10.9), [Zastosuj markę do projektu…] (→ 27.9). |
-| Druk i eksport | [Sprawdź przed drukiem] (→ 20), [Eksportuj do PDF…] (→ 21), [Drukuj w domu…] (→ 21.8), [Inne formaty i import…] — jedno podmenu: PNG bieżącej strony (→ 21.5), Word, EPUB, InDesign, Scribus, SVG, plik dla plotera, seria dla innego programu, specyfikacja dla drukarni i wstawianie tekstu z pliku (→ 1). |
+| Druk i eksport | [Sprawdź przed drukiem] (→ 20), [Eksportuj do PDF…] (→ 21), [Drukuj w domu…] (→ 21.8), [Inne formaty…] — okno **Eksport** ze wszystkimi formatami: obrazy stron (→ 21.5), Word, EPUB, InDesign, Scribus, SVG, plik dla plotera, seria dla innego programu, specyfikacja dla drukarni (→ 10.6), [Wstaw tekst z pliku…] (→ 1). |
 | Pozostałe | [Współpraca…] (→ 24) i przełącznik motywu (→ 27.4). |
 
 ## 3.4 Pasek wstawiania
@@ -1197,7 +1197,7 @@ Na okleinie grafika okładki się nie drukuje — zostają elementy ze złocenie
 Uszlachetnienie). Makieta 3D pokazuje okleinę w wybranym kolorze, z fakturą tkaniny, skóry albo papieru,
 a na niej złocenia i tłoczenia. **Sprawdź przed drukiem** przypomina o okleinie i rogach.
 
-**Specyfikacja dla drukarni** (menu **⋯** → [Inne formaty i import…]) pobiera dwa pliki: tekst do zamówienia albo maila i JSON. Są w nich
+**Specyfikacja dla drukarni** (menu **⋯** → [Inne formaty…]) pobiera dwa pliki: tekst do zamówienia albo maila i JSON. Są w nich
 formaty i liczby stron sekcji, oprawa i grzbiet, papier środka, materiał, folia i rogi okładki, tasiemka, składki,
 podłoże, tryb kolorów, kolory dodatkowe i uszlachetnienia.
 
@@ -1362,7 +1362,7 @@ W tej sekcji pasek wstawiania ma dodatkowe narzędzia:
 - **Miejsca klejenia** i **Szczeliny** – numer pary, wymiary, na spodzie, usuwanie.
 
 Na arkuszu zakładki są jasnoszare z numerem pary, a ten sam numer stoi przy krawędzi albo w miejscu, do którego
-się przyklejają – po wycięciu wiesz, co z czym skleić. Plik dla plotera (menu **⋯** → [Inne formaty i import…]) i PDF dla drukarni dostają
+się przyklejają – po wycięciu wiesz, co z czym skleić. Plik dla plotera (menu **⋯** → [Inne formaty…]) i PDF dla drukarni dostają
 obrys cięcia części z zakładkami i szczelinami, zgięcia (także u nasady każdej zakładki) i miejsca klejenia.
 
 **Co się z czym łączy.** Gdy nic nie jest zaznaczone, panel strony w sekcji składanki ma listę **Połączenia**:
@@ -1427,7 +1427,7 @@ W szablonie wybierasz **Formę** komiksu:
 |---|---|
 | [Kadry] | Gotowy układ kadrów na tej stronie, odstęp między kadrami, spad; w tym samym oknie [Podziel kadr]. |
 | [Dymek ▾] | Menu: dymek **Mowa**, **Myśl**, **Krzyk**, **Szept**, **Narracja** (→ 4.14), **Efekt dźwiękowy** („BUM!” dużymi literami z obrysem) i **Mostek** (łączy dwa zaznaczone dymki jednej postaci). |
-| [Komiks] | Okno **Komiks krok po kroku** – cały komiks w pięciu krokach (opis niżej). |
+| [Komiks] | Panel **Komiks** po prawej: tryb i format, strony z ujęć, dymki i gotowy komiks (opis niżej). |
 
 Narzędzia AI komiksu – **Scenariusz z AI**, **Obrazy wzorcowe postaci i miejsc**, **Rysuj kadry** – są w menu [AI ▾]
 (→ 7.11), a rozmowa z AI – pod [Asystent AI] na górnym pasku (→ 25.6). Gdy nie masz klucza Google Gemini, pozycje
@@ -1436,36 +1436,43 @@ klucz…** (→ 7.11).
 
 **Komiks w Bibliotece.** [Biblioteka] (→ 4.8) ma kategorię **Komiks**: dymki każdego rodzaju i efekt dźwiękowy, gotowe
 układy kadrów (kliknięcie zastępuje kadry na tej stronie; obrazy i dymki zostają), raster i linie ruchu, a na stronie
-komiksu także **Okna komiksu**: **Komiks krok po kroku**, **Scenariusz**, **Postacie, miejsca i rekwizyty**, **Wgraj gotowe
+komiksu także **Okna komiksu**: **Panel komiksu**, **Scenariusz**, **Postacie, miejsca i rekwizyty**, **Wgraj gotowe
 strony** i **Webtoon**. To dobra droga na telefonie, gdzie pasek jest krótszy.
 
-### Komiks krok po kroku
+### Jeden widok komiksu
 
-[Komiks] otwiera **studio komiksu na cały ekran**. Z lewej menu sekcji: **Przegląd**, **Scenariusz i ujęcia**, **Postacie i świat**,
-**Strony**, **Dymki**, **Gotowe** – przy sekcji mały znacznik, co już jest (np. liczba kwestii albo „4/9” narysowanych
-kadrów). Z prawej treść wybranej sekcji. **Przegląd** pokazuje pięć kroków ze stanem (np. „Jest: 5 kwestii na 2 stronach”) –
-rób je po kolei albo wróć do dowolnego. Scenariusz i karty postaci otwierają się w samym studiu; przyciski, które zmieniają
-strony (układ kadrów, rysowanie, dymki, PDF), zamykają studio, żeby było widać wynik. [Gotowe] u góry zamyka studio. Na
-telefonie menu sekcji jest paskiem u góry.
+Na stronie komiksu edytor sam staje się widokiem komiksu – bez osobnych okien:
 
-![Okno Komiks krok po kroku](k-komiks-okno.png)
+- **Z lewej – Scenariusz**: strony i kadry historii. Kropka przy kadrze mówi, czy ma już obraz. U góry
+  [Narysuj brakujące kadry] (z kosztem) i [W tle za pół ceny]. Na dole [Edytuj scenariusz] – w tym samym panelu
+  dopisujesz strony, kadry, kto jest w kadrze i kwestie (opis niżej, „Krok 1”); [Gotowe] wraca do listy.
+- **Z prawej – Kadr**: wszystko o zaznaczonym kadrze. Na górze obraz ujęcia i jeden przycisk [Narysuj ujęcie]
+  z kosztem (Makietka sama wybiera, czy wyciąć kadr z rysunku sceny, czy narysować go osobno). Pod nim trzy rzeczy:
+  **Kto i gdzie** – miniatury kart w kadrze; klik w postać pokazuje jej **emocję**, **strój** i **co robi**,
+  klik w miejsce albo rekwizyt otwiera kartę; **Przybliżenie i kąt** – kafelki z rysunkiem (widok ogólny, plan pełny,
+  średni, zbliżenie, detal, z góry, z dołu, zza pleców albo „Dobierz samo”); **Co się dzieje** – jedno pole. Niżej
+  krótko **Dymki** kadru. Reszta – rysunek sceny z ramką wycinka, sposób (wycinek albo nowy rysunek), [Wyostrz do druku],
+  [Narysuj osobno] i układ na stronie – jest zwinięta w **Więcej**.
+- **Na pasku**: [Postacie], [Miejsca], [Rekwizyty] i [Styl] otwierają karty w prawym panelu (na górze obraz i to, co
+  najważniejsze; reszta – znak rozpoznawczy, twarz, kolor dymka – w **Więcej**). [Komiks] otwiera panel **Komiks**:
+  **Tryb i format**, **Strony z ujęć** (układanie ujęć na stronach; w trybie ręcznym także [Układ kadrów…],
+  [Rysuj kadry tej strony…] i [Wgraj gotowe strony…]), **Dymki** ([Ustaw dymki] i wygląd wszystkich dymków) oraz
+  **Gotowy komiks** ([Podgląd], [PDF…], [Webtoon]).
 
-1. **Scenariusz i ujęcia** – [Otwórz scenariusz] (okno **Scenariusz**, niżej) albo [Napisz z AI…] (Scenariusz z AI, niżej).
-2. **Postacie, miejsca i rekwizyty** – [Postacie, miejsca i rekwizyty…]: karty postaci, miejsc i rekwizytów oraz **Styl rysunków**. Miniatury pokazują
-   obrazy wzorcowe.
-3. **Strony** – ujęcia na stronach (niżej), [Układ kadrów…], [Rysuj kadry tej strony…] (AI) albo [Wgraj gotowe strony…].
-4. **Dymki** – [Ustaw dymki]: teksty ze scenariusza trafiają do dymków w kadrach.
-5. **Gotowy komiks** – [Podgląd], [PDF…] (do druku albo na ekran) i [Webtoon] (pasek do czytania na telefonie).
+Narysowane ujęcie od razu staje w swoim kadrze na stronie. Kadr, do którego wstawisz własny obraz, jest chroniony: nowe
+ujęcia, [Narysuj brakujące kadry] ani [Złóż strony] go nie podmienią.
+
+Na telefonie scenariusz jest w arkuszu **Strony**, a kadr, karty i panel **Komiks** – w arkuszu **Kadr** dolnego menu.
+
+![Panel Komiks w prawej kolumnie](k-komiks-okno.png)
 
 ### Krok 1. Scenariusz
 
-Sekcja **Scenariusz i ujęcia** pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie. Nie
-trzeba wpisywać numerów ani pamiętać nazw kolumn. Z lewej **spis stron** (np. „Strona 2 · 3 kadry · 5 kwestii”) – klik
-przewija do strony. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią
+[Edytuj scenariusz] w lewym panelu pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze
+kwestie (panel na czas edycji robi się szerszy). Nie trzeba wpisywać numerów ani pamiętać nazw kolumn. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią
 z karty postaci (postać w kadrze rozwija emocję, strój i to, co robi), rekwizyty i kwestie jak w rozmowie – buzia
-mówiącego, rodzaj dymka i tekst. Gdy okno jest węższe, spis stron przechodzi na górę, a ujęcie
-kadru – pod pola kadru; nic się nie nakłada. Na telefonie przewija się cały scenariusz, a spis stron zostaje
-przyklejony u góry.
+mówiącego, rodzaj dymka i tekst. Ujęcie kadru stoi pod polami kadru; nic się nie nakłada. Na telefonie edycja jest
+w arkuszu **Strony** i przewija się cała.
 
 **Ujęcie obok kadru.** Z prawej, przy każdym kadrze, jest jego **ujęcie** – obraz (albo ramka w jego kształcie), pod nim
 **Miejsce na stronie** i przyciski [Narysuj] / [Jeszcze raz] (AI) oraz [Wgraj…]. Piszesz kadr i od razu widzisz ujęcie.

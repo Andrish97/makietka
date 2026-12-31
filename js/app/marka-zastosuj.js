@@ -14,87 +14,76 @@ import { stan, edytor } from './kontekst.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis, cofnijKrok } from './zapis.js';
 import { panel } from './skladniki.js';
 import { t as tt } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 const dlg = $('#dlg-marka-zastosuj');
-const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
 let mapa = null;
 let wybrany = null; // id zestawu do zastosowania (#211)
 const marka = () => (wybrany && zestawMarki(wybrany)) || biezacaMarka();
 
-function wierszKoloru(kolor, ile, marka) {
-  const li = document.createElement('li');
-  const opcje = [`<option value="${kolor}">bez zmian</option>`, ...marka.kolory.map((k) => `<option value="${k.kolor}">${esc(k.nazwa || k.kolor)}</option>`)].join('');
-  li.innerHTML = `<span class="probka" style="background:${kolor}"></span><span class="ciche">${kolor} · ${ile}×</span><span aria-hidden="true">→</span>
-    <span class="probka po"></span><select aria-label="Kolor marki dla ${kolor}">${opcje}</select>`;
-  const sel = li.querySelector('select');
-  const po = li.querySelector('.probka.po');
-  sel.value = mapa.kolory[kolor] || kolor;
-  const ustaw = () => { mapa.kolory[kolor] = sel.value; po.style.background = sel.value; };
-  sel.addEventListener('change', ustaw);
-  ustaw();
-  return li;
-}
-
-function wierszCzcionki(nazwa, ile, marka) {
-  const li = document.createElement('li');
-  const cele = [...new Set([marka.czcionki.naglowek, marka.czcionki.tekst].filter(Boolean))];
-  li.innerHTML = `<span class="czcionka-proba" style="font-family:'${esc(nazwa)}'">Aa</span><span>${esc(nazwa)} <span class="ciche">· ${ile}×</span></span><span aria-hidden="true">→</span>
-    <select aria-label="Czcionka marki dla ${esc(nazwa)}"><option value="${esc(nazwa)}">bez zmian</option>${cele.map((c) => `<option value="${esc(c)}">${esc(c)}${c === marka.czcionki.naglowek ? ' (nagłówki)' : ' (tekst)'}</option>`).join('')}</select>`;
-  const sel = li.querySelector('select');
-  sel.value = mapa.czcionki[nazwa] || nazwa;
-  sel.addEventListener('change', () => { mapa.czcionki[nazwa] = sel.value; });
-  return li;
-}
+// Treść okna rysuje React (interfejs/src/okna/MarkaZastosuj.tsx); tu zostaje stan i czynności.
+let widok = { zestawy: [], wybrany: '', kolory: [], opcjeKolorow: [], czcionki: [], style: [], pokazKolory: false, pokazCzcionki: false, styleTak: true, moznaZastosowac: false };
+const sluchacze = new Set();
+const ustaw = (z) => { widok = { ...widok, ...z }; for (const f of sluchacze) f(); };
+const akcje = {
+  sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
+  stan: () => widok,
+  wybierzZestaw: (id) => { wybrany = id; rysujMapowanie(); },
+  ustawKolor: (kolor, w) => { mapa.kolory[kolor] = w; ustaw({ kolory: widok.kolory.map((k) => (k.kolor === kolor ? { ...k, wybor: w } : k)) }); },
+  ustawCzcionke: (nazwa, w) => { mapa.czcionki[nazwa] = w; ustaw({ czcionki: widok.czcionki.map((c) => (c.nazwa === nazwa ? { ...c, wybor: w } : c)) }); },
+  ustawStyle: (styleTak) => ustaw({ styleTak }),
+  zamknij: () => dlg.close(),
+};
+let zamontowane = false;
 
 export async function otworzZastosowanieMarki() {
   await wczytajMarke();
   const zestawy = listaZestawow();
   wybrany = idZestawuMarki();
-  const sel = $('#marka-zastosuj-zestaw');
-  sel.innerHTML = zestawy.map((z) => `<option value="${esc(z.id)}">${esc(z.nazwa)}${z.pusty ? ' (pusty)' : ''}</option>`).join('');
-  sel.value = wybrany || '';
-  $('#marka-zastosuj-zestaw-pole').hidden = zestawy.length < 2;
   if (markaPusta(marka()) && !zestawy.some((z) => !z.pusty)) {
     powiadom(tt('markaZastosuj.zestawMarkiJestPusty'), true);
     (await import('../marka-okno.js')).otworzMarke();
     return;
   }
+  if (!zamontowane) { flushSync(() => zamontuj('markaZastosuj', dlg, { akcje })); dodajUchwyt(dlg); zamontowane = true; }
   zapiszBiezacyCel();
+  widok = { ...widok, zestawy: zestawy.map((z) => ({ wartosc: z.id, tekst: z.pusty ? tt('markaZastosujOkno.pusty', { nazwa: z.nazwa }) : z.nazwa })) };
   rysujMapowanie();
   if (!dlg.open) dlg.showModal();
 }
 
 // Mapowanie dla wybranego zestawu – od nowa przy zmianie zestawu.
 function rysujMapowanie() {
-  const marka = zestawMarki(wybrany) || biezacaMarka();
+  const m = zestawMarki(wybrany) || biezacaMarka();
   const kolory = uzyteKolory(stan.projekt, 24);
   const czcionki = uzyteCzcionki(stan.projekt);
-  mapa = propozycjaMapowania(kolory, czcionki, marka);
-  $('#marka-mapa-kolory').replaceChildren(...kolory.map((k) => wierszKoloru(k.kolor, k.ile, marka)));
-  $('#marka-mapa-czcionki').replaceChildren(...czcionki.map((c) => wierszCzcionki(c.nazwa, c.ile, marka)));
-  $('#marka-mapa-kolory').closest('fieldset').hidden = !kolory.length || !marka.kolory.length;
-  $('#marka-mapa-czcionki').closest('fieldset').hidden = !czcionki.length || !(marka.czcionki.naglowek || marka.czcionki.tekst);
-  $('#marka-zastosuj-opis').textContent = tt('markaZastosuj.podpowiedzKazdyKolorDostal');
+  mapa = propozycjaMapowania(kolory, czcionki, m);
+  const cele = [...new Set([m.czcionki.naglowek, m.czcionki.tekst].filter(Boolean))];
+  const opcjeCzcionek = cele.map((c) => ({ wartosc: c, tekst: tt(c === m.czcionki.naglowek ? 'markaZastosujOkno.naglowki' : 'markaZastosujOkno.tekst', { nazwa: c }) }));
   // Style tekstu marki (#167): które zaktualizują styl projektu o tej samej nazwie, a które dojdą.
   const klucz = (t) => String(t || '').trim().toLocaleLowerCase('pl');
   const istniejace = new Set((stan.projekt.style || []).map((s) => klucz(s.nazwa)));
-  $('#marka-mapa-style').closest('fieldset').hidden = !marka.style.length;
-  $('#marka-style-tak').checked = true;
-  $('#marka-mapa-style').replaceChildren(...marka.style.map((s) => {
-    const li = document.createElement('li');
-    li.innerHTML = `<span class="czcionka-proba" style="font-family:'${esc(s.czcionka)}';color:${esc(s.kolor)}">Aa</span><span>${esc(s.nazwa)} <span class="ciche">· ${esc(s.czcionka)} ${String(s.rozmiar).replace('.', ',')} pt</span></span><span class="ciche">${istniejace.has(klucz(s.nazwa)) ? 'zaktualizuje styl projektu' : 'nowy styl'}</span>`;
-    return li;
+  for (const k of kolory) mapa.kolory[k.kolor] = mapa.kolory[k.kolor] || k.kolor;
+  flushSync(() => ustaw({
+    wybrany: wybrany || '',
+    kolory: kolory.map((k) => ({ kolor: k.kolor, ile: k.ile, wybor: mapa.kolory[k.kolor] })),
+    opcjeKolorow: m.kolory.map((k) => ({ wartosc: k.kolor, tekst: k.nazwa || k.kolor })),
+    czcionki: czcionki.map((c) => ({ nazwa: c.nazwa, ile: c.ile, wybor: mapa.czcionki[c.nazwa] || c.nazwa, opcje: opcjeCzcionek })),
+    style: m.style.map((s) => ({ nazwa: s.nazwa, czcionka: s.czcionka, kolor: s.kolor, rozmiar: String(s.rozmiar).replace('.', ','), nowy: !istniejace.has(klucz(s.nazwa)) })),
+    pokazKolory: Boolean(kolory.length && m.kolory.length),
+    pokazCzcionki: Boolean(czcionki.length && (m.czcionki.naglowek || m.czcionki.tekst)),
+    styleTak: true,
+    moznaZastosowac: !markaPusta(m),
   }));
-  $('#marka-zastosuj-ok').disabled = markaPusta(marka);
 }
-$('#marka-zastosuj-zestaw').addEventListener('change', (e) => { wybrany = e.target.value; rysujMapowanie(); });
 
 async function zastosuj() {
   zapiszBiezacyCel();
   const p = stan.projekt;
   let n = zastosujMapowanie(p, mapa);
   // Style tekstu marki → style projektu (te same nazwy – aktualizacja z zachowaniem powiązań, reszta dochodzi).
-  if ($('#marka-style-tak').checked && marka().style.length) {
+  if (widok.styleTak && marka().style.length) {
     const { dodane, zmienione } = zastosujStyleMarki(p, marka(), () => uid('st'));
     for (const st of zmienione) zastosujStylWProjekcie(p, st);
     n += dodane.length + zmienione.length;
@@ -112,7 +101,7 @@ async function zastosuj() {
   await zaladujCel();
   if (!edytor.aktywny) panel.zbuduj();
   zaplanujZapis();
-  powiadom(tt('markaZastosuj.zastosowanoMarkeKolorowCzcionek', { n, x: n === 1 ? 'zmiana' : 'zmian' }), false, { etykieta: tt('markaZastosuj.cofnij'), fn: () => cofnijKrok(-1) });
+  powiadom(tt('markaZastosuj.zastosowanoMarkeKolorowCzcionek', { n, x: tt('markaZastosujOkno.zmian', { n }) }), false, { etykieta: tt('markaZastosuj.cofnij'), fn: () => cofnijKrok(-1) });
 }
 
 dlg.addEventListener('close', () => { if (dlg.returnValue === 'ok') zastosuj(); dlg.returnValue = ''; });

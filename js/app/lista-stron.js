@@ -21,6 +21,7 @@ import { bilansSkladki, opisSkladki } from '../okladka.js';
 import { dopelnijSkladke } from './sekcje.js';
 import { opisSchowka } from './schowek-okno.js';
 import { wpiszNazwe, t } from '../jezyk.js';
+import { ustawPasekEdytora } from '../pasek-edytora.js';
 
 // ---------- Lista: strony (pogrupowane w sekcje) i wzorce ----------
 
@@ -192,8 +193,7 @@ function renderujListeWzorcow() {
   const lista = $('#lista-wzorcow');
   lista.replaceChildren();
   const { projekt } = stan;
-  $('#liczba-wzorcow').textContent = projekt.wzorce.length;
-  $('#liczba-wzorcow').hidden = projekt.wzorce.length === 0;
+  ustawPasekEdytora({ wzorce: projekt.wzorce.length });
   const lp = $('#liczba-wzorcow-panel');
   if (lp) { lp.textContent = projekt.wzorce.length; lp.hidden = projekt.wzorce.length === 0; }
   if (!projekt.wzorce.length) {
@@ -224,7 +224,7 @@ function renderujListeWzorcow() {
     $('.miniatura', li).append(obrazMiniatury(w.id, w.wydruk));
     $('.miniatura', li).setAttribute('aria-label', t('listaStron.wzorzec', { nazwa: w.nazwa }));
     wpiszNazwe($('.nazwa', li), w.nazwa);
-    $('small', li).textContent = `${n} str.${w.lustro ? ' · odbicie na lewych stronach' : ''}`;
+    $('small', li).textContent = `${t('listaStron.stronWzorca', { n })}${w.lustro ? ` · ${t('listaStron.odbicieNaLewych')}` : ''}`;
     const [naStr, wSek] = [$('[data-op="strona"]', li), $('[data-op="sekcja"]', li)];
     naStr.hidden = !strona; wSek.hidden = !strona;
     if (strona) {

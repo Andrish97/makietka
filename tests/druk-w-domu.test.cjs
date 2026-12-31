@@ -25,11 +25,8 @@ test('druk w domu: menu ⋯ i Ctrl+P, broszura A4 – 2 kartki dla 6 stron, druk
   }
   await strona.click('#menu-wiecej [data-akcja="drukuj"]');
   await strona.waitForSelector('#dlg-druk[open]');
-  await strona.evaluate(() => {
-    const s = document.querySelector('#form-druk [name="uklad"]');
-    s.value = 'broszura';
-    s.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  await strona.click('#druk-pole-uklad .wybor-przycisk');
+  await strona.click('.wybor-lista .wybor-opcja:has-text("Broszura")');
   await strona.waitForFunction(() => document.querySelectorAll('#druk-plan .arkusz-planu').length === 4);
   assert.match(await strona.textContent('#druk-opis'), /2 arkusze.*krótszej krawędzi.*dopełnione 2/s);
   assert.match(await strona.textContent('#druk-pomoc-tresc'), /zszyj w zgięciu/);
@@ -61,7 +58,7 @@ test('druk w domu: menu ⋯ i Ctrl+P, broszura A4 – 2 kartki dla 6 stron, druk
   // Ctrl+P otwiera to samo okno, z zapamiętanym układem.
   await strona.keyboard.press('Control+p');
   await strona.waitForSelector('#dlg-druk[open]');
-  assert.equal(await strona.inputValue('#form-druk [name="uklad"]'), 'broszura');
+  assert.match(await strona.textContent('#druk-pole-uklad .wybor-przycisk'), /Broszura/);
   assert.match(await strona.textContent('#druk-ustawienia'), /100%.*Nagłówki i stopki/s);
   await strona.click('#druk-probna');
   await strona.waitForFunction(() => window.__druk.length === 2, null, { timeout: 15000 });

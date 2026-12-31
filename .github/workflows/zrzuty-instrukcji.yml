@@ -12,6 +12,7 @@ on:
       - "css/**"
       - "js/**"
       - "img/ikony/**"
+      - "interfejs/**"
       - "scripts/zrzuty-*.cjs"
       - "tests/pomoc.cjs"
       - ".github/workflows/zrzuty-instrukcji.yml"
@@ -44,6 +45,11 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
+
+      # Od przejścia na React (etap 4) aplikacja startuje z js/react/wyspy.js, którego nie ma w repo – bez
+      # zbudowania interfejsu ekran logowania się nie pokazuje i zrzuty kończą się błędem.
+      - name: Nowy interfejs (React)
+        run: bash scripts/buduj-interfejs.sh
 
       - name: Serwer plików
         run: |

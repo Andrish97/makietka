@@ -308,11 +308,13 @@ function atrapaSupabase(kontekst, poczatkowe = {}) {
     if (sc === '/auth/v1/token') {
       if (url.searchParams.get('grant_type') === 'refresh_token') {
         const k = stan.konta.find((x) => `r-${x.id}` === tresc.refresh_token);
+        if (k?.zablokowane) return blad(r, 400, 'User is banned', 'user_banned');
         return k ? json(r, 200, sesja(k)) : blad(r, 400, 'Invalid Refresh Token', 'refresh_token_not_found');
       }
       const k = stan.konta.find((x) => x.email === tresc.email);
       if (!k || k.haslo !== tresc.password) return blad(r, 400, 'Invalid login credentials', 'invalid_credentials');
       if (!k.potwierdzone) return blad(r, 400, 'Email not confirmed', 'email_not_confirmed');
+      if (k.zablokowane) return blad(r, 400, 'User is banned', 'user_banned'); // konto zablokowane w panelu administratora
       return json(r, 200, sesja(k));
     }
     if (sc === '/auth/v1/signup') {
@@ -673,6 +675,31 @@ function atrapaSupabase(kontekst, poczatkowe = {}) {
         if (!plik) return odp(404, { blad: 'Nie ma takiego pliku.' });
         return r.fulfill({ status: 200, contentType: plik.typ, body: plik.tresc, headers: { 'access-control-allow-origin': '*', 'cache-control': 'private, no-store' } });
       }
+      // Panel administratora (klucz serwisowy w Workerze; w atrapie – konto administratora): pliki dowolnego konta.
+      if (!publiczne && reszta.startsWith('_admin/')) {
+        if (!stan.administratorzy.has(k.id)) return odp(403, { blad: 'Nieprawidłowy klucz.' });
+        const bucket = (url.searchParams.get('bucket') || tresc.bucket) === 'podglady' ? 'podglady' : 'zasoby';
+        const ok = (x) => /^[0-9a-f-]{36}\//.test(String(x || ''));
+        if (reszta === '_admin/lista') {
+          const prefiks = url.searchParams.get('prefiks') || '';
+          if (!ok(prefiks)) return odp(400, { blad: 'Nieprawidłowy prefiks.' });
+          return odp(200, [...stan.pliki].filter(([klucz]) => klucz.startsWith(`${bucket}/${prefiks}`))
+            .map(([klucz, p]) => ({ klucz: klucz.slice(bucket.length + 1), rozmiar: p.tresc?.length || 0, czas: p.czas || 0 })));
+        }
+        if (reszta === '_admin/plik') {
+          const plik = stan.pliki.get(`${bucket}/${url.searchParams.get('klucz')}`);
+          if (!plik) return odp(404, { blad: 'Nie ma takiego pliku.' });
+          return r.fulfill({ status: 200, contentType: plik.typ, body: plik.tresc, headers: { 'access-control-allow-origin': '*', 'cache-control': 'private, no-store' } });
+        }
+        if (reszta === '_admin/usun') {
+          const klucze = (tresc.klucze || []).filter(ok).map((x) => `${bucket}/${x}`);
+          for (const p of (tresc.prefiksy || []).filter(ok)) for (const [x] of stan.pliki) if (x.startsWith(`${bucket}/${p}`)) klucze.push(x);
+          let usuniete = 0;
+          for (const x of klucze) if (stan.pliki.delete(x)) usuniete += 1;
+          return odp(200, { usuniete });
+        }
+        return odp(404, { blad: 'Nieznana operacja.' });
+      }
       if (!publiczne && reszta === '_lista') {
         const bucket = url.searchParams.get('bucket') === 'podglady' ? 'podglady' : 'zasoby';
         const prefiks = url.searchParams.get('prefiks') || '';
@@ -830,11 +857,29 @@ async function zamknijAi(strona) {
   await strona.evaluate(async () => (await import('./js/app/dostep-ai.js')).zamknijDostepAi());
 }
 
-// Komiks (#377): krok w oknie „Komiks” (przycisk z data-krok-akcja) i pozycja z menu pod przyciskiem paska
-// ([Dymek ▾], [AI ▾]) – tak jak klika użytkownik.
+// Komiks: krok w jednym widoku komiksu (dawne studio #377 usunięte 31.12) – tak jak klika użytkownik:
+// postacie/miejsca/rekwizyty/styl – przycisk paska (karty po prawej); scenariusz – „Edytuj scenariusz” w lewym panelu;
+// dymki, podgląd, PDF, webtoon, układ kadrów, wgranie stron – przycisk „Komiks” na pasku i jego część po prawej.
+const CZESC_KROKU = { dymki: 'dymki', podglad: 'gotowe', pdf: 'gotowe', webtoon: 'gotowe', kadry: 'strony', rysuj: 'strony', wgraj: 'strony' };
 async function krokKomiksu(strona, akcja) {
-  await strona.click('[data-akcja="komiks-okno"]');
-  await strona.click(`#dlg-komiks [data-krok-akcja="${akcja}"]`);
+  if (['postacie', 'miejsca', 'rekwizyty', 'styl'].includes(akcja)) {
+    await strona.evaluate(async (r) => (await import('./js/app/komiks-widok.js')).akcjeWidoku.swiat(r), akcja);
+    await strona.locator(`.swiat-w-panelu[data-rodzaj="${akcja}"]`).waitFor({ state: 'attached' });
+    return;
+  }
+  if (akcja === 'scenariusz') {
+    await strona.evaluate(async () => (await import('./js/app/komiks-widok.js')).akcjeWidoku.edytuj(true));
+    await strona.locator('.scenariusz-w-panelu .strona-scenariusza').first().waitFor({ state: 'attached' });
+    return;
+  }
+  if (akcja === 'scenariusz-ai') {
+    await strona.evaluate(async () => (await import('./js/app/komiks-widok.js')).akcjeWidoku.napiszZAi());
+    return;
+  }
+  await strona.evaluate(async (c) => (await import('./js/app/komiks-okno.js')).oknoKomiksu(c === 'dymki' ? 'dymki' : c === 'gotowe' ? 'gotowe' : 'obrazy'), CZESC_KROKU[akcja]);
+  const b = strona.locator(`.panel-komiksu [data-krok-akcja="${akcja}"]`);
+  await b.waitFor({ state: 'attached' });
+  await b.evaluate((x) => x.click());
 }
 // Pozycja menu [AI ▾] / [Dymek ▾]: na komputerze te narzędzia są rozwinięte na pasku (uwaga E1) – klik w przycisk;
 // na wąskim ekranie – przez menu.
@@ -853,10 +898,12 @@ async function zMenu(strona, przycisk, wartosc) {
 }
 
 // N4 (23.11): inne formaty zapisu i import – w podmenu „Inne formaty i import…” menu ⋯.
+// Format z okna „Eksport” (menu ⋯ → Inne formaty…): wybór na liście, potem „Eksportuj” / „Dalej…”.
 async function zPlikow(strona, akcja) {
   await strona.click('#przycisk-wiecej');
-  await strona.click('#menu-wiecej [data-akcja="pliki-menu"]');
-  await strona.click(`.menu-przycisku [data-wartosc="${akcja}"]`);
+  await strona.click('#menu-wiecej [data-akcja="eksport"]');
+  await strona.click(`#dlg-eksport[open] [data-format="${akcja}"]`);
+  await strona.click('#dlg-eksport #eksport-wykonaj');
 }
 
 module.exports = {

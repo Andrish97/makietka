@@ -7,6 +7,8 @@ import * as chmura from '../chmura.js';
 import { utworzSejf } from '../sejf-kluczy.js';
 import { stan } from './kontekst.js';
 import { t } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 const PAMIEC = 'makietka-czat-ai';
 const czytaj = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
@@ -25,61 +27,58 @@ export function sejfKonta() {
   return sejf;
 }
 
-// Okno hasła do kluczy: założenie sejfu albo otwarcie go na tym urządzeniu. Zwraca true, gdy sejf jest otwarty.
+// Okno hasła do kluczy (React: interfejs/src/okna/SejfAi.tsx): założenie sejfu albo otwarcie go na tym urządzeniu.
+// Zwraca true, gdy sejf jest otwarty.
+const sluchaczeSejfu = new Set();
+let widokSejfu = { zakladanie: true, powod: '', blad: '', trwa: false, nr: 0 };
+let biezace = null; // { s, ok } – trwające pytanie o hasło
+const ustawSejf = (z) => { widokSejfu = { ...widokSejfu, ...z }; for (const f of sluchaczeSejfu) f(); };
+let dlgSejfu = null;
+function oknoSejfuDom() {
+  if (dlgSejfu) return dlgSejfu;
+  dlgSejfu = $('#dlg-sejf-ai');
+  flushSync(() => zamontuj('sejfAi', dlgSejfu, {
+    akcje: {
+      sluchaj: (f) => { sluchaczeSejfu.add(f); return () => sluchaczeSejfu.delete(f); },
+      stan: () => widokSejfu,
+      zatwierdz: async (haslo, powtorz) => {
+        if (!biezace || widokSejfu.trwa) return;
+        ustawSejf({ trwa: true, blad: '' });
+        try {
+          if (widokSejfu.zakladanie) {
+            if (haslo !== powtorz) throw new Error('Hasła się różnią.');
+            await biezace.s.zaloz(haslo);
+          } else await biezace.s.otworz(haslo);
+          const { ok } = biezace;
+          biezace = null;
+          dlgSejfu.close('tak');
+          ok(true);
+        } catch (er) { ustawSejf({ blad: er.message }); } finally { ustawSejf({ trwa: false }); }
+      },
+      usun: async () => {
+        if (!biezace) return;
+        const { s, ok } = biezace;
+        biezace = null;
+        await s.usun();
+        dlgSejfu.close('nie');
+        powiadom(t('sejfAi.zapisaneKluczeUsunieteWklej'));
+        ok(false);
+      },
+      zamknij: () => dlgSejfu.close('nie'),
+    },
+  }));
+  dodajUchwyt(dlgSejfu); // React wyczyścił okno przy pierwszym rysowaniu
+  dlgSejfu.addEventListener('close', () => { if (biezace) { const { ok } = biezace; biezace = null; ok(false); } });
+  return dlgSejfu;
+}
 function oknoSejfu(tryb, powod = '') {
-  let dlg = $('#dlg-sejf-ai');
-  if (!dlg) {
-    dlg = document.createElement('dialog');
-    dlg.id = 'dlg-sejf-ai';
-    dlg.innerHTML = `<form method="dialog" class="formularz"><h2></h2><p class="powod-sejfu" hidden></p>
-      <p class="ciche">Klucze API szyfruje Twoja przeglądarka tym hasłem, zanim trafią na konto. Na serwerze leży tylko zaszyfrowany zapis – bez hasła nie odczyta go nikt poza Tobą, nawet administratorzy Makietki. Hasło znasz tylko Ty: zgubione – klucze trzeba będzie wkleić od nowa.</p>
-      <label class="pole"><span>${t('sejfAi.hasloDoKluczyAi')}</span><input name="haslo" type="password" autocomplete="new-password" minlength="8"></label>
-      <label class="pole" data-rola="powtorz"><span>${t('sejfAi.powtorzHaslo')}</span><input name="powtorz" type="password" autocomplete="new-password"></label>
-      <p class="blad-sejfu" role="alert" hidden></p>
-      <div class="przyciski-dialogu"><button class="przycisk" type="button" data-rola="usun" hidden>${t('sejfAi.niePamietamUsunZapisane')}</button><button class="przycisk" value="nie">${t('sejfAi.anuluj')}</button><button class="przycisk glowny" value="tak"></button></div></form>`;
-    document.body.append(dlg);
-  }
-  const fo = dlg.querySelector('form');
-  const zakladanie = tryb === 'brak';
-  dlg.querySelector('h2').textContent = zakladanie ? t('sejfAi.hasloDoKluczyAi') : t('sejfAi.otworzKluczeAiNa');
-  dlg.querySelector('[data-rola="powtorz"]').hidden = !zakladanie;
-  dlg.querySelector('[data-rola="usun"]').hidden = zakladanie;
-  dlg.querySelector('button[value="tak"]').textContent = zakladanie ? t('sejfAi.zapiszHaslo') : t('sejfAi.otworz');
-  const p = dlg.querySelector('.powod-sejfu');
-  if (p) { p.textContent = powod; p.hidden = !powod; }
-  const blad = dlg.querySelector('.blad-sejfu');
-  blad.hidden = true;
-  fo.reset();
+  const dlg = oknoSejfuDom();
   return new Promise((ok) => {
-    const s = sejfKonta();
-    const naSubmit = async (e) => {
-      if (e.submitter?.value !== 'tak') return;
-      e.preventDefault();
-      const haslo = fo.elements.haslo.value;
-      const przycisk = e.submitter;
-      przycisk.disabled = true;
-      przycisk.textContent = t('sejfAi.szyfruje');
-      try {
-        if (zakladanie) {
-          if (haslo !== fo.elements.powtorz.value) throw new Error('Hasła się różnią.');
-          await s.zaloz(haslo);
-        } else await s.otworz(haslo);
-        fo.removeEventListener('submit', naSubmit);
-        dlg.close('tak');
-        ok(true);
-      } catch (er) { blad.textContent = er.message; blad.hidden = false; } finally { przycisk.disabled = false; przycisk.textContent = zakladanie ? t('sejfAi.zapiszHaslo') : t('sejfAi.otworz'); }
-    };
-    fo.addEventListener('submit', naSubmit);
-    dlg.querySelector('[data-rola="usun"]').onclick = async () => {
-      await s.usun();
-      fo.removeEventListener('submit', naSubmit);
-      dlg.close('nie');
-      powiadom(t('sejfAi.zapisaneKluczeUsunieteWklej'));
-      ok(false);
-    };
-    dlg.addEventListener('close', () => { fo.removeEventListener('submit', naSubmit); if (dlg.returnValue !== 'tak') ok(false); }, { once: true });
+    biezace = { s: sejfKonta(), ok };
+    flushSync(() => ustawSejf({ zakladanie: tryb === 'brak', powod, blad: '', trwa: false, nr: widokSejfu.nr + 1 }));
     dlg.returnValue = '';
     dlg.showModal();
+    dlg.querySelector('input[name="haslo"]')?.focus();
   });
 }
 

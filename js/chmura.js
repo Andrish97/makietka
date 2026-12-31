@@ -81,6 +81,16 @@ export const r2 = {
   osierocone: async () => (await zapytaniePliku(`${SUPABASE_URL}/pliki/_osierocone`)).json(),
 };
 
+// Panel administratora (egzekwowanie regulaminu): pliki dowolnego konta przez przekaźnik z kluczem serwisowym
+// (cloudflare/api-worker.js, /pliki/_admin/…). Prefiks i klucz zaczynają się od „<uuid konta>/”.
+export const r2Admin = {
+  lista: async (bucket, prefiks) => (await zapytaniePliku(`${SUPABASE_URL}/pliki/_admin/lista?bucket=${bucket}&prefiks=${encodeURIComponent(prefiks)}`)).json(),
+  pobierz: async (bucket, klucz) => (await zapytaniePliku(`${SUPABASE_URL}/pliki/_admin/plik?bucket=${bucket}&klucz=${encodeURIComponent(klucz)}`)).blob(),
+  usun: async (bucket, { klucze = [], prefiksy = [] } = {}) => (await zapytaniePliku(`${SUPABASE_URL}/pliki/_admin/usun`, {
+    metoda: 'POST', tresc: JSON.stringify({ bucket, klucze, prefiksy }), typ: 'application/json',
+  })).json(),
+};
+
 export const chmuraSkonfigurowana = () => Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 export async function supabase() {
@@ -123,6 +133,8 @@ const adresPowrotu = () => adresStrony();
 const KOMUNIKATY = {
   invalid_credentials: 'chmura.bladLogowania',
   przerwa_techniczna: 'chmura.przerwaTechniczna', // przekaźnik plików w czasie przerwy technicznej
+  user_banned: 'chmura.kontoZablokowane', // konto zablokowane w panelu administratora (logowanie, odświeżenie sesji)
+  konto_zablokowane: 'chmura.kontoZablokowane', // przekaźnik plików
   invalid_credentials_nazwa: 'chmura.bladLogowaniaNazwa',
   email_not_confirmed: 'chmura.kontoNiepotwierdzone',
   user_already_exists: 'chmura.kontoIstnieje',
@@ -145,6 +157,8 @@ export function komunikatBledu(e) {
   const m = String(e?.message || e || '');
   // Przerwa techniczna (migracja 20261230170000_przerwa_techniczna.sql, js/przerwa.js): baza odrzuca zapis kodem MKP01.
   if (e?.code === 'MKP01' || /przerwa_techniczna/.test(m)) return t('chmura.przerwaTechniczna');
+  // Konto zablokowane (migracja 20261231230000_egzekwowanie_regulaminu.sql): baza odrzuca zapis kodem MKZ01.
+  if (e?.code === 'MKZ01' || /konto_zablokowane|user is banned/i.test(m)) return t('chmura.kontoZablokowane');
   // Limity z bazy (migracja 20261114180000_pliki_r2_limity.sql): „limit_projektow: Masz już …”.
   // Kod przed dwukropkiem wybiera tekst w języku interfejsu (#409), liczba – z treści bazy.
   const limit = /\b(limit_projektow|limit_osob|za_duzo_prob_logowania):\s*(.+)$/s.exec(m);

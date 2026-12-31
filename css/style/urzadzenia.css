@@ -92,6 +92,12 @@
   body:not([data-panel="warstwy"]) .dok-warstw { display: none; }
   body[data-panel="warstwy"] .dok-warstw { flex: 1 1 auto; max-height: none; border-top: 0; }
   body[data-panel="warstwy"] .dok-warstw .lista-warstw { display: flex; padding-top: 4px; }
+  /* Komiks na telefonie: zakładka „Kadr” w dolnym menu – arkusz z samym panelem kadru (karty, panel „Komiks”). */
+  .zakladki-mobilne .tylko-komiks { display: none; }
+  body.w-komiksie .zakladki-mobilne .tylko-komiks { display: flex; }
+  body.w-komiksie[data-panel="kadr"] .panel-inspektor { transform: none; visibility: visible; height: 62vh; height: 62svh; max-height: none; transition: transform .2s ease-out, height .2s ease-out, visibility 0s; }
+  body.w-komiksie[data-panel="kadr"] .panel-inspektor > :not(.uchwyt-arkusza, .kadr-komiksu) { display: none; }
+  body.w-komiksie[data-panel="kadr"] .kadr-komiksu { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   body[data-panel="ostrzezenia"] .wlasciwosci,
   body[data-panel="ostrzezenia"] .lista-warstw,
   body[data-panel="ostrzezenia"] .panel-inspektor > .naglowek-panelu { display: none; }
@@ -162,7 +168,10 @@
   .projekty-naglowek { align-items: center; }
   .projekty-naglowek h1 { font-size: 22px; }
   .siatka-projektow { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-  .karta-projektu .okladka { height: 180px; padding: 14px; }
+  /* Okładka zaczyna się pod ⋯ (34 px + 8 px od góry), żeby przycisk nie nachodził na róg strony; nazwa projektu
+     w dwóch liniach zamiast ucinania po kilkunastu znakach (uwaga z 30.12). */
+  .karta-projektu .okladka { height: 190px; padding: 46px 14px 12px; }
+  .karta-projektu .opis strong { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
   .rzad { flex-wrap: wrap; }
   .pole-orientacja { flex-basis: 100%; }
   .pole.waskie { flex: 1 1 100px; }
@@ -444,34 +453,47 @@ dialog .przelacznik-segmentowy span { flex: 1; text-align: center; }
 .pasek-narzedzi > .w-ksztaltach { display: none; }
 
 /* Aplikacja na komputer (desktop/, data-desktop = platforma): pasek aplikacji jest paskiem tytułu okna – za pasek
-   przeciąga się okno, a natywne są tylko przyciski okna. macOS: przyciski w lewym rogu; Windows i Linux: nakładka
-   systemowa z prawej (env(titlebar-area-*)). Ekrany bez paska (logowanie, start) przeciąga się za górny brzeg. */
-html[data-desktop] .pasek-aplikacji { -webkit-app-region: drag; app-region: drag; }
+   przeciąga się okno, a natywne są tylko przyciski okna. Miejsce na nie mówią dwie zmienne, wspólne dla wszystkich
+   pasków (logowanie, projekty, Ustawienia, edytor, podgląd, osobne okna): --okno-lewo (macOS: kółka w lewym rogu)
+   i --okno-prawo (Windows i Linux: nakładka systemowa z prawej, env(titlebar-area-*)). Powłoka (Tauri) ustawia
+   kółka macOS na środku paska: pionowo w połowie var(--pasek), poziomo w obrębie --okno-lewo. Test:
+   tests/desktop-pasek-okna.test.cjs (nic klikalnego pod przyciskami okna, logo w linii z ich środkiem).
+   Ekrany bez paska (start) przeciąga się za górny brzeg. */
+html[data-desktop] { --okno-lewo: 0px; --okno-prawo: 0px; }
+html[data-desktop="darwin"] { --okno-lewo: 84px; }
+html[data-desktop]:not([data-desktop="darwin"]) { --okno-prawo: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)); }
+html[data-desktop] :is(.pasek-aplikacji, .instrukcja-gora) { -webkit-app-region: drag; app-region: drag; }
 html[data-desktop] :is(button, a, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="menuitem"], [contenteditable], [tabindex]) { -webkit-app-region: no-drag; app-region: no-drag; }
-html[data-desktop="darwin"] .pasek-aplikacji { padding-left: 84px; }
-html[data-desktop]:not([data-desktop="darwin"]) .pasek-aplikacji { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px); }
+html[data-desktop] .pasek-aplikacji { padding-left: max(16px, var(--okno-lewo)); padding-right: calc(12px + var(--okno-prawo)); }
+/* Instrukcja zajmuje całe okno, więc jej górny pas też jest paskiem okna – „Wróć” za kółkami macOS (uwaga 27.12). */
+html[data-desktop] .instrukcja-gora { padding-left: max(12px, var(--okno-lewo)); padding-right: calc(12px + var(--okno-prawo)); }
 html[data-desktop] :is(#ekran-logowania, #ekran-start)::before {
   content: ""; position: fixed; z-index: 1; top: 0; left: 0; right: 0; height: 40px;
   -webkit-app-region: drag; app-region: drag;
 }
 /* Górny pas logowania (logo i przyciski razem) jest paskiem okna: na macOS logo za przyciskami okna. */
 html[data-desktop] .logowanie-akcje { -webkit-app-region: drag; app-region: drag; }
-html[data-desktop="darwin"] .logowanie-akcje { left: 84px; }
-html[data-desktop]:not([data-desktop="darwin"]) .logowanie-akcje { right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px); }
+html[data-desktop="darwin"] .logowanie-akcje { left: var(--okno-lewo); }
+html[data-desktop]:not([data-desktop="darwin"]) .logowanie-akcje { right: calc(12px + var(--okno-prawo)); }
 
 /* Okienka w osobnych oknach programu (js/okno-osobne.js, data-okno): okno ma natywne zamykanie, więc bez
    własnych „Zamknij”/„Projekty”; dialog wypełnia całe okno, a jego górny pasek jest paskiem tytułu. */
 html[data-okno] #ekran-konta .pasek-aplikacji > :is([data-akcja="do-projektow"], [data-akcja="ustawienia-wroc"]),
 html[data-okno] #ekran-konta .pasek-aplikacji > :is([data-akcja="do-projektow"], [data-akcja="ustawienia-wroc"]) + .separator,
-html[data-okno] :is(.instrukcja-zamknij, #dlg-kontakt .x-okna) { display: none; }
+html[data-okno] :is(.instrukcja-wroc, .instrukcja-wroc + .separator, #dlg-kontakt .x-okna) { display: none; }
 html[data-okno] :is(#dlg-instrukcja, #dlg-kontakt) {
   width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; border: 0; border-radius: 0; box-shadow: none;
 }
 html[data-okno] :is(#dlg-instrukcja, #dlg-kontakt)::backdrop { background: var(--papier); }
-html[data-okno] :is(.instrukcja-pasek, #dlg-kontakt .naglowek-dialogu) { -webkit-app-region: drag; app-region: drag; min-height: 52px; }
-html[data-okno][data-desktop="darwin"] :is(.instrukcja-pasek, #dlg-kontakt .naglowek-dialogu) { padding-left: 84px; }
-html[data-okno]:not([data-desktop="darwin"]) :is(.instrukcja-pasek, #dlg-kontakt .naglowek-dialogu) { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px); }
+html[data-okno] #dlg-kontakt .naglowek-dialogu { -webkit-app-region: drag; app-region: drag; min-height: 52px; }
+html[data-okno] #dlg-kontakt .naglowek-dialogu { padding-left: max(16px, var(--okno-lewo)); padding-right: calc(8px + var(--okno-prawo)); }
 html:is([data-okno="instrukcja"], [data-okno="kontakt"]) .ekran { visibility: hidden; }
 #pracuj-bez-konta { margin-top: 14px; }
 /* Projekt lokalny albo praca bez konta (js/app/zapis.js, data-projekt-lokalny): czynności wymagające konta znikają. */
 body[data-projekt-lokalny] :is(#ekran-edytora, #ekran-podgladu) :is([data-akcja="udostepnij"], [data-akcja="wspolpraca"], [data-akcja="komentarze"]) { display: none; }
+
+/* dopisek-ekranu: na telefonie cięższe okna mówią pod tytułem, że wygodniej pracuje się na większym ekranie
+   (lista okien i napis: js/dopisek-ekranu.js). Usunięcie tej reguły i tamtego pliku zdejmuje dopisek. */
+:root[data-urzadzenie="telefon"] :is(#dlg-dane, #dlg-wzorce, #dlg-kolory-druku, #dlg-separacje, #dlg-pdf, #dlg-czcionki) h2::after {
+  content: var(--dopisek-ekranu, none); display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--cichy); letter-spacing: 0;
+}

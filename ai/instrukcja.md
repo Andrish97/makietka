@@ -145,10 +145,10 @@ Gdy projekt zmieniono w dwóch miejscach naraz, aplikacja **łączy zmiany eleme
 - **Importuj z pliku** obok **Nowy projekt** wczytuje projekt z pliku `.makietka` (na wąskim ekranie to sama ikona strzałki). Tak samo otworzysz projekt z **InDesigna** (`.idml` – w InDesignie: Plik → Zapisz jako → InDesign Markup) i ze **Scribusa** (`.sla`): powstaje nowy projekt ze stronami (sekcja na każdy format strony, spad i marginesy z pliku), ramkami tekstu z formatowaniem (połączone ramki dalej przelewają tekst), kształtami w kolorach (CMYK przeliczony na RGB) i obrazami zapisanymi w pliku. Obrazy, które w InDesignie czy Scribusie są tylko podlinkowane, wczytasz razem z projektem w pliku ZIP (w InDesignie: Plik → Pakiet; w Scribusie: Plik → Zbierz do wydruku) – bez nich w ich miejscu stoją szare pola z nazwą pliku. Pola korespondencji seryjnej InDesigna i Affinity (`<<imie>>`) oraz Worda i Publishera (`«imie»`) stają się polami Makietki (`{imie}`) – zostaje tylko wczytać dane (rozdział „14 Tabele danych”). Działa to też z plikami **Microsoft Publishera** (`.pub`, wersje 2002–2019 – Microsoft wycofał Publishera w październiku 2026): strony w formacie z pliku, ramki tekstu na swoich miejscach z czcionką, wielkością, pogrubieniem, kursywą, podkreśleniem i wyrównaniem, ramki połączone jako przelewany tekst, elementy stron wzorcowych pod treścią, zdjęcia (JPEG, PNG, GIF), kolorowe tła ramek i proste kształty. Obrazy w starym formacie Windows (WMF, EMF) przeglądarka nie wyświetla – w ich miejscu są szare pola. Starsze pliki (Publisher 98/2000) trzeba najpierw zapisać w nowszej wersji. Po wczytaniu okno **„Co przeszło z programu…”** mówi, co uproszczono: gradient zamieniony na jeden kolor, cień i inne efekty pominięte, obrócony obraz wstawiony bez obrotu, tabela z IDML jako tekst z tabulatorami, tekst na ścieżce i tabela Scribusa jako szare pole, brakujące obrazy, style akapitu jako zwykłe formatowanie. **Pokaż** otwiera stronę z pierwszym takim elementem. Uproszczone elementy mają oznaczenie i pojawiają się w **Sprawdź przed drukiem** jako „Z importu: …” – przycisk **Sprawdzone** zdejmuje oznaczenie, gdy element jest już poprawiony. Formatowanie fragmentów (np. pogrubione pole `<<imie>>`) zostaje także przy polach scalania.
 - Zainstalowana aplikacja na komputerze otwiera pliki `.makietka` dwuklikiem (rozdział „28.4 Instalacja aplikacji”).
 
-**Tekst z innych programów i do nich.** W edytorze, menu **⋯** → **Inne formaty i import…**:
+**Tekst z innych programów i do nich.** W edytorze, w menu **⋯**:
 
 - **Wstaw tekst z pliku (Word, ODT, Markdown)…** — plik `.docx` (Word), `.odt` (LibreOffice, OpenOffice), `.md` (Markdown) albo `.txt` trafia do jednej ramki na bieżącej stronie, w marginesach, z włączonym **Dokładaj strony**: tekst sam rozkłada się na tyle stron, ile trzeba. Nagłówki zostają nagłówkami (większe, pogrubione), rozdziały (nagłówek 1) zaczynają się od nowej strony, a pogrubienia, kursywy i podkreślenia fragmentów zostają. Tabele wchodzą jako wiersze z tabulatorami; obrazy i przypisy z pliku trzeba wstawić osobno — aplikacja powie, ile ich było.
-- **Zapisz tekst jako Word (.docx)** i **Zapisz jako e-book (EPUB)** — sama treść stron w kolejności czytania (bez okładki), z nagłówkami i formatowaniem fragmentów; e-book ma spis treści i rozdział w osobnym pliku. Układ stron i obrazy zostają w Makietce.
+- **Inne formaty…** → **Sam tekst do Worda** albo **E-book** — sama treść stron (całego projektu, wybranych sekcji albo stron) w kolejności czytania (bez okładki), z nagłówkami i formatowaniem fragmentów; e-book ma spis treści i rozdział w osobnym pliku. Układ stron i obrazy zostają w Makietce.
 - **Zapisz dla Scribusa (.sla)** — cały projekt z układem stron do darmowego programu do składu Scribus (1.5 i 1.6): strony w kolejności druku, ze spadem i marginesami, serie rozwinięte i dane podstawione. Teksty są zwykłymi ramkami tekstowymi Scribusa (czcionka, wielkość, kolor, pogrubienie, kursywa, podkreślenie, wyrównanie, akapity) — można je dalej poprawiać; prostokąty, elipsy, wielokąty, linie i ścieżki są kształtami z kolorami; zdjęcia, tabele, kalendarze, grupy i elementy z cieniem lub przezroczystością wchodzą jako obrazy (300 dpi) zapisane w samym pliku. Czcionki trzeba mieć zainstalowane w systemie — aplikacja podaje, których plik używa. Linie wykrojnika nie przechodzą (są w pliku dla plotera).
 - **Zapisz dla InDesigna (.idml)** — to samo w formacie IDML, który otwiera Adobe InDesign (CS4 i nowsze), a także Affinity Publisher i QuarkXPress: ramki tekstowe z formatowaniem, kształty z kolorami, reszta jako obrazy osadzone w pliku. Każda strona jest osobną stroną dokumentu (bez łączenia w rozkładówki); marginesy i spad zostają.
 - **Zapisz dla Worda z układem stron (.docx)** — strony projektu jako strony dokumentu Worda: ramki tekstu (pola tekstowe) z czcionką, kolorem, wyrównaniem i interlinią, kształty i obrazy na swoich miejscach, tło strony; tabele, kalendarze i elementy z efektami jako obrazy. Taki plik otwiera też LibreOffice (Writer).
@@ -193,7 +193,7 @@ Pozycje są w grupach:
 | Szukanie i uwagi | **Znajdź i zamień…** (rozdział „5.15 Znajdź i zamień”), **Komentarze** (rozdział „24.7 Komentarze”). |
 | Zasoby projektu | **Obrazy projektu…** (rozdział „7.5 Okno Obrazy projektu”), **Czcionki projektu…** (rozdział „5.8 Czcionki”), **Kolory projektu…** — kolory projektu i sekcji, kolory dodatkowe, wykończenia (rozdział „22.1 Kolory dodatkowe”, „22.5 Kolory projektu i druk kolorów — dla całości albo dla sekcji”); na telefonie też **Wzorce stron…** i **Dane…**. |
 | Format i marka | **Zmień format projektu…** (rozdział „10.9 Zmiana formatu ze skalowaniem”), **Zastosuj markę do projektu…** (rozdział „27.9 Zestaw marki”). |
-| Druk i eksport | **Sprawdź przed drukiem** (rozdział „20 Sprawdź przed drukiem”), **Eksportuj do PDF…** (rozdział „21 Eksport do PDF i PNG”), **Drukuj w domu…** (rozdział „21.8 Drukuj w domu”), **Inne formaty i import…** — jedno podmenu: PNG bieżącej strony (rozdział „21.5 Strona jako PNG”), Word, EPUB, InDesign, Scribus, SVG, plik dla plotera, seria dla innego programu, specyfikacja dla drukarni i wstawianie tekstu z pliku (rozdział „1 Makietka w skrócie”). |
+| Druk i eksport | **Sprawdź przed drukiem** (rozdział „20 Sprawdź przed drukiem”), **Eksportuj do PDF…** (rozdział „21 Eksport do PDF i PNG”), **Drukuj w domu…** (rozdział „21.8 Drukuj w domu”), **Inne formaty…** — okno **Eksport** ze wszystkimi formatami: obrazy stron (rozdział „21.5 Strony jako obrazy”), Word, EPUB, InDesign, Scribus, SVG, plik dla plotera, seria dla innego programu, specyfikacja dla drukarni (rozdział „10.6 Okładka z grzbietem”), **Wstaw tekst z pliku…** (rozdział „1 Makietka w skrócie”). |
 | Pozostałe | **Współpraca…** (rozdział „24 Współpraca”) i przełącznik motywu (rozdział „27.4 Motyw”). |
 
 ### 3.4 Pasek wstawiania
@@ -1159,7 +1159,7 @@ Gdy w środku przybędzie stron albo zmienisz papier, okładka przelicza się sa
 
 Na okleinie grafika okładki się nie drukuje — zostają elementy ze złoceniem albo tłoczeniem (Kolory do druku → Uszlachetnienie). Makieta 3D pokazuje okleinę w wybranym kolorze, z fakturą tkaniny, skóry albo papieru, a na niej złocenia i tłoczenia. **Sprawdź przed drukiem** przypomina o okleinie i rogach.
 
-**Specyfikacja dla drukarni** (menu **⋯** → **Inne formaty i import…**) pobiera dwa pliki: tekst do zamówienia albo maila i JSON. Są w nich formaty i liczby stron sekcji, oprawa i grzbiet, papier środka, materiał, folia i rogi okładki, tasiemka, składki, podłoże, tryb kolorów, kolory dodatkowe i uszlachetnienia.
+**Specyfikacja dla drukarni** (menu **⋯** → **Inne formaty…**) pobiera dwa pliki: tekst do zamówienia albo maila i JSON. Są w nich formaty i liczby stron sekcji, oprawa i grzbiet, papier środka, materiał, folia i rogi okładki, tasiemka, składki, podłoże, tryb kolorów, kolory dodatkowe i uszlachetnienia.
 
 ### 10.7 Składki
 
@@ -1278,7 +1278,7 @@ W tej sekcji pasek wstawiania ma dodatkowe narzędzia:
 - **Zgięcia** – **góra** (od siebie, kreska–kropka – nadruk zostaje na zewnątrz; tak są zgięcia szablonów i nowe zgięcia) albo **dolina** (do siebie, kreski) i **kąt po złożeniu** – kąt między ścianami w gotowym modelu (pudełko 90°, ściany sześciokątnego graniastosłupa 120°), a w kartce pop-up przełącznik **Grzbiet kartki (pop-up)**;
 - **Miejsca klejenia** i **Szczeliny** – numer pary, wymiary, na spodzie, usuwanie.
 
-Na arkuszu zakładki są jasnoszare z numerem pary, a ten sam numer stoi przy krawędzi albo w miejscu, do którego się przyklejają – po wycięciu wiesz, co z czym skleić. Plik dla plotera (menu **⋯** → **Inne formaty i import…**) i PDF dla drukarni dostają obrys cięcia części z zakładkami i szczelinami, zgięcia (także u nasady każdej zakładki) i miejsca klejenia.
+Na arkuszu zakładki są jasnoszare z numerem pary, a ten sam numer stoi przy krawędzi albo w miejscu, do którego się przyklejają – po wycięciu wiesz, co z czym skleić. Plik dla plotera (menu **⋯** → **Inne formaty…**) i PDF dla drukarni dostają obrys cięcia części z zakładkami i szczelinami, zgięcia (także u nasady każdej zakładki) i miejsca klejenia.
 
 **Co się z czym łączy.** Gdy nic nie jest zaznaczone, panel strony w sekcji składanki ma listę **Połączenia**: każdy numer z tym, co go nosi, np. „1 – A: zakładka 2 ↔ B: krawędź 4”, a przy kilku arkuszach także numer arkusza. Najechanie na pozycję podświetla na pomarańczowo obie strony pary na arkuszu, kliknięcie zaznacza część. Numer bez pary albo użyty więcej niż dwa razy ma pasek ostrzeżenia. Najechanie myszą na część podświetla wszystkie jej pary.
 
@@ -1317,27 +1317,29 @@ W szablonie wybierasz **Formę** komiksu:
 |---|---|
 | **Kadry** | Gotowy układ kadrów na tej stronie, odstęp między kadrami, spad; w tym samym oknie **Podziel kadr**. |
 | **Dymek ▾** | Menu: dymek **Mowa**, **Myśl**, **Krzyk**, **Szept**, **Narracja** (rozdział „4.14 Dymek”), **Efekt dźwiękowy** („BUM!” dużymi literami z obrysem) i **Mostek** (łączy dwa zaznaczone dymki jednej postaci). |
-| **Komiks** | Okno **Komiks krok po kroku** – cały komiks w pięciu krokach (opis niżej). |
+| **Komiks** | Panel **Komiks** po prawej: tryb i format, strony z ujęć, dymki i gotowy komiks (opis niżej). |
 
 Narzędzia AI komiksu – **Scenariusz z AI**, **Obrazy wzorcowe postaci i miejsc**, **Rysuj kadry** – są w menu **AI ▾** (rozdział „7.11 Obraz AI”), a rozmowa z AI – pod **Asystent AI** na górnym pasku (rozdział „25.6 Asystent AI w Makietce (własny klucz)”). Gdy nie masz klucza Google Gemini, pozycje rysowania i pisania są wyszarzone, a na górze menu jest **Nie masz klucza do generowania obrazów i tekstów – dodaj klucz…** (rozdział „7.11 Obraz AI”).
 
-**Komiks w Bibliotece.** **Biblioteka** (rozdział „4.8 Biblioteka”) ma kategorię **Komiks**: dymki każdego rodzaju i efekt dźwiękowy, gotowe układy kadrów (kliknięcie zastępuje kadry na tej stronie; obrazy i dymki zostają), raster i linie ruchu, a na stronie komiksu także **Okna komiksu**: **Komiks krok po kroku**, **Scenariusz**, **Postacie, miejsca i rekwizyty**, **Wgraj gotowe strony** i **Webtoon**. To dobra droga na telefonie, gdzie pasek jest krótszy.
+**Komiks w Bibliotece.** **Biblioteka** (rozdział „4.8 Biblioteka”) ma kategorię **Komiks**: dymki każdego rodzaju i efekt dźwiękowy, gotowe układy kadrów (kliknięcie zastępuje kadry na tej stronie; obrazy i dymki zostają), raster i linie ruchu, a na stronie komiksu także **Okna komiksu**: **Panel komiksu**, **Scenariusz**, **Postacie, miejsca i rekwizyty**, **Wgraj gotowe strony** i **Webtoon**. To dobra droga na telefonie, gdzie pasek jest krótszy.
 
-#### Komiks krok po kroku
+#### Jeden widok komiksu
 
-**Komiks** otwiera **studio komiksu na cały ekran**. Z lewej menu sekcji: **Przegląd**, **Scenariusz i ujęcia**, **Postacie i świat**, **Strony**, **Dymki**, **Gotowe** – przy sekcji mały znacznik, co już jest (np. liczba kwestii albo „4/9” narysowanych kadrów). Z prawej treść wybranej sekcji. **Przegląd** pokazuje pięć kroków ze stanem (np. „Jest: 5 kwestii na 2 stronach”) – rób je po kolei albo wróć do dowolnego. Scenariusz i karty postaci otwierają się w samym studiu; przyciski, które zmieniają strony (układ kadrów, rysowanie, dymki, PDF), zamykają studio, żeby było widać wynik. **Gotowe** u góry zamyka studio. Na telefonie menu sekcji jest paskiem u góry.
+Na stronie komiksu edytor sam staje się widokiem komiksu – bez osobnych okien:
 
-![Okno Komiks krok po kroku](https://makietka.app/img/instrukcja/k-komiks-okno.png)
+- **Z lewej – Scenariusz**: strony i kadry historii. Kropka przy kadrze mówi, czy ma już obraz. U góry **Narysuj brakujące kadry** (z kosztem) i **W tle za pół ceny**. Na dole **Edytuj scenariusz** – w tym samym panelu dopisujesz strony, kadry, kto jest w kadrze i kwestie (opis niżej, „Krok 1”); **Gotowe** wraca do listy.
+- **Z prawej – Kadr**: wszystko o zaznaczonym kadrze. Na górze obraz ujęcia i jeden przycisk **Narysuj ujęcie** z kosztem (Makietka sama wybiera, czy wyciąć kadr z rysunku sceny, czy narysować go osobno). Pod nim trzy rzeczy: **Kto i gdzie** – miniatury kart w kadrze; klik w postać pokazuje jej **emocję**, **strój** i **co robi**, klik w miejsce albo rekwizyt otwiera kartę; **Przybliżenie i kąt** – kafelki z rysunkiem (widok ogólny, plan pełny, średni, zbliżenie, detal, z góry, z dołu, zza pleców albo „Dobierz samo”); **Co się dzieje** – jedno pole. Niżej krótko **Dymki** kadru. Reszta – rysunek sceny z ramką wycinka, sposób (wycinek albo nowy rysunek), **Wyostrz do druku**, **Narysuj osobno** i układ na stronie – jest zwinięta w **Więcej**.
+- **Na pasku**: **Postacie**, **Miejsca**, **Rekwizyty** i **Styl** otwierają karty w prawym panelu (na górze obraz i to, co najważniejsze; reszta – znak rozpoznawczy, twarz, kolor dymka – w **Więcej**). **Komiks** otwiera panel **Komiks**: **Tryb i format**, **Strony z ujęć** (układanie ujęć na stronach; w trybie ręcznym także **Układ kadrów…**, **Rysuj kadry tej strony…** i **Wgraj gotowe strony…**), **Dymki** (**Ustaw dymki** i wygląd wszystkich dymków) oraz **Gotowy komiks** (**Podgląd**, **PDF…**, **Webtoon**).
 
-1. **Scenariusz i ujęcia** – **Otwórz scenariusz** (okno **Scenariusz**, niżej) albo **Napisz z AI…** (Scenariusz z AI, niżej).
-2. **Postacie, miejsca i rekwizyty** – **Postacie, miejsca i rekwizyty…**: karty postaci, miejsc i rekwizytów oraz **Styl rysunków**. Miniatury pokazują obrazy wzorcowe.
-3. **Strony** – ujęcia na stronach (niżej), **Układ kadrów…**, **Rysuj kadry tej strony…** (AI) albo **Wgraj gotowe strony…**.
-4. **Dymki** – **Ustaw dymki**: teksty ze scenariusza trafiają do dymków w kadrach.
-5. **Gotowy komiks** – **Podgląd**, **PDF…** (do druku albo na ekran) i **Webtoon** (pasek do czytania na telefonie).
+Narysowane ujęcie od razu staje w swoim kadrze na stronie. Kadr, do którego wstawisz własny obraz, jest chroniony: nowe ujęcia, **Narysuj brakujące kadry** ani **Złóż strony** go nie podmienią.
+
+Na telefonie scenariusz jest w arkuszu **Strony**, a kadr, karty i panel **Komiks** – w arkuszu **Kadr** dolnego menu.
+
+![Panel Komiks w prawej kolumnie](https://makietka.app/img/instrukcja/k-komiks-okno.png)
 
 #### Krok 1. Scenariusz
 
-Sekcja **Scenariusz i ujęcia** pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie. Nie trzeba wpisywać numerów ani pamiętać nazw kolumn. Z lewej **spis stron** (np. „Strona 2 · 3 kadry · 5 kwestii”) – klik przewija do strony. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią z karty postaci (postać w kadrze rozwija emocję, strój i to, co robi), rekwizyty i kwestie jak w rozmowie – buzia mówiącego, rodzaj dymka i tekst. Gdy okno jest węższe, spis stron przechodzi na górę, a ujęcie kadru – pod pola kadru; nic się nie nakłada. Na telefonie przewija się cały scenariusz, a spis stron zostaje przyklejony u góry.
+**Edytuj scenariusz** w lewym panelu pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie (panel na czas edycji robi się szerszy). Nie trzeba wpisywać numerów ani pamiętać nazw kolumn. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią z karty postaci (postać w kadrze rozwija emocję, strój i to, co robi), rekwizyty i kwestie jak w rozmowie – buzia mówiącego, rodzaj dymka i tekst. Ujęcie kadru stoi pod polami kadru; nic się nie nakłada. Na telefonie edycja jest w arkuszu **Strony** i przewija się cała.
 
 **Ujęcie obok kadru.** Z prawej, przy każdym kadrze, jest jego **ujęcie** – obraz (albo ramka w jego kształcie), pod nim **Miejsce na stronie** i przyciski **Narysuj** / **Jeszcze raz** (AI) oraz **Wgraj…**. Piszesz kadr i od razu widzisz ujęcie.
 
@@ -2258,18 +2260,18 @@ Zapytaj drukarnię, czego wymaga:
 
 Element z cieniem, element przycięty maską i rysunek SVG z filtrem trafiają do pliku jako obraz tego jednego elementu — reszta strony zostaje wektorowa. Tekst w czcionce, której nie da się osadzić, trafia do pliku jako krzywe. Po eksporcie aplikacja mówi, jeśli coś takiego się zdarzyło.
 
-### 21.5 Strona jako PNG
+### 21.5 Strony jako obrazy
 
-**⋯** → **Inne formaty i import…** → **Pobierz bieżącą stronę jako PNG** zapisuje obraz otwartej strony w 300 dpi, ze spadem — np. do pokazania komuś w wiadomości.
+**⋯** → **Inne formaty…** → **Bieżąca strona jako obraz** zapisuje obraz otwartej strony w 300 dpi, ze spadem — np. do pokazania komuś w wiadomości.
 
-**Wszystkie strony jako obrazy.** **⋯** → **Inne formaty i import…** → **Wszystkie strony jako obrazy (ZIP: PNG albo JPG)…** pobiera archiwum ZIP z obrazem każdej strony wydruku (z powieleniami serii, w kolejności wydruku). W oknie wybierasz:
+**Strony jako obrazy.** **⋯** → **Inne formaty…** → **Strony jako obrazy** pobiera archiwum ZIP z obrazem każdej strony wydruku (z powieleniami serii, w kolejności wydruku). W oknie **Eksport** wybierasz:
 
 - **Format** — PNG (bez strat, większe pliki) albo JPG (mniejsze pliki, dobre do zdjęć i na ekran),
 - **Rozdzielczość** — 96 dpi (podgląd, e-mail), 150 dpi (ekran, internet) albo 300 dpi (druk),
-- **Zakres** — wszystkie strony albo wybrane, jak w Wordzie: 1-5, 8, 11-,
+- **Zakres** — cały projekt, wybrane sekcje albo strony jak w Wordzie: 1-5, 8, 11-,
 - **Ze spadem** — obraz razem z pasem do obcięcia.
 
-Pliki nazywają się strona-01.png, strona-02.png… (przy kilku sekcjach z nazwą sekcji). Długie przygotowanie przerwiesz przyciskiem **Anuluj** na pasku postępu.
+Pliki nazywają się strona-01.png, strona-02.png… (przy kilku sekcjach z nazwą sekcji). Ustawienia i zakres zapamiętują się w projekcie; ten sam zakres mają inne formaty stron (SVG, InDesign, Scribus, Word, e-book) i okno PDF. Długie przygotowanie przerwiesz przyciskiem **Anuluj** na pasku postępu.
 
 ### 21.6 Broszura i kilka stron na arkuszu
 
@@ -2384,7 +2386,7 @@ W tej samej części jest **Farba specjalna** — wypełnienie elementu kolorem 
 | **Perforacja** | Linia do oderwania (kupon, bilet). | pomarańczowa kropkowana | Perforation |
 | **Klej** | Pole, na które idzie klej (zakładka pudełka, koperty). | zielone pole | Glue |
 
-Linie zawsze widać na stronie, ale nie drukują się farbą — w PDF wektorowym trafiają na osobne płyty (CutContour rozpoznaje większość ploterów print & cut). Menu **⋯** → **Inne formaty i import…** → **Plik dla plotera (SVG, bieżąca strona)** pobiera same linie bieżącej strony w milimetrach — dla Cricut, Silhouette albo plotera w drukarni (kolor linii mówi, co robić). **Sprawdź przed drukiem** pilnuje, czy da się wyciąć i złożyć: cięcie z otwartej linii, big albo klej bez linii cięcia, big albo klej poza wycinanym kawałkiem. Gotowe wykroje koperty, teczki i pudełka z makietą 3D daje sekcja typu **Wykrojnik** (rozdział „10.4 Ustawienia sekcji”).
+Linie zawsze widać na stronie, ale nie drukują się farbą — w PDF wektorowym trafiają na osobne płyty (CutContour rozpoznaje większość ploterów print & cut). Menu **⋯** → **Inne formaty…** → **Plik dla plotera** pobiera same linie bieżącej strony w milimetrach — dla Cricut, Silhouette albo plotera w drukarni (kolor linii mówi, co robić). **Sprawdź przed drukiem** pilnuje, czy da się wyciąć i złożyć: cięcie z otwartej linii, big albo klej bez linii cięcia, big albo klej poza wycinanym kawałkiem. Gotowe wykroje koperty, teczki i pudełka z makietą 3D daje sekcja typu **Wykrojnik** (rozdział „10.4 Ustawienia sekcji”).
 
 ### 22.3 Widok uszlachetnień
 

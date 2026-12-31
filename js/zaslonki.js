@@ -159,8 +159,9 @@ function poZamknieciu(dlg) {
   sledzKlawiature();
 }
 
-function przygotuj(dlg) {
-  // Okna na cały ekran (Instrukcja) nie są zasłonką: mają własny pasek z „Wróć”.
+// Uchwyt zasłonki (pociągnij w dół / zamknij). Treść okna rysowana przez React czyści okno przy pierwszym
+// rysowaniu – wtedy wyspa wywołuje tę funkcję jeszcze raz (np. js/app/kontakt.js).
+export function dodajUchwyt(dlg) {
   if (dlg.classList.contains('okno-pelnoekranowe') || dlg.querySelector(':scope > .uchwyt-zaslonki')) return;
   const uchwyt = document.createElement('button');
   uchwyt.type = 'button';
@@ -169,12 +170,22 @@ function przygotuj(dlg) {
   // Na końcu okna (w CSS stoi na górze): pierwszy przycisk okna dostaje fokus przy otwarciu, a to nie może
   // być uchwyt – Enter zamknąłby okno zamiast zatwierdzić.
   dlg.append(uchwyt);
+  podlaczCiagniecie(dlg, uchwyt);
+}
+// Okna z treścią w React mają data-bez-tlumaczenia, więc napis uchwytu odświeżamy sami po zmianie języka.
+document.addEventListener('jezyk', () => {
+  for (const u of document.querySelectorAll('.uchwyt-zaslonki')) u.setAttribute('aria-label', t('zaslonki.zamknijAlboPociagnijW'));
+});
+
+function przygotuj(dlg) {
+  // Okna na cały ekran (Instrukcja) nie są zasłonką: mają własny pasek z „Wróć”.
+  if (dlg.classList.contains('okno-pelnoekranowe') || dlg.querySelector(':scope > .uchwyt-zaslonki')) return;
+  dodajUchwyt(dlg);
   // Krzyżyk okna: na zasłonce ukryty (zastępuje go uchwyt), ale to on zamyka okno.
   // Tylko krzyżyk samego okna – nie „zamknij” wewnętrznego panelu (np. spisu w instrukcji): wtedy uchwyt
   // zamykał spis zamiast okna, a na telefonie przycisk spisu był ukryty (#163).
   const krzyzyki = [...dlg.querySelectorAll('button[data-ikona="zamknij"]')].filter((b) => !b.closest('nav, aside, [data-panel-wewnetrzny]') && !/-spis-zamknij$/.test(b.dataset.akcja || ''));
   (krzyzyki.find((b) => b.closest('.naglowek-dialogu')) || krzyzyki[0])?.classList.add('x-okna');
-  podlaczCiagniecie(dlg, uchwyt);
   podlaczTlo(dlg);
   new MutationObserver(() => { if (dlg.open) poOtwarciu(dlg); else poZamknieciu(dlg); })
     .observe(dlg, { attributes: true, attributeFilter: ['open'] });

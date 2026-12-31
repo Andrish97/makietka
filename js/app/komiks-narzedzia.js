@@ -3,7 +3,7 @@
 // układy z rynną, kadry na spad), podział kadru dwoma kliknięciami (także ukośny), scenariusz (tabela) i „Ustaw dymki”
 // (dymki z tabeli, js/dialogi.js). Działa bez AI; AI korzysta z tych samych kadrów, tabeli i dymków.
 
-import { siatkaKadrow, podzielKadr, naSpad, numerujKadry, UKLADY_KADROW, kawalkiWebtoonu, UKLADY_SLAJDOW, NAJWIECEJ_NA_SLAJDZIE, wygladKadrow as wygladKadrowProjektu, rynnaWygladu, obszarKadrow, stylKadru } from '../kadry.js';
+import { siatkaKadrow, podzielKadr, naSpad, rynnaPodPunktem, przesunRynne, polaczKadry, numerujKadry, UKLADY_KADROW, kawalkiWebtoonu, UKLADY_SLAJDOW, NAJWIECEJ_NA_SLAJDZIE, wygladKadrow as wygladKadrowProjektu, rynnaWygladu, obszarKadrow, stylKadru } from '../kadry.js';
 import { dymkiZTabeli, kolumnyDialogu, kolumnyTekstu, bezOgonkow as bezOgonkowDialogu } from '../dialogi.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis } from './zapis.js';
 import { typSekcji } from '../typ-sekcji.js';
@@ -11,17 +11,17 @@ import { $, powiadom, pobierz } from '../ui.js';
 import { stan, edytor, biezacaSekcja } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { stylKomiksu, wartosciStylu, zastosujStyl } from '../style-tekstu.js';
-import { kolorPostaci } from '../postacie.js';
+import { kolorPostaci, karty } from '../postacie.js';
 import { domyslnyDymek } from '../dymek.js';
 import { oknoPostaci } from './komiks-postacie.js';
 import { planImportu, wstawStrone, wstawDoKadru, pusteKadry } from '../import-stron.js';
-import { przyjmijPlik, wymiaryPliku, poNazwie } from '../obrazy-projektu.js';
+import { przyjmijPlik, wymiaryPliku, poNazwie, usunObraz } from '../obrazy-projektu.js';
 import { nowaStrona, nowaSekcja, uid, uporzadkujStrony, wymiaryFormatu } from '../projekt.js';
 import { zmienFormat } from '../format-projektu.js';
 import { wygladDymka, maWygladDymkow, zastosujWygladDymkow } from '../dymki-wyglad.js';
 import { przeliczOkladki, jestOkladka, geometriaOkladki, przypiecie } from '../okladka.js';
 import { biblioteka } from '../biblioteki.js';
-import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, JAKOSC_KOMIKSU, opisUjeciaBazowego, tekstZBazowego } from '../komiks-ai.js';
+import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, jakoscKomiksu, opisUjeciaBazowego, tekstZBazowego } from '../komiks-ai.js';
 import { zapytanieScenariusza, scenariuszZOdpowiedzi, zapiszScenariusz } from '../komiks-scenariusz-ai.js';
 import { tekstZOdpowiedzi } from '../ai-tekst.js';
 import { zadanie } from '../ai-dostawcy.js';
@@ -36,6 +36,7 @@ import { generujIWstaw } from './generuj-obraz.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu } from '../ai-koszty.js';
 import { proporcjaRamki } from '../ai-obrazy.js';
 import { dataUrlZasobu, adresZasobu } from '../zasoby.js';
+import { wycinekKadru, wymagaOsobnegoRysunku, sposobUjecia, zapytaniePolozenia, polozenieZOdpowiedzi } from '../komiks-wycinki.js';
 
 export const wKomiksie = () => stan.tryb === 'strona' && typSekcji(biezacaSekcja()) === 'komiks';
 
@@ -293,10 +294,123 @@ export function podzielKadryLinia(a, b, rynna = 4) {
   return ile;
 }
 
+// ---------- Swobodny układ kadrów: rynna do przeciągania, łączenie, kadr na spad ----------
+// Punkty kadru (w układzie płótna) ustawione wprost: bez obrotu i skali, położenie z punktów.
+function ustawPunktyKadru(o, punkty) {
+  o.set({ angle: 0, scaleX: 1, scaleY: 1, skewX: 0, skewY: 0, flipX: false, flipY: false, points: punkty.map((p) => ({ x: p.x, y: p.y })) });
+  o.setBoundingBox(true);
+  o.set('dirty', true);
+  o.setCoords();
+}
+const ramkaPunktow = (k) => { const xs = k.map((p) => p.x); const ys = k.map((p) => p.y); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
+// dymki kadru ujęcia idą za nim (to samo miejsce w kadrze)
+function dymkiZaZmiana(o, przed, po, dymki) {
+  for (const { d, left, top } of dymki) {
+    d.set({ left: po.x + (left - przed.x) * (przed.w ? po.w / przed.w : 1), top: po.y + (top - przed.y) * (przed.h ? po.h / przed.h : 1) });
+    d.setCoords();
+  }
+}
+const oznaczRecznie = (o) => { if (o?.z_ujecia && !o.z_ujecia.reczny) o.set({ z_ujecia: { ...o.z_ujecia, reczny: true } }); };
+let laczenie = null;
+// „Połącz z sąsiednim”: kliknięcie następnego kadru łączy go z wybranym (treść i obraz zostają z wybranego).
+export function zacznijLaczenie(o) {
+  if (!o || o.kadr_nr == null) return;
+  laczenie = { o };
+  powiadom(t('komiksUklad.laczeniePodpowiedz'));
+}
+export function polaczZKadrem(a, b) {
+  const c = edytor.canvas;
+  if (!a || !b || a === b || b.kadr_nr == null) return false;
+  const przed = ramkaPunktow(punktyKadru(a));
+  const dymki = a.z_ujecia ? dymkiKadru(a).map((d) => ({ d, left: d.left, top: d.top })) : [];
+  const zB = b.z_ujecia ? `${b.z_ujecia.strona}/${b.z_ujecia.kadr}` : null;
+  ustawPunktyKadru(a, polaczKadry(punktyKadru(a), punktyKadru(b)));
+  c.remove(b);
+  dymkiZaZmiana(a, przed, ramkaPunktow(punktyKadru(a)), dymki);
+  oznaczRecznie(a);
+  przenumeruj();
+  c.setActiveObject(a);
+  c.requestRenderAll();
+  edytor.zatwierdz();
+  powiadom(zB ? t('komiksUklad.polaczonoUjecie', { ujecie: zB }) : t('komiksUklad.polaczono'));
+  return true;
+}
+// Kadr na spad i z powrotem: krawędzie przy brzegu obszaru kadrów idą do krawędzi spadu (albo wracają).
+export function przelaczSpadKadru(o) {
+  if (!o || o.kadr_nr == null) return false;
+  const i = edytor.stronaObiektu ? edytor.stronaObiektu(o) : edytor.aktywna;
+  const a = obszarStrony(i);
+  const lok = obszarKadrow(wygladKadrow(stan.projekt), { wMarginesach: { ...a.obszar, x: a.obszar.x - a.x0 }, strona: a.strona, spad: a.spad });
+  const pk = punktyKadru(o).map((p) => ({ x: p.x - a.x0, y: p.y }));
+  const tol = 0.6;
+  const naSpadzie = pk.some((p) => Math.abs(p.x + a.spad) <= tol || Math.abs(p.x - a.strona.w - a.spad) <= tol || Math.abs(p.y + a.spad) <= tol || Math.abs(p.y - a.strona.h - a.spad) <= tol);
+  const nowe = naSpadzie
+    ? pk.map((p) => ({ x: Math.abs(p.x + a.spad) <= tol ? lok.x : Math.abs(p.x - a.strona.w - a.spad) <= tol ? lok.x + lok.w : p.x, y: Math.abs(p.y + a.spad) <= tol ? lok.y : Math.abs(p.y - a.strona.h - a.spad) <= tol ? lok.y + lok.h : p.y }))
+    : naSpad(pk, lok, a.strona, a.spad, 1);
+  if (JSON.stringify(nowe) === JSON.stringify(pk)) { powiadom(t('komiksUklad.spadNieDotyka'), true); return false; }
+  const przed = ramkaPunktow(punktyKadru(o));
+  const dymki = o.z_ujecia ? dymkiKadru(o).map((d) => ({ d, left: d.left, top: d.top })) : [];
+  ustawPunktyKadru(o, nowe.map((p) => ({ x: p.x + a.x0, y: p.y })));
+  dymkiZaZmiana(o, przed, ramkaPunktow(punktyKadru(o)), dymki);
+  oznaczRecznie(o);
+  edytor.canvas.requestRenderAll();
+  edytor.zatwierdz();
+  return true;
+}
+
 export function podlaczKomiks() {
   const c = edytor.canvas;
   if (!c || c._komiks) return;
   c._komiks = true;
+  // Rynna między kadrami do przeciągania: krawędzie kadrów po obu stronach idą razem, z obrazami i dymkami.
+  let rynna = null;
+  const punkt = (opt) => opt.scenePoint || c.getScenePoint?.(opt.e) || c.getPointer(opt.e);
+  c.on('mouse:down', (opt) => {
+    if (laczenie) {
+      const b = opt.target;
+      const a = laczenie.o;
+      laczenie = null;
+      if (b && b.kadr_nr != null && b !== a) polaczZKadrem(a, b); else powiadom(t('komiksUklad.laczenieAnulowane'));
+      return;
+    }
+    if (podzial || !wKomiksie() || (opt.target && opt.target.kadr_nr == null && !opt.target.zWzorca)) return;
+    const p = punkt(opt);
+    const kadry = kadryNaStronie();
+    const pts = kadry.map(punktyKadru);
+    const r = rynnaPodPunktem(pts, p, { maxRynna: Math.max(8, (stan.projekt.komiks_kadry?.rynna ?? 4) * 2 + 2) });
+    if (!r) return;
+    rynna = { r, start: p, kadry, pts, ramki: pts.map(ramkaPunktow), dymki: kadry.map((o) => (o.z_ujecia ? dymkiKadru(o).map((d) => ({ d, left: d.left, top: d.top })) : [])), zaznaczanie: c.selection };
+    c.selection = false;
+    c.discardActiveObject();
+    opt.e?.preventDefault?.();
+  });
+  c.on('mouse:move', (opt) => {
+    if (!rynna) {
+      if (!wKomiksie() || podzial || opt.target?.kadr_nr == null && opt.target) return;
+      const p = punkt(opt);
+      const r = kadryNaStronie().length > 1 ? rynnaPodPunktem(kadryNaStronie().map(punktyKadru), p) : null;
+      if (r) c.setCursor(r.os === 'x' ? 'col-resize' : 'row-resize');
+      return;
+    }
+    const p = punkt(opt);
+    const { r } = rynna;
+    const { kadry: nowe } = przesunRynne(rynna.pts, r, p[r.os] - rynna.start[r.os]);
+    rynna.kadry.forEach((o, i) => {
+      if (!r.przed.includes(i) && !r.za.includes(i)) return;
+      ustawPunktyKadru(o, nowe[i]);
+      dymkiZaZmiana(o, rynna.ramki[i], ramkaPunktow(nowe[i]), rynna.dymki[i]);
+    });
+    c.setCursor(r.os === 'x' ? 'col-resize' : 'row-resize');
+    c.requestRenderAll();
+  });
+  c.on('mouse:up', () => {
+    if (!rynna) return;
+    const { r, kadry } = rynna;
+    c.selection = rynna.zaznaczanie;
+    kadry.forEach((o, i) => { if (r.przed.includes(i) || r.za.includes(i)) oznaczRecznie(o); });
+    rynna = null;
+    edytor.zatwierdz();
+  });
   c.on('mouse:down', (opt) => {
     if (!podzial) return;
     if (!wKomiksie()) { zakonczPodzial(); return; }
@@ -340,7 +454,18 @@ function dymkiKadru(o) {
 
 // ---------- Scenariusz i dymki z tabeli ----------
 export { KOLUMNY_SCENARIUSZA };
-export const scenariuszProjektu = () => (stan.projekt.tabele || []).find((tb) => kolumnyDialogu(tb).strona >= 0 && kolumnyDialogu(tb).tekst >= 0);
+const jestScenariuszem = (tb) => kolumnyDialogu(tb).strona >= 0 && kolumnyDialogu(tb).tekst >= 0;
+// Scenariusz komiksu, w którym pracujemy (aktywnyKomiks): tabela sekcji (sekcja.komiks_scenariusz); pierwszy komiks
+// projektu bez własnej – pierwsza tabela scenariusza, której nie zajął inny komiks (projekty sprzed 31.12).
+export const scenariuszProjektu = (p = stan.projekt) => {
+  const tabele = (p.tabele || []).filter(jestScenariuszem);
+  const sek = aktywnyKomiks(p);
+  const wlasna = sek?.komiks_scenariusz && tabele.find((tb) => tb.id === sek.komiks_scenariusz);
+  if (wlasna) return wlasna;
+  if (sek && sek !== sekcjeKomiksu(p)[0]) return null;
+  const zajete = new Set(sekcjeKomiksu(p).map((x) => x.komiks_scenariusz).filter(Boolean));
+  return tabele.find((tb) => !zajete.has(tb.id)) || null;
+};
 
 // Tabela scenariusza (tworzona przy pierwszym użyciu – z przykładowym wierszem) i okno Dane na niej.
 export async function otworzScenariusz({ bezOkna = false } = {}) {
@@ -348,8 +473,11 @@ export async function otworzScenariusz({ bezOkna = false } = {}) {
   let tb = scenariuszProjektu();
   if (!tb) {
     zapiszBiezacyCel();
-    tb = { id: `t_scenariusz_${Date.now().toString(36)}`, nazwa: t('komiks.scenariusz'), kolumny: [...KOLUMNY_SCENARIUSZA], wiersze: [['1', '1', '', '', '', '', '', '', t('komiks.przykladPostac'), t('komiks.przykladTekst'), 'mowa']] };
+    const sek = aktywnyKomiks(p);
+    const drugi = sek && sek !== sekcjeKomiksu(p)[0];
+    tb = { id: `t_scenariusz_${Date.now().toString(36)}`, nazwa: drugi ? `${t('komiks.scenariusz')} – ${sek.nazwa}` : t('komiks.scenariusz'), kolumny: [...KOLUMNY_SCENARIUSZA], wiersze: [['1', '1', '', '', '', '', '', '', t('komiks.przykladPostac'), t('komiks.przykladTekst'), 'mowa']] };
     p.tabele = [...(p.tabele || []), tb];
+    if (sek) sek.komiks_scenariusz = tb.id;
     zaplanujZapis();
   }
   const dane = window.seriodruk?.dane;
@@ -362,7 +490,61 @@ export async function otworzScenariusz({ bezOkna = false } = {}) {
 // Dwie wersje naraz (#467, tryb książka + slajdy): sekcja druku i osobna sekcja slajdów (sekcja.komiks_wersja = 'slajdy'),
 // składane z tych samych ujęć. Wersja robocza – ta, w której jest bieżąca strona edytora (albo wymuszona na czas
 // operacji); narzędzia komiksu (sekcja, strony, wygląd kadrów) działają w niej.
-const sekcjeKomiksu = (p) => (p?.sekcje || []).filter((x) => typSekcji(x) === 'komiks');
+export const sekcjeKomiksu = (p) => (p?.sekcje || []).filter((x) => typSekcji(x) === 'komiks');
+
+// ---------- Sekcja komiksu = osobny komiks (Andrzej 31.12) ----------
+// Każda sekcja „Komiks” ma własny scenariusz (sekcja.komiks_scenariusz), własne ujęcia (zasob.ujecie.sekcja), układ
+// i dymki; karty (postacie, miejsca, stroje, rekwizyty) i styl są wspólne dla projektu. Narzędzia komiksu działają
+// w komiksie aktywnym (p.komiks_aktywny – sekcja bieżącej strony, ustawiana przy przejściu do niej). Stan komiksu
+// aktywnego jest w p.komiks_kadry i p.komiks_ai.sposoby (jak dotąd), pozostałych – w ich sekcjach (sekcja.komiks).
+// Pierwszy komiks projektu przyjmuje obrazy ujęć bez sekcji (projekty sprzed podziału).
+// Projekty sprzed podziału z kilkoma sekcjami komiksu miały jeden komiks na wszystkie sekcje (strony liczone przez
+// sekcje) – zostają tak (p.komiks_razem); sekcja dodana potem przez „Nowa część historii” jest osobna (komiks_osobny).
+// Decyzja zapada raz, przy pierwszym użyciu komiksu w projekcie.
+function grupaRazem(p) {
+  if (!p) return null;
+  const l = sekcjeKomiksu(p);
+  if (p.komiks_razem === undefined && l.length) {
+    p.komiks_razem = l.length > 1 && !p.komiks_aktywny && !l.some((x) => x.komiks_scenariusz || x.komiks || x.komiks_osobny);
+  }
+  if (!p.komiks_razem) return null;
+  const g = l.filter((x) => !x.komiks_osobny);
+  return g.length > 1 ? g : null;
+}
+export const aktywnyKomiks = (p = stan.projekt) => {
+  const l = sekcjeKomiksu(p);
+  const a = l.find((x) => x.id === p?.komiks_aktywny) || l[0] || null;
+  const g = grupaRazem(p);
+  return g && g.includes(a) ? g[0] : a;
+};
+// Sekcje bieżącego komiksu (zwykle jedna; w starym projekcie „razem” – wszystkie jego sekcje).
+const sekcjeAktywnegoKomiksu = (p) => { const a = aktywnyKomiks(p); if (!a) return []; const g = grupaRazem(p); return g && g[0] === a ? g : [a]; };
+export function ujecieWKomiksie(u, p = stan.projekt) {
+  if (!u) return false;
+  const sek = aktywnyKomiks(p);
+  return u.sekcja ? u.sekcja === sek?.id : !sek || sek === sekcjeKomiksu(p)[0];
+}
+const ujecieZasobu = (strona, kadr, slajd = false, p = stan.projekt) => ({ strona, kadr, ...(slajd ? { wersja: 'slajdy' } : {}), ...(aktywnyKomiks(p) ? { sekcja: aktywnyKomiks(p).id } : {}) });
+export { ujecieZasobu };
+// Przejście do innego komiksu: stan obecnego idzie do jego sekcji, stan nowego wraca do projektu.
+const UKLAD_WSPOLNY = ['wyglad', 'rynna', 'tryb', 'slajd', 'slajd_tytulowy'];
+export function ustawAktywnyKomiks(id, p = stan.projekt) {
+  const obecny = aktywnyKomiks(p);
+  const g = grupaRazem(p);
+  let nowy = sekcjeKomiksu(p).find((x) => x.id === id);
+  if (g && g.includes(nowy)) nowy = g[0];
+  if (!nowy || !obecny || nowy === obecny) { if (nowy && p.komiks_aktywny !== nowy.id) p.komiks_aktywny = nowy.id; return false; }
+  obecny.komiks = { ...(obecny.komiks || {}), kadry: p.komiks_kadry || {}, sposoby: p.komiks_ai?.sposoby || {} };
+  const z = nowy.komiks || {};
+  // nowy komiks bez własnego stanu – wygląd kadrów jak w obecnym, bez ujęć, dymków i kolejności
+  p.komiks_kadry = z.kadry || Object.fromEntries(UKLAD_WSPOLNY.filter((k) => p.komiks_kadry?.[k] !== undefined).map((k) => [k, p.komiks_kadry[k]]));
+  p.komiks_ai = { ...(p.komiks_ai || {}), sposoby: z.sposoby || {} };
+  delete z.kadry; delete z.sposoby;
+  if (Object.keys(z).length) nowy.komiks = z; else delete nowy.komiks;
+  p.komiks_aktywny = nowy.id;
+  zaplanujZapis();
+  return true;
+}
 export const sekcjaSlajdow = (p = stan.projekt) => sekcjeKomiksu(p).find((x) => x.komiks_wersja === 'slajdy') || null;
 const sekcjaDruku = (p) => sekcjeKomiksu(p).find((x) => x.komiks_wersja !== 'slajdy') || null;
 export const dwieWersje = (p = stan.projekt) => p?.komiks_kadry?.tryb === 'ksiazka-slajdy' && Boolean(sekcjaSlajdow(p)) && Boolean(sekcjaDruku(p));
@@ -392,7 +574,7 @@ function wygladKadrow(p) {
 // Strony komiksu bez slajdu tytułowego (#470) – tylko strony z ujęciami scenariusza.
 export const stronyKomiksu = (p) => {
   const w = wersjaRobocza(p);
-  const sekcje = new Set((w ? [w === 'slajdy' ? sekcjaSlajdow(p) : sekcjaDruku(p)] : sekcjeKomiksu(p)).map((s) => s.id));
+  const sekcje = new Set((w ? [w === 'slajdy' ? sekcjaSlajdow(p) : sekcjaDruku(p)] : sekcjeAktywnegoKomiksu(p)).map((s) => s.id));
   return (sekcje.size ? p.strony.filter((s) => sekcje.has(s.sekcja)) : p.strony).filter((s) => !s.slajd_tytulowy);
 };
 
@@ -419,14 +601,14 @@ function sekcjaTytulowa(p) {
   if (dwieWersje(p)) return sekcjaSlajdow(p);
   const tryb = trybKomiksu(p);
   if (tryb === 'swobodny' || tryb === 'ksiazka-slajdy') return null;
-  const sek = sekcjeKomiksu(p)[0];
+  const sek = aktywnyKomiks(p);
   return sek && formatSlajdu(sek) && wygladKadrowProjektu(p) === 'slajdy' ? sek : null;
 }
 // Wersje do eksportu PDF (#468, #470): sekcja slajdów i czy jest wersja druku (Rozkładany + slajdy); w trybie Slajdy
 // slajdy to sekcja komiksu, a reszta projektu (okładka…) – dodatki z druku. null – komiks bez slajdów.
 export function wersjeEksportu(p = stan.projekt) {
   if (dwieWersje(p)) return { slajdy: sekcjaSlajdow(p).id, druk: true };
-  const sek = sekcjaTytulowa(p) || (trybKomiksu(p) === 'slajdy' ? sekcjeKomiksu(p)[0] : null);
+  const sek = sekcjaTytulowa(p) || (trybKomiksu(p) === 'slajdy' ? aktywnyKomiks(p) : null);
   return sek ? { slajdy: sek.id, druk: false } : null;
 }
 export function ustawSlajdTytulowy(p = stan.projekt) {
@@ -770,7 +952,7 @@ export async function pustyPas(dataUrl) {
 // Rysowanie kadrów po kolei (okno [Rysuj kadry] i czat AI): obrazy wzorcowe kart, styl projektu, proporcje kadru.
 // Kadr, który po rysowaniu nie ma obrazu albo ma pusty, to błąd – nie sukces (#443).
 // wzorStylu (#448): obraz stylu tylko dla tego rysowania (nazwa obrazu projektu; "" – bez); domyślnie – z projektu.
-export async function rysujPozycje(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, wynik = { zl: 0, gotowe: 0 }, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
+export async function rysujPozycje(pozycje, { jakosc = jakoscKomiksu(stan.projekt), postep = () => {}, wynik = { zl: 0, gotowe: 0 }, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
   const puste = [];
   for (const x of pozycje) {
     postep(wynik.gotowe + 1);
@@ -789,7 +971,7 @@ export async function rysujPozycje(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = 
   return wynik;
 }
 const zWzoremStylu = () => (wzorStyluProjektu(stan.projekt) ? 1 : 0);
-export const szacujPozycje = (pozycje, jakosc = JAKOSC_KOMIKSU) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() }), 0);
+export const szacujPozycje = (pozycje, jakosc = jakoscKomiksu(stan.projekt)) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() }), 0);
 
 // Cała strona komiksu jednym obrazem (C3, E5): jeden obraz z ramkami kadrów narysowanymi przez AI – taniej niż kadr po
 // kadrze i spójniej (jedno światło, jedna kreska). Opisy kadrów w kolejności czytania, układ rzędów z kadrów strony,
@@ -804,7 +986,7 @@ export function opisCalejStrony(pozycje, opisy) {
   const uklad = rzedy.map((r, i) => `row ${i + 1}: ${r.ile} panel${r.ile > 1 ? 's' : ''}`).join(', ');
   return `One complete comic book page with ${pozycje.length} panels in reading order (${uklad}), thin black panel borders and narrow white gutters between panels. Every panel is filled with its scene to the panel borders – never leave space for speech bubbles or text: no empty bands, blank or solid-colour areas; do not draw any speech bubbles, caption boxes or empty frames (bubbles are laid over the finished page later). ${opisy.map((o) => o.trim()).join(' ')}`;
 }
-export async function rysujCalaStrone(pozycje, opisy, { jakosc = JAKOSC_KOMIKSU } = {}) {
+export async function rysujCalaStrone(pozycje, opisy, { jakosc = jakoscKomiksu(stan.projekt) } = {}) {
   zapiszBiezacyCel();
   const strona = stan.projekt.strony[stan.indeks];
   const { szerokosc_mm: w, wysokosc_mm: h, spad_mm: spad = 0 } = biezacaSekcja().wydruk;
@@ -1021,9 +1203,9 @@ export function obsluzAkcjeKomiksu(akcja) {
 }
 
 // ── Najpierw ujęcia, potem strony (#451), tryby i miejsca na stronie (#454) ─────────────────────────────────────
-const sekcjaKomiksu = (p) => { const w = wersjaRobocza(p); return (w ? (w === 'slajdy' ? sekcjaSlajdow(p) : sekcjaDruku(p)) : sekcjeKomiksu(p)[0]) || p.sekcje[0]; };
+const sekcjaKomiksu = (p) => { const w = wersjaRobocza(p); return (w ? (w === 'slajdy' ? sekcjaSlajdow(p) : sekcjaDruku(p)) : aktywnyKomiks(p)) || p.sekcje[0]; };
 const naSlajdach = (p) => wygladKadrow(p) === 'slajdy';
-// Tryb komiksu (#454): ksiazka | slajdy | ksiazka-slajdy | swobodny; bez wyboru – z obecnej wersji.
+// Tryb komiksu (#454): ksiazka | slajdy | swobodny; bez wyboru – z obecnej wersji.
 export const trybKomiksu = (p = stan.projekt) => (TRYBY_KOMIKSU.includes(p?.komiks_kadry?.tryb) ? p.komiks_kadry.tryb : naSlajdach(p) ? 'slajdy' : 'ksiazka');
 // Obszar kadrów z formatu (mm): jak w kadryDanych.
 function obszarZWydruku(w, wyglad) {
@@ -1135,7 +1317,7 @@ export function ksztaltUjecia(k, p = stan.projekt, slajd = naSlajdach(p)) {
 // Obraz ujęcia: obraz projektu z polem ujecie { strona, kadr[, wersja: 'slajdy'] } – najnowszy. slajd – obraz
 // narysowany dla slajdów, gdy jest (inaczej obraz główny).
 export function obrazUjecia(p, strona, kadr, slajd = false) {
-  const ids = Object.keys(p.zasoby || {}).filter((id) => p.zasoby[id]?.ujecie?.strona === strona && p.zasoby[id].ujecie.kadr === kadr);
+  const ids = Object.keys(p.zasoby || {}).filter((id) => p.zasoby[id]?.ujecie?.strona === strona && p.zasoby[id].ujecie.kadr === kadr && ujecieWKomiksie(p.zasoby[id].ujecie, p));
   const glowne = ids.filter((id) => p.zasoby[id].ujecie.wersja !== 'slajdy');
   const slajdowe = ids.filter((id) => p.zasoby[id].ujecie.wersja === 'slajdy');
   return (slajd && slajdowe.at(-1)) || glowne.at(-1) || null;
@@ -1215,24 +1397,133 @@ export function pozycjeUjec(wybrane, { slajd = null } = {}) {
       const r = Math.sqrt(proporcjaLiczbowo(ksztaltUjecia(k, p, false)) * proporcjaLiczbowo(ksztaltUjecia(k, p, true)));
       ksztalt = najblizszyKsztalt(r, 1);
     }
-    return { ...plan, strona, kadr, slajd: Boolean(slajd), ksztalt };
+    return { ...plan, strona, kadr, slajd: Boolean(slajd), ksztalt, sposob: sposobKadru(p, `${strona}/${kadr}`, k) };
   });
+}
+// Sposób kadru (wycinek ze sceny albo nowy rysunek) – reguła w js/komiks-wycinki.js, wybór użytkownika w komiks_ai.sposoby.
+export const sposobKadru = (p, ref, k) => sposobUjecia({ ujecie: k?.ujecie, gra: k?.gra, opis: k?.opis, wybor: p?.komiks_ai?.sposoby?.[ref] || null });
+export function ustawSposob(ref, wybor, p = stan.projekt) {
+  const ai = { ...(p.komiks_ai || {}) };
+  const sp = { ...(ai.sposoby || {}) };
+  if (wybor) sp[ref] = wybor; else delete sp[ref];
+  ai.sposoby = sp;
+  p.komiks_ai = ai;
+  zaplanujZapis();
 }
 // Ujęcie bazowe sceny (#482, opcja w Przeglądzie): scena = kadry jednej strony scenariusza w jednym miejscu. Najpierw
 // szeroki obraz wszystkich postaci sceny na tle z obrazu miejsca (zapisany w obrazach projektu: zasob.bazowe), potem
 // każdy kadr z tym obrazem jako pierwszym wzorcem – to samo tło, ustawienie i światło, kamera według ujęcia.
 // Nowe ujęcie bazowe powstaje, gdy rysuje się naraz co najmniej 2 kadry sceny; pojedynczy kadr korzysta z istniejącego.
 export const maUjecieBazowe = (p = stan.projekt) => Boolean(p?.komiks_ai?.ujecie_bazowe);
-const kluczSceny = (x) => `${x.strona}|${bezOgonkowDialogu(x.miejsce?.nazwa || '')}`;
+// Klucz sceny: strona i miejsce; w drugim i dalszym komiksie projektu z sekcją na początku.
+export const kluczSceny = (x, p = stan.projekt) => { const sek = aktywnyKomiks(p); const pocz = sek && sek !== sekcjeKomiksu(p)[0] ? `${sek.id}|` : ''; return `${pocz}${x.strona}|${bezOgonkowDialogu(x.miejsce?.nazwa || '')}`; };
 export const obrazBazowy = (p, x) => Object.keys(p.zasoby || {}).filter((id) => p.zasoby[id]?.bazowe?.klucz === kluczSceny(x)).at(-1) || null;
 export function planBazowych(pozycje, p = stan.projekt) {
   if (!maUjecieBazowe(p)) return [];
   const grupy = new Map();
   for (const x of pozycje) { const k = kluczSceny(x); if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(x); }
-  return [...grupy.entries()].filter(([, g]) => g.length >= 2 && !obrazBazowy(p, g[0])).map(([klucz, grupa]) => ({ klucz, grupa, ...opisUjeciaBazowego(p, grupa, biezacyJezyk()) }));
+  // rysunek sceny tylko wtedy, gdy się opłaca: co najmniej 2 kadry sceny będą z niego wycięte (rysunek 4K kosztuje mniej
+  // niż dwa osobne kadry). Tło trzyma i tak obraz karty miejsca (próba 31.12: tło praktycznie identyczne), więc scena
+  // jako sam wzór dla rysowanych kadrów nie jest warta dopłaty – takie kadry rysują się z kart.
+  return [...grupy.entries()].filter(([, g]) => g.filter((x) => wycinanyZeSceny(x, p)).length >= 2 && !obrazBazowy(p, g[0])).map(([klucz, grupa]) => ({ klucz, grupa, rozdzielczosc: ROZDZIELCZOSC_SCENY, ...opisUjeciaBazowego(p, grupa, biezacyJezyk()) }));
 }
-export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() + (maUjecieBazowe() ? 1 : 0) }), 0)
-  + planBazowych(pozycje).reduce((a, b) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: b.opis.length + 300, wzorce: b.obrazy.length + zWzoremStylu() }), 0);
+// Kadry wycinane z rysunku sceny (decyzja 31.12, docs/PLAN-KOMIKS-AI-2.md) nie kosztują – płaci się za rysunek sceny
+// (w 4K, żeby wycinki miały dość pikseli) i za kadry z innym punktem widzenia kamery.
+export const ROZDZIELCZOSC_SCENY = '4K';
+const wycinanyZeSceny = (x, p = stan.projekt) => maUjecieBazowe(p) && (x.sposob ? x.sposob.sposob === 'wycinek' : !wymagaOsobnegoRysunku(x.ujecie));
+// osobno – refy („strona/kadr”) rysowane od nowa, choć dałoby się je wyciąć (jak w rysujUjecia): zawsze płatne.
+export const szacujUjecia = (pozycje, jakosc = jakoscKomiksu(stan.projekt), { wTle = false, osobno = new Set() } = {}) => {
+  if (osobno.size) pozycje = pozycje.map((x) => (osobno.has(`${x.strona}/${x.kadr}`) ? { ...x, sposob: { ...(x.sposob || {}), sposob: 'osobny' } } : x));
+  const sceny = planBazowych(pozycje);
+  const zeScen = new Set(sceny.flatMap((b) => b.grupa));
+  const maScene = (x) => zeScen.has(x) || Boolean(maUjecieBazowe() && obrazBazowy(stan.projekt, x));
+  return pozycje.filter((x) => !(maScene(x) && wycinanyZeSceny(x))).reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() + (maUjecieBazowe() ? 1 : 0), wTle }), 0)
+    + sceny.reduce((a, b) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], rozdzielczosc: b.rozdzielczosc, znakiOpisu: b.opis.length + 300, wzorce: b.obrazy.length + zWzoremStylu(), wTle }), 0);
+};
+const wczytajObrazUrl = (url) => new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = zle; i.src = url; });
+// Położenie postaci na rysunku sceny (zasob.bazowe.postacie) – odczytane raz tanim modelem tekstowym i zapamiętane;
+// bez klucza albo przy błędzie – pusta lista (wycinek celuje wtedy w środek obrazu, ramkę można przesunąć ręką).
+export async function ramkiPostaciNaScenie(idSceny, postacie, p = stan.projekt) {
+  const z = p.zasoby[idSceny];
+  if (Array.isArray(z?.bazowe?.postacie)) return z.bazowe.postacie;
+  if (!postacie.length) return [];
+  try {
+    const m = /^data:([^;]+);base64,(.*)$/.exec(await dataUrlZasobu(p, idSceny));
+    const klucz = (await otwartySejf())?.klucz('gemini');
+    if (!m || !klucz) return [];
+    const odp = await zadanie(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL_TEKSTU}:generateContent`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': klucz },
+      body: JSON.stringify(zapytaniePolozenia({ obraz: { typ: m[1], dane: m[2] }, postacie: postacie.map((x) => ({ imie: x.imie, wyglad: x.wyglad })) })),
+    });
+    zapiszWydatek(kosztZUzycia(MODEL_TEKSTU, odp?.usageMetadata) || 0, { projekt: p, model: MODEL_TEKSTU, rodzaj: 'polozenie' });
+    const ramki = polozenieZOdpowiedzi(odp, postacie.map((x) => x.imie));
+    z.bazowe = { ...(z.bazowe || {}), postacie: ramki };
+    return ramki;
+  } catch { return []; }
+}
+// Kadr jako wycinek rysunku sceny: nowy obraz projektu (wycięty w przeglądarce, bez AI) przypisany do ujęcia;
+// zasob.zeSceny = { id, x, y, w, h } – skąd pochodzi, żeby ramkę dało się później przesunąć i wyciąć jeszcze raz.
+export async function wytnijZeSceny(idSceny, x, { wycinek = null, p = stan.projekt } = {}) {
+  // wycinek null – położenie samo, według ujęcia i postaci
+  const z = p.zasoby[idSceny];
+  const url = await dataUrlZasobu(p, idSceny);
+  const img = await wczytajObrazUrl(url);
+  const obraz = { szer: img.naturalWidth, wys: img.naturalHeight };
+  const ramki = wycinek ? [] : await ramkiPostaciNaScenie(idSceny, x.postacie || [], p);
+  const naKogo = (x.postacie || []).map((q) => q.imie);
+  const w = wycinek || wycinekKadru({ obraz, ramki, ujecie: x.ujecie, naKogo, proporcja: x.ksztalt });
+  if (w.osobny) return null;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w.w * obraz.szer)); c.height = Math.max(1, Math.round(w.h * obraz.wys));
+  // dwa kadry z identycznym wycinkiem dałyby ten sam plik (jeden obraz projektu z jednym ujęciem) – drugi przesunięty o piksel
+  let id = null;
+  for (let przes = 0; przes < 4 && !id; przes += 1) {
+    c.getContext('2d').drawImage(img, w.x * obraz.szer + przes, w.y * obraz.wys, c.width, c.height, 0, 0, c.width, c.height);
+    const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.93));
+    const r = await przyjmijPlik(p, blob, `${(z?.nazwa || 'scena').replace(/\.[a-z0-9]+$/i, '')}-${x.strona}-${x.kadr}.jpg`);
+    const u = p.zasoby[r.id]?.ujecie;
+    if (!r.byl || !u || (u.strona === x.strona && u.kadr === x.kadr && ujecieWKomiksie(u, p))) id = r.id;
+  }
+  if (!id) return null;
+  p.zasoby[id].zeSceny = { id: idSceny, x: w.x, y: w.y, w: w.w, h: w.h };
+  p.zasoby[id].ujecie = ujecieZasobu(x.strona, x.kadr, x.slajd);
+  return id;
+}
+// „Wyostrz” (docs/PLAN-KOMIKS-AI-2.md): wycinek ma za mało pikseli do druku (zbliżenie z rysunku sceny) – AI rysuje
+// ten sam obraz w większej rozdzielczości jako poprawkę obrazu (treść, kadr i styl bez zmian). Wynik docięty do proporcji
+// wycinka trafia do kadru; ramka wycinka zostaje (przesunięcie ramki wycina od nowa zwykły wycinek).
+export const OPIS_WYOSTRZENIA = 'Upscale this image: redraw it at a higher resolution with crisp, clean lines and fine detail. Do not change the content, framing, characters, faces, colours or style – only make it sharper and more detailed.';
+export async function wyostrzWycinek(idKadru, x, { skala = 2, jakosc = jakoscKomiksu(stan.projekt), p = stan.projekt } = {}) {
+  const z = p.zasoby[idKadru];
+  if (!z) return null;
+  const img = await wczytajObrazUrl(await dataUrlZasobu(p, idKadru));
+  const szer = img.naturalWidth; const wys = img.naturalHeight;
+  const rozdzielczosc = Math.max(szer, wys) * skala > 2048 ? '4K' : '2K';
+  const w = await generujIWstaw({ opis: OPIS_WYOSTRZENIA, jakosc, rozdzielczosc, proporcja: proporcjaRamki(szer, wys), poprawka: idKadru, naStrone: false, potwierdzono: true });
+  // docięcie do dokładnych proporcji wycinka (model rysuje w najbliższych, które zna)
+  const wynik = await wczytajObrazUrl(await dataUrlZasobu(p, w.id));
+  const W = wynik.naturalWidth; const H = wynik.naturalHeight;
+  const cel = szer / wys;
+  const cw = W / H > cel ? Math.round(H * cel) : W;
+  const ch = W / H > cel ? H : Math.round(W / cel);
+  let id = w.id;
+  if (Math.abs(cw - W) > 1 || Math.abs(ch - H) > 1) {
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    c.getContext('2d').drawImage(wynik, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, cw, ch);
+    const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.93));
+    ({ id } = await przyjmijPlik(p, blob, `${(z.nazwa || 'kadr').replace(/\.[a-z0-9]+$/i, '')}-ostry.jpg`));
+    p.zasoby[id].ai = { ...p.zasoby[w.id].ai };
+    if (id !== w.id) await usunObraz(p, w.id);
+  }
+  const n = p.zasoby[id];
+  if (z.zeSceny) n.zeSceny = { ...z.zeSceny };
+  n.wyostrzony = { z: idKadru, skala };
+  n.ujecie = ujecieZasobu(x.strona, x.kadr, x.slajd);
+  delete z.ujecie; // poprzedni wycinek zostaje w obrazach projektu, ale nie jest już obrazem kadru
+  zaplanujZapis();
+  return { id, zl: w.zl };
+}
 // Rysowanie ujęć bez stron: obraz w kształcie ujęcia trafia do obrazów projektu z przypisaniem do kadru scenariusza
 // (obraz dla slajdów – z wersja: 'slajdy').
 // Postęp i błędy rysowania ujęć (#459): postep({ nr, ile, ref, krok }) przy każdym kroku, poKazdym(wynik) po każdym
@@ -1245,17 +1536,45 @@ export const bledyUjec = {
   delete: (ref, p = stan.projekt) => bledy.delete(`${p?.id}|${ref}`),
 };
 export const MAX_BLEDOW_Z_RZEDU = 2;
-export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, poKazdym = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
-  const wynik = { zl: 0, gotowe: 0, ile: pozycje.length, puste: [], pasy: [], bledy: [], pominiete: [] };
+// Obrazy kart, z których powstał rysunek (id obrazów projektu) – po wymianie obrazu karty ujęcie ma „starszy wygląd”.
+const idyKart = (nazwy, p = stan.projekt) => [...new Set((nazwy || []).map((n) => (p.zasoby?.[n] ? n : poNazwie(p, n))).filter(Boolean))];
+// Ujęcie narysowane z obrazu karty, którego żadna karta już nie używa (Andrzej 31.12: zmiana karty nie rysuje ujęć
+// od nowa – ujęcie dostaje znaczek, a odświeża się tylko wybrane). Wycinek – według rysunku sceny.
+export function starszyWyglad(p, idObrazu) {
+  const z = p?.zasoby?.[idObrazu];
+  const zrodlo = z?.zeSceny?.id ? p.zasoby[z.zeSceny.id] : z;
+  const uzyte = zrodlo?.wzorceKart;
+  if (!uzyte?.length) return false;
+  const teraz = new Set();
+  for (const r of ['postacie', 'miejsca', 'rekwizyty', 'stroje']) for (const k of karty(p, r)) for (const n of [k.obraz, k.twarz]) { const id = n ? poNazwie(p, n) : null; if (id) teraz.add(id); }
+  return uzyte.some((id) => !teraz.has(id));
+}
+// osobno – refy ujęć („strona/kadr”), które AI ma narysować osobno, choć dałoby się je wyciąć z rysunku sceny
+// (użytkownik chce innej pozy, miny albo kompozycji).
+// zPamieci (domyślnie tak) – ujęcie bez obrazu albo scena bez rysunku bierze z pamięci wyników obraz z tym samym
+// zapytaniem, jeśli już kiedyś za niego zapłacono (np. rysowanie przerwane przed przypisaniem). Ujęcie, które ma obraz,
+// rysuje się zawsze od nowa („jeszcze raz”), a obraz, który zastąpiło, jest odrzucony i z pamięci już nie wraca.
+// wTle – zbiera zapytania do rysowania w tle (js/app/komiks-w-tle.js) zamiast rysować: wynik.wsad = { sceny: [{ prz, klucz,
+// strona, miejsce, wzorceKart }], kadry: [{ prz, strona, kadr, slajd, wzorceKart }], doWyciecia: [{ strona, kadr, slajd }] }.
+// Wycinki ze scen, które już są, robią się od razu (bez kosztu).
+export async function rysujUjecia(pozycje, { jakosc = jakoscKomiksu(stan.projekt), postep = () => {}, poKazdym = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt), osobno = new Set(), zPamieci = true, wTle = false } = {}) {
+  const wynik = { zl: 0, gotowe: 0, ile: pozycje.length, puste: [], pasy: [], bledy: [], pominiete: [], zPamieci: 0, ...(wTle ? { wsad: { sceny: [], kadry: [], doWyciecia: [] } } : {}) };
+  const doWsadu = wTle ? [] : null;
+  const scenyWTle = new Set();
+  const uzyte = new Set(); // obrazy z tego rysowania – dwa kadry o tym samym opisie nie dostaną jednego obrazu
   let zRzedu = 0;
   // ujęcia bazowe scen (#482) – przed kadrami; nieudane: kadry tej sceny rysują się jak zwykle
   for (const b of planBazowych(pozycje)) {
     try {
       postep({ nr: 0, ile: pozycje.length, ref: `${b.grupa[0].strona}/*`, krok: 'bazowe' });
       const wz = (await Promise.all(b.obrazy.map(wzorzecKarty))).filter(Boolean);
-      const w = await generujIWstaw({ opis: b.opis, jakosc, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
+      const w = await generujIWstaw({ opis: b.opis, jakosc, rozdzielczosc: b.rozdzielczosc, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true, pamiec: zPamieci ? { pomin: uzyte } : null, doWsadu });
+      if (w.wsad) { wynik.wsad.sceny.push({ prz: w.wsad, klucz: b.klucz, strona: b.grupa[0].strona, miejsce: b.grupa[0].miejsce?.nazwa || '', wzorceKart: idyKart(b.obrazy) }); wynik.zl += w.wsad.szac; scenyWTle.add(b.klucz); continue; }
       wynik.zl += w.zl;
+      uzyte.add(w.id);
+      if (w.zPamieci) wynik.zPamieci += 1;
       stan.projekt.zasoby[w.id].bazowe = { klucz: b.klucz, strona: b.grupa[0].strona, miejsce: b.grupa[0].miejsce?.nazwa || '' };
+      stan.projekt.zasoby[w.id].wzorceKart = idyKart(b.obrazy);
       zaplanujZapis();
     } catch (e) { wynik.bledy.push({ ref: `${b.grupa[0].strona}/*`, blad: e?.message || String(e) }); }
   }
@@ -1266,16 +1585,33 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
     try {
       krok('wzorce');
       const baza = maUjecieBazowe() ? obrazBazowy(stan.projekt, x) : null;
+      // wycinek ze sceny, która rysuje się w tle – wytnie się po odebraniu sceny
+      if (wTle && !baza && scenyWTle.has(kluczSceny(x)) && wycinanyZeSceny(x) && !osobno.has(ref)) { wynik.wsad.doWyciecia.push({ strona: x.strona, kadr: x.kadr, slajd: Boolean(x.slajd) }); continue; }
+      // kadr z tym samym punktem widzenia co rysunek sceny – wycinek zamiast nowego rysunku (bez kosztu)
+      if (baza && wycinanyZeSceny(x) && !osobno.has(ref)) {
+        krok('wycina');
+        const id = await wytnijZeSceny(baza, x);
+        if (id) { zaplanujZapis(); bledyUjec.delete(ref); zRzedu = 0; wynik.gotowe += 1; wynik.wyciete = (wynik.wyciete || 0) + 1; continue; }
+      }
       const wzorce = (await Promise.all([...(baza ? [stan.projekt.zasoby[baza].nazwa] : []), ...x.obrazy].map(wzorzecKarty))).filter(Boolean);
       krok('rysuje');
-      const w = await generujIWstaw({ opis: baza ? `${x.opis} ${tekstZBazowego(biezacyJezyk())}` : x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
+      const poprzedni = obrazUjecia(stan.projekt, x.strona, x.kadr, Boolean(x.slajd));
+      const zWersji = poprzedni && (stan.projekt.zasoby[poprzedni]?.ujecie?.wersja === 'slajdy') === Boolean(x.slajd) ? poprzedni : null;
+      const w = await generujIWstaw({ opis: baza ? `${x.opis} ${tekstZBazowego(biezacyJezyk())}` : x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true,
+        pamiec: zPamieci && !zWersji ? { pomin: uzyte } : null, doWsadu });
+      if (w.wsad) { wynik.wsad.kadry.push({ prz: w.wsad, strona: x.strona, kadr: x.kadr, slajd: Boolean(x.slajd), wzorceKart: idyKart(x.obrazy) }); wynik.zl += w.wsad.szac; continue; }
       wynik.zl += w.zl;
+      uzyte.add(w.id);
+      if (w.zPamieci) wynik.zPamieci += 1;
+      // obraz, który ten rysunek zastępuje, nie wraca już z pamięci wyników
+      if (zWersji && zWersji !== w.id && stan.projekt.zasoby[zWersji]?.ai) stan.projekt.zasoby[zWersji].ai.odrzucony = true;
       krok('sprawdza');
       const dane = await dataUrlZasobu(stan.projekt, w.id).catch(() => '');
       if (await obrazPusty(dane)) { wynik.puste.push(ref); bledyUjec.set(ref, t('komiks.ujecieBlad')); zRzedu += 1; continue; }
       // pusty pas (#456) – obraz zostaje, ujęcie dostaje znaczek i ostrzeżenie (narysuj jeszcze raz)
       if (await pustyPas(dane)) { stan.projekt.zasoby[w.id].ai = { ...(stan.projekt.zasoby[w.id].ai || {}), pustyPas: true }; wynik.pasy.push(ref); }
-      stan.projekt.zasoby[w.id].ujecie = { strona: x.strona, kadr: x.kadr, ...(x.slajd ? { wersja: 'slajdy' } : {}) };
+      stan.projekt.zasoby[w.id].ujecie = ujecieZasobu(x.strona, x.kadr, x.slajd);
+      stan.projekt.zasoby[w.id].wzorceKart = idyKart(x.obrazy); // „starszy wygląd” po zmianie obrazu karty
       zaplanujZapis(); // przypisanie od razu w zapisie (#457)
       bledyUjec.delete(ref);
       zRzedu = 0;
@@ -1295,7 +1631,9 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
   if (!wynik.gotowe && wynik.bledy.length) throw new Error(wynik.bledy[0].blad);
   return wynik;
 }
-const KROKI_UJEC = { wzorce: 'komiks.krokWzorce', rysuje: 'komiks.krokRysuje', sprawdza: 'komiks.krokSprawdza', bazowe: 'komiks.krokBazowe' };
+// Po wycięciu kadru poza rysowaniem ujęć (ramka przesunięta w oknie Sceny): obraz od razu na stronach, zapis.
+export async function poWycieciu() { if (odswiezObrazyUjec()) await zaladujCel(); zaplanujZapis(); }
+const KROKI_UJEC = { wzorce: 'komiks.krokWzorce', rysuje: 'komiks.krokRysuje', sprawdza: 'komiks.krokSprawdza', bazowe: 'komiks.krokBazowe', wycina: 'komiks.krokWycina' };
 // Tekst postępu (#459): które ujęcie, który krok i ile trwa (od startu ujęcia).
 export function opisPostepuUjec({ nr, ile, ref, krok }, startMs, teraz = Date.now()) {
   const s = Math.max(0, Math.round((teraz - startMs) / 1000));
@@ -1305,10 +1643,13 @@ export function opisPostepuUjec({ nr, ile, ref, krok }, startMs, teraz = Date.no
 export function podsumowanieUjec(w) {
   return [
     t('komiks.ujeciaPodsumowanie', { gotowe: w.gotowe, ile: w.ile, zl: opisKosztu(w.zl, biezacyJezyk()) }),
+    w.zPamieci ? t('komiks.ujeciaZPamieci', { n: w.zPamieci }) : '',
     w.bledy.length ? t('komiks.ujeciaBledy', { lista: w.bledy.map((b) => `${b.ref} (${b.blad})`).join('; ') }) : '',
     w.pominiete.length ? t('komiks.ujeciaPominiete', { n: MAX_BLEDOW_Z_RZEDU, lista: w.pominiete.join(', ') }) : '',
   ].filter(Boolean).join(' ');
 }
+// Ochrona pojedynczego kadru: własny obraz wstawiony do kadru (nie obraz ujęcia) zostaje – nowe ujęcia go nie podmieniają.
+const podmienialny = (p, o) => !o.zasob || Boolean(p.zasoby[o.zasob]?.ujecie);
 // Nowy obraz ujęcia od razu w kadrach złożonych stron (#467) – w każdej wersji ten, który do niej należy (slajdy – obraz
 // dla slajdów, gdy jest). Kadr z innym obrazem dostaje nowy obraz z kadrowaniem od nowa.
 function odswiezObrazyUjec(p = stan.projekt) {
@@ -1320,8 +1661,23 @@ function odswiezObrazyUjec(p = stan.projekt) {
       for (const st of stronyKomiksu(p)) for (const o of st.obiekty || []) {
         if (!o.z_ujecia || o.kadr_nr == null) continue;
         const id = obrazUjecia(p, o.z_ujecia.strona, o.z_ujecia.kadr, slajd);
-        if (id && o.zasob !== id) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); zmiana = true; }
+        if (id && o.zasob !== id && podmienialny(p, o)) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); zmiana = true; }
       }
+      // Strona jeszcze niezłożona z ujęć (kadry z szablonu albo narysowane ręcznie): kadr nr k to kadr k strony
+      // scenariusza o tym numerze (tak jak w widoku komiksu). Narysowane ujęcie od razu w pustym kadrze – Andrzej 31.12:
+      // „jako gotowy obraz musimy widzieć już ujęcie”. Kadry strony dostają znacznik ujęcia (jak po „Złóż strony”).
+      if (slajd) return;
+      stronyKomiksu(p).forEach((st, i) => {
+        const kadry = (st.obiekty || []).filter((o) => o.kadr_nr != null);
+        if (!kadry.length || (st.obiekty || []).some((o) => o.z_ujecia)) return;
+        const obrazy = kadry.map((o) => obrazUjecia(p, i + 1, o.kadr_nr, false));
+        if (!obrazy.some((id, j) => id && !kadry[j].zasob)) return;
+        kadry.forEach((o, j) => {
+          o.z_ujecia = { strona: i + 1, kadr: o.kadr_nr };
+          if (obrazy[j] && !o.zasob) { o.zasob = obrazy[j]; o.obraz_kadr = kadrObrazu(p, obrazy[j]); }
+        });
+        zmiana = true;
+      });
     };
     if (w) wWersjiTeraz(w, zmien); else zmien();
   }
@@ -1330,7 +1686,7 @@ function odswiezObrazyUjec(p = stan.projekt) {
 // Obraz z urządzenia jako ujęcie kadru (podmiana obrazu z AI); slajd – obraz dla slajdów.
 export async function wgrajUjecie(plik, strona, kadr, { slajd = false } = {}) {
   const { id } = await przyjmijPlik(stan.projekt, plik, plik.name);
-  stan.projekt.zasoby[id].ujecie = { strona, kadr, ...(slajd ? { wersja: 'slajdy' } : {}) };
+  stan.projekt.zasoby[id].ujecie = ujecieZasobu(strona, kadr, slajd);
   if (odswiezObrazyUjec()) await zaladujCel(); // #467
   zaplanujZapis();
   return id;
@@ -1490,7 +1846,8 @@ export async function wstawUjecieNaStrone(ref) {
 // i dymki) przy składaniu całości znikają. Dymki ze scenariusza idą za swoim kadrem – w to samo miejsce kadru, także na
 // inną stronę. Inne elementy stron zostają. strony – numery stron komiksu (planu). zPlotna=false – dane stron są już
 // aktualne. Strony ułożone ręcznie (kadr ujęcia zmieniony na stronie – z_ujecia.reczny, #455) zostają, chyba że
-// sila = true. Tryb swobodny – błąd (układanie ręczne). Zwraca { stron, obrazow, kadrow, pominiete: [nr strony] }.
+// sila = true; gdy mają te same ujęcia, dostają tylko nowe obrazy i dymki (odswiezone). Tryb swobodny – błąd (układanie
+// ręczne). Zwraca { stron, obrazow, kadrow, pominiete: [nr strony], odswiezone: [nr strony] }.
 export const stronaReczna = (st) => (st?.obiekty || []).some((o) => o.z_ujecia?.reczny);
 // Dzielnik dwóch ujęć na slajdzie (#465): lekka czarna linia na wspólnej krawędzi (pionowa albo pozioma), zablokowana;
 // przy składaniu od nowa zastępowana, w druku jej nie ma.
@@ -1504,6 +1861,21 @@ function dzielnikSlajdu(a, b) {
   if (pion) { const x = Math.max(a.x, b.x); const y = Math.min(a.y, b.y); return { ...wspolne, left: x - g / 2, top: y, width: g, height: Math.max(a.y + a.h, b.y + b.h) - y }; }
   const y = Math.max(a.y, b.y); const x = Math.min(a.x, b.x);
   return { ...wspolne, left: x, top: y - g / 2, width: Math.max(a.x + a.w, b.x + b.w) - x, height: g };
+}
+// Strona ręczna przy składaniu: kadry ujęć zostają na swoich miejscach (z przycięciem obrazu ustawionym na stronie),
+// zmienia się tylko obraz kadru, gdy ujęcie ma nowszy. Zwraca false, gdy na stronie są inne ujęcia niż w planie.
+function odswiezRecznaStrone(p, st, e, slajd, nowe, wynik) {
+  const kadry = (st?.obiekty || []).filter((o) => o.z_ujecia && o.kadr_nr != null);
+  const refy = new Set(kadry.map((o) => refUjecia(o.z_ujecia.strona, o.z_ujecia.kadr)));
+  if (refy.size !== kadry.length || refy.size !== e.ujecia.length || !e.ujecia.every((x) => refy.has(x.ref))) return false;
+  for (const o of kadry) {
+    const id = obrazUjecia(p, o.z_ujecia.strona, o.z_ujecia.kadr, slajd);
+    if (id && o.zasob !== id && podmienialny(p, o)) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); }
+    if (id) wynik.obrazow += 1;
+    nowe.set(refUjecia(o.z_ujecia.strona, o.z_ujecia.kadr), { st, r: prostokat(o), obraz: prostokatObrazu(p, o) });
+  }
+  wynik.kadrow += kadry.length;
+  return true;
 }
 // Złożenie stron; w dwóch wersjach (#467) – obie: najpierw wersja robocza (wybrane strony i warianty dotyczą jej), potem druga.
 export async function zlozStrony(opcje = {}) {
@@ -1535,11 +1907,16 @@ async function zlozWersje({ strony: wybrane = null, warianty = {}, zPlotna = tru
   uporzadkujStrony(p);
   const strony = stronyKomiksu(p);
   const wyglad = wygladKadrow(p);
-  const wynik = { stron: 0, obrazow: 0, kadrow: 0, pominiete: [] };
+  const wynik = { stron: 0, obrazow: 0, kadrow: 0, pominiete: [], odswiezone: [] };
   const nowe = new Map(); // ref → { st, prostokąt }
   for (const e of doZlozenia) {
     const st = strony[e.nr - 1];
-    if (!sila && !wymusStrony.includes(e.nr) && stronaReczna(st)) { wynik.pominiete.push(e.nr); continue; }
+    if (!sila && !wymusStrony.includes(e.nr) && stronaReczna(st)) {
+      // strona ułożona ręcznie (Andrzej 31.12: komiks nie może kolidować z edytorem): układ zostaje, a gdy na stronie
+      // są dokładnie te same ujęcia, kadry dostają nowe obrazy i dymki idą za nimi; inne ujęcia – strona pominięta
+      if (odswiezRecznaStrone(p, st, e, slajd, nowe, wynik)) wynik.odswiezone.push(e.nr); else wynik.pominiete.push(e.nr);
+      continue;
+    }
     const uklady = wariantyUkladu(p, e);
     const nr = Math.min(uklady.length - 1, Math.max(0, warianty[e.nr] ?? st.uklad_ujec ?? 0));
     const u = uklady[nr];
@@ -1705,6 +2082,39 @@ async function usunSekcjeSlajdow(p) {
   stan.miniatury?.clear?.();
   await zaladujCel();
   (await import('./lista-stron.js')).renderujListe();
+}
+// Bez trybu „Rozkładany + slajdy” (Andrzej 31.12: „Daj im tryb tylko slajdów”): projekt w tym trybie przechodzi na same
+// slajdy – sekcja druku znika, sekcja slajdów zostaje zwykłą sekcją komiksu (dymki najpierw zsynchronizowane). Raz na projekt.
+let porzucanie = null;
+export function porzucDwieWersje(p = stan.projekt) {
+  if (p?.komiks_kadry?.tryb !== 'ksiazka-slajdy') return null;
+  porzucanie ||= (async () => {
+    try {
+      zapiszBiezacyCel();
+      const sl = sekcjaSlajdow(p);
+      const dr = sekcjaDruku(p);
+      if (sl && dr && sl !== dr) {
+        synchronizujWersje(p);
+        const biezaca = p.strony[stan.indeks];
+        p.strony = p.strony.filter((st) => st.sekcja !== dr.id);
+        p.sekcje = p.sekcje.filter((x) => x !== dr);
+        delete sl.komiks_wersja;
+        p.komiks_kadry = { ...p.komiks_kadry, tryb: 'slajdy' };
+        uporzadkujStrony(p);
+        const i = p.strony.indexOf(biezaca);
+        stan.indeks = i >= 0 ? i : Math.max(0, p.strony.indexOf(stronyKomiksu(p)[0]));
+        stan.miniatury?.clear?.();
+        await zaladujCel();
+        (await import('./lista-stron.js')).renderujListe();
+      } else {
+        p.komiks_kadry = { ...p.komiks_kadry, tryb: 'slajdy' };
+        if (sl) delete sl.komiks_wersja;
+        if (!naSlajdach(p)) await przelaczWersje(wersjaSlajdow(p));
+      }
+      zaplanujZapis();
+    } finally { porzucanie = null; }
+  })();
+  return porzucanie;
 }
 // Przełącznik Druk / Slajdy w edytorze (#462): ta sama strona po zmianie – pierwsza strona komiksu.
 export async function przelaczWersjeEdytora(naSlajdy) {

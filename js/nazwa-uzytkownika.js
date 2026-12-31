@@ -98,38 +98,22 @@ export function upewnijSieONazwie(uzytkownik, { naZmiane = () => {} } = {}) {
 
 async function oknoNazwy(uzytkownik) {
   const dlg = $('#dlg-nazwa-uzytkownika');
-  const pole = $('#nazwa-uzytkownika-pole');
-  const komunikat = $('#nazwa-uzytkownika-komunikat');
   let propozycja = propozycjaZ(uzytkownik.user_metadata?.nazwa || uzytkownik.email);
   try { const w = await nazwaWolna(propozycja); if (w && !w.wolna && w.propozycja) propozycja = w.propozycja; } catch { /* zostaje */ }
-  pole.value = propozycja;
-  komunikat.textContent = '';
-  const sprawdz = podpowiedzNazwy(pole, $('#nazwa-uzytkownika-podpowiedz'));
-  sprawdz();
   // Bez nazwy nie da się zamknąć: Esc i uchwyt zasłonki nic nie robią.
   const zostan = (e) => e.preventDefault();
   dlg.addEventListener('cancel', zostan);
-  if (!dlg.open) dlg.showModal();
+  const { zamontuj, flushSync } = await import('./react/wyspy.js');
   return new Promise((ok) => {
-    const form = $('#form-nazwa-uzytkownika');
-    const zapisz = async (e) => {
-      e.preventDefault();
-      const przycisk = form.querySelector('button[type="submit"]');
-      komunikat.textContent = '';
-      if (!poprawnaNazwa(pole.value.trim())) { komunikat.textContent = tt('nazwaUzytkownika.nazwa', { ZASADY_NAZWY: tt(ZASADY_NAZWY) }); return; }
-      przycisk.disabled = true;
-      try {
-        const u = await ustawNazwe(pole.value);
-        form.removeEventListener('submit', zapisz);
-        dlg.removeEventListener('cancel', zostan);
-        dlg.close();
-        ok(u);
-      } catch (err) {
-        komunikat.textContent = err?.message || tt('nazwaUzytkownika.nieUdaloSieZapisac');
-      } finally {
-        przycisk.disabled = false;
-      }
+    // Treść okna rysuje React (interfejs/src/ekrany/OknaKonta.tsx); wersja – świeży formularz przy każdym otwarciu.
+    const zapisz = async (nazwa) => {
+      const u = await ustawNazwe(nazwa);
+      dlg.removeEventListener('cancel', zostan);
+      dlg.close();
+      ok(u);
     };
-    form.addEventListener('submit', zapisz);
+    flushSync(() => zamontuj('nazwa-uzytkownika', dlg, { propozycja, zapisz, wersja: Date.now() }));
+    import('./zaslonki.js').then((z) => z.dodajUchwyt(dlg)).catch(() => {});
+    if (!dlg.open) dlg.showModal();
   });
 }

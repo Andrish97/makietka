@@ -76,7 +76,8 @@ test('Bryła z kształtu: prostokąt → graniastosłup, wielokąt → ostrosłu
     await strona.evaluate(() => { const e = window.seriodruk.edytor; e.odznacz(); const r = e.dodajProstokat(); r.set({ left: 150, top: 120, width: 50, height: 30, angle: 0 }); r.setCoords(); e.zaznacz(r.id); });
     await strona.click('[data-akcja="skladanka-bryla"]');
     await strona.waitForSelector('#dlg-bryla-skladanki[open]');
-    await strona.selectOption('#dlg-bryla-skladanki select[name="rodzaj"]', rodzaj);
+    await strona.click('#bryla-pole-rodzaj .wybor-przycisk');
+    await strona.click(`.wybor-lista [data-wartosc="${rodzaj}"]`);
     await strona.fill('#dlg-bryla-skladanki input[name="wysokosc"]', wys);
     await strona.click('#dlg-bryla-skladanki button[value="tak"]');
     await strona.waitForFunction(() => !document.querySelector('#dlg-bryla-skladanki').open);

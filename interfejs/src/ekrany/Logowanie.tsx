@@ -30,7 +30,7 @@ const OPISY: Record<Tryb, { tytul?: string; opis: string; przycisk: string }> = 
   'nowe-haslo': { tytul: 'konto.ustawNoweHaslo', opis: 'konto.wpiszNoweHasloDo', przycisk: 'konto.zapiszHaslo' },
 };
 
-function PoleHasla({ nazwa, wartosc, onZmiana, autocomplete, wylaczone, poleRef }: {
+export function PoleHasla({ nazwa, wartosc, onZmiana, autocomplete, wylaczone, poleRef }: {
   nazwa: 'haslo' | 'haslo2'; wartosc: string; onZmiana: (v: string) => void; autocomplete: string; wylaczone: boolean;
   poleRef: React.RefObject<HTMLInputElement | null>;
 }) {
@@ -49,7 +49,7 @@ function PoleHasla({ nazwa, wartosc, onZmiana, autocomplete, wylaczone, poleRef 
 }
 
 // Podpowiedź pod nazwą przy rejestracji: zasady, „wolna” albo „zajęta – weź X”, sprawdzana chwilę po pisaniu.
-function PodpowiedzNazwy({ nazwa, onWez }: { nazwa: string; onWez: (n: string) => void }) {
+export function PodpowiedzNazwy({ nazwa, onWez, id = 'rejestracja-nazwa-podpowiedz' }: { nazwa: string; onWez: (n: string) => void; id?: string }) {
   const [wynik, ustawWynik] = useState<{ dla: string; wolna?: boolean; propozycja?: string } | null>(null);
   const n = nazwa.trim();
   useEffect(() => {
@@ -76,7 +76,7 @@ function PodpowiedzNazwy({ nazwa, onWez }: { nazwa: string; onWez: (n: string) =
       </>
     );
   }
-  return <small className={`podpowiedz-nazwy ${klasa}`.trim()} id="rejestracja-nazwa-podpowiedz" aria-live="polite">{tresc}</small>;
+  return <small className={`podpowiedz-nazwy ${klasa}`.trim()} id={id} aria-live="polite">{tresc}</small>;
 }
 
 function WidokWyslano({ stan, konto }: { stan: StanLogowania; konto: Konto }) {

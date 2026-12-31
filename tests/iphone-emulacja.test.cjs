@@ -178,7 +178,7 @@ test('iPhone 14 (emulacja): wycięcie ekranu – pasek u góry, zakładki u doł
     await zrzut(strona, `iPhone-14-wyciecie-edytor-${motyw === 'dark' ? 'ciemny' : 'jasny'}`);
   }
   // Okno jako zasłonka: przyciski nad paskiem systemowym, paseczek pod wycięciem.
-  await strona.evaluate(() => document.querySelector('#dlg-kontakt').showModal());
+  await strona.evaluate(() => import('./js/app/kontakt.js').then((m) => m.otworzKontakt())); // treść okna rysuje React przy wczytaniu modułu
   await strona.waitForTimeout(500);
   const okno = await strona.evaluate(() => {
     const d = document.querySelector('#dlg-kontakt');
@@ -214,7 +214,7 @@ for (const wariant of ['iOS (maleje visualViewport)', 'Android (maleje okno)']) 
     const { strona, bledy } = await otworz(t, { urzadzenie: 'iPhone 14' });
     await nowyProjekt(strona, 'Klawiatura');
     // Okno z polami tekstowymi: „Kontakt” – pole wiadomości jest na dole okna, tuż nad klawiaturą.
-    await strona.evaluate(() => document.querySelector('#dlg-kontakt').showModal());
+    await strona.evaluate(() => import('./js/app/kontakt.js').then((m) => m.otworzKontakt())); // treść okna rysuje React przy wczytaniu modułu
     await strona.waitForTimeout(500);
     await strona.locator('#kontakt-tresc').tap();
     const H = strona.viewportSize().height;

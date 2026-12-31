@@ -327,3 +327,63 @@ test('eksport zlecony przez AI (#175): link z sekretem wydaje plik jako załącz
   wazny = false;
   assert.equal((await zapytaj(`/eksport/${Z}/${SEKRET}/x.pdf`)).status, 404, 'wygasłe zlecenie');
 });
+
+// Egzekwowanie regulaminu (migracja 20261231230000_egzekwowanie_regulaminu.sql): zablokowane konto – linki nie
+// wydają obrazów stron, zapis plików odrzucony; panel administratora (klucz serwisowy) listuje, czyta i usuwa pliki
+// dowolnego konta, ale tylko pod prefiksem „<uuid konta>/”.
+test('egzekwowanie regulaminu: blokada konta w przekaźniku plików, pliki dowolnego konta dla panelu', async (t) => {
+  const { default: worker, wyczyscPamiec } = await import(pathToFileURL(WORKER).href);
+  wyczyscPamiec();
+  const env = { PLIKI: new AtrapaR2() };
+  const zablokowane = new Set();
+  const prawdziwyFetch = globalThis.fetch;
+  globalThis.fetch = async (adres, opcje = {}) => {
+    const u = new URL(typeof adres === 'string' ? adres : adres.url);
+    const token = /Bearer (\S+)/.exec(opcje.headers?.authorization || '')?.[1];
+    if (u.pathname === '/auth/v1/user') return TOKENY[token] ? Response.json({ id: TOKENY[token] }) : new Response('{}', { status: 401 });
+    if (u.pathname === '/rest/v1/rpc/konto_zablokowane') return Response.json(zablokowane.has(JSON.parse(opcje.body).p_konto));
+    if (u.pathname === '/rest/v1/rpc/stan_przerwy') return Response.json({ wlaczona: false });
+    if (u.pathname === '/rest/v1/rpc/poczta_serwis') return opcje.headers.apikey === 'sb_secret_dobry' ? Response.json(true) : Response.json({}, { status: 401 });
+    throw new Error(`nieoczekiwane zapytanie ${u}`);
+  };
+  t.after(() => { globalThis.fetch = prawdziwyFetch; });
+  const zapytaj = (sciezka, { metoda = 'GET', token, tresc, naglowki = {} } = {}) => worker.fetch(new Request(`https://api.makietka.app${sciezka}`, {
+    method: metoda, body: tresc, headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...naglowki },
+  }), env);
+  const serwis = { 'x-service-key': 'sb_secret_dobry' };
+
+  await env.PLIKI.put(`zasoby/${A}/${P1}/obraz1`, Buffer.from('jeden'));
+  await env.PLIKI.put(`zasoby/${A}/${P1}/obraz2`, Buffer.from('dwa'));
+  await env.PLIKI.put(`zasoby/${B}/${P1}/cudzy`, Buffer.from('b'));
+  await env.PLIKI.put(`podglady/${A}/${P1}/0123456789abcdef/manifest.json`, Buffer.from('{}'));
+  assert.equal((await zapytaj(`/podglady/${A}/${P1}/0123456789abcdef/manifest.json`)).status, 200, 'link działa');
+
+  zablokowane.add(A);
+  wyczyscPamiec();
+  let r = await zapytaj(`/podglady/${A}/${P1}/0123456789abcdef/manifest.json`);
+  assert.equal(r.status, 404, 'link zablokowanego konta nie wydaje obrazów');
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  r = await zapytaj(`/pliki/${A}/${P1}/nowy`, { metoda: 'PUT', token: 'tA', tresc: Buffer.from('x') });
+  assert.equal(r.status, 403);
+  assert.equal((await r.json()).kod, 'konto_zablokowane');
+  assert.equal((await zapytaj(`/pliki/${A}/${P1}/obraz1`, { token: 'tA' })).status, 200, 'odczyt własnych plików zostaje');
+
+  // Panel: bez dobrego klucza – 403; lista, podgląd, usunięcie pliku i całego folderu projektu.
+  assert.equal((await zapytaj(`/pliki/_admin/lista?prefiks=${A}/`, { naglowki: { 'x-service-key': 'zgadywany' } })).status, 403);
+  assert.equal((await zapytaj(`/pliki/_admin/lista?prefiks=${A}/`, { token: 'tA' })).status, 400, 'bez klucza serwisowego to zwykła ścieżka');
+  r = await zapytaj(`/pliki/_admin/lista?bucket=zasoby&prefiks=${A}/${P1}/`, { naglowki: serwis });
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).map((o) => o.klucz), [`${A}/${P1}/obraz1`, `${A}/${P1}/obraz2`]);
+  r = await zapytaj(`/pliki/_admin/plik?bucket=zasoby&klucz=${A}/${P1}/obraz2`, { naglowki: serwis });
+  assert.equal(Buffer.from(await r.arrayBuffer()).toString(), 'dwa');
+  assert.equal((await zapytaj('/pliki/_admin/lista?prefiks=', { naglowki: serwis })).status, 400, 'całego magazynu nie listujemy');
+  r = await zapytaj('/pliki/_admin/usun', { metoda: 'POST', naglowki: { ...serwis, 'content-type': 'application/json' }, tresc: JSON.stringify({ bucket: 'zasoby', klucze: [`${A}/${P1}/obraz1`, '../wszystko', ''] }) });
+  assert.deepEqual(await r.json(), { usuniete: 1 });
+  r = await zapytaj('/pliki/_admin/usun', { metoda: 'POST', naglowki: serwis, tresc: JSON.stringify({ bucket: 'podglady', prefiksy: [`${A}/${P1}/0123456789abcdef`, 'zasoby/'] }) });
+  assert.deepEqual(await r.json(), { usuniete: 1 });
+  assert.deepEqual([...env.PLIKI.m.keys()].sort(), [`zasoby/${A}/${P1}/obraz2`, `zasoby/${B}/${P1}/cudzy`]);
+
+  zablokowane.delete(A);
+  wyczyscPamiec();
+  assert.equal((await zapytaj(`/pliki/${A}/${P1}/nowy`, { metoda: 'PUT', token: 'tA', tresc: Buffer.from('x') })).status, 200, 'po odblokowaniu zapis wraca');
+});

@@ -208,6 +208,9 @@ function tlumaczTekst(wezel, sprawdzony = false) {
   if (!v || !/\p{L}/u.test(v)) return;
   const el = wezel.parentElement;
   if (!el || (!sprawdzony && el.closest(POMIJANE))) return;
+  // Napis z kluczem (data-i18n) ustawia zastosujKlucze – już przetłumaczony nie może iść drugi raz przez słownik
+  // polskich napisów (angielskie „Data” z przycisku „Dane” stawało się „Date”).
+  if (el.hasAttribute('data-i18n')) return;
   const p = przelozNapis(norm(v));
   if (p === undefined) return;
   // Białe znaki wokół napisu zostają (odstępy między ikoną a tekstem).
@@ -282,7 +285,7 @@ export async function ustawJezyk(nowy, { zapamietaj = true } = {}) {
 
 export function odswiezWyborJezyka() {
   const grupa = document.getElementById('wybor-jezyka');
-  if (!grupa) return;
+  if (!grupa || grupa.closest('[data-react]')) return; // w Ustawieniach rysuje go React (Ustawienia.tsx)
   if (!grupa.childElementCount) {
     for (const [kod, j] of Object.entries(JEZYKI)) {
       const l = document.createElement('label');

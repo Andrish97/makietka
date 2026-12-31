@@ -10,7 +10,7 @@ import './urzadzenie.js'; // najpierw: atrybuty urządzenia na <html> (zasłonki
 import { wlaczLadowanieObrazow } from './obrazy-ladowanie.js';
 import * as chmura from './chmura.js';
 import { wstawIkony } from './ikony.js';
-import { $, powiadom, zamknijMenu, przelaczMenu } from './ui.js';
+import { $, powiadom, zamknijMenu } from './ui.js';
 import { wlaczWlasneKontrolki } from './kontrolki.js';
 import { wlaczDymki } from './dymki.js';
 import { wlaczStraznikaOkna } from './straznik-okna.js';
@@ -18,6 +18,9 @@ import { wlaczPrzerwe } from './przerwa.js';
 import { wlaczZaslonki } from './zaslonki.js';
 import { wlaczPodpowiedzi } from './podpowiedzi.js';
 import { wlaczPalete, otworzPalete } from './paleta-polecen.js';
+// Okna pytań (potwierdzenie, nazwa) od startu: ui.js sięga po nie przez import(), a w aplikacji okno ma się
+// otworzyć od razu, a nie dopiero po pobraniu modułu.
+import './okna-pytan.js';
 import { wlaczMenuKontekstowe } from './menu-kontekstowe.js';
 import { zarejestrujAkcjeWiele } from './akcje.js';
 import { wlaczInstalacje, zainstaluj, odlozInstalacje, iOS, zainstalowana } from './instalacja.js';
@@ -28,7 +31,8 @@ import {
 } from './app/projekty.js';
 import { przejdzDoTrasy } from './app/trasy.js';
 import { wyloguj, konto, odswiezNaglowek, poZalogowaniu, wejdzBezKonta, pamietaBezKonta } from './app/logowanie.js';
-import { zamontuj } from './react/wyspy.js';
+import { zamontuj, flushSync } from './react/wyspy.js';
+import { ustawPasek } from './pasek.js';
 import { wylaczNaZywo } from './app/na-zywo.js';
 import { instrukcja } from './app/instrukcja-leniwa.js';
 import { pokazUdostepniony, podgladZLinku, otworzMakieteLinku } from './app/udostepnione.js';
@@ -40,6 +44,7 @@ import { t } from './jezyk.js';
 import { TYP_MIME as TYP_MIME_PROJEKTU } from './marka.js';
 import { wlaczMenuProgramu } from './menu-programu.js';
 import { OKNO, wOsobnymOknie, zamknijOkno, pilnujZamknieciaOkna } from './okno-osobne.js';
+import './dopisek-ekranu.js'; // podpowiedź „wygodniej na większym ekranie” w cięższych oknach na telefonie
 
 window.addEventListener('popstate', () => przejdzDoTrasy());
 
@@ -64,8 +69,11 @@ function przelaczPelnyEkran() {
 }
 function odswiezPelnyEkran() {
   const wlaczony = Boolean(document.fullscreenElement);
+  const ukryty = !document.fullscreenEnabled || iOS() || (zainstalowana() && !document.fullscreenElement);
+  ustawPasek({ pelnyEkran: { widoczny: !ukryty, wlaczony } }); // paski w React (js/pasek.js)
   document.querySelectorAll('[data-akcja="pelny-ekran"]').forEach((b) => {
-    b.hidden = !document.fullscreenEnabled || iOS() || (zainstalowana() && !document.fullscreenElement);
+    if (b.closest('[data-bez-tlumaczenia]')) return; // rysuje React
+    b.hidden = ukryty;
     b.setAttribute('aria-pressed', String(wlaczony));
     b.title = wlaczony ? t('aplikacja.zamknijPelnyEkranEsc') : t('aplikacja.pelnyEkran');
     if (b.getAttribute('role') === 'menuitem') b.lastChild.textContent = wlaczony ? t('aplikacja.zamknijPelnyEkran') : t('aplikacja.pelnyEkran');
@@ -98,7 +106,6 @@ const akcje = {
   instrukcja: () => { zamknijMenu(); if (!wOsobnymOknie('instrukcja')) instrukcja.otworz(); },
   // Zestaw marki (#131D) – z ustawień konta i z edytora (Biblioteka); okno bez edytora.
   'marka-edytuj': async () => { zamknijMenu(); (await import('./marka-okno.js')).otworzMarke(); },
-  'marka-zamknij': () => document.getElementById('dlg-marka')?.close(),
   'zamknij-instrukcje': () => instrukcja.zamknij(),
   wyloguj: () => wyloguj(false),
   'bez-konta': () => wejdzBezKonta(),
@@ -197,7 +204,6 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') zamknijMenu(); });
 
-$('#awatar').addEventListener('click', (e) => przelaczMenu(e.currentTarget, $('#menu-uzytkownika')));
 $('#plik-projekt').addEventListener('change', async (e) => {
   const plik = e.target.files[0];
   if (plik) await wczytajPlikProjektu(plik);
@@ -225,9 +231,20 @@ async function start() {
   wstawIkony();
   // Język interfejsu (#219): polski bez słownika, inny – słownik i tłumaczenie tego, co widać.
   import('./jezyk.js').then((m) => m.ustawJezyk(m.wybranyJezyk(), { zapamietaj: false })).catch(() => {});
+  // Górne paski ekranów poza edytorem i zachęta do instalacji w React (stan w js/pasek.js).
+  flushSync(() => {
+    for (const w of ['pasek-logowania', 'bok-logowania', 'stopka-logowania', 'pasek-projektow', 'pasek-ustawien', 'pasek-podgladu', 'pasek-edytora']) zamontuj(w, $(`#${w}`), {});
+    zamontuj('zacheta-instalacji', $('#wyspa-zachety'), {});
+  });
   odswiezPelnyEkran();
   konto.inicjuj();
   zamontuj('logowanie', $('#karta-logowania'), { konto }); // karta logowania w React (stan w js/konto.js)
+  // Ustawienia: lista sekcji, „Wygląd i język” i sekcje konta w React (stan w js/konto.js).
+  flushSync(() => {
+    zamontuj('ustawienia-lista', $('#ustawienia-lista'), { akcje: konto.akcjeUstawien });
+    zamontuj('ustawienia-wyglad', $('#ustawienia-wyglad'), { akcje: konto.akcjeUstawien });
+    for (const w of ['profil', 'logowanie', 'usun', 'powiadomienia', 'miejsce', 'marka']) zamontuj(`ustawienia-${w}`, $(`#ustawienia-${w}`), { akcje: konto.akcjeUstawien });
+  });
   pilnujZamknieciaOkna();
 
   // Link do udostępnionego podglądu działa bez logowania i bez edytora.

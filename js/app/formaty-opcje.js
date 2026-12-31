@@ -15,3 +15,13 @@ export function opcjeFormatow(sel) {
   sel.append(grupa);
   sel.add(new Option(t('formatKomiksu.wlasny'), 'wlasny'));
 }
+
+// To samo dla własnej listy w React (interfejs/src/komponenty/Lista.tsx): płaska lista, formaty komiksu z nazwą grupy.
+export function listaFormatow() {
+  const grupa = t('formatKomiksu.grupa');
+  return [
+    ...Object.entries(FORMATY).map(([nazwa, [sz, wy]]) => ({ wartosc: nazwa, tekst: `${nazwa} (${sz} × ${wy} mm)` })),
+    ...Object.entries(FORMATY_KOMIKSU).map(([id, [sz, wy]]) => ({ wartosc: id, tekst: `${grupa}: ${etykietaFormatu(id)} (${sz} × ${wy} mm)` })),
+    { wartosc: 'wlasny', tekst: t('formatKomiksu.wlasny') },
+  ];
+}

@@ -8,7 +8,6 @@ import { rozwin, arkuszStrony, bokStrony } from '../serie.js';
 import { zapiszLokalnie, oznaczZsynchronizowany, wczytajLokalnie, przygotujSzybkiZapis, zapiszLokalnieOdRazu } from '../lokalny.js';
 import { zapiszHistorie, wczytajHistorie, usunHistorie } from '../historia-zapis.js';
 import * as chmura from '../chmura.js';
-import { ikona } from '../ikony.js';
 import { $, kiedy, potwierdz, powiadom } from '../ui.js';
 import { NAZWA } from '../marka.js';
 import { postep } from '../postep.js';
@@ -25,8 +24,11 @@ import { stan, historia, edytor, wydrukCelu, biezacyCel, jednaStrona, trasa, pok
 import { odswiezPasekEdytora } from './panel-strony.js';
 import { panel, linijki, panelWarstw, odswiezMojeCzcionki } from './skladniki.js';
 import { ustawZakladke, generujMiniatury, renderujListe, oznaczBiezacaWLiscie, odswiezMiniature, odrysujMiniaturyWTle, odswiezTresciZTabel } from './lista-stron.js';
-import { wpiszNazwe, t } from '../jezyk.js';
+import { t } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 import { trwaPrzerwa, bladPrzerwy, zgloszonaPrzerwa } from '../przerwa.js';
+import { ustawPasekEdytora } from '../pasek-edytora.js';
 
 // Nazwa projektu w górnym pasku; pełna także w dymku – na wąskim ekranie pole bywa ucięte.
 const pokazNazwe = (nazwa) => { const pole = $('#nazwa-projektu'); pole.value = nazwa; pole.title = nazwa; };
@@ -363,12 +365,8 @@ export function wybierzStroneArkusza(k) {
 const napisZapisuNaUrzadzeniu = () => (window.makietkaDesktop ? t('zapis.zapisanoNaTymKomputerze') : 'Zapisano w przeglądarce');
 
 export function stanZapisu(rodzaj, tekst) {
-  const el = $('#stan-zapisu');
   const ik = { ok: zKontem() ? 'chmuraOk' : 'chmura', zapis: 'chmura', offline: 'chmuraOff', blad: 'uwaga' }[rodzaj];
-  el.className = `stan-zapisu${rodzaj === 'zapis' ? ' zapisuje' : ''}${rodzaj === 'blad' ? ' blad' : ''}`;
-  el.innerHTML = `${ikona(ik, { rozmiar: 16 })}<span class="tekst"></span>`;
-  $('.tekst', el).textContent = tekst;
-  el.title = tekst;
+  ustawPasekEdytora({ zapis: { rodzaj, ikona: ik || '', tekst } }); // pasek w React (js/pasek-edytora.js)
 }
 
 // cel: { strona: id, wzorzec: id, podglad: true } – opcjonalnie, np. z adresu strony.
@@ -1052,34 +1050,39 @@ export function obrazyOdAi(p) {
 }
 
 // Pytanie o części zmienione po obu stronach: przy każdej wybór „z tego urządzenia” albo „z konta”.
-// Zwraca Map(klucz pytania → 'moje' | 'konto').
-function zapytajOKonflikty(p, konflikty) {
-  const dlg = $('#dlg-konflikt');
-  const lista = $('#konflikt-lista');
-  $('#konflikt-opis').textContent = t('zapis.projektZmienionoTezNa', { nazwa: p.nazwa, x: konflikty.length === 1 ? t('zapis.jednaCzescZmieniono') : t('zapis.czesciZmieniono', { konfliktyIle: konflikty.length }) });
-  lista.replaceChildren(...konflikty.map((k, i) => {
-    const li = document.createElement('li');
-    li.dataset.klucz = k.klucz;
-    li.innerHTML = '<strong></strong><label><input type="radio" value="moje"><span></span></label><label><input type="radio" value="konto" checked><span></span></label>';
-    wpiszNazwe(li.querySelector('strong'), k.nazwa);
-    const [moje, konto] = li.querySelectorAll('label');
-    for (const pole of li.querySelectorAll('input')) pole.name = `konflikt-${i}`;
-    moje.querySelector('span').textContent = t('zapis.zTegoUrzadzenia', { moje: k.moje });
-    konto.querySelector('span').textContent = t('zapis.zKonta', { konto: k.konto });
-    return li;
-  }));
+// Zwraca Map(klucz pytania → 'moje' | 'konto'). Treść okna rysuje React (interfejs/src/okna/Konflikt.tsx);
+// odpowiedzi czytamy z zaznaczonych pól, jak dotąd.
+let widokKonfliktu = { numer: 0, opis: '', pytania: [] };
+const sluchaczeKonfliktu = new Set();
+let oknoKonfliktu = null;
+function zamontujOknoKonfliktu() {
+  if (oknoKonfliktu) return oknoKonfliktu;
+  oknoKonfliktu = $('#dlg-konflikt');
+  const akcje = {
+    sluchaj: (f) => { sluchaczeKonfliktu.add(f); return () => sluchaczeKonfliktu.delete(f); },
+    stan: () => widokKonfliktu,
+    wszedzieKonto: () => { for (const pole of oknoKonfliktu.querySelectorAll('#konflikt-lista input[value="konto"]')) pole.checked = true; },
+  };
+  flushSync(() => zamontuj('konflikt', oknoKonfliktu, { akcje }));
+  dodajUchwyt(oknoKonfliktu);
+  return oknoKonfliktu;
+}
+// Wyeksportowana także dla testu układu okien (tests/okna-edytora-react.test.cjs).
+export function zapytajOKonflikty(p, konflikty) {
+  const dlg = zamontujOknoKonfliktu();
+  const opis = t('zapis.projektZmienionoTezNa', { nazwa: p.nazwa, x: konflikty.length === 1 ? t('zapis.jednaCzescZmieniono') : t('zapis.czesciZmieniono', { konfliktyIle: konflikty.length }) });
+  widokKonfliktu = { numer: widokKonfliktu.numer + 1, opis, pytania: konflikty.map((k) => ({ klucz: k.klucz, nazwa: k.nazwa, moje: k.moje, konto: k.konto })) };
+  flushSync(() => { for (const f of sluchaczeKonfliktu) f(); });
   return new Promise((ok) => {
     const anuluj = (ev) => ev.preventDefault(); // bez decyzji zapis by stał – okno zamyka tylko „Zastosuj”
-    const wszystko = () => { for (const pole of lista.querySelectorAll('input[value="konto"]')) pole.checked = true; };
     const zamknij = () => {
       dlg.removeEventListener('cancel', anuluj);
       dlg.removeEventListener('close', zamknij);
-      $('#konflikt-wszystko-konto').removeEventListener('click', wszystko);
+      const lista = dlg.querySelector('#konflikt-lista');
       ok(new Map([...lista.children].map((li) => [li.dataset.klucz, li.querySelector('input:checked')?.value || 'konto'])));
     };
     dlg.addEventListener('cancel', anuluj);
     dlg.addEventListener('close', zamknij);
-    $('#konflikt-wszystko-konto').addEventListener('click', wszystko);
     dlg.showModal();
   });
 }

@@ -6,9 +6,8 @@
 // i „Wstaw” albo „Podmień” używa obrazu, który już jest w projekcie, bez kopii.
 
 import {
-  $, powiadom, potwierdz, zapytajONazwe, zamknijMenu,
+  $, powiadom, potwierdz, zapytajONazwe,
 } from '../ui.js';
-import { wstawIkony } from '../ikony.js';
 import { oznaczObsluzone } from '../menu-kontekstowe.js';
 import { adresZasobu, stanPliku, brakiPlikow } from '../zasoby.js';
 import { kopiaRobocza } from '../obrazy.js';
@@ -29,10 +28,12 @@ import {
 import { generujMiniatury, przejdzDoStrony } from './lista-stron.js';
 import { edytujWzorzec } from './wzorce.js';
 import { panel } from './skladniki.js';
-import { wpiszNazwe, t as tt, jezykDat } from '../jezyk.js';
+import { t as tt, jezykDat } from '../jezyk.js';
+import { zapytajODuplikatObrazu } from '../okna-pytan.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 
 const okno = $('#dlg-obrazy');
-const lista = $('#obrazy-lista');
 const plikWgraj = $('#pliki-zasoby');
 const plikPodmien = $('#plik-podmiana-okno');
 let podmieniany = null; // id obrazu, którego plik podmieniamy
@@ -41,12 +42,55 @@ let wybor = null; // tryb wyboru: { etykieta, fn(id) }
 const zaznaczone = new Set();
 let kotwica = null; // ostatnio kliknięty obraz (zakres z Shift)
 let trybZaznaczania = false; // telefon: stuknięcie przełącza zaznaczenie
-let przytrzymanie = null;
 let przytrzymano = 0;
 
 const mb = (b) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toLocaleString(jezykDat(), { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(b / 1024))} kB`);
 const usunZKonta = (sciezka) => (stan.uzytkownik ? chmura.usunZasobZKonta(sciezka, { projekt: stan.projekt?.id }) : null); // plik kopii z łącznika zostaje
-const kolejnosc = () => [...lista.querySelectorAll('li[data-id]')].map((li) => li.dataset.id);
+
+// ---------- Stan okna (rysuje React: interfejs/src/okna/Obrazy.tsx) ----------
+
+let lista = []; // wpisy obrazów z ostatniego przeliczenia (bez zaznaczenia i miniatur – te dochodzą osobno)
+let nieuzywane = 0;
+let porzadek = ''; // opis powtórzonych obrazów (pasek „Uporządkuj”)
+const gotoweMiniatury = new Map(); // id → { url, wymiary } albo { brak: true }
+const sluchacze = new Set();
+let widokPamiec = null;
+let ramka = 0;
+function zmiana() {
+  widokPamiec = null;
+  sluchacze.forEach((f) => f());
+}
+// Miniatury przychodzą po jednej – rysowanie raz na klatkę.
+function zmianaWKlatce() {
+  if (!ramka) ramka = requestAnimationFrame(() => { ramka = 0; zmiana(); });
+}
+const kolejnosc = () => lista.map((o) => o.id);
+
+function miniaturaWidoku(id) {
+  const m = gotoweMiniatury.get(id);
+  return m ? { url: m.url, wymiary: m.wymiary, brak: m.brak } : null;
+}
+
+function widok() {
+  const n = zaznaczone.size;
+  const { utracone, niepobrane } = stan.projekt ? brakiPlikow(stan.projekt) : { utracone: [], niepobrane: [] };
+  let opisZaznaczenia;
+  if (wybor) opisZaznaczenia = n ? tt('obrazyOkno.wybrany', { x: stan.projekt.zasoby[[...zaznaczone][0]]?.nazwa }) : tt('obrazyOkno.stuknijObrazAPotem', { etykieta: wybor.etykieta });
+  else opisZaznaczenia = n ? tt('obrazyOkno.zaznaczone', { n }) : (trybZaznaczania ? tt('obrazyOkno.stukajObrazyZebyJe') : tt('obrazyOkno.kliknijObrazZebyGo'));
+  const braki = [];
+  if (utracone.length) braki.push(tt('obrazyOkno.utraconeOpis', { n: utracone.length }));
+  if (niepobrane.length) braki.push(tt('obrazyOkno.niepobraneOpis', { n: niepobrane.length }));
+  return {
+    wybor: wybor ? { etykieta: wybor.etykieta } : null,
+    obrazy: lista.map((o) => ({ ...o, zaznaczony: zaznaczone.has(o.id), miniatura: miniaturaWidoku(o.id) })),
+    ileZaznaczonych: n,
+    opisZaznaczenia,
+    trybZaznaczania,
+    nieuzywane,
+    porzadek,
+    braki: wybor ? null : (braki.length ? { opis: braki.join(' '), utracone: utracone.length, niepobrane: niepobrane.length } : null),
+  };
+}
 
 // opcje.wybierz: { etykieta: 'Wstaw' | 'Podmień', fn(id) } – tryb wyboru jednego obrazu.
 export function otworzObrazy(opcje = {}) {
@@ -55,103 +99,50 @@ export function otworzObrazy(opcje = {}) {
   kotwica = null;
   trybZaznaczania = false;
   okno.classList.toggle('tryb-wyboru', Boolean(wybor));
-  $('#obrazy-tytul-tekst').textContent = wybor ? tt('obrazyOkno.wybierzObraz') : tt('obrazyOkno.obrazyProjektu');
-  $('#obrazy-wybierz').textContent = wybor?.etykieta || tt('obrazyOkno.wstaw');
-  for (const el of okno.querySelectorAll('.tylko-wybor')) el.hidden = !wybor;
+  if (!okno.open) okno.showModal(); // najpierw otwarte – miniatury rysują się tylko w otwartym oknie
   rysuj();
-  if (!okno.open) okno.showModal();
 }
 
 function rysuj() {
   const p = stan.projekt;
+  if (!p) return;
   const obrazy = obrazyProjektu(p);
   for (const id of [...zaznaczone]) if (!p.zasoby[id]) zaznaczone.delete(id);
-  lista.replaceChildren();
   miniaturRazem -= kolejkaMiniatur.length; // niezrobione z poprzedniego rysowania nie liczą się do postępu
   kolejkaMiniatur.length = 0;
-  let nieuzywane = 0;
+  nieuzywane = 0;
   const wszystkie = uzyciaWszystkich(p);
-  for (const [id, z] of obrazy) {
+  lista = obrazy.map(([id, z]) => {
     const u = uzycia(p, id, wszystkie);
     if (!u.uzyty) nieuzywane += 1;
-    const li = document.createElement('li');
-    li.dataset.id = id;
-    li.setAttribute('role', 'option');
-    li.tabIndex = 0;
-    li.classList.toggle('nieuzywany', !u.uzyty);
     // Obraz bez pliku: zostaje na liście i na stronach (elementy, kadr, dane), ale świeci na czerwono
     // i ma pod ręką „Wgraj ponownie”. Chwilowy brak sieci to nie utrata – tylko cicha informacja.
-    const sp = stanPliku(p, id);
-    li.classList.toggle('utracony', sp === 'utracony');
-    li.classList.toggle('niepobrany', sp === 'niepobrany');
-    li.innerHTML = `
-      <label class="obraz-zaznacz"><input type="checkbox" aria-label="${tt('obrazyOkno.zaznaczObraz')}"></label>
-      <div class="obraz-miniatura"><img alt="" decoding="async"></div>
-      <div class="obraz-opis">
-        <button type="button" class="obraz-nazwa" data-rola="nazwa" title="${tt('obrazyOkno.zmienNazwe')}"></button>
-        <span class="obraz-wymiary"></span>
-        <span class="obraz-uzycie"></span>
-        ${sp ? `<span class="obraz-stan" data-rozmiar="14" data-ikona="${sp === 'utracony' ? 'uwaga' : 'chmuraOff'}"></span>` : ''}
-      </div>
-      ${sp === 'utracony' ? `<button type="button" class="przycisk maly obraz-przywroc" data-rola="przywroc" data-ikona="wyslij">${tt('obrazyOkno.wgrajPonownie')}</button>` : ''}
-      ${sp === 'niepobrany' ? `<button type="button" class="przycisk maly obraz-przywroc" data-rola="ponow" data-ikona="odswiez">${tt('obrazyOkno.sprobujPobrac')}</button>` : ''}
-      <div class="obraz-akcje">
-        <button type="button" class="przycisk-ikona" data-rola="kopiuj" data-ikona="kopiuj" title="${tt('obrazyOkno.kopiujNazwe')}" aria-label="${tt('obrazyOkno.kopiujNazwe')}"></button>
-        ${u.pierwsze ? `<button type="button" class="przycisk-ikona" data-rola="pokaz" data-ikona="oko" title="${tt('obrazyOkno.pokazNaStronie')}" aria-label="${tt('obrazyOkno.pokazNaStronie')}"></button>` : ''}
-        <button type="button" class="przycisk-ikona obraz-wiecej" data-rola="wiecej" data-ikona="wiecej" title="${tt('obrazyOkno.wiecej')}" aria-label="${tt('obrazyOkno.wiecejDzialan')}" aria-haspopup="menu" aria-expanded="false"></button>
-      </div>`;
-    wpiszNazwe(li.querySelector('.obraz-nazwa'), z.nazwa);
-    li.querySelector('.obraz-uzycie').textContent = opisUzycia(u);
-    if (sp) li.querySelector('.obraz-stan').append(sp === 'utracony' ? tt('obrazyOkno.plikUtracony') : tt('obrazyOkno.plikNiepobrany'));
-    li.querySelector('img').alt = z.nazwa;
     const r = rozmiarZasobu(z);
-    li.querySelector('.obraz-wymiary').textContent = r ? mb(r) : '';
-    lista.append(li);
-    pokazMiniature(li, id, z, r);
-  }
-  wstawIkony(lista);
-  $('#obrazy-licznik').textContent = obrazy.length;
-  $('#obrazy-pusto').hidden = obrazy.length > 0;
-  const b = $('#obrazy-usun-nieuzywane');
-  b.hidden = Boolean(wybor) || nieuzywane === 0;
-  b.textContent = tt('obrazyOkno.usunNieuzywane', { nieuzywane });
-  odswiezZaznaczenie();
+    const m = gotoweMiniatury.get(id);
+    if (m && (m.brak || m.z !== z)) gotoweMiniatury.delete(id); // plik się pobrał albo go podmieniono – jeszcze raz
+    if (!gotoweMiniatury.has(id)) pokazMiniature(id, z, r);
+    return { id, nazwa: z.nazwa, uzyty: u.uzyty, uzycie: opisUzycia(u), stan: stanPliku(p, id) || null, rozmiar: r ? mb(r) : '', pokaz: Boolean(u.pierwsze) };
+  });
+  zmiana();
   nastepnaMiniatura(); // także pusta lista: postęp poprzednich miniatur się zamyka
   sprawdzPowtorzenia();
-  pokazBraki();
-}
-
-// Pasek nad listą: ile obrazów straciło plik. „Wgraj brakujące…” bierze kilka plików naraz i dopasowuje je
-// po nazwie (albo po treści) do utraconych obrazów.
-function pokazBraki() {
-  const { utracone, niepobrane } = brakiPlikow(stan.projekt);
-  const pasek = $('#obrazy-utracone');
-  pasek.hidden = Boolean(wybor) || (!utracone.length && !niepobrane.length);
-  const czesci = [];
-  if (utracone.length) czesci.push(tt('obrazyOkno.utraconeOpis', { n: utracone.length }));
-  if (niepobrane.length) czesci.push(tt('obrazyOkno.niepobraneOpis', { n: niepobrane.length }));
-  $('#obrazy-utracone-opis').textContent = czesci.join(' ');
-  pasek.classList.toggle('tylko-niepobrane', !utracone.length);
-  $('#obrazy-wgraj-brakujace').hidden = !utracone.length;
-  $('#obrazy-ponow-pobieranie').hidden = !niepobrane.length;
 }
 
 // Starsze projekty: kopie tego samego pliku i obrazy o tej samej nazwie (sprzed tego okna).
 let nrSprawdzenia = 0;
 async function sprawdzPowtorzenia() {
   const nr = (nrSprawdzenia += 1);
-  const pasek = $('#obrazy-porzadek');
-  if (wybor) { pasek.hidden = true; return; }
+  if (wybor) { porzadek = ''; zmiana(); return; }
   let w;
   try { w = await powtorzenia(stan.projekt); } catch { return; }
   if (nr !== nrSprawdzenia) return;
   const kopie = w.kopie.reduce((n, [, k]) => n + k.length, 0);
   const nazwy = w.nazwy.reduce((n, [, k]) => n + k.length, 0);
-  pasek.hidden = !kopie && !nazwy;
   const czesci = [];
   if (kopie) czesci.push(tt('obrazyOkno.tekst', { kopie }));
   if (nazwy) czesci.push(tt('obrazyOkno.tekst2', { nazwy }));
-  $('#obrazy-porzadek-opis').textContent = tt('obrazyOkno.tenProjektMaPowtorzone', { join: czesci.join(' i ') });
+  porzadek = czesci.length ? tt('obrazyOkno.tenProjektMaPowtorzone', { join: czesci.join(' i ') }) : '';
+  zmiana();
 }
 
 async function uporzadkuj() {
@@ -159,8 +150,8 @@ async function uporzadkuj() {
   const { kopie, nazwy } = await powtorzenia(p);
   if (!kopie.length && !nazwy.length) { rysuj(); return; }
   const tresc = [];
-  if (kopie.length) tresc.push('Kopie tego samego pliku staną się jednym obrazem – elementy na stronach zostają na miejscu i pokazują ten jeden plik.');
-  if (nazwy.length) tresc.push('Obrazy o tej samej nazwie, a innej treści dostaną dopisek „(2)” – dane w tabelach pokażą ten sam obraz co dotąd.');
+  if (kopie.length) tresc.push(tt('dawne.kopieTegoSamegoPlikuStana'));
+  if (nazwy.length) tresc.push(tt('dawne.obrazyOTejSamejNazwie'));
   if (!await potwierdz(tt('obrazyOkno.uporzadkowacObrazyProjektu'), tresc.join(' '), tt('obrazyOkno.uporzadkuj'))) return;
   const pasek = postep(tt('obrazyOkno.porzadkowanieObrazow'));
   try {
@@ -198,8 +189,8 @@ let miniaturWToku = 0;
 let pasekMiniatur = null;
 let miniaturGotowych = 0;
 let miniaturRazem = 0;
-function pokazMiniature(li, id, z, rozmiar) {
-  kolejkaMiniatur.push(() => zrobMiniature(li, id, z, rozmiar));
+function pokazMiniature(id, z, rozmiar) {
+  kolejkaMiniatur.push(() => zrobMiniature(id, z, rozmiar));
   miniaturRazem += 1;
   if (!pasekMiniatur) pasekMiniatur = postep(tt('obrazyOkno.miniaturyObrazow'), { razem: miniaturRazem, opoznienie: 700 });
   nastepnaMiniatura();
@@ -271,47 +262,27 @@ async function miniaturaZasobu(z) {
   return wynik;
 }
 
-async function zrobMiniature(li, id, z, rozmiar) {
-  if (!li.isConnected) return;
-  const img = li.querySelector('img');
-  const wymiary = li.querySelector('.obraz-wymiary');
+async function zrobMiniature(id, z, rozmiar) {
+  if (!okno.open || stan.projekt?.zasoby[id] !== z) return;
   const m = await miniaturaZasobu(z);
-  if (!m) { if (!li.classList.contains('utracony') && !li.classList.contains('niepobrany')) wymiary.textContent = tt('obrazyOkno.brakPlikuNaTym'); li.classList.add('brak'); return; }
-  const gotowa = new Promise((ok) => { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', ok, { once: true }); });
-  img.src = m.url;
-  await gotowa;
-  const nw = m.szer || (m.url === adresZasobu(z) ? img.naturalWidth : null);
-  const nh = m.wys || (m.url === adresZasobu(z) ? img.naturalHeight : null);
-  if (nw && nh) wymiary.textContent = `${nw} × ${nh} px${rozmiar ? ` · ${mb(rozmiar)}` : ''}`;
+  if (!m) { gotoweMiniatury.set(id, { z, brak: true }); zmianaWKlatce(); return; }
+  // Wymiary w pikselach: z zasobu albo z wczytanego pliku (gdy miniatura to sam oryginał).
+  let { szer, wys } = m;
+  if (!(szer && wys) && m.url === adresZasobu(z)) {
+    const img = new Image();
+    await new Promise((ok) => { img.onload = ok; img.onerror = ok; img.src = m.url; });
+    szer = img.naturalWidth || null;
+    wys = img.naturalHeight || null;
+  }
+  gotoweMiniatury.set(id, { z, url: m.url, wymiary: szer && wys ? `${szer} × ${wys} px${rozmiar ? ` · ${mb(rozmiar)}` : ''}` : '' });
+  zmianaWKlatce();
 }
 
 // ---------- Zaznaczanie ----------
 
-function odswiezZaznaczenie() {
-  for (const li of lista.querySelectorAll('li[data-id]')) {
-    const tak = zaznaczone.has(li.dataset.id);
-    li.classList.toggle('zaznaczony', tak);
-    li.setAttribute('aria-selected', String(tak));
-    li.querySelector('input[type=checkbox]').checked = tak;
-  }
-  const n = zaznaczone.size;
-  if (wybor) {
-    $('#obrazy-wybierz').disabled = n !== 1;
-    $('#obrazy-zaznaczone').textContent = n ? tt('obrazyOkno.wybrany', { x: stan.projekt.zasoby[[...zaznaczone][0]]?.nazwa }) : tt('obrazyOkno.stuknijObrazAPotem', { etykieta: wybor.etykieta });
-    for (const id of ['#obrazy-kopiuj-nazwy', '#obrazy-usun-zaznaczone', '#obrazy-odznacz', '#obrazy-tryb-zaznaczania']) $(id).hidden = true;
-    return;
-  }
-  $('#obrazy-zaznaczone').textContent = n
-    ? tt('obrazyOkno.zaznaczone', { n })
-    : (trybZaznaczania ? tt('obrazyOkno.stukajObrazyZebyJe') : tt('obrazyOkno.kliknijObrazZebyGo'));
-  for (const id of ['#obrazy-kopiuj-nazwy', '#obrazy-usun-zaznaczone', '#obrazy-odznacz']) $(id).hidden = n === 0;
-  const t = $('#obrazy-tryb-zaznaczania');
-  t.hidden = n > 0;
-  t.setAttribute('aria-pressed', String(trybZaznaczania));
-}
+const odswiezZaznaczenie = () => zmiana();
 
-function kliknietyObraz(li, e) {
-  const id = li.dataset.id;
+function kliknietyObraz(id, e) {
   if (wybor) {
     zaznaczone.clear();
     zaznaczone.add(id);
@@ -339,7 +310,7 @@ async function doSchowka(tekst) {
   pole.value = tekst;
   pole.setAttribute('readonly', '');
   Object.assign(pole.style, { position: 'fixed', opacity: '0', left: '0', top: '0' });
-  okno.append(pole);
+  document.body.append(pole);
   pole.select();
   let ok = false;
   try { ok = document.execCommand('copy'); } catch { ok = false; }
@@ -411,50 +382,6 @@ async function przywrocPliki(pliki) {
   return { przywrocone, reszta };
 }
 
-// Menu ⋯ karty obrazu (#103, #182): rzadsze działania – zmiana nazwy, podmiana pliku, usunięcie. Na karcie zostają
-// „Kopiuj nazwę” (do tabeli danych) i „Pokaż na stronie”. Jedno menu w oknie (okno jest modalne – menu w body
-// byłoby pod nim), ustawiane przy przycisku.
-function otworzMenuObrazu(przycisk, id) {
-  let menu = document.getElementById('menu-obrazu');
-  const bylo = menu && !menu.hidden && menu.dataset.id === id;
-  zamknijMenu();
-  if (bylo) return;
-  if (!menu) {
-    menu = document.createElement('div');
-    menu.id = 'menu-obrazu';
-    menu.className = 'menu menu-strony';
-    menu.setAttribute('role', 'menu');
-    menu.hidden = true;
-    menu.innerHTML = `<button type="button" role="menuitem" data-op="nazwa"><span data-ikona="olowek"></span>${tt('obrazyOkno.zmienNazwe')}</button>
-      <button type="button" role="menuitem" data-op="podmien"><span data-ikona="wyslij"></span><span></span></button>
-      <button type="button" role="menuitem" data-op="kopiuj"><span data-ikona="kopiuj"></span>${tt('obrazyOkno.kopiujNazwe')}</button>
-      <hr>
-      <button type="button" role="menuitem" data-op="usun"><span data-ikona="kosz"></span>Usuń obraz…</button>`;
-    wstawIkony(menu);
-    menu.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-op]');
-      if (!b) return;
-      const cel = menu.dataset.id;
-      zamknijMenu();
-      if (!stan.projekt.zasoby[cel]) return;
-      if (b.dataset.op === 'nazwa') zmienNazwe(cel);
-      else if (b.dataset.op === 'podmien') wybierzPodmiane(cel);
-      else if (b.dataset.op === 'kopiuj') kopiujNazwy([cel]);
-      else if (b.dataset.op === 'usun') usun([cel]);
-    });
-    $('#dlg-obrazy').append(menu);
-  }
-  menu.dataset.id = id;
-  const podmien = menu.querySelector('[data-op="podmien"]');
-  podmien.lastChild.textContent = stanPliku(stan.projekt, id) === 'utracony' ? tt('obrazyOkno.wgrajPonownie') : tt('obrazyOkno.podmienPlik');
-  menu.hidden = false;
-  const r = przycisk.getBoundingClientRect();
-  const mr = menu.getBoundingClientRect();
-  menu.style.left = `${Math.min(window.innerWidth - mr.width - 8, Math.max(8, r.right - mr.width))}px`;
-  menu.style.top = `${r.bottom + 4 + mr.height > window.innerHeight - 8 ? Math.max(8, r.top - 4 - mr.height) : r.bottom + 4}px`;
-  przycisk.setAttribute('aria-expanded', 'true');
-}
-
 async function zmienNazwe(id) {
   const p = stan.projekt;
   const z = p.zasoby[id];
@@ -506,7 +433,7 @@ async function usun(ids, { tytulZbiorczy = null } = {}) {
   const wHist = wolne.some((id) => wHistorii(historia, id));
   const czesci = [tt('obrazyOkno.zProjektuZTego', { x: wolne.length === 1 ? tt('obrazyOkno.plikZniknie') : tt('obrazyOkno.plikiZnikna') })];
   if (uzyte.length) czesci.push(tt('obrazyOkno.wUzyciu2', { x: uzyte.length === 1 ? tt('obrazyOkno.jestIZostaje') : tt('obrazyOkno.saIZostaja'), opisUzytych }));
-  if (wHist) czesci.push('Część była niedawno na stronach: cofnięcie (Ctrl+Z) przywróci tam elementy, ale już bez obrazów.');
+  if (wHist) czesci.push(tt('dawne.czescBylaNiedawnoNaStronach'));
   const tytul = tytulZbiorczy || (wolne.length === 1 ? tt('obrazyOkno.usunacObraz', { nazwa: p.zasoby[wolne[0]].nazwa }) : tt('obrazyOkno.usunac', { wolneIle: wolne.length }));
   if (!await potwierdz(tytul, czesci.join(' '), tt('obrazyOkno.usun'), true)) return;
   for (const id of wolne) { await usunObraz(p, id, usunZKonta); zaznaczone.delete(id); }
@@ -533,23 +460,18 @@ function zatwierdzWybor(id = [...zaznaczone][0]) {
 // ---------- Wgrywanie ----------
 
 // Pytanie o plik, którego nazwa już jest w projekcie (inna treść). Zwraca { wybor: 'zastap'|'oba'|'pomin', dlaWszystkich }.
-function zapytajODuplikat(istniejacy, plik, zostalo) {
-  const dlg = $('#dlg-obraz-duplikat');
+async function zapytajODuplikat(istniejacy, plik, zostalo) {
   const z = stan.projekt.zasoby[istniejacy];
-  $('#duplikat-opis').textContent = tt('obrazyOkno.wProjekcieJestJuz', { nazwa: z.nazwa, name: plik.name });
-  $('#duplikat-stary').src = kopiaRobocza(z) || adresZasobu(z) || '';
   const nowy = URL.createObjectURL(plik);
-  $('#duplikat-nowy').src = nowy;
-  $('#duplikat-oba').textContent = tt('obrazyOkno.zachowajObaNowyJako', { wolnaNazwa: wolnaNazwa(stan.projekt, plik.name) });
-  const pole = $('#duplikat-wszystkie');
-  pole.checked = false;
-  pole.closest('label').hidden = zostalo === 0;
-  dlg.returnValue = '';
-  dlg.showModal();
-  return new Promise((ok) => dlg.addEventListener('close', () => {
-    URL.revokeObjectURL(nowy);
-    ok({ wybor: ['zastap', 'oba'].includes(dlg.returnValue) ? dlg.returnValue : 'pomin', dlaWszystkich: pole.checked });
-  }, { once: true }));
+  try {
+    return await zapytajODuplikatObrazu({
+      opis: tt('obrazyOkno.wProjekcieJestJuz', { nazwa: z.nazwa, name: plik.name }),
+      stary: kopiaRobocza(z) || adresZasobu(z) || '',
+      nowy,
+      nowaNazwa: tt('obrazyOkno.zachowajObaNowyJako', { wolnaNazwa: wolnaNazwa(stan.projekt, plik.name) }),
+      zostalo,
+    });
+  } finally { URL.revokeObjectURL(nowy); }
 }
 
 // Archiwa ZIP: obrazy ze środka jak zwykłe pliki (te same limity i pomijane pliki co w łączniku AI).
@@ -633,76 +555,52 @@ async function wgrajObrazyZPostepem(p, wybrane, pasek) {
   return wynik;
 }
 
-// ---------- Zdarzenia ----------
+// ---------- Czynności okna (dla React) ----------
 
-$('#obrazy-zamknij').addEventListener('click', () => okno.close());
-$('#obrazy-anuluj').addEventListener('click', () => okno.close());
-$('#obrazy-wybierz').addEventListener('click', () => zatwierdzWybor());
-$('#obrazy-wgraj').addEventListener('click', () => plikWgraj.click());
-$('#obrazy-usun-nieuzywane').addEventListener('click', () => usunNieuzywane());
-$('#obrazy-uporzadkuj').addEventListener('click', () => uporzadkuj());
-$('#obrazy-wgraj-brakujace').addEventListener('click', () => plikBrakujace.click());
-$('#obrazy-ponow-pobieranie').addEventListener('click', () => ponow());
-$('#obrazy-kopiuj-nazwy').addEventListener('click', () => kopiujNazwy(kolejnosc().filter((id) => zaznaczone.has(id))));
-$('#obrazy-usun-zaznaczone').addEventListener('click', () => usun(kolejnosc().filter((id) => zaznaczone.has(id))));
-$('#obrazy-odznacz').addEventListener('click', () => { zaznaczone.clear(); trybZaznaczania = false; odswiezZaznaczenie(); });
-$('#obrazy-tryb-zaznaczania').addEventListener('click', () => { trybZaznaczania = !trybZaznaczania; odswiezZaznaczenie(); });
+export const akcjeObrazow = {
+  sluchaj(f) { sluchacze.add(f); return () => sluchacze.delete(f); },
+  stan() { return widokPamiec ??= widok(); },
+  klik(id, e) {
+    if (!stan.projekt.zasoby[id]) return;
+    if (Date.now() - przytrzymano < 400) return; // po przytrzymaniu (telefon) kliknięcie już nic nie robi
+    kliknietyObraz(id, e);
+  },
+  przelacz(id) { if (stan.projekt.zasoby[id]) kliknietyObraz(id, { przelacz: true }); },
+  // Telefon: przytrzymanie obrazu włącza zaznaczanie kilku (jak w galerii).
+  przytrzymaj(id) {
+    if (wybor || !stan.projekt.zasoby[id]) return;
+    trybZaznaczania = true;
+    przytrzymano = Date.now();
+    zaznaczone.add(id);
+    kotwica = id;
+    zmiana();
+  },
+  // Menu pod prawym przyciskiem zaraz po przytrzymaniu – zjada je zaznaczanie.
+  menuKontekstowe(e) { if (Date.now() - przytrzymano < 1500) { e.preventDefault(); oznaczObsluzone(e); } },
+  zatwierdz: (id) => zatwierdzWybor(id),
+  kopiuj: (id) => kopiujNazwy([id]),
+  pokaz: (id) => pokaz(id),
+  zmienNazwe: (id) => zmienNazwe(id),
+  podmien: (id) => wybierzPodmiane(id),
+  usun: (id) => usun([id]),
+  ponow: () => ponow(),
+  podmienEtykieta: (id) => (stanPliku(stan.projekt, id) === 'utracony' ? tt('obrazyOkno.wgrajPonownie') : tt('obrazyOkno.podmienPlik')),
+  trybZaznaczania() { trybZaznaczania = !trybZaznaczania; zmiana(); },
+  odznacz() { zaznaczone.clear(); trybZaznaczania = false; zmiana(); },
+  kopiujZaznaczone: () => kopiujNazwy(kolejnosc().filter((id) => zaznaczone.has(id))),
+  usunZaznaczone: () => usun(kolejnosc().filter((id) => zaznaczone.has(id))),
+  usunNieuzywane: () => usunNieuzywane(),
+  uporzadkuj: () => uporzadkuj(),
+  wgraj: () => plikWgraj.click(),
+  wgrajBrakujace: () => plikBrakujace.click(),
+  zamknij: () => okno.close(),
+};
+
+flushSync(() => zamontuj('obrazy', okno, { akcje: akcjeObrazow }));
+dodajUchwyt(okno); // React wyczyścił okno przy pierwszym rysowaniu
 okno.addEventListener('close', () => { wybor = null; okno.classList.remove('tryb-wyboru'); });
 // Obrazy wgrane albo usunięte przez AI (albo na innym urządzeniu) – otwarte okno pokazuje bieżącą listę.
 document.addEventListener('seriodruk:zasoby', () => { if (okno.open) rysuj(); });
-
-lista.addEventListener('click', (e) => {
-  const li = e.target.closest('li[data-id]');
-  if (!li || !stan.projekt.zasoby[li.dataset.id]) return;
-  const id = li.dataset.id;
-  if (e.target.closest('.obraz-zaznacz')) {
-    e.preventDefault(); // pole wyboru odświeżamy sami
-    kliknietyObraz(li, { przelacz: true });
-    return;
-  }
-  const b = e.target.closest('button[data-rola]');
-  if (b && !wybor) {
-    if (b.dataset.rola === 'wiecej') otworzMenuObrazu(b, id);
-    else if (b.dataset.rola === 'pokaz') pokaz(id);
-    else if (b.dataset.rola === 'nazwa') zmienNazwe(id);
-    else if (b.dataset.rola === 'kopiuj') kopiujNazwy([id]);
-    else if (b.dataset.rola === 'podmien' || b.dataset.rola === 'przywroc') wybierzPodmiane(id);
-    else if (b.dataset.rola === 'ponow') ponow();
-    return;
-  }
-  if (Date.now() - przytrzymano < 400) return; // po przytrzymaniu (telefon) kliknięcie już nic nie robi
-  kliknietyObraz(li, e);
-});
-lista.addEventListener('dblclick', (e) => {
-  const li = e.target.closest('li[data-id]');
-  if (li && wybor && !e.target.closest('.obraz-zaznacz')) zatwierdzWybor(li.dataset.id);
-});
-lista.addEventListener('keydown', (e) => {
-  const li = e.target.closest('li[data-id]');
-  if (!li || e.target !== li) return;
-  if (e.key === ' ' || e.key === 'Enter') {
-    e.preventDefault();
-    if (e.key === 'Enter' && wybor) { zatwierdzWybor(li.dataset.id); return; }
-    kliknietyObraz(li, { ctrlKey: e.key === ' ' && !wybor, shiftKey: e.shiftKey });
-  }
-});
-
-// Telefon: przytrzymanie obrazu włącza zaznaczanie kilku (jak w galerii).
-lista.addEventListener('pointerdown', (e) => {
-  const li = e.target.closest('li[data-id]');
-  if (!li || wybor || e.pointerType === 'mouse' || e.target.closest('button, label')) return;
-  clearTimeout(przytrzymanie);
-  przytrzymanie = setTimeout(() => {
-    trybZaznaczania = true;
-    przytrzymano = Date.now();
-    zaznaczone.add(li.dataset.id);
-    kotwica = li.dataset.id;
-    odswiezZaznaczenie();
-  }, 500);
-});
-for (const z of ['pointerup', 'pointercancel', 'pointerleave']) lista.addEventListener(z, () => clearTimeout(przytrzymanie));
-lista.addEventListener('contextmenu', (e) => { if (e.target.closest('li[data-id]') && Date.now() - przytrzymano < 1500) { e.preventDefault(); oznaczObsluzone(e); } });
-lista.dataset.wlasnePrzytrzymanie = ''; // przytrzymanie palca zaznacza obrazy – bez menu pod prawym przyciskiem
 
 // Panel obrazu: „Wgraj ponownie” przy obrazie, którego plik przepadł.
 export function wgrajPonownie(id) {
@@ -736,7 +634,7 @@ plikBrakujace.accept = 'image/*';
 plikBrakujace.multiple = true;
 plikBrakujace.hidden = true;
 plikBrakujace.id = 'pliki-brakujace';
-okno.append(plikBrakujace);
+document.body.append(plikBrakujace); // nie w oknie – jego treść rysuje React
 plikBrakujace.addEventListener('change', async (e) => {
   const pliki = [...e.target.files].filter((f) => f.type.startsWith('image/'));
   e.target.value = '';

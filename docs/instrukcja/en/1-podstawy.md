@@ -158,14 +158,14 @@ changes made on this device; changes by other people and AI stay.
   fixed. Formatting of parts of text (e.g. a bold `<<imie>>` field) is kept for merge fields too.
 - The app installed on a computer opens `.makietka` files with a double-click (→ 28.4).
 
-**Text from and to other programs.** In the editor, the **⋯** menu → [Other formats and import…]:
+**Text from and to other programs.** In the editor, in the **⋯** menu:
 
 - [Insert text from file (Word, ODT, Markdown)…] — a `.docx` (Word), `.odt` (LibreOffice, OpenOffice), `.md`
   (Markdown) or `.txt` file goes into one frame on the current page, within the margins, with **Add pages** turned on:
   the text spreads itself over as many pages as needed. Headings stay headings (larger, bold), chapters
   (heading 1) start on a new page, and bold, italic and underlined parts of text are kept. Tables
   come in as rows with tabs; images and footnotes from the file have to be inserted separately — the app will tell you how many there were.
-- [Save text as Word (.docx)] and [Save as e-book (EPUB)] — just the page content in reading order
+- [Other formats…] → [Text only for Word] or [E-book] — just the page content (of the whole project, chosen sections or pages) in reading order
   (without the cover), with headings and formatting of parts of text; the e-book has a table of contents and each chapter in a separate file.
   The page layout and images stay in Makietka.
 - [Save for Scribus (.sla)] — the whole project with its page layout for the free layout program Scribus (1.5 and 1.6):

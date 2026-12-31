@@ -1,5 +1,5 @@
-// Kadrowanie ujęć (#474): rysowanie z zapasem (proporcja pośrednia druk/slajd, ważne w środku), ognisko obrazu w karcie
-// ujęcia – ramki druku i slajdu, przeciąganie, ten sam kadr w obu wersjach; kadrowanie z edytora staje się ogniskiem.
+// Kadrowanie ujęć (#474): ognisko obrazu w karcie ujęcia – ramka druku, przeciąganie, ognisko zostaje po złożeniu stron;
+// kadrowanie z edytora staje się ogniskiem. (Proporcja pośrednia druk/slajd odeszła z trybem łączonym – 31.12.)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const zlib = require('node:zlib');
@@ -37,7 +37,7 @@ async function projekt(strona) {
   await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
 }
 
-test('kadrowanie ujęć: zapas przy rysowaniu, ramki druku i slajdu, przeciąganie, jedno ognisko dla obu wersji', async (t) => {
+test('kadrowanie ujęć: ramka druku, przeciąganie, ognisko po złożeniu i z edytora', async (t) => {
   const { strona, bledy } = await otworz(t);
   const wyjatki = [];
   strona.on('pageerror', (e) => wyjatki.push(e.message));
@@ -45,27 +45,21 @@ test('kadrowanie ujęć: zapas przy rysowaniu, ramki druku i slajdu, przeciągan
   strona.on('request', (r) => { if (r.url().includes('generativelanguage')) { try { zapytania.push(JSON.parse(r.postData() || '{}')); } catch { /* */ } } });
   await projekt(strona);
   const K = (fn, arg) => strona.evaluate(fn, arg);
-  const w1 = await K(async () => {
+  await K(async () => {
     const M = await import('./js/app/komiks-narzedzia.js');
-    const U = await import('./js/komiks-ujecia.js');
-    const { scenariuszZTabeli } = await import('./js/komiks-scenariusz.js');
-    await M.ustawTrybKomiksu('ksiazka-slajdy');
-    const k = scenariuszZTabeli(M.scenariuszProjektu())[0].kadry[0];
-    const druk = M.ksztaltUjecia(k, undefined, false); const slajd = M.ksztaltUjecia(k, undefined, true);
-    const oczekiwany = U.najblizszyKsztalt(Math.sqrt(U.proporcjaLiczbowo(druk) * U.proporcjaLiczbowo(slajd)), 1);
+    await M.ustawTrybKomiksu('ksiazka');
     await M.rysujUjecia(M.pozycjeUjec(M.listaUjec().map((u) => ({ strona: u.strona, kadr: u.kadr }))));
     await M.zlozStrony({ zPlotna: false, sila: true });
-    return { druk, slajd, oczekiwany };
   });
-  assert.equal(zapytania[0].generationConfig.imageConfig.aspectRatio, w1.oczekiwany, `proporcja pośrednia: ${w1.druk} i ${w1.slajd} → ${w1.oczekiwany}`);
-  assert.match(JSON.stringify(zapytania[0].contents), /środkowych trzech czwartych obrazu/, 'ważne w środku – polecenie dla AI');
+  assert.ok(zapytania.length > 0);
 
-  // karta ujęcia: ramki druku i slajdu na obrazie
+  // karta ujęcia: ramka druku na obrazie (bez ramki slajdu)
   await K(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
-  const kadr = strona.locator('#dlg-komiks [data-kadrowanie="1/1"]');
+  const kadr = strona.locator('.scenariusz-w-panelu [data-kadrowanie="1/1"]'); // edycja scenariusza w lewym panelu
   await kadr.locator('.ramka-wersji.druk').waitFor();
-  assert.equal(await kadr.locator('.ramka-wersji.slajdy').count(), 1);
-  // przeciągnięcie w prawo i w dół – ognisko obrazu, oba kadry (druk i slajd) z tym samym punktem
+  assert.equal(await kadr.locator('.ramka-wersji.slajdy').count(), 0);
+  // przeciągnięcie w prawo i w dół – ognisko obrazu, kadr na stronie z tym samym punktem
+  await kadr.scrollIntoViewIfNeeded();
   const r = await kadr.boundingBox();
   await strona.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
   await strona.mouse.down();
@@ -79,7 +73,7 @@ test('kadrowanie ujęć: zapas przy rysowaniu, ramki druku i slajdu, przeciągan
     const kadry = p.strony.flatMap((st) => (st.obiekty || []).filter((o) => o.z_ujecia?.strona === 1 && o.z_ujecia.kadr === 1 && o.kadr_nr != null));
     return { og: p.zasoby[id].ognisko, punkty: kadry.map((o) => o.obraz_kadr?.punkt), ile: kadry.length };
   });
-  assert.equal(w2.ile, 2, 'ujęcie w druku i na slajdzie');
+  assert.equal(w2.ile, 1, 'ujęcie na stronie druku');
   assert.ok(w2.og.x > 0.55 && w2.og.y > 0.5, JSON.stringify(w2.og));
   for (const pk of w2.punkty) assert.deepEqual(pk, { x: w2.og.x, y: w2.og.y });
   // po złożeniu od nowa ognisko zostaje
@@ -88,9 +82,9 @@ test('kadrowanie ujęć: zapas przy rysowaniu, ramki druku i slajdu, przeciągan
   // dwuklik – środek
   await kadr.dblclick();
   await strona.waitForFunction(async () => { const M = await import('./js/app/komiks-narzedzia.js'); const p = window.seriodruk.stan.projekt; return !p.zasoby[M.obrazUjecia(p, 1, 1)].ognisko; });
-  await strona.locator('#dlg-komiks .gora-studia button[value="zamknij"]').click();
+  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
 
-  // kadrowanie z edytora (przesunięcie x) – ognisko obrazu, druga wersja dostaje to samo
+  // kadrowanie z edytora (przesunięcie x) – ognisko obrazu
   const w3 = await K(async () => {
     const M = await import('./js/app/komiks-narzedzia.js');
     const p = window.seriodruk.stan.projekt;
