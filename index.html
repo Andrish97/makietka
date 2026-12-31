@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="js/app/wspolpraca.js">
   <link rel="modulepreload" href="js/chmura.js">
   <link rel="modulepreload" href="js/czcionki.js">
+  <link rel="modulepreload" href="js/dopisek-ekranu.js">
   <link rel="modulepreload" href="js/dymki.js">
   <link rel="modulepreload" href="js/ikony.js">
   <link rel="modulepreload" href="js/instalacja.js">
@@ -104,6 +105,7 @@
   <link rel="modulepreload" href="js/nazwa-uzytkownika.js">
   <link rel="modulepreload" href="js/nazwy-dat.js">
   <link rel="modulepreload" href="js/okladka.js">
+  <link rel="modulepreload" href="js/pasek-podgladu.js">
   <link rel="modulepreload" href="js/plik-projektu.js">
   <link rel="modulepreload" href="js/podglad.js">
   <link rel="modulepreload" href="js/postep.js">
@@ -177,6 +179,10 @@
             <button type="button" class="przycisk przezroczysty maly do-listy-ustawien" data-ikona="wstecz"><span data-i18n="ustAi.ustawienia">Ustawienia</span></button>
             <h2 data-i18n="ustAi.sztucznaInteligencja">Sztuczna inteligencja</h2>
             <p class="ciche" id="ust-ai-opis" hidden data-i18n="ustAiOpis.sprawdzam">Sprawdzam…</p>
+            <!-- Panel AI (#247) w React (interfejs/src/okna/DostepAi.tsx): drogi pracy z AI, klucze w układzie „Lista i szczegóły”;
+                 dane i czynności – js/app/dostep-ai.js. Formularz nowego klucza to osobna wyspa, moduł wkłada go w szczegóły. -->
+            <div id="dostep-ai" class="formularz panel-ai" data-sekcja="czat" data-bez-tlumaczenia></div>
+            <div id="dodaj-klucz-ai" class="formularz nowy-klucz-ai" data-tryb="czat" data-bez-tlumaczenia hidden></div>
             <!-- Koszty AI (#372): limit wydatków w miesiącu (to urządzenie) i suma z tego miesiąca. -->
             <!-- Uwaga E4: koszt orientacyjny w jednym miejscu – czat i okna nie pytają o zgodę na każdy grosz. -->
             <div class="koszty-ai">
@@ -193,100 +199,6 @@
             </div>
             <div class="formularz limit-ai"><label class="pole waskie"><span data-i18n="ustAi.limitMiesieczny">Miesięczny limit wydatków na obrazy i teksty AI (zł, 0 – bez limitu)</span><input type="number" id="ust-ai-limit" min="0" step="1" inputmode="decimal"></label>
             <p class="ciche" id="ust-ai-wydatki"></p></div>
-            <!-- Panel AI (#247): wprost w ustawieniach, bez osobnego okna „Zarządzaj…”. -->
-            <div id="dostep-ai" class="formularz panel-ai" data-sekcja="czat">
-      <!-- #250: przełącznik na górze – jedna z trzech dróg naraz; w każdej wyjaśnienie, klucze (Edytuj) i Dodaj (okienko). -->
-      <p class="ciche">AI może czytać i – jeśli zechcesz – zmieniać Twoje projekty, równolegle z Tobą; zmiany widać w edytorze na żywo. Są cztery drogi – wybierz, z której korzystasz.</p>
-      <div class="przelacznik-segmentowy zakladki-ai" role="tablist" aria-label="Sposób pracy z AI">
-        <button type="button" role="tab" data-sekcja-ai="czat" aria-selected="true" data-i18n="dostepAi.czatWMakietce">Czat w Makietce</button>
-        <button type="button" role="tab" data-sekcja-ai="lacznik" aria-selected="false" data-i18n="dostepAi.lacznikWAplikacjiAi">Łącznik w aplikacji AI</button>
-        <button type="button" role="tab" data-sekcja-ai="kopiuj" aria-selected="false" data-i18n="dostepAi.kopiujIWklej">Kopiuj i wklej</button>
-        <button type="button" role="tab" data-sekcja-ai="zwykly" aria-selected="false" data-i18n="dostepAi.czatOtwierajacyStrony">Czat otwierający strony</button>
-      </div>
-
-      <section class="sekcja-kluczy-ai" data-sposob="czat" role="tabpanel">
-        <div class="wyjasnienie-ai">
-          <p><b>Rozmawiasz z AI wprost w edytorze Makietki</b> (menu AI → Asystent AI). Asystent widzi otwarty projekt i sam robi zmiany – widzisz je od razu na stronie.</p>
-          <ul class="punkty-ai">
-            <li><b>Czego potrzebujesz:</b> klucza API od dostawcy AI – Anthropic (Claude), OpenAI (ChatGPT), Google Gemini, DeepSeek, Mistral, xAI albo OpenRouter. Klucz zakładasz na stronie dostawcy („Gdzie wziąć klucz?” w okienku).</li>
-            <li><b>Ile kosztuje:</b> płacisz dostawcy za to, ile rozmawiasz – Makietka nic nie dolicza.</li>
-            <li><b>Bezpieczeństwo:</b> klucz szyfruje Twoja przeglądarka Twoim hasłem do kluczy i dopiero wtedy zapisuje na koncie – <b>nie odczyta go nikt poza Tobą, nawet administratorzy Makietki</b>.</li>
-            <li><b>Bez klucza i bez opłat:</b> wyżej wybierz „Dowolny czat bez klucza – kopiuj i wklej” – działa z każdym czatem w przeglądarce, także darmowym ChatGPT; tu nic nie dodajesz.</li>
-          </ul>
-        </div>
-        <!-- N1 (23.11): czym rozmawia Asystent AI – tu, nie w oknie czatu. -->
-        <div class="formularz asystent-ustawienia" id="asystent-ustawienia">
-          <label class="pole"><span data-i18n="dostepAi.asystentUzywa">Asystent AI w edytorze używa</span><select id="asystent-dostawca"></select></label>
-          <label class="pole"><span data-i18n="dostepAi.asystentMoze">Asystent może w otwartym projekcie</span><select id="asystent-rola"><option value="edycja" data-i18n="czatAiUstawienia.czytacIZmieniac">czytać i zmieniać</option><option value="odczyt" data-i18n="czatAiUstawienia.tylkoCzytac">tylko czytać</option></select></label>
-          <p class="podpowiedz" data-i18n="dostepAi.modelWKluczu">Model wybierasz przy kluczu dostawcy (Edytuj → Model domyślny); puste pole – Makietka wybierze zalecany.</p>
-        </div>
-        <div class="naglowek-kluczy-ai">
-          <h3 data-i18n="dostepAi.twojeKluczeApi">Twoje klucze API</h3>
-          <button type="button" class="przycisk glowny" data-dodaj-klucz-ai="czat" data-ikona="plus" data-i18n="dostepAi.dodajKlucz">Dodaj klucz</button>
-        </div>
-        <ul class="lista-dostawcow-ai" id="ai-dostawcy-lista"></ul>
-        <ul class="lista-dostepow" id="dostep-ai-lista-czat"></ul>
-        <p class="podpowiedz pusto-kluczy" data-i18n="dostepAi.nieMaszJeszczeKluczy">Nie masz jeszcze kluczy API.</p>
-        <div class="rzad-przyciskow" id="ai-sejf-akcje"></div>
-      </section>
-
-      <section class="sekcja-kluczy-ai" data-sposob="lacznik" role="tabpanel">
-        <div class="wyjasnienie-ai">
-          <p><b>Makietka jako narzędzie w Twojej aplikacji AI</b> – Claude (claude.ai, aplikacja na komputer i telefon), ChatGPT i inne aplikacje z łącznikami (MCP). Piszesz w swojej aplikacji, a ona sama czyta i zmienia projekty w Makietce.</p>
-          <ul class="punkty-ai">
-            <li><b>Czego potrzebujesz:</b> aplikacji AI, w której da się dodać własny łącznik. <b>Najprawdopodobniej płatnego planu</b> – w ChatGPT własne łączniki są w planach płatnych; w Claude darmowy plan pozwala na jeden własny łącznik.</li>
-            <li><b>Najprościej – bez klucza:</b> w aplikacji AI dodaj łącznik pod adresem <code>https://api.makietka.app/mcp</code> i wybierz logowanie. Zalogujesz się w Makietce i wybierzesz projekty – połączenie pojawi się tu na liście.</li>
-            <li><b>Albo z kluczem:</b> „Dodaj klucz” da Ci gotowy adres łącznika do wklejenia w aplikacji AI i polecenie, które poprowadzi Cię krok po kroku.</li>
-            <li><b>Ile kosztuje:</b> Makietka nic nie bierze – płacisz tylko za plan aplikacji AI.</li>
-          </ul>
-        </div>
-        <div class="naglowek-kluczy-ai">
-          <h3 data-i18n="dostepAi.twojeLaczniki">Twoje łączniki</h3>
-          <button type="button" class="przycisk glowny" data-dodaj-klucz-ai="lacznik" data-ikona="plus" data-i18n="dostepAi.dodajKlucz">Dodaj klucz</button>
-        </div>
-        <ul class="lista-dostepow" id="dostep-ai-lista-lacznik"></ul>
-        <p class="podpowiedz pusto-kluczy" data-i18n="dostepAi.nieMaszJeszczeLacznikow">Nie masz jeszcze łączników.</p>
-      </section>
-
-      <section class="sekcja-kluczy-ai" data-sposob="kopiuj" role="tabpanel">
-        <div class="wyjasnienie-ai">
-          <p><b>Dowolny czat w przeglądarce, bez klucza i bez opłat</b> – także darmowy ChatGPT, Claude, Gemini czy Copilot. Makietka i czat wymieniają się tekstem przez schowek: Ty tylko kopiujesz i wklejasz.</p>
-          <ol class="punkty-ai">
-            <li>Otwórz projekt z Asystentem AI w trybie „kopiuj i wklej” (niżej) i napisz, co zrobić.</li>
-            <li>Makietka kopiuje gotowe polecenie – zasady, narzędzia, stan projektu i Twoje zadanie. Wklej je w czacie.</li>
-            <li>Czat odpowie krótko i doda blok z poleceniami dla Makietki. Skopiuj całą odpowiedź i wklej ją do Asystenta AI – Makietka wykona zmiany i skopiuje wyniki.</li>
-            <li>Wklej wyniki czatowi – zobaczy, co się udało, i w razie potrzeby da kolejne polecenia.</li>
-          </ol>
-          <ul class="punkty-ai">
-            <li><b>Czego potrzebujesz:</b> niczego poza dowolnym czatem – bez klucza API, bez łączników, bez płatnego planu.</li>
-            <li><b>Bezpieczeństwo:</b> czat nie dostaje żadnego klucza ani adresu do Twojego konta – widzi tylko to, co wkleisz. Zmiany wykonuje Makietka u Ciebie.</li>
-          </ul>
-        </div>
-        <div class="rzad-przyciskow otworz-kopiuj-ai">
-          <label class="pole"><span data-i18n="dostepAi.projekt">Projekt</span><select id="ai-kopiuj-projekt"></select></label>
-          <button type="button" class="przycisk glowny" data-akcja="ai-kopiuj-otworz" data-i18n="dostepAi.otworzZAsystentemAi">Otwórz z Asystentem AI</button>
-        </div>
-        <p class="podpowiedz">W edytorze to samo: menu ⋯ → Asystent AI → dostawca „Dowolny czat bez klucza – kopiuj i wklej”.</p>
-      </section>
-
-      <section class="sekcja-kluczy-ai" data-sposob="zwykly" role="tabpanel">
-        <div class="wyjasnienie-ai">
-          <p><b>Czat, który sam otwiera strony internetowe</b> – bez łączników i bez kopiowania wyników. Wklejasz czatowi gotowe polecenie z adresami; czat otwiera je jak strony, widzi narzędzia Makietki i zmienia projekt, otwierając kolejne adresy. Działa tylko z czatami, które naprawdę otwierają dowolne adresy – gdy Twój czat tego nie robi, wybierz „Kopiuj i wklej”.</p>
-          <ul class="punkty-ai">
-            <li><b>Czego potrzebujesz:</b> czatu, który umie sam otwierać strony internetowe. <b>Nie każdy potrafi wszystko</b> – ChatGPT otwiera tylko adresy wklejone przez Ciebie, nie te, które sam zbuduje. Polecenie zawiera więc gotowe adresy do czytania (projekty, przegląd, format) – <b>czytać</b> będzie, ale <b>zmian</b> zwykle nie zrobi.</li>
-            <li><b>Do zmian bez płatnego planu:</b> zakładka „Kopiuj i wklej” – działa z każdym czatem, także darmowym ChatGPT.</li>
-            <li><b>Ile kosztuje:</b> Makietka nic nie bierze.</li>
-            <li><b>Bezpieczeństwo:</b> adres zawiera klucz – daj go tylko swojemu czatowi; klucz możesz w każdej chwili ograniczyć albo odebrać („Edytuj”).</li>
-          </ul>
-        </div>
-        <div class="naglowek-kluczy-ai">
-          <h3 data-i18n="dostepAi.twojeKluczeDlaCzatu">Twoje klucze dla czatu</h3>
-          <button type="button" class="przycisk glowny" data-dodaj-klucz-ai="zwykly" data-ikona="plus" data-i18n="dostepAi.dodajKlucz">Dodaj klucz</button>
-        </div>
-        <ul class="lista-dostepow" id="dostep-ai-lista-zwykly"></ul>
-        <p class="podpowiedz pusto-kluczy" data-i18n="dostepAi.nieMaszJeszczeKluczy2">Nie masz jeszcze kluczy dla zwykłego czatu.</p>
-      </section>
-            </div>
           </section>
 
           <div class="wyspa-ustawien" id="ustawienia-marka" data-bez-tlumaczenia></div>
@@ -316,58 +228,8 @@
 
   <!-- ===================== Edytor ===================== -->
   <div class="ekran ekran-edytora" id="ekran-edytora">
-    <header class="pasek-aplikacji pasek-edytora">
-      <button class="przycisk przezroczysty" data-akcja="do-projektow" data-ikona="wstecz" title="Wróć do listy projektów" data-i18n-title="ekranEdytora.wrocDoListyProjektow"><span class="etyk" data-i18n="ekranEdytora.projekty">Projekty</span></button>
-      <div class="separator"></div>
-      <input id="nazwa-projektu" class="nazwa-projektu" aria-label="Nazwa projektu" spellcheck="false" data-i18n-aria-label="nazwaProjektu.nazwaProjektu">
-      <span class="stan-zapisu" id="stan-zapisu" role="status" aria-live="polite"></span>
-      <div class="odstep"></div>
-      <div class="obecnosc" id="obecnosc" role="group" aria-label="Kto jeszcze jest w projekcie" hidden data-i18n-aria-label="obecnosc.ktoJeszczeJestW"></div>
-      <div class="grupa-przyciskow" id="grupa-historia">
-        <button class="przycisk-ikona" data-akcja="cofnij" data-ikona="cofnij" title="Cofnij (Ctrl+Z)" aria-label="Cofnij" data-i18n-title="grupaHistoria.cofnijCtrlZ" data-i18n-aria-label="grupaHistoria.cofnij"></button>
-        <button class="przycisk-ikona" data-akcja="ponow" data-ikona="ponow" title="Ponów (Ctrl+Shift+Z)" aria-label="Ponów" data-i18n-title="grupaHistoria.ponowCtrlShiftZ" data-i18n-aria-label="grupaHistoria.ponow"></button>
-      </div>
-      <button class="przycisk przezroczysty poza-waskim-paskiem" data-akcja="wzorce" data-ikona="wzorzec" title="Wzorce: wspólne elementy stron – tła, stopki, numery" aria-label="Wzorce" data-i18n-title="ekranEdytora.wzorceWspolneElementyStron" data-i18n-aria-label="ekranEdytora.wzorce"><span class="etyk etyk-paska" data-i18n="ekranEdytora.wzorce">Wzorce</span><span class="licznik" id="liczba-wzorcow">0</span></button>
-      <button class="przycisk przezroczysty poza-waskim-paskiem" data-akcja="dane" data-ikona="dane" title="Tabele z danymi do pól i serii" aria-label="Dane" data-i18n-title="ekranEdytora.tabeleZDanymiDo" data-i18n-aria-label="ekranEdytora.dane"><span class="etyk etyk-paska" data-i18n="ekranEdytora.dane">Dane</span></button>
-      <button class="przycisk przezroczysty" data-akcja="podglad" data-ikona="oko" title="Podgląd całego projektu bez edycji (Shift+W)" aria-label="Podgląd" data-i18n-title="ekranEdytora.podgladCalegoProjektuBez" data-i18n-aria-label="ekranEdytora.podglad"><span class="etyk etyk-paska" data-i18n="ekranEdytora.podglad">Podgląd</span></button>
-      <div class="przelacznik-wersji" id="edytor-wersja" role="group" aria-label="Wersja komiksu" title="Te same ujęcia jako strony do druku albo slajdy na ekran" hidden data-i18n-aria-label="ekranPodgladu.wersjaKomiksu" data-i18n-title="ekranPodgladu.wersjaKomiksuOpis">
-        <button type="button" class="przycisk" data-akcja="edytor-druk" aria-pressed="true"><span data-i18n="ekranPodgladu.wersjaDruk">Druk</span></button>
-        <button type="button" class="przycisk" data-akcja="edytor-slajdy" aria-pressed="false"><span data-i18n="ekranPodgladu.wersjaSlajdy">Slajdy</span></button>
-      </div>
-      <button class="przycisk przezroczysty" id="przycisk-format" data-akcja="wydruk" data-ikona="format" title="Ustawienia sekcji: format, spad, marginesy" data-i18n-title="przyciskFormat.ustawieniaSekcjiFormatSpad"><span class="etyk" id="opis-formatu" data-i18n="opisFormatu.a5">A5</span></button>
-      <button class="przycisk-ikona pelny-ekran" data-akcja="pelny-ekran" data-ikona="pelny-ekran" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" hidden data-i18n-title="ekranEdytora.pelnyEkran" data-i18n-aria-label="ekranEdytora.pelnyEkran"></button>
-      <button class="przycisk-ikona poza-waskim-paskiem przycisk-komentarzy" data-akcja="komentarze" data-ikona="komentarz" title="Komentarze projektu" aria-label="Komentarze" data-i18n-title="ekranEdytora.komentarzeProjektu" data-i18n-aria-label="ekranEdytora.komentarze"><span class="licznik licznik-komentarzy" hidden></span></button>
-      <button class="przycisk-ikona poza-waskim-paskiem" data-akcja="znajdz" data-ikona="znajdz" title="Znajdź i zamień w tekstach projektu (Ctrl+F)" aria-label="Znajdź i zamień" data-i18n-title="ekranEdytora.znajdzIZamienW" data-i18n-aria-label="ekranEdytora.znajdzIZamien"></button>
-      <button class="przycisk-ikona poza-waskim-paskiem" data-akcja="instrukcja" data-ikona="ksiazka" title="Instrukcja" aria-label="Instrukcja" data-i18n-title="ekranEdytora.instrukcja" data-i18n-aria-label="ekranEdytora.instrukcja"></button>
-      <div class="menu-wiecej">
-        <button class="przycisk-ikona" id="przycisk-wiecej" data-ikona="wiecej" aria-label="Więcej" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="przyciskWiecej.wiecej"></button>
-        <div class="menu" id="menu-wiecej" role="menu" hidden>
-          <button role="menuitem" class="tylko-waski-telefon" data-akcja="znajdz" data-ikona="znajdz">Znajdź i zamień…<kbd data-i18n="menuWiecej.ctrlF">Ctrl F</kbd></button>
-          <button role="menuitem" class="tylko-waski-telefon" data-akcja="komentarze" data-ikona="komentarz">Komentarze<span class="licznik licznik-komentarzy" hidden></span></button>
-          <hr>
-          <button role="menuitem" class="tylko-waski-telefon" data-akcja="wzorce" data-ikona="wzorzec" data-i18n="menuWiecej.wzorceStron">Wzorce stron…</button>
-          <button role="menuitem" class="tylko-waski-telefon" data-akcja="dane" data-ikona="dane" data-i18n="menuWiecej.dane">Dane…</button>
-          <button role="menuitem" data-akcja="obrazy" data-ikona="obraz" data-i18n="menuWiecej.obrazyProjektu">Obrazy projektu…</button>
-          <button role="menuitem" data-akcja="czcionki" data-ikona="tekst" data-i18n="menuWiecej.czcionkiProjektu">Czcionki projektu…</button>
-          <button role="menuitem" data-akcja="kolory-druku" data-ikona="kolor-druku" data-i18n="menuWiecej.koloryProjektu">Kolory projektu…</button>
-          <hr>
-          <button role="menuitem" data-akcja="format-projektu" data-ikona="skaluj" data-i18n="menuWiecej.zmienFormatProjektu">Zmień format projektu…</button>
-          <button role="menuitem" data-akcja="marka-zastosuj" data-ikona="marka" data-i18n="menuWiecej.zastosujMarkeDoProjektu">Zastosuj markę do projektu…</button>
-          <hr>
-          <button role="menuitem" data-akcja="kontrola" data-ikona="uwaga" data-i18n="menuWiecej.sprawdzPrzedDrukiem">Sprawdź przed drukiem</button>
-          <button role="menuitem" data-akcja="pdf" data-ikona="pobierz" data-i18n="menuWiecej.eksportujDoPdf">Eksportuj do PDF…</button>
-          <button role="menuitem" data-akcja="drukuj" data-ikona="drukarka">Drukuj w domu…<kbd data-i18n="menuWiecej.ctrlP">Ctrl P</kbd></button>
-          <!-- N4 (23.11): pozostałe formaty zapisu i import – jedno podmenu zamiast kilkunastu pozycji. -->
-          <button role="menuitem" data-akcja="pliki-menu" data-ikona="pobierz" data-i18n="menuWiecej.inneFormatyIImport">Inne formaty i import…</button>
-          <hr>
-          <button role="menuitem" data-akcja="wspolpraca" data-ikona="uzytkownik" data-i18n="menuWiecej.wspolpraca">Współpraca…</button>
-          <hr>
-          <button role="menuitem" class="tylko-waski-telefon" data-akcja="instrukcja" data-ikona="ksiazka" data-i18n="menuWiecej.instrukcja">Instrukcja</button>
-          <button role="menuitem" data-akcja="ustawienia" data-ikona="suwaki" data-i18n="menuWiecej.ustawienia">Ustawienia</button>
-          <button role="menuitem" class="tylko-waski-pasek" data-akcja="pelny-ekran" data-ikona="pelny-ekran" hidden data-i18n="menuWiecej.pelnyEkran">Pełny ekran</button>
-        </div>
-      </div>
-    </header>
+    <!-- Pasek edytora rysuje React: interfejs/src/ekrany/PasekEdytora.tsx (stan w js/pasek-edytora.js). -->
+    <header class="pasek-aplikacji pasek-edytora" id="pasek-edytora" data-bez-tlumaczenia></header>
 
     <div class="uklad-edytora">
       <aside class="panel panel-strony" id="panel-strony" aria-label="Strony i wzorce" data-i18n-aria-label="panelStrony.stronyIWzorce">
@@ -550,32 +412,8 @@
 
   <!-- ===================== Podgląd ===================== -->
   <div class="ekran ekran-podgladu" id="ekran-podgladu">
-    <header class="pasek-aplikacji pasek-podgladu">
-      <button class="przycisk przezroczysty tylko-wlasciciel" data-akcja="podglad-zamknij" data-ikona="wstecz" title="Wróć do edycji" data-i18n-title="ekranPodgladu.wrocDoEdycji"><span data-i18n="ekranPodgladu.edytor">Edytor</span></button>
-      <button class="przycisk przezroczysty tylko-ogladajacy" data-akcja="do-projektow" data-ikona="wstecz" title="Wróć do listy projektów" data-i18n-title="ekranPodgladu.wrocDoListyProjektow"><span data-i18n="ekranPodgladu.projekty">Projekty</span></button>
-      <a class="marka tylko-gosc" href="./" title="Makietka" data-i18n-title="ekranPodgladu.makietka"><span class="znak-logo">M</span><span class="etyk" data-i18n="ekranPodgladu.makietka">Makietka</span></a>
-      <div class="separator"></div>
-      <h1 class="tytul-ekranu" id="podglad-tytul"></h1>
-      <span class="ciche podglad-opis" id="podglad-opis"></span>
-      <div class="przelacznik-wersji tylko-wlasciciel" id="podglad-wersja" role="group" aria-label="Wersja komiksu" title="Te same ujęcia jako strony do druku albo slajdy na ekran" hidden data-i18n-aria-label="ekranPodgladu.wersjaKomiksu" data-i18n-title="ekranPodgladu.wersjaKomiksuOpis">
-        <button type="button" class="przycisk" data-akcja="podglad-druk" aria-pressed="true"><span data-i18n="ekranPodgladu.wersjaDruk">Druk</span></button>
-        <button type="button" class="przycisk" data-akcja="podglad-slajdy" aria-pressed="false"><span data-i18n="ekranPodgladu.wersjaSlajdy">Slajdy</span></button>
-      </div>
-      <div class="odstep"></div>
-      <div class="obecnosc" role="group" aria-label="Kto jeszcze jest w projekcie" hidden data-i18n-aria-label="ekranPodgladu.ktoJeszczeJestW"></div>
-      <button class="przycisk komentarze-podgladu" data-akcja="komentarze" data-ikona="komentarz" title="Komentarze: przeczytaj, odpowiedz albo dodaj komentarz do strony" data-i18n-title="ekranPodgladu.komentarzePrzeczytajOdpowiedzAlbo"><span class="etyk" data-i18n="ekranPodgladu.komentarze">Komentarze</span><span class="licznik licznik-komentarzy" hidden></span></button>
-      <button class="przycisk" data-akcja="podglad-prezentacja" data-ikona="prezentacja" title="Jedna strona albo rozkładówka naraz, na całym ekranie" data-i18n-title="ekranPodgladu.jednaStronaAlboRozkladowka"><span class="etyk" data-i18n="ekranPodgladu.prezentacja">Prezentacja</span></button>
-      <button class="przycisk tylko-wlasciciel" data-akcja="podglad-separacje" data-ikona="separacje" title="Podgląd płyt druku: CMYK, kolory dodatkowe, uszlachetnienia, pokrycie farbą" data-i18n-title="ekranPodgladu.podgladPlytDrukuCmyk"><span class="etyk" data-i18n="ekranPodgladu.separacje">Separacje</span></button>
-      <button class="przycisk" data-akcja="podglad-makieta" data-ikona="makieta" title="Projekt jako wydrukowana rzecz: książka, notes, kalendarz, kartka – z kartkowaniem i obracaniem" data-i18n-title="ekranPodgladu.projektJakoWydrukowanaRzecz"><span class="etyk" data-i18n="ekranPodgladu.makieta3d">Makieta 3D</span></button>
-      <button class="przycisk tylko-wlasciciel tylko-wlasciciel-projektu" data-akcja="udostepnij" data-ikona="link" title="Link do podglądu dla osób bez konta" data-i18n-title="ekranPodgladu.linkDoPodgladuDla"><span class="etyk" data-i18n="ekranPodgladu.udostepnij">Udostępnij</span></button>
-      <button class="przycisk-ikona pelny-ekran" data-akcja="pelny-ekran" data-ikona="pelny-ekran" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" hidden data-i18n-title="ekranPodgladu.pelnyEkran" data-i18n-aria-label="ekranPodgladu.pelnyEkran"></button>
-      <button class="przycisk-ikona tylko-gosc" data-akcja="ustawienia" data-ikona="suwaki" title="Ustawienia: motyw i język" aria-label="Ustawienia" data-i18n-title="ekranPodgladu.ustawieniaMotywIJezyk" data-i18n-aria-label="ekranPodgladu.ustawienia"></button>
-      <div class="powiekszenie" role="group" aria-label="Powiększenie" data-i18n-aria-label="ekranPodgladu.powiekszenie">
-        <button class="powiekszenie-krok" data-akcja="podglad-minus" data-ikona="minus" aria-label="Pomniejsz" title="Pomniejsz" data-i18n-title="ekranPodgladu.pomniejsz" data-i18n-aria-label="ekranPodgladu.pomniejsz"></button>
-        <button class="wartosc-zoom" data-akcja="podglad-dopasuj" id="podglad-zoom" title="Dopasuj do okna" aria-label="Dopasuj do okna" data-i18n-title="podgladZoom.dopasujDoOkna" data-i18n-aria-label="podgladZoom.dopasujDoOkna">100%</button>
-        <button class="powiekszenie-krok" data-akcja="podglad-plus" data-ikona="plus" aria-label="Powiększ" title="Powiększ" data-i18n-title="ekranPodgladu.powieksz" data-i18n-aria-label="ekranPodgladu.powieksz"></button>
-      </div>
-    </header>
+    <!-- Pasek podglądu rysuje React: interfejs/src/ekrany/PasekPodgladu.tsx (stan w js/pasek-podgladu.js). -->
+    <header class="pasek-aplikacji pasek-podgladu" id="pasek-podgladu" data-bez-tlumaczenia></header>
     <main class="podglad-tresc" id="podglad-tresc" tabindex="-1"></main>
   </div>
 
@@ -605,96 +443,7 @@
   <!-- Sprawdź przed drukiem. Treść: React (interfejs/src/okna/Kontrola.tsx), montuje js/okno-kontroli.js. -->
   <dialog id="dlg-kontrola" class="dialog-szeroki" aria-labelledby="kontrola-tytul" data-bez-tlumaczenia></dialog>
 
-  <!-- #248: nowy klucz – zawsze w okienku, żeby nie mylić z kluczami już dodanymi. -->
-  <dialog id="dlg-klucz-ai" class="dialog-szeroki">
-    <div class="formularz" id="dodaj-klucz-ai" data-tryb="czat">
-      <div class="naglowek-dialogu">
-        <h2 id="dodaj-klucz-ai-tytul" data-i18n="dodajKluczAiTytul.nowyKlucz">Nowy klucz</h2>
-        <button type="button" class="przycisk-ikona" data-akcja="dodaj-klucz-ai-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dodajKluczAi.zamknij"></button>
-      </div>
-      <fieldset class="grupa-pol" data-dla="czat" id="ai-nowy-dostawca-pola">
-        <label class="pole"><span data-i18n="aiNowyDostawcaPola.dostawca">Dostawca</span><select id="ai-nowy-dostawca"></select></label>
-        <label class="pole"><span data-i18n="aiNowyDostawcaPola.kluczApi">Klucz API</span><input id="ai-nowy-klucz" type="password" autocomplete="off" spellcheck="false" placeholder="Wklej klucz API"></label>
-        <p class="podpowiedz"><a id="ai-nowy-gdzie" target="_blank" rel="noopener" href="#" data-i18n="aiNowyGdzie.gdzieWziacKlucz">Gdzie wziąć klucz?</a> Przeglądarka szyfruje klucz Twoim hasłem do kluczy i dopiero wtedy zapisuje go na koncie: <b>bez hasła nie odczyta go nikt poza Tobą, nawet administratorzy Makietki</b>.</p>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="ai-nowy-openrouter" data-akcja="ai-zaloguj-openrouter" data-ikona="klucz" hidden data-i18n="czatAiOpenrouter.zalogujPrzezOpenrouter">Zaloguj przez OpenRouter</button><button type="button" class="przycisk glowny" data-akcja="ai-zapisz-klucz-dostawcy" data-ikona="plus" data-i18n="aiNowyDostawcaPola.zapiszKlucz">Zapisz klucz</button></div>
-      </fieldset>
-      <div class="grupa-pol polacz-oauth" data-dla="lacznik">
-        <p><b>Najprościej – z logowaniem:</b> w aplikacji AI dodaj łącznik pod adresem <code>https://api.makietka.app/mcp</code> (bez klucza) i wybierz logowanie (OAuth). Aplikacja otworzy Makietkę – logujesz się swoim hasłem, wybierasz projekty i zakres. Nie kopiujesz żadnego klucza; połączenie widać niżej, w kluczach dostępu.</p>
-      </div>
-      <p class="podpowiedz uwaga-planu" data-dla="lacznik"><b>Najprawdopodobniej potrzebujesz płatnego planu.</b> Własne łączniki (MCP) w ChatGPT są w planach płatnych (tryb dewelopera); w Claude darmowy plan pozwala na jeden własny łącznik. Bez płatnego planu – zakładka „Zwykły czat” albo czat w Makietce.</p>
-      <p class="podpowiedz" data-dla="zwykly">Zwykła rozmowa w przeglądarce (także darmowy ChatGPT, Claude, Gemini) – bez łączników. Utwórz klucz i wklej czatowi gotowe polecenie: czat otworzy adres jak stronę, zobaczy narzędzia Makietki i będzie zmieniać projekt, otwierając kolejne adresy.</p>
-      <fieldset class="grupa-pol" id="dostep-ai-nowy" data-dla="lacznik zwykly">
-        <label class="pole"><span data-i18n="dostepAiNowy.opisDlaCiebie">Opis (dla Ciebie)</span><input id="dostep-ai-opis" maxlength="120" placeholder="np. Claude – poprawki kalendarza" data-i18n-placeholder="dostepAiOpis.npClaudePoprawkiKalendarza"></label>
-        <div class="rzad">
-          <label class="pole"><span data-i18n="dostepAiNowy.aiMoze">AI może</span><select id="dostep-ai-rola"><option value="edycja" data-i18n="dostepAiRola.czytacIZmieniac">czytać i zmieniać</option><option value="odczyt" data-i18n="dostepAiRola.tylkoCzytac">tylko czytać</option></select></label>
-          <label class="pole"><span data-i18n="dostepAiNowy.waznyPrzez">Ważny przez</span><select id="dostep-ai-dni"><option value="1" data-i18n="dostepAiDni.1Dzien">1 dzień</option><option value="7" data-i18n="dostepAiDni.7Dni">7 dni</option><option value="30" selected data-i18n="dostepAiDni.30Dni">30 dni</option><option value="90" data-i18n="dostepAiDni.90Dni">90 dni</option><option value="365" data-i18n="dostepAiDni.rok">rok</option><option value="bez" data-i18n="dostepAiDni.bezTerminu">bez terminu</option></select></label>
-        </div>
-        <div class="zakres-klucza" role="radiogroup" aria-label="Zakres klucza" data-i18n-aria-label="dostepAiNowy.zakresKlucza">
-          <label class="przelacznik"><input type="radio" name="dostep-ai-zakres" value="wybrane" checked><span data-i18n="dostepAiNowy.wybraneProjekty">Wybrane projekty</span></label>
-          <label class="przelacznik"><input type="radio" name="dostep-ai-zakres" value="pelny"><span data-i18n="dostepAiNowy.pelnyDostepWszystkieProjekty">Pełny dostęp – wszystkie projekty, także tworzenie i usuwanie</span></label>
-        </div>
-        <div class="lista-projektow-klucza" id="dostep-ai-projekty"></div>
-        <fieldset class="uprawnienia-klucza" id="dostep-ai-uprawnienia"><legend data-i18n="dostepAiUprawnienia.przyZmianachAiMoze">Przy zmianach AI może też</legend></fieldset>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk glowny" data-akcja="dostep-ai-utworz" data-ikona="plus" data-i18n="dostepAiNowy.utworzKlucz">Utwórz klucz</button></div>
-      </fieldset>
-      <fieldset class="grupa-pol" id="dostep-ai-gotowy" hidden>
-        <legend data-i18n="dostepAiGotowy.adresLacznikaSkopiujGo">Adres łącznika – skopiuj go teraz</legend>
-        <p class="podpowiedz">Adres zawiera klucz i widać go tylko teraz. Jeśli masz hasło do kluczy, Makietka zapamięta klucz zaszyfrowany – pokażesz go potem na liście („Pokaż klucz”).</p>
-        <label class="pole" data-dla="lacznik"><span data-i18n="dostepAiGotowy.adresLacznikaDlaAi">Adres łącznika dla AI</span>
-          <span class="z-przyciskiem">
-            <input id="dostep-ai-adres" type="text" readonly>
-            <button type="button" class="przycisk-ikona" data-akcja="dostep-ai-kopiuj-adres" data-ikona="kopiuj" title="Kopiuj adres" aria-label="Kopiuj adres łącznika" data-i18n-title="dostepAiGotowy.kopiujAdres" data-i18n-aria-label="dostepAiGotowy.kopiujAdresLacznika"></button>
-          </span>
-        </label>
-        <p class="podpowiedz" data-dla="lacznik" data-i18n="dostepAiGotowy.terazDodajTenAdres">Teraz dodaj ten adres w swojej aplikacji AI – zobacz „Jak podłączyć” niżej. W poleceniu do skopiowania adres jest już wpisany.</p>
-        <div class="dostep-ai-polecenie" data-dla="zwykly">
-          <div class="prompt-naglowek"><b>Zwykły czat bez łączników (np. darmowy ChatGPT, Claude, Gemini): skopiuj i wklej w rozmowie – AI pokaże Twoje projekty i zapyta, co zrobić.</b>
-            <button type="button" class="przycisk" data-akcja="dostep-ai-kopiuj-zwykly" data-ikona="kopiuj" data-i18n="dostepAiGotowy.kopiujDlaZwyklegoCzatu">Kopiuj dla zwykłego czatu</button></div>
-          <pre id="dostep-ai-polecenie-zwykly"></pre>
-          <p class="podpowiedz">Jeśli czat odpowie, że nie może otworzyć adresów, które sam zbudował – użyj w edytorze <b>Asystenta AI</b> z dostawcą „Dowolny czat bez klucza – kopiuj i wklej” (instrukcja 25.6).</p>
-        </div>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" data-akcja="dodaj-klucz-ai-zamknij" data-i18n="dostepAiGotowy.gotowe">Gotowe</button></div>
-        <details class="dostep-ai-jak" data-dla="lacznik">
-          <summary data-i18n="dostepAiGotowy.dlaZaawansowanychSamKlucz">Dla zaawansowanych: sam klucz, Claude Code, serwer u siebie</summary>
-          <label class="pole"><span data-i18n="dostepAiGotowy.kluczDostepu">Klucz dostępu</span>
-            <span class="z-przyciskiem">
-              <input id="dostep-ai-klucz" type="text" readonly>
-              <button type="button" class="przycisk-ikona" data-akcja="dostep-ai-kopiuj" data-ikona="kopiuj" title="Kopiuj klucz" aria-label="Kopiuj klucz" data-i18n-title="dostepAiGotowy.kopiujKlucz" data-i18n-aria-label="dostepAiGotowy.kopiujKlucz"></button>
-            </span>
-          </label>
-          <p class="podpowiedz" data-i18n="dostepAiGotowy.claudeCodeZdalnyLacznik">Claude Code (zdalny łącznik, nic do pobrania):</p>
-          <pre id="dostep-ai-claude-code"></pre>
-          <p class="podpowiedz">Serwer uruchamiany u siebie (Claude Desktop i inne programy z MCP; wymaga Node.js 18+): pobierz <a href="ai/mcp/makietka-mcp.mjs" download="makietka-mcp.mjs" data-i18n="dostepAiGotowy.makietkaMcpMjs">makietka-mcp.mjs</a> i dopisz do <code data-i18n="dostepAiGotowy.mcpservers">mcpServers</code> w ustawieniach (Developer → Edit Config), podając prawdziwą ścieżkę do pliku:</p>
-          <pre id="dostep-ai-claude-desktop"></pre>
-          <p class="podpowiedz">Opis narzędzi i formatu projektu: <a href="ai/api.md" target="_blank" rel="noopener" data-i18n="dostepAiGotowy.aiApiMd">ai/api.md</a>.</p>
-        </details>
-      </fieldset>
-      <fieldset class="grupa-pol dostep-ai-pomoc" data-dla="lacznik">
-        <legend data-i18n="dodajKluczAi.jakPodlaczyc">Jak podłączyć</legend>
-        <div class="dostep-ai-polecenie">
-          <div class="prompt-naglowek"><b data-i18n="dodajKluczAi.nieWieszJakPodlaczyc">Nie wiesz, jak podłączyć? Skopiuj to polecenie i wklej swojemu AI – poprowadzi Cię.</b>
-            <button type="button" class="przycisk glowny" data-akcja="dostep-ai-kopiuj-polecenie" data-ikona="kopiuj" data-i18n="dodajKluczAi.kopiujPolecenie">Kopiuj polecenie</button></div>
-          <pre id="dostep-ai-polecenie"></pre>
-        </div>
-        <div class="dostep-ai-rozszerzenie">
-          <a class="przycisk" id="dostep-ai-pobierz-mcpb" href="https://makietka.app/ai/mcp/makietka.mcpb" download="makietka.mcpb" data-ikona="pobierz" data-i18n="dostepAiPobierzMcpb.pobierzRozszerzenieDlaClaude">Pobierz rozszerzenie dla Claude Desktop</a>
-          <p class="podpowiedz" data-i18n="dodajKluczAi.kliknijDwukrotniePobranyPlik">Kliknij dwukrotnie pobrany plik – Claude Desktop zapyta o instalację – i wklej klucz.</p>
-        </div>
-        <details class="dostep-ai-jak" id="dostep-ai-aplikacje">
-          <summary data-i18n="dostepAiAplikacje.krotkoDlaKazdejAplikacji">Krótko dla każdej aplikacji</summary>
-          <ul class="dostep-ai-kroki">
-            <li><b data-i18n="dostepAiAplikacje.claude">Claude</b>: <i data-i18n="dostepAiAplikacje.dostosuj">Dostosuj</i> → <i data-i18n="dostepAiAplikacje.laczniki">Łączniki</i> → <b>+</b> → <i data-i18n="dostepAiAplikacje.dodajWlasnyLacznik">Dodaj własny łącznik</i>; wklej adres łącznika, logowanie: <i data-i18n="dostepAiAplikacje.bezLogowania">bez logowania</i>.</li>
-            <li><b data-i18n="dostepAiAplikacje.claudeDesktop">Claude Desktop</b>: rozszerzenie wyżej – czyta zdjęcia, foldery i ZIP-y prosto z dysku.</li>
-            <li><b data-i18n="dostepAiAplikacje.claudeCode">Claude Code</b>: <code id="dostep-ai-polecenie-code" data-i18n="dostepAiPolecenieCode.claudeMcpAddTransport">claude mcp add --transport http makietka https://api.makietka.app/mcp/&lt;klucz&gt;</code></li>
-            <li><b data-i18n="dostepAiAplikacje.chatgpt">ChatGPT</b>: <i data-i18n="dostepAiAplikacje.chatgptComPlugins">chatgpt.com/plugins</i> → <b>+</b> → <i data-i18n="dostepAiAplikacje.addCustomMcpServer">Add custom MCP server</i>; wklej adres, <i data-i18n="dostepAiAplikacje.noAuthentication">No Authentication</i>.</li>
-            <li><b data-i18n="dostepAiAplikacje.inne">Inne</b> (Cursor, Windsurf): łącznik MCP przez HTTP – podaj adres. Dla programistów: <a href="ai/api.md" target="_blank" rel="noopener" data-i18n="dostepAiAplikacje.aiApiMd">ai/api.md</a>.</li>
-          </ul>
-          <p class="podpowiedz"><b data-i18n="dostepAiAplikacje.ograniczenia">Ograniczenia:</b> nie każda aplikacja i nie każdy plan obsługuje własne łączniki. Claude w czacie nie przekazuje łącznikom zdjęć z rozmowy – większe zdjęcia wrzucisz przez link, który poda AI. AI widzi tylko projekty z klucza.</p>
-        </details>
-      </fieldset>
-    </div>
-  </dialog>
-  <dialog id="dlg-dostep-ai" class="dialog-szeroki">
+  <dialog id="dlg-dostep-ai" class="dialog-szeroki dialog-lista-szczegoly">
     <div class="formularz">
       <div class="naglowek-dialogu">
         <h2 data-i18n="dlgDostepAi.sztucznaInteligencja">Sztuczna inteligencja</h2>
@@ -704,46 +453,8 @@
     </div>
   </dialog>
 
-  <dialog id="dlg-wspolpraca" class="dialog-szeroki">
-    <div class="formularz">
-      <div class="naglowek-dialogu">
-        <h2>Współpraca <span class="ciche" id="wspolpraca-projekt"></span></h2>
-        <button type="button" class="przycisk-ikona x-okna" data-akcja="wspolpraca-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dlgWspolpraca.zamknij"></button>
-      </div>
-      <p class="ciche" id="wspolpraca-opis"></p>
-      <form class="grupa-pol" id="form-zaproszenia" novalidate>
-        <fieldset class="bez-ramki">
-          <legend data-i18n="formZaproszenia.zaprosOsobe">Zaproś osobę</legend>
-          <div class="rzad rzad-zaproszenia">
-            <div class="pole pole-z-podpowiedziami"><label for="wspolpraca-email"><span data-i18n="formZaproszenia.eMailAlboNazwa">E-mail albo nazwa użytkownika</span></label><input type="text" id="wspolpraca-email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="np. ola@przyklad.pl albo ola.kowalska" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="wspolpraca-podpowiedzi" data-i18n-placeholder="wspolpracaEmail.npOlaPrzykladPl"><ul class="lista-podpowiedzi" id="wspolpraca-podpowiedzi" role="listbox" hidden></ul></div>
-            <label class="pole"><span data-i18n="formZaproszenia.rola">Rola</span><select id="wspolpraca-rola"><option value="edycja" data-i18n="wspolpracaRola.mozeEdytowac">może edytować</option><option value="odczyt" data-i18n="wspolpracaRola.mozeOgladac">może oglądać</option></select></label>
-          </div>
-          <div class="rzad-przyciskow"><button type="submit" class="przycisk glowny" id="wspolpraca-zapros" data-ikona="koperta" data-i18n="wspolpracaZapros.zapros">Zaproś</button></div>
-        </fieldset>
-      </form>
-      <fieldset class="grupa-pol" id="wspolpraca-gotowe" hidden>
-        <legend data-i18n="wspolpracaGotowe.zaproszenieGotowe">Zaproszenie gotowe</legend>
-        <p class="podpowiedz" id="wspolpraca-gotowe-opis"></p>
-        <label class="pole"><span data-i18n="wspolpracaGotowe.linkDoZaproszeniaWazny">Link do zaproszenia (ważny 14 dni, działa raz)</span>
-          <span class="z-przyciskiem">
-            <input id="wspolpraca-link" type="text" readonly>
-            <button type="button" class="przycisk-ikona" data-akcja="wspolpraca-kopiuj" data-ikona="kopiuj" title="Kopiuj link" aria-label="Kopiuj link do zaproszenia" data-i18n-title="wspolpracaGotowe.kopiujLink" data-i18n-aria-label="wspolpracaGotowe.kopiujLinkDoZaproszenia"></button>
-          </span>
-        </label>
-        <div class="rzad-przyciskow">
-          <a class="przycisk" id="wspolpraca-mail" data-ikona="koperta" href="#" data-i18n="wspolpracaMail.wyslijZeSwojejPoczty">Wyślij ze swojej poczty</a>
-          <button type="button" class="przycisk" id="wspolpraca-udostepnij" data-ikona="wyslij" hidden data-i18n="wspolpracaUdostepnij.udostepnij">Udostępnij…</button>
-        </div>
-      </fieldset>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgWspolpraca.osobyZDostepem">Osoby z dostępem</legend>
-        <ul class="lista-dostepow lista-osob" id="wspolpraca-osoby"></ul>
-      </fieldset>
-      <div class="przyciski-dialogu" id="wspolpraca-stopka" hidden>
-        <button type="button" class="przycisk niebezpieczny" data-akcja="wspolpraca-opusc" data-ikona="wyloguj" data-i18n="wspolpracaStopka.opuscProjekt">Opuść projekt</button>
-      </div>
-    </div>
-  </dialog>
+  <!-- Współpraca (decyzja #86): React (interfejs/src/okna/Wspolpraca.tsx), dane i czynności – js/app/wspolpraca.js. -->
+  <dialog id="dlg-wspolpraca" class="dialog-szeroki dialog-lista-szczegoly" aria-labelledby="wspolpraca-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Formularz kontaktowy (decyzja #95): wiadomość trafia do skrzynki kontakt@makietka.app w panelu administratora. -->
   <!-- Treść okna: React (interfejs/src/ekrany/Kontakt.tsx, montowane w js/app/kontakt.js). -->
@@ -908,38 +619,13 @@
 
   <!-- Czat AI w Makietce (#217): własny klucz dostawcy (Anthropic, OpenAI, Gemini, DeepSeek, Mistral, xAI,
        OpenRouter albo zgodne API), wybór modelu, uprawnienia do projektu – te same narzędzia co łącznik MCP. -->
-  <dialog id="dlg-czat-ai" class="dialog-czatu obok-strony" aria-labelledby="czat-ai-tytul">
-    <div class="czat-ai">
-      <div class="naglowek-dialogu">
-        <div class="czat-ai-tytul"><h2 id="czat-ai-tytul" data-i18n="czatAiTytul.asystentAi">Asystent AI</h2><span class="ciche" id="czat-ai-kto"></span></div>
-        <button type="button" class="przycisk-ikona" id="czat-ai-ustawienia" data-ikona="suwaki" title="Ustawienia AI" aria-label="Ustawienia AI" data-i18n-title="czatAi.ustawieniaAi" data-i18n-aria-label="czatAi.ustawieniaAi"></button>
-        <button type="button" class="przycisk-ikona x-okna" id="czat-ai-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="czatAiZamknij.zamknij"></button>
-      </div>
-      <!-- N1 (23.11): w czacie tylko rozmowa – dostawca, model i uprawnienia są w Ustawieniach → Sztuczna inteligencja. -->
-      <ol class="czat-ai-wiadomosci" id="czat-ai-wiadomosci" aria-live="polite"></ol>
-      <form class="czat-ai-pisz" id="czat-ai-pisz">
-        <ul class="czat-ai-zalaczniki" id="czat-ai-zalaczniki" hidden></ul>
-        <button type="button" class="przycisk-ikona" id="czat-ai-zalacz" data-ikona="spinacz" title="Dołącz zdjęcia – AI je zobaczy, a Makietka wgra je do projektu" aria-label="Dołącz zdjęcia" data-i18n-aria-label="czatAiZalacz.dolaczZdjecia"></button>
-        <input type="file" id="czat-ai-plik" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
-        <textarea id="czat-ai-tekst" rows="1" placeholder="Napisz, co zrobić w projekcie…" aria-label="Wiadomość do asystenta" data-i18n-placeholder="czatAiTekst.napiszCoZrobicW" data-i18n-aria-label="czatAiTekst.wiadomoscDoAsystenta"></textarea>
-        <button type="submit" class="przycisk-ikona glowny" id="czat-ai-wyslij" data-ikona="wyslij" title="Wyślij" aria-label="Wyślij" data-i18n-title="czatAiWyslij.wyslij" data-i18n-aria-label="czatAiWyslij.wyslij"></button>
-        <button type="button" class="przycisk" id="czat-ai-przerwij" hidden data-i18n="czatAiPrzerwij.przerwij">Przerwij</button>
-      </form>
-    </div>
-  </dialog>
+  <dialog id="dlg-czat-ai" class="dialog-czatu obok-strony" aria-labelledby="czat-ai-tytul" data-bez-tlumaczenia></dialog>
 
-  <dialog id="dlg-biblioteka" class="dialog-biblioteki" aria-labelledby="biblioteka-tytul">
-    <div class="biblioteka">
-      <div class="naglowek-dialogu">
-        <h2 id="biblioteka-tytul" data-i18n="bibliotekaTytul.biblioteka">Biblioteka</h2>
-        <button type="button" class="przycisk-ikona x-okna" id="biblioteka-zamknij" data-ikona="zamknij" aria-label="Zamknij bibliotekę" data-i18n-aria-label="bibliotekaZamknij.zamknijBiblioteke"></button>
-      </div>
-      <label class="szukaj-w-bibliotece"><span data-ikona="szukaj" data-rozmiar="16"></span><input type="search" id="szukaj-w-bibliotece" placeholder="Szukaj (strzałka, dymek, serce, kalendarz…)" aria-label="Szukaj w bibliotece" autocomplete="off" spellcheck="false" data-i18n-placeholder="szukajWBibliotece.szukajStrzalkaDymekSerce" data-i18n-aria-label="szukajWBibliotece.szukajWBibliotece"></label>
-      <div class="kategorie-biblioteki" id="kategorie-biblioteki" role="toolbar" aria-label="Kategorie" data-i18n-aria-label="kategorieBiblioteki.kategorie"></div>
-      <div class="elementy-biblioteki" id="elementy-biblioteki"></div>
-      <p class="ciche podpowiedz-biblioteki" data-i18n="dlgBiblioteka.kliknijElementZebyWstawic">Kliknij element, żeby wstawić go na środek strony, albo przeciągnij go na stronę.</p>
-    </div>
-  </dialog>
+  <!-- Okno „Eksport” (silnik eksportów): treść rysuje React – interfejs/src/okna/Eksport.tsx, js/app/eksport-okno.js. -->
+  <dialog id="dlg-eksport" class="dialog-lista-szczegoly" aria-labelledby="eksport-tytul" data-bez-tlumaczenia></dialog>
+
+  <!-- Treść okna „Biblioteka” rysuje React: interfejs/src/okna/Biblioteka.tsx. -->
+  <dialog id="dlg-biblioteka" class="dialog-biblioteki" aria-labelledby="biblioteka-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Treść okien „Wstaw tabelę” i „Seria dla innego programu” rysuje React: interfejs/src/okna/Tabela.tsx. -->
   <dialog id="dlg-tabela" aria-labelledby="tabela-tytul" data-bez-tlumaczenia></dialog>
@@ -992,131 +678,11 @@
   <!-- Menu kontekstowe wzorca -->
 
   <!-- Dane: tabele projektu z lekkim edytorem -->
-  <dialog id="dlg-dane" class="dialog-dane" aria-labelledby="dane-tytul">
-    <div class="dane">
-      <aside class="dane-lista">
-        <div class="dane-naglowek">
-          <h2 id="dane-tytul" data-i18n="daneTytul.dane">Dane</h2>
-          <div class="dane-akcje">
-            <button type="button" class="przycisk-ikona" id="dane-importuj" data-ikona="wyslij" title="Importuj tabelę z pliku CSV albo Excel (pierwszy wiersz – nazwy kolumn; plik o nazwie istniejącej tabeli podmienia jej dane)" aria-label="Importuj tabelę z pliku" data-i18n-title="daneImportuj.importujTabeleZPliku" data-i18n-aria-label="daneImportuj.importujTabeleZPliku2"></button>
-            <button type="button" class="przycisk-ikona" id="dane-z-linku" data-ikona="link" title="Dane z linku: arkusz Google opublikowany jako CSV albo adres pliku CSV/XLSX – tabela zapamięta link i odświeży się przyciskiem" aria-label="Dane z linku" data-i18n-title="daneZLinku.daneZLinkuArkusz"></button>
-            <button type="button" class="przycisk-ikona" id="dane-nowa" data-ikona="plus" title="Nowa tabela" aria-label="Nowa tabela" data-i18n-title="daneNowa.nowaTabela" data-i18n-aria-label="daneNowa.nowaTabela"></button>
-          </div>
-        </div>
-        <form id="dane-link-form" class="dane-link" hidden>
-          <label class="pole"><span data-i18n="daneLinkForm.linkDoDanychArkusz">Link do danych (arkusz Google, CSV, XLSX)</span><input id="dane-link" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" required></label>
-          <button class="przycisk glowny" type="submit" data-i18n="daneLinkForm.wczytaj">Wczytaj</button>
-        </form>
-        <ol id="dane-tabele"></ol>
-        <input type="file" id="plik-dane" accept=".csv,.txt,.tsv,.xlsx,.xls,.xlsm,.ods" hidden>
-      </aside>
-      <section class="dane-tresc">
-        <div class="dane-pusto" id="dane-pusto">
-          <h3 data-i18n="danePusto.tuTrafiajaDaneDo">Tu trafiają dane do pól i serii</h3>
-          <p>Każda tabela to arkusz: kolumny mają nazwy, a każdy wiersz to jedno powielenie strony. Nazwę kolumny wpisujesz w tekście w nawiasach klamrowych, np. <code data-i18n="danePusto.dzienMiesiac">{dzien}. {miesiac}</code>.</p>
-          <button type="button" class="przycisk glowny" id="dane-importuj-2" data-ikona="wyslij" data-i18n="daneImportuj2.importujCsvAlboExcel">Importuj CSV albo Excel</button>
-        </div>
-        <div class="dane-edytor" id="dane-edytor" hidden>
-          <div class="dane-pasek">
-            <input id="dane-nazwa" class="nazwa-tabeli" aria-label="Nazwa tabeli" maxlength="60" data-i18n-aria-label="daneNazwa.nazwaTabeli">
-            <span class="odstep"></span>
-            <button type="button" class="przycisk" id="dane-wiersz" data-ikona="plus" data-i18n="daneWiersz.wiersz">Wiersz</button>
-            <button type="button" class="przycisk" id="dane-pomijany" data-ikona="plus" title="Wstawia wiersz ze znacznikiem [pomiń] nad wierszem, w którym stoi kursor (bez kursora – na początku tabeli). Taki wiersz zajmuje miejsce w bloku serii, ale strona dla niego nie powstaje." data-i18n-title="danePomijany.wstawiaWierszZeZnacznikiem" data-i18n="danePomijany.wierszPomijany">Wiersz pomijany</button>
-            <button type="button" class="przycisk" id="dane-kolumna" data-ikona="plus" data-i18n="daneKolumna.kolumna">Kolumna</button>
-            <button type="button" class="przycisk-ikona" id="dane-csv" data-ikona="pobierz" title="Pobierz tabelę jako plik CSV" aria-label="Pobierz tabelę jako plik CSV" data-i18n-title="daneCsv.pobierzTabeleJakoPlik" data-i18n-aria-label="daneCsv.pobierzTabeleJakoPlik"></button>
-            <button type="button" class="przycisk" id="dane-usun" data-ikona="kosz" title="Usuń tabelę" aria-label="Usuń tabelę" data-i18n-title="daneUsun.usunTabele" data-i18n-aria-label="daneUsun.usunTabele"></button>
-          </div>
-          <div class="dane-zrodlo" id="dane-zrodlo" hidden>
-            <span id="dane-zrodlo-opis"></span>
-            <span class="znacznik-zmian" id="dane-zrodlo-zmiany" hidden title="Tabelę zmieniano w Makietce po wczytaniu pliku – nowa wersja pliku zastąpi te poprawki" data-i18n="daneZrodloZmiany.zmienioneWMakietce">zmienione w Makietce</span>
-            <span class="odstep"></span>
-            <button type="button" class="przycisk maly" id="dane-zrodlo-odswiez" data-ikona="odswiez" hidden title="Wczytaj ten sam plik z dysku jeszcze raz – po poprawkach w Excelu" data-i18n="daneZrodloOdswiez.odswiezZPliku">Odśwież z pliku</button>
-            <button type="button" class="przycisk maly" id="dane-zrodlo-link" data-ikona="odswiez" hidden title="Pobierz dane spod zapamiętanego linku jeszcze raz" data-i18n="daneZrodloLink.odswiezZLinku">Odśwież z linku</button>
-            <button type="button" class="przycisk maly" id="dane-zrodlo-wersja" data-ikona="wyslij" title="Wybierz nową wersję pliku – pola i serie zostają, przed podmianą zobaczysz, co się zmieni" data-i18n="daneZrodloWersja.wczytajNowaWersje">Wczytaj nową wersję…</button>
-            <button type="button" class="przycisk-ikona maly" id="dane-zrodlo-oryginal" data-ikona="pobierz" hidden title="Pobierz plik źródłowy zapisany w projekcie" aria-label="Pobierz plik źródłowy"></button>
-            <button type="button" class="przycisk-ikona maly" id="dane-zrodlo-xlsx" data-ikona="tabela" title="Pobierz obecne dane tabeli jako plik Excela (.xlsx)" aria-label="Pobierz dane jako Excel"></button>
-            <button type="button" class="przycisk-ikona maly" id="dane-zrodlo-odepnij" data-ikona="kosz" title="Odepnij źródło – tabela zostaje, projekt zapomina plik albo link" aria-label="Odepnij źródło"></button>
-            <input type="file" id="plik-dane-wersja" accept=".csv,.txt,.tsv,.xlsx,.xls,.xlsm,.ods" hidden>
-          </div>
-          <p class="podpowiedz" id="dane-opis"></p>
-          <p class="podpowiedz dane-pomijane" id="dane-pomijane" role="status" hidden></p>
-          <div class="dane-wyglad-pasek" role="toolbar" aria-label="Wygląd zaznaczonych komórek" data-i18n-aria-label="daneEdytor.wygladZaznaczonychKomorek">
-            <button type="button" class="przycisk-ikona maly" id="dane-pogrubienie" title="Pogrubienie zaznaczonych komórek (Shift+kliknięcie zaznacza kilka)" aria-label="Pogrubienie" data-ikona="pogrubienie" data-i18n-title="danePogrubienie.pogrubienieZaznaczonychKomorekShift" data-i18n-aria-label="danePogrubienie.pogrubienie"></button>
-            <button type="button" class="przycisk-ikona maly" id="dane-kursywa" title="Kursywa zaznaczonych komórek" aria-label="Kursywa" data-ikona="kursywa" data-i18n-title="daneKursywa.kursywaZaznaczonychKomorek" data-i18n-aria-label="daneKursywa.kursywa"></button>
-            <label class="dane-kolor" title="Kolor liter zaznaczonych komórek" data-i18n-title="daneEdytor.kolorLiterZaznaczonychKomorek"><span class="ukryte" data-i18n="daneEdytor.kolorLiter">Kolor liter</span><input type="color" id="dane-kolor" value="#c1121f"></label>
-            <button type="button" class="przycisk-ikona maly" id="dane-bez-wygladu" title="Wyczyść wygląd: usuwa pogrubienie, kursywę i kolor z zaznaczonych komórek" aria-label="Wyczyść wygląd" data-ikona="gumka" data-i18n-title="daneBezWygladu.wyczyscWygladUsuwaPogrubienie" data-i18n-aria-label="daneBezWygladu.wyczyscWyglad"></button>
-          </div>
-          <label class="przelacznik" id="dane-wyglad-pole" hidden><input type="checkbox" id="dane-wyglad"><span data-i18n="daneWygladPole.przenosWygladKomorekNa">Przenoś wygląd komórek na strony (pogrubienia, kursywa, kolory liter)</span></label>
-          <p class="podpowiedz dane-powtorzenia" id="dane-powtorzenia" role="status" hidden></p>
-          <p class="podpowiedz dane-powtorzenia" id="dane-spoza-listy" role="status" hidden></p>
-          <div class="dane-siatka-opak"><table class="dane-siatka" id="dane-siatka"></table></div>
-          <p class="podpowiedz">Kliknij komórkę i pisz. <kbd data-i18n="daneEdytor.enter">Enter</kbd> przechodzi wiersz niżej, <kbd data-i18n="daneEdytor.shift">Shift</kbd>+<kbd data-i18n="daneEdytor.enter">Enter</kbd> robi nową linię w komórce. Znak <strong>≠</strong> przy nazwie kolumny włącza pilnowanie powtórzeń. Dane skopiowane z Excela albo Arkuszy Google wklejasz od zaznaczonej komórki (<kbd data-i18n="daneEdytor.ctrl">Ctrl</kbd>+<kbd>V</kbd>).</p>
-        </div>
-      </section>
-      <button type="button" class="przycisk-ikona instrukcja-zamknij" id="dane-zamknij" data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="daneZamknij.zamknij"></button>
-    </div>
-  </dialog>
+  <!-- Dane: React (interfejs/src/okna/Dane.tsx); siatkę komórek, tabele i czynności ma js/dane.js. -->
+  <dialog id="dlg-dane" class="dialog-dane" aria-labelledby="dane-tytul" data-bez-tlumaczenia></dialog>
 
-  <!-- Ustawienia serii (powielanie stron) -->
-  <dialog id="dlg-seria" class="dialog-szeroki">
-    <form method="dialog" class="formularz">
-      <div class="naglowek-dialogu">
-        <h2 data-i18n="dlgSeria.seria">Seria</h2>
-        <button class="przycisk-ikona" value="anuluj" formnovalidate data-ikona="zamknij" aria-label="Zamknij" data-i18n-aria-label="dlgSeria.zamknij"></button>
-      </div>
-      <p class="podpowiedz" data-i18n="dlgSeria.stronyZTaSama">Strony z tą samą serią, leżące obok siebie, tworzą blok. Blok powiela się w wydruku tyle razy, ile tu ustawisz; w edytorze widzisz go raz, jako wzór.</p>
-      <div class="rzad">
-        <label class="pole"><span data-i18n="dlgSeria.nazwaSerii">Nazwa serii</span><input name="nazwa" required maxlength="60" placeholder="np. Dni, Tygodnie, Miesiące" data-i18n-placeholder="dlgSeria.npDniTygodnieMiesiace"></label>
-        <label class="pole"><span data-i18n="dlgSeria.daneZTabeli">Dane z tabeli</span><select name="tabela"></select></label>
-      </div>
-      <fieldset class="grupa-pol">
-        <legend data-i18n="dlgSeria.ileRazyPowielic">Ile razy powielić</legend>
-        <!-- Segmenty zamiast listy przycisków radiowych (#103, #182). -->
-        <div class="przelacznik-segmentowy" role="radiogroup" aria-label="Ile razy powielić" data-i18n-aria-label="dlgSeria.ileRazyPowielic">
-          <label><input type="radio" name="tryb" value="tabela"><span data-i18n="dlgSeria.tyleIleWierszyTabeli">Tyle, ile wierszy tabeli</span></label>
-          <label><input type="radio" name="tryb" value="stala"><span data-i18n="dlgSeria.stalaLiczbeRazy">Stałą liczbę razy</span></label>
-        </div>
-        <label class="pole waskie" id="seria-pole-ile"><span data-i18n="seriaPoleIle.liczbaPowielen">Liczba powieleń</span><input name="ile" type="number" min="1" max="2000" step="1" inputmode="numeric"></label>
-      </fieldset>
-      <fieldset class="grupa-pol" id="seria-pole-uklad">
-        <legend data-i18n="seriaPoleUklad.jakCzytacTabele">Jak czytać tabelę</legend>
-        <div class="przelacznik-segmentowy" role="radiogroup" aria-label="Jak czytać tabelę" data-i18n-aria-label="seriaPoleUklad.jakCzytacTabele">
-          <label title="Jeden wiersz tabeli na cały blok stron" data-i18n-title="seriaPoleUklad.jedenWierszTabeliNa"><input type="radio" name="uklad" value="szeroki"><span data-i18n="seriaPoleUklad.wierszNaCalyBlok">Wiersz na cały blok</span></label>
-          <label title="Jeden wiersz tabeli na każdą stronę bloku" data-i18n-title="seriaPoleUklad.jedenWierszTabeliNa2"><input type="radio" name="uklad" value="dlugi"><span data-i18n="seriaPoleUklad.wierszNaKazdaStrone">Wiersz na każdą stronę</span></label>
-        </div>
-        <label class="przelacznik" id="seria-pole-dopelnij"><input type="checkbox" name="dopelnij"><span data-i18n="seriaPoleDopelnij.dokonczOstatniBlokStronami">Dokończ ostatni blok stronami bez danych</span></label>
-        <p class="podpowiedz" id="seria-opis-konca" data-i18n="seriaOpisKonca.seriaKonczySieNa">Seria kończy się na ostatnim wierszu tabeli – jeśli wypada on w środku bloku, dalszych stron bloku nie ma w wydruku.</p>
-        <p class="podpowiedz" id="seria-opis-pomijania">Gdy dane mają zacząć się w środku bloku (np. rok zaczyna się w czwartek, a blok to tydzień), dopisz na początku tabeli <b data-i18n="seriaOpisPomijania.wierszePomijane">wiersze pomijane</b>: <code data-i18n="seriaOpisPomijania.pomin">[pomiń]</code> w pierwszej komórce. Zajmują miejsce w bloku, ale ich strony nie powstają. W oknie Dane wstawia je przycisk <b data-i18n="seriaOpisPomijania.wierszPomijany">Wiersz pomijany</b>.</p>
-      </fieldset>
-      <fieldset class="grupa-pol" id="seria-pole-strony">
-        <legend data-i18n="seriaPoleStrony.rozkladowki">Rozkładówki</legend>
-        <label class="przelacznik"><input type="checkbox" name="pilnuj_stron"><span data-i18n="seriaPoleStrony.pilnujLewejIPrawej">Pilnuj lewej i prawej strony – wstaw pustą stronę, gdy trzeba</span></label>
-        <p class="podpowiedz" data-i18n="seriaPoleStrony.stronaZaprojektowanaJakoLewa">Strona zaprojektowana jako lewa wychodzi po lewej, a prawa po prawej – także gdy seria zaczyna się od wierszy pomijanych albo kończy na nieparzystej liczbie stron. Tam, gdzie strona wypadłaby po przeciwnej stronie, aplikacja wstawia pustą, białą stronę (liczy się w numeracji). Dotyczy też pierwszej strony za serią.</p>
-      </fieldset>
-      <fieldset class="grupa-pol" id="seria-dodatkowe">
-        <legend data-i18n="seriaDodatkowe.dodatkoweTabele">Dodatkowe tabele</legend>
-        <p class="podpowiedz">Dane, które zmieniają się rzadziej niż strony serii – np. hasło tygodnia na stronach dni albo tytuł rozdziału co 8 stron. Pole z takiej tabeli wpisujesz z jej nazwą, np. <code data-i18n="seriaDodatkowe.tygodnieHaslo">{Tygodnie.haslo}</code>; znajdziesz je też na liście <b data-i18n="seriaDodatkowe.wstawPole">Wstaw pole</b>.</p>
-        <div id="seria-dodatkowe-lista"></div>
-        <div class="rzad-przyciskow"><button type="button" class="przycisk" id="seria-dodaj-tabele" data-ikona="plus" data-i18n="seriaDodajTabele.dodajTabele">Dodaj tabelę</button></div>
-      </fieldset>
-      <p class="podpowiedz" id="seria-podsumowanie"></p>
-      <p class="podpowiedz uwaga-danych" id="seria-braki" role="status" hidden></p>
-      <fieldset class="grupa-pol" id="seria-pola">
-        <legend data-i18n="seriaPola.daneKtorychPotrzebujaStrony">Dane, których potrzebują strony</legend>
-        <p class="podpowiedz" id="seria-pola-opis"></p>
-        <div class="rzad-przyciskow">
-          <button type="button" class="przycisk" id="seria-dodaj-kolumny" data-ikona="plus" data-i18n="seriaDodajKolumny.dodajBrakujaceKolumnyDo">Dodaj brakujące kolumny do tabeli</button>
-          <button type="button" class="przycisk" id="seria-szablon" data-ikona="pobierz" title="Plik Excela z kolumnami dokładnie takimi, jakich wymagają strony – do wypełnienia i zaimportowania" data-i18n-title="seriaSzablon.plikExcelaZKolumnami" data-i18n="seriaSzablon.pobierzSzablonDanychExcel">Pobierz szablon danych (Excel)</button>
-        </div>
-      </fieldset>
-      <div class="przyciski-dialogu">
-        <button type="button" class="przycisk-ikona niebezpieczny-ikona" id="seria-usun" data-ikona="kosz" title="Usuń serię (strony zostają, przestają się powielać)" aria-label="Usuń serię" data-i18n-title="seriaUsun.usunSerieStronyZostaja" data-i18n-aria-label="seriaUsun.usunSerie"></button>
-        <span class="odstep"></span>
-        <button class="przycisk" value="anuluj" formnovalidate data-i18n="dlgSeria.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="ok" id="zapisz-serie" data-i18n="zapiszSerie.zapisz">Zapisz</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Ustawienia serii (powielanie stron): React (interfejs/src/okna/Seria.tsx), projekt i czynności w js/dane.js. -->
+  <dialog id="dlg-seria" class="dialog-szeroki" aria-labelledby="seria-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Instrukcja – podręcznik aplikacji (decyzja #114): części, rozdziały i podrozdziały (js/instrukcja.js) -->
   <!-- Instrukcja na cały ekran, z „Wróć” do miejsca, z którego się przyszło (27.12). W programie na komputer

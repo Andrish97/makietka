@@ -1,7 +1,7 @@
 // Okno „Kolory projektu” (#dlg-kolory-druku, plan przejścia na React – etap okien edytora): treść w React, okno
 // <dialog> zostaje w index.html. Zakres (projekt albo sekcja), tryb druku, kolory dodatkowe i zmiany projektu są
 // w js/app/kolory-druku-okno.js (stan i akcje), reguły kolorów w js/kolory-druku.js.
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Ikona } from '../komponenty/Ikona';
 import { Lista, type OpcjaListy } from '../komponenty/Lista';
@@ -44,7 +44,6 @@ export function OknoKolorowDruku({ akcje }: { akcje: AkcjeKolorow }) {
   const tryb = (wartosc: string, napis: string, id?: string) => (
     <label key={wartosc} id={id}><input type="radio" name="tryb-kolorow" value={wartosc} checked={s.tryb === wartosc} onChange={() => akcje.ustawTryb(wartosc)} /><span>{t(napis)}</span></label>
   );
-  const zatwierdz = (e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } };
   return (
     <div className="formularz">
       <div className="naglowek-dialogu">
@@ -89,23 +88,7 @@ export function OknoKolorowDruku({ akcje }: { akcje: AkcjeKolorow }) {
       <fieldset className="grupa-pol">
         <legend>{t('dlgKoloryDruku.koloryDodatkoweNpPantone')}</legend>
         <p className="podpowiedz">{t('dlgKoloryDruku.farbaMieszanaOsobnoNp')}</p>
-        <ul className="lista-spotow" id="kolory-lista">
-          {s.spoty.map((sp) => (
-            <li key={sp.id} className="spot">
-              <span className="probka-spotu" aria-hidden="true" style={{ background: sp.probka }} />
-              <label className="pole nazwa-spotu"><span>{t('koloryDrukuOkno.nazwa')}</span>
-                <input key={sp.nazwa} type="text" maxLength={60} spellCheck={false} defaultValue={sp.nazwa} onBlur={(e) => { if (e.target.value !== sp.nazwa) akcje.nazwijSpot(sp.id, e.target.value); }} onKeyDown={zatwierdz} />
-              </label>
-              {['C', 'M', 'Y', 'K'].map((k, j) => (
-                <label key={k} className="pole cmyk"><span>{k}</span>
-                  <input key={sp.cmyk[j]} type="number" min="0" max="100" step="1" inputMode="decimal" data-j={j} defaultValue={String(sp.cmyk[j])} onBlur={(e) => { if (e.target.value !== String(sp.cmyk[j])) akcje.zmienCmyk(sp.id, j, e.target.value); }} onKeyDown={zatwierdz} />
-                </label>
-              ))}
-              <button type="button" className="przycisk-ikona niebezpieczny-ikona" title={t('koloryDrukuOkno.usunKolorDodatkowy')} aria-label={`${t('koloryDrukuOkno.usunKolorDodatkowy')}: ${sp.nazwa}`} onClick={() => akcje.usunSpot(sp.id)}><Ikona nazwa="kosz" rozmiar={18} /></button>
-            </li>
-          ))}
-        </ul>
-        <div className="rzad-przyciskow"><Przycisk id="kolory-dodaj" ikona="plus" onClick={akcje.dodajSpot}>{t('koloryDodaj.dodajKolorDodatkowy')}</Przycisk></div>
+        <KoloryDodatkowe spoty={s.spoty} akcje={akcje} />
       </fieldset>
       <fieldset className="grupa-pol">
         <legend>{t('dlgKoloryDruku.wykonczeniaDruku')}</legend>
@@ -121,6 +104,64 @@ export function OknoKolorowDruku({ akcje }: { akcje: AkcjeKolorow }) {
         <p className="podpowiedz">{t('dlgKoloryDruku.rozszerzonyCmykNpCmyk')}</p>
       </details>
       <div className="przyciski-dialogu"><Przycisk rodzaj="glowny" data-akcja="kolory-druku-zamknij">{t('dlgKoloryDruku.gotowe')}</Przycisk></div>
+    </div>
+  );
+}
+
+const zatwierdz = (e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } };
+const opisCmyk = (cmyk: number[]) => ['C', 'M', 'Y', 'K'].map((k, j) => `${k} ${cmyk[j]}`).join(' · ');
+
+// Kolory dodatkowe w układzie „Lista i szczegóły” (jak udostępnianie, klucze AI i współpraca): po lewej farby
+// z próbką, po prawej nazwa i zapas CMYK wybranej farby; „Usuń” w stopce szczegółów. Wybór jest tylko w oknie
+// (nie w projekcie) – po dodaniu nowej farby od razu ją pokazuje.
+function KoloryDodatkowe({ spoty, akcje }: { spoty: SpotWidok[]; akcje: AkcjeKolorow }) {
+  const [wybrany, ustawWybrany] = useState<string | null>(null);
+  const [szczegoly, ustawSzczegoly] = useState(false);
+  const ile = useRef(spoty.length);
+  useEffect(() => {
+    if (spoty.length > ile.current) { ustawWybrany(spoty[spoty.length - 1].id); ustawSzczegoly(true); }
+    ile.current = spoty.length;
+  }, [spoty]);
+  const sp = spoty.find((x) => x.id === wybrany) || spoty[0];
+  const dodaj = <Przycisk id="kolory-dodaj" className="ls-dodaj" ikona="plus" onClick={akcje.dodajSpot}>{t('koloryDodaj.dodajKolorDodatkowy')}</Przycisk>;
+  if (!sp) return <div className="kolory-dodatkowe-puste"><p className="ciche">{t('koloryDodatkowe.brak')}</p>{dodaj}</div>;
+  return (
+    <div className={`lista-szczegoly z-lista kolory-dodatkowe${szczegoly ? ' ls-widok-szczegoly' : ''}`}>
+      <div className="ls-kolumna-listy">
+        <ul className="ls-lista lista-linkow lista-spotow" id="kolory-lista">
+          {spoty.map((x) => (
+            <li key={x.id} className="spot">
+              <button type="button" className="link-wybor spot-wybor" aria-current={x.id === sp.id ? 'true' : undefined} onClick={() => { ustawWybrany(x.id); ustawSzczegoly(true); }}>
+                <span className="probka-spotu" aria-hidden="true" style={{ background: x.probka }} />
+                <span className="spot-tekst"><b data-bez-tlumaczenia="">{x.nazwa}</b><small>{opisCmyk(x.cmyk)}</small></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {dodaj}
+      </div>
+      <div className="ls-szczegoly spot-szczegoly" key={sp.id}>
+        <div className="ls-naglowek">
+          <button type="button" className="przycisk maly ls-wstecz" onClick={() => ustawSzczegoly(false)}><Ikona nazwa="wstecz" />{t('koloryDodatkowe.wszystkie')}</button>
+          <span className="ls-rodzaj">{t('koloryDodatkowe.kolorDodatkowy')}</span>
+          <div className="spot-tytul"><span className="probka-spotu duza" aria-hidden="true" style={{ background: sp.probka }} /><h3 className="ls-tytul" data-bez-tlumaczenia="">{sp.nazwa}</h3></div>
+        </div>
+        <label className="pole nazwa-spotu"><span>{t('koloryDrukuOkno.nazwa')}</span>
+          <input id="kolory-spot-nazwa" key={sp.nazwa} type="text" maxLength={60} spellCheck={false} defaultValue={sp.nazwa} onBlur={(e) => { if (e.target.value !== sp.nazwa) akcje.nazwijSpot(sp.id, e.target.value); }} onKeyDown={zatwierdz} />
+        </label>
+        <div className="pole">
+          <span>{t('koloryDodatkowe.zapasCmyk')}</span>
+          <div className="spot-cmyk">
+            {['C', 'M', 'Y', 'K'].map((k, j) => (
+              <label key={k} className="pole cmyk"><span>{k}</span>
+                <input key={sp.cmyk[j]} type="number" min="0" max="100" step="1" inputMode="decimal" data-j={j} defaultValue={String(sp.cmyk[j])} onBlur={(e) => { if (e.target.value !== String(sp.cmyk[j])) akcje.zmienCmyk(sp.id, j, e.target.value); }} onKeyDown={zatwierdz} />
+              </label>
+            ))}
+          </div>
+          <small className="podpowiedz">{t('koloryDodatkowe.zapasOpis')}</small>
+        </div>
+        <div className="rzad-przyciskow ls-przyciski"><Przycisk rodzaj="niebezpieczny" ikona="kosz" onClick={() => akcje.usunSpot(sp.id)}>{t('koloryDrukuOkno.usunKolorDodatkowy')}</Przycisk></div>
+      </div>
     </div>
   );
 }

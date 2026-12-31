@@ -14,6 +14,7 @@ import { przejdzDoStrony } from './lista-stron.js';
 import { zapiszGdziekolwiek, pokazProjekty, wpisyProjektow, wczytajProjektZWpisu } from './projekty.js';
 import { t, jezykDat } from '../jezyk.js';
 import { zDzierzawa, mozeSam, potwierdzAktualne, SPOKOJ_PO_ZMIANIE_MS } from './prace-w-tle.js';
+import { ustawPasekPodgladu, stanPaskaPodgladu } from '../pasek-podgladu.js';
 import { zamontuj, flushSync } from '../react/wyspy.js';
 import { dodajUchwyt } from '../zaslonki.js';
 
@@ -48,15 +49,13 @@ export async function pokazPodglad(opcje = null) {
 // Komiks w trybie „książka + slajdy” (#460): w podglądzie przełącznik Druk / Slajdy – te same ujęcia składają się
 // w strony albo w slajdy, podgląd pokazuje wynik od razu.
 async function odswiezWersjePodgladu() {
-  const grupa = $('#podglad-wersja');
-  if (!grupa) return;
   const p = stan.projekt;
   const komiks = p?.sekcje?.some((s) => s.typ === 'komiks');
-  if (!komiks) { grupa.hidden = true; return; }
+  const wersja = stanPaskaPodgladu().wersja;
+  if (!komiks) { ustawPasekPodgladu({ wersja: { ...wersja, widoczna: false } }); return; }
   const K = await import('./komiks-narzedzia.js');
-  grupa.hidden = K.trybKomiksu(p) !== 'ksiazka-slajdy';
   const slajdy = K.dwieWersje(p) ? wersjaWPodgladzie === 'slajdy' : K.wersjaKomiksu(p) !== 'druk';
-  for (const b of grupa.querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.akcja === 'podglad-slajdy') === slajdy));
+  ustawPasekPodgladu({ wersja: { ...stanPaskaPodgladu().wersja, widoczna: K.trybKomiksu(p) === 'ksiazka-slajdy', slajdy } });
 }
 let wersjaWPodgladzie = 'druk';
 export async function przelaczWersjePodgladu(naSlajdy) {
@@ -73,13 +72,13 @@ export async function przelaczWersjePodgladu(naSlajdy) {
     return;
   }
   if ((K.wersjaKomiksu(p) !== 'druk') === naSlajdy) return;
-  const grupa = $('#podglad-wersja');
-  for (const b of grupa.querySelectorAll('button')) b.disabled = true;
+  const zajeta = (z) => ustawPasekPodgladu({ wersja: { ...stanPaskaPodgladu().wersja, zajeta: z } });
+  zajeta(true);
   try {
     await K.przelaczWersje(naSlajdy ? K.wersjaSlajdow(p) : 'druk');
     await pokazPodglad();
   } finally {
-    for (const b of grupa.querySelectorAll('button')) b.disabled = false;
+    zajeta(false);
   }
 }
 

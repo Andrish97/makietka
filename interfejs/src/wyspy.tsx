@@ -24,6 +24,13 @@ import { OknoKonfliktu } from './okna/Konflikt';
 import { OknoDuplikatu, OknoListyKolumny } from './okna/Pytania';
 import { OknoSekcji } from './okna/Sekcja';
 import { OknoMakiety } from './okna/Makieta';
+import { PanelAi, NowyKluczAi } from './okna/DostepAi';
+import { OknoWspolpracy } from './okna/Wspolpraca';
+import { OknoCzatuAi } from './okna/CzatAi';
+import { OknoBiblioteki } from './okna/Biblioteka';
+import { OknoEksportu } from './okna/Eksport';
+import { PasekPodgladu } from './ekrany/PasekPodgladu';
+import { PasekEdytora } from './ekrany/PasekEdytora';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
 import { OknoZrodlaObrazu } from './okna/ZrodloObrazu';
 import { OknoUsuwaniaTla } from './okna/UsunTlo';
@@ -40,6 +47,8 @@ import { ScenyKomiksu } from './komiks/Sceny';
 import { ObsadaKomiksu } from './komiks/Obsada';
 import { OknoKomentarzy } from './okna/Komentarze';
 import { OknoObrazow } from './okna/Obrazy';
+import { OknoSerii } from './okna/Seria';
+import { OknoDanych } from './okna/Dane';
 import { PasekLogowania, BokLogowania, StopkaLogowania, PasekProjektow, ZachetaInstalacji, PasekUstawien } from './ekrany/Paski';
 
 const WYSPY: Record<string, ComponentType<any>> = {
@@ -58,6 +67,12 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'lista-kolumny': OknoListyKolumny,
   sekcja: OknoSekcji,
   makieta: OknoMakiety,
+  'panel-ai': PanelAi,
+  'nowy-klucz-ai': NowyKluczAi,
+  wspolpraca: OknoWspolpracy,
+  'czat-ai': OknoCzatuAi,
+  biblioteka: OknoBiblioteki,
+  eksport: OknoEksportu,
   tabela: OknoTabeli,
   seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,
@@ -68,12 +83,16 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'projekty-gora': ProjektyGora,
   komentarze: OknoKomentarzy,
   obrazy: OknoObrazow,
+  seria: OknoSerii,
+  dane: OknoDanych,
   'pasek-logowania': PasekLogowania,
   'bok-logowania': BokLogowania,
   'stopka-logowania': StopkaLogowania,
   'pasek-projektow': PasekProjektow,
   'zacheta-instalacji': ZachetaInstalacji,
   'pasek-ustawien': PasekUstawien,
+  'pasek-podgladu': PasekPodgladu,
+  'pasek-edytora': PasekEdytora,
   'projekty-lista': ProjektyLista,
   kontakt: OknoKontaktu,
   instrukcja: OknoInstrukcji,

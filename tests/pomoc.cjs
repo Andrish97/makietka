@@ -853,10 +853,12 @@ async function zMenu(strona, przycisk, wartosc) {
 }
 
 // N4 (23.11): inne formaty zapisu i import – w podmenu „Inne formaty i import…” menu ⋯.
+// Format z okna „Eksport” (menu ⋯ → Inne formaty…): wybór na liście, potem „Eksportuj” / „Dalej…”.
 async function zPlikow(strona, akcja) {
   await strona.click('#przycisk-wiecej');
-  await strona.click('#menu-wiecej [data-akcja="pliki-menu"]');
-  await strona.click(`.menu-przycisku [data-wartosc="${akcja}"]`);
+  await strona.click('#menu-wiecej [data-akcja="eksport"]');
+  await strona.click(`#dlg-eksport[open] [data-format="${akcja}"]`);
+  await strona.click('#dlg-eksport #eksport-wykonaj');
 }
 
 module.exports = {

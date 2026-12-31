@@ -8,7 +8,6 @@ import { rozwin, arkuszStrony, bokStrony } from '../serie.js';
 import { zapiszLokalnie, oznaczZsynchronizowany, wczytajLokalnie, przygotujSzybkiZapis, zapiszLokalnieOdRazu } from '../lokalny.js';
 import { zapiszHistorie, wczytajHistorie, usunHistorie } from '../historia-zapis.js';
 import * as chmura from '../chmura.js';
-import { ikona } from '../ikony.js';
 import { $, kiedy, potwierdz, powiadom } from '../ui.js';
 import { NAZWA } from '../marka.js';
 import { postep } from '../postep.js';
@@ -29,6 +28,7 @@ import { t } from '../jezyk.js';
 import { zamontuj, flushSync } from '../react/wyspy.js';
 import { dodajUchwyt } from '../zaslonki.js';
 import { trwaPrzerwa, bladPrzerwy, zgloszonaPrzerwa } from '../przerwa.js';
+import { ustawPasekEdytora } from '../pasek-edytora.js';
 
 // Nazwa projektu w górnym pasku; pełna także w dymku – na wąskim ekranie pole bywa ucięte.
 const pokazNazwe = (nazwa) => { const pole = $('#nazwa-projektu'); pole.value = nazwa; pole.title = nazwa; };
@@ -365,12 +365,8 @@ export function wybierzStroneArkusza(k) {
 const napisZapisuNaUrzadzeniu = () => (window.makietkaDesktop ? t('zapis.zapisanoNaTymKomputerze') : 'Zapisano w przeglądarce');
 
 export function stanZapisu(rodzaj, tekst) {
-  const el = $('#stan-zapisu');
   const ik = { ok: zKontem() ? 'chmuraOk' : 'chmura', zapis: 'chmura', offline: 'chmuraOff', blad: 'uwaga' }[rodzaj];
-  el.className = `stan-zapisu${rodzaj === 'zapis' ? ' zapisuje' : ''}${rodzaj === 'blad' ? ' blad' : ''}`;
-  el.innerHTML = `${ikona(ik, { rozmiar: 16 })}<span class="tekst"></span>`;
-  $('.tekst', el).textContent = tekst;
-  el.title = tekst;
+  ustawPasekEdytora({ zapis: { rodzaj, ikona: ik || '', tekst } }); // pasek w React (js/pasek-edytora.js)
 }
 
 // cel: { strona: id, wzorzec: id, podglad: true } – opcjonalnie, np. z adresu strony.

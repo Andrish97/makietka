@@ -7,6 +7,10 @@ const { sprawdzUklad, ROZMIARY } = require('./uklad.cjs');
 
 // [nazwa, otwarcie (w przeglądarce), selektor okna, gotowe]
 const OKNA = [
+  ['współpraca', async () => { await (await import('./js/app/wspolpraca.js')).otworzWspolprace(window.seriodruk.stan.projekt); }, '#dlg-wspolpraca', '#wspolpraca-email'], // osoby dochodzą chwilę później – lista sprawdzana w tests/wspolpraca.test.cjs,
+  ['asystent AI', async () => { await (await import('./js/app/czat-ai.js')).otworzCzatAi(); }, '#dlg-czat-ai', '#czat-ai-tekst'],
+  ['eksport', async () => { (await import('./js/app/eksport-okno.js')).otworzEksport(); }, '#dlg-eksport', '.lista-formatow'],
+  ['biblioteka', async () => { (await import('./js/app/biblioteka-okno.js')).otworzBiblioteke(); }, '#dlg-biblioteka', '#elementy-biblioteki .kafel-biblioteki'],
   ['znajdź i zamień', async () => { (await import('./js/app/znajdz-okno.js')).otworzZnajdz({ zamiana: true }); }, '#dlg-znajdz', '#znajdz-zamien-wszystkie'],
   ['zmień format', async () => { (await import('./js/app/zmiana-formatu.js')).otworzZmianeFormatu(null); }, '#dlg-format', '#format-po svg'],
   ['podgląd separacji', async () => { (await import('./js/app/separacje-okno.js')).otworzSeparacje(window.seriodruk.stan.projekt); }, '#dlg-separacje', '#separacje-plyty input'],

@@ -10,6 +10,7 @@ import { rozwin } from './serie.js';
 import { $ } from './ui.js';
 import { ikona } from './ikony.js';
 import { wpiszNazwe, t as tt } from './jezyk.js';
+import { ustawPasekPodgladu } from './pasek-podgladu.js';
 
 const MAKS_PX = 1800; // górna granica szerokości renderowanego obrazu
 const MAKS_PX_ZOOM = 4096; // powiększona strona w prezentacji – ostra, ale bez zjadania pamięci
@@ -139,9 +140,7 @@ export class Podglad {
     this.uklad = uklad;
     this.zrodlo = zrodlo;
     const n = stronyUkladu(this.uklad).length;
-    wpiszNazwe($('#podglad-tytul'), this.uklad.nazwa);
-    $('#podglad-tytul').title = this.uklad.nazwa;
-    $('#podglad-opis').textContent = `${n} ${odmianaStron(n)} · ${zrodlo.opis}`;
+    ustawPasekPodgladu({ tytul: this.uklad.nazwa, opis: `${n} ${odmianaStron(n)} · ${zrodlo.opis}` });
     this.buduj();
     for (const fig of this.el.querySelectorAll('.podglad-strona[data-id]')) {
       const stare = bylo.get(fig.dataset.id);
@@ -171,9 +170,7 @@ export class Podglad {
     this.uklad = uklad;
     this.zrodlo = zrodlo;
     const n = stronyUkladu(uklad).length;
-    wpiszNazwe($('#podglad-tytul'), uklad.nazwa);
-    $('#podglad-tytul').title = uklad.nazwa;
-    $('#podglad-opis').textContent = `${n} ${odmianaStron(n)} · ${zrodlo.opis}`;
+    ustawPasekPodgladu({ tytul: uklad.nazwa, opis: `${n} ${odmianaStron(n)} · ${zrodlo.opis}` });
     this.buduj();
     this.dopasuj();
     // Wskazana strona wydruku (np. z listy „Sprawdź przed drukiem”): przewinięcie i chwilowe wyróżnienie.
@@ -276,8 +273,7 @@ export class Podglad {
     this.skala = Math.min(Math.max(12, dopasowanie * ZOOM_MAKS), Math.max(Math.min(0.5, dopasowanie * 0.5), skala));
     this.el.style.setProperty('--skala', this.skala);
     // 100% – cała rozkładówka (albo strona) mieści się w oknie.
-    const zoom = $('#podglad-zoom');
-    if (zoom) zoom.textContent = `${Math.round((this.skala / dopasowanie) * 100)}%`;
+    ustawPasekPodgladu({ zoom: `${Math.round((this.skala / dopasowanie) * 100)}%` });
     this.el.classList.toggle('powiekszony', this.skala > dopasowanie * 1.02);
     if (!rysuj) return;
     // Widoczne strony dorysują się w nowej rozdzielczości.

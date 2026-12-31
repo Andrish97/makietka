@@ -109,6 +109,8 @@ test('import pliku bez wyglądu (CSV) w miejsce tabeli zachowuje wygląd komóre
   assert.deepEqual(t1.wiersze, [['Nowy Rok', '1'], ['inny opis', '2'], ['Trzech Króli', '3'], ['Nowy', '4']]);
   // Wygląd idzie za kolumną; zmieniona wartość traci wygląd, niezmieniona go zachowuje (także części).
   assert.deepEqual(t1.wyglad, [[{ pogrubienie: true }, null], [null, { kursywa: true }], [{ czesci: [{ od: 0, do: 6, pogrubienie: true }] }, null], null]);
+  // Komunikat pojawia się po zapisie (chwilę po zmianie wierszy), więc czekamy na niego.
+  await strona.waitForFunction(() => /Plik nie niesie/.test(document.querySelector('#powiadomienie')?.textContent || ''));
   assert.match(await strona.textContent('#powiadomienie'), /Plik nie niesie wyglądu komórek: wygląd został w 3 z 4 komórek – tam, gdzie wartość się nie zmieniła\./);
   // Plik, w którym nic się nie powtarza, zdejmuje wygląd całkiem.
   await importuj(strona, 'Dni.csv', 'text/csv', Buffer.from('dzien;opis\n10;a\n11;b\n'));

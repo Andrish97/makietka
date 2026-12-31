@@ -41,6 +41,7 @@ import { t } from './jezyk.js';
 import { TYP_MIME as TYP_MIME_PROJEKTU } from './marka.js';
 import { wlaczMenuProgramu } from './menu-programu.js';
 import { OKNO, wOsobnymOknie, zamknijOkno, pilnujZamknieciaOkna } from './okno-osobne.js';
+import './dopisek-ekranu.js'; // podpowiedź „wygodniej na większym ekranie” w cięższych oknach na telefonie
 
 window.addEventListener('popstate', () => przejdzDoTrasy());
 
@@ -230,7 +231,7 @@ async function start() {
   import('./jezyk.js').then((m) => m.ustawJezyk(m.wybranyJezyk(), { zapamietaj: false })).catch(() => {});
   // Górne paski ekranów poza edytorem i zachęta do instalacji w React (stan w js/pasek.js).
   flushSync(() => {
-    for (const w of ['pasek-logowania', 'bok-logowania', 'stopka-logowania', 'pasek-projektow', 'pasek-ustawien']) zamontuj(w, $(`#${w}`), {});
+    for (const w of ['pasek-logowania', 'bok-logowania', 'stopka-logowania', 'pasek-projektow', 'pasek-ustawien', 'pasek-podgladu', 'pasek-edytora']) zamontuj(w, $(`#${w}`), {});
     zamontuj('zacheta-instalacji', $('#wyspa-zachety'), {});
   });
   odswiezPelnyEkran();
