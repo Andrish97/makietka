@@ -4550,6 +4550,7 @@ export default {
   "obrazyOkno.uporzadkuj": "Tidy up",
   "obrazyOkno.usun": "Delete",
   "obrazyOkno.usunNieuzywane": "Delete unused ({nieuzywane})",
+  "obrazyOkno.usunObrazMenu": "Delete image…",
   "obrazyOkno.usunac": "Delete {wolneIle} {wolneIle|image|images}?",
   "obrazyOkno.usunac2": "Delete {idsIle} {idsIle|unused image|unused images}?",
   "obrazyOkno.usunacObraz": "Delete the image “{nazwa}”?",

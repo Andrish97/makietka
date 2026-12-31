@@ -4550,6 +4550,7 @@ export default {
   "obrazyOkno.uporzadkuj": "Упорядкувати",
   "obrazyOkno.usun": "Видалити",
   "obrazyOkno.usunNieuzywane": "Видалити невикористані ({nieuzywane})",
+  "obrazyOkno.usunObrazMenu": "Видалити зображення…",
   "obrazyOkno.usunac": "Видалити {wolneIle} {wolneIle|зображення|зображення|зображень}?",
   "obrazyOkno.usunac2": "Видалити {idsIle} {idsIle|невикористане зображення|невикористані зображення|невикористаних зображень}?",
   "obrazyOkno.usunacObraz": "Видалити зображення «{nazwa}»?",
