@@ -166,27 +166,17 @@ export function OknoWspolpracy({ akcje: a }: { akcje: AkcjeWspolpracy }) {
             </div>
           )}
 
-          {zapros && (
-            <div className="przyciski-dialogu ls-przyciski">
-              <button type="submit" form="form-zaproszenia" className="przycisk glowny" id="wspolpraca-zapros"><Ikona nazwa="koperta" />{t('wspolpracaZapros.zapros')}</button>
-            </div>
-          )}
-          {zarzadzam && osoba.typ === 'wspolpracownik' && (
-            <div className="przyciski-dialogu ls-przyciski">
-              <button type="button" className="przycisk niebezpieczny" id="wspolpraca-odbierz" onClick={() => a.odbierz(osoba.id)}>{t('wspolpracaOkno.odbierzDostep')}</button>
-            </div>
-          )}
-          {zarzadzam && osoba.typ === 'zaproszenie' && (
-            <div className="przyciski-dialogu ls-przyciski">
-              <button type="button" className="przycisk niebezpieczny" id="wspolpraca-cofnij" onClick={() => a.cofnij(osoba.id)}>{t('wspolpracaOkno.cofnij')}</button>
-            </div>
-          )}
-          {s.wybrana === 'dostep' && (
-            <div className="przyciski-dialogu ls-przyciski" id="wspolpraca-stopka">
-              <button type="button" className="przycisk niebezpieczny" data-akcja="wspolpraca-opusc"><Ikona nazwa="wyloguj" />{t('wspolpracaStopka.opuscProjekt')}</button>
-            </div>
-          )}
         </section>
+      </div>
+      {/* Zasada Andrzeja: przyciski okna zawsze w stopce na samym dole. Czynność wybranej pozycji (zaproś, odbierz,
+          cofnij, opuść) stoi w stopce: usuwające po lewej, „Zaproś” jako główny po prawej, obok „Gotowe”; na wąskim ekranie stopka jest tylko w widoku szczegółów (components.css). */}
+      <div className="przyciski-dialogu" id="wspolpraca-stopka">
+        {zarzadzam && osoba.typ === 'wspolpracownik' && <button type="button" className="przycisk niebezpieczny ls-akcja-stopki" id="wspolpraca-odbierz" onClick={() => a.odbierz(osoba.id)}>{t('wspolpracaOkno.odbierzDostep')}</button>}
+        {zarzadzam && osoba.typ === 'zaproszenie' && <button type="button" className="przycisk niebezpieczny ls-akcja-stopki" id="wspolpraca-cofnij" onClick={() => a.cofnij(osoba.id)}>{t('wspolpracaOkno.cofnij')}</button>}
+        {s.wybrana === 'dostep' && <button type="button" className="przycisk niebezpieczny ls-akcja-stopki" data-akcja="wspolpraca-opusc"><Ikona nazwa="wyloguj" />{t('wspolpracaStopka.opuscProjekt')}</button>}
+        <span className="odstep" />
+        <button type="button" className="przycisk" data-akcja="wspolpraca-zamknij">{t('wspolpracaOkno.gotowe')}</button>
+        {zapros && <button type="submit" form="form-zaproszenia" className="przycisk glowny ls-akcja-stopki" id="wspolpraca-zapros"><Ikona nazwa="koperta" />{t('wspolpracaZapros.zapros')}</button>}
       </div>
     </div>
   );

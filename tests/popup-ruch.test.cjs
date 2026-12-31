@@ -47,7 +47,9 @@ test('Pop-up: mechanizm otwierania 0–180° dla wzorów pop-up, suwak w makieci
   }
   assert.deepEqual(w.scena, [47, 180, null]);
 
-  // Suwak w oknie makiety (tylko dla składanki) i przełącznik grzbietu w panelu zgięć.
+  // Suwak w oknie makiety (tylko dla składanki) i przełącznik grzbietu w panelu zgięć. Okno Makiety 3D rysuje React
+  // przy pierwszym wczytaniu modułu (PR 191) – wcześniej pola nie ma w dokumencie.
+  await strona.evaluate(() => import('./js/app/makieta-okno.js'));
   const html = await strona.evaluate(() => ({ suwak: Boolean(document.querySelector('#makieta-popup[type=range][min="0"][max="180"]')), grupa: document.querySelector('#makieta-grupa-popup')?.hidden }));
   assert.deepEqual(html, { suwak: true, grupa: true });
   const kod = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js/app/skladanka-narzedzia.js'), 'utf8');
