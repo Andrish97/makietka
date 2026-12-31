@@ -126,3 +126,23 @@ test('widok komiksu: Postacie/Miejsca/Styl z paska w prawym panelu, karty kadru,
   await strona.locator('#kadr-komiksu .panel-kadru').waitFor();
   assert.deepEqual(bledy, []);
 });
+
+test('widok komiksu: tekst poprawiony w dymku na stronie wraca do scenariusza', async (t) => {
+  const { strona, bledy } = await otworz(t, { widok: { width: 1440, height: 900 } });
+  await komiks(strona);
+  await strona.locator('#scenariusz-komiksu .kadr-historii').first().waitFor();
+  await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).ustawDymki());
+  const w = await strona.evaluate(async () => {
+    const c = window.seriodruk.edytor.canvas;
+    const d = c.getObjects().find((o) => o.z_dialogu?.klucz?.startsWith('1|2|'));
+    if (!d) return null;
+    d.set({ text: 'Ola! Biegnij szybciej!' });
+    c.fire('text:editing:exited', { target: d });
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const tb = K.scenariuszProjektu();
+    return tb.wiersze.some((r) => r.includes('Ola! Biegnij szybciej!'));
+  });
+  assert.equal(w, true, 'wiersz scenariusza ma nowy tekst');
+  await strona.locator('#scenariusz-komiksu .kwestia-historii', { hasText: 'Biegnij szybciej' }).waitFor();
+  assert.deepEqual(bledy, []);
+});

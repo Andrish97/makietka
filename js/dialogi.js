@@ -46,6 +46,23 @@ function obszarKadru(strona, kadr, ileKadrow, wymiary) {
   return { x: lewy, y: gora + pas * (kadr - 1), w: szer, h: pas };
 }
 
+// Wiersz scenariusza dymka (jeden widok komiksu, 31.12): klucz „strona|kadr|postać|która” → numer wiersza tabeli –
+// ta sama numeracja co w dymkiZTabeli. Tekst poprawiony w dymku na stronie wraca do tego wiersza (jedno źródło tekstu).
+export function wierszDymka(tabela, klucz, kolumnaTekstu = null) {
+  const k = kolumnyDialogu(tabela, kolumnaTekstu);
+  if (k.strona < 0 || k.tekst < 0) return -1;
+  const ile = new Map();
+  for (let nr = 0; nr < tabela.wiersze.length; nr += 1) {
+    const w = tabela.wiersze[nr];
+    if (!String(w[k.tekst] ?? '').trim()) continue;
+    const kp = `${parseInt(w[k.strona], 10)}|${k.kadr >= 0 ? Math.max(1, parseInt(w[k.kadr], 10) || 1) : 1}|${bezOgonkow(k.postac >= 0 ? String(w[k.postac] || '').trim() : '')}`;
+    const ktora = ile.get(kp) || 0;
+    ile.set(kp, ktora + 1);
+    if (`${kp}|${ktora}` === klucz) return nr;
+  }
+  return -1;
+}
+
 // Dymki z tabeli: zwraca { dodane, zmienione, usuniete, pominiete: [opis] }; zmienia projekt w miejscu.
 // wymiaryStrony(strona) → { lewy, gora, szer, wys } – obszar w marginesach (mm).
 // styl – opcjonalny styl tekstu dymków (np. „Dialog”, #367): { id, …wartości } – nowe dymki dostają jego wygląd.

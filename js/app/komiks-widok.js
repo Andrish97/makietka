@@ -7,6 +7,8 @@
 import { stan, edytor } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { scenariuszZTabeli } from '../komiks-scenariusz.js';
+import { wierszDymka, kolumnyDialogu } from '../dialogi.js';
+import { zaplanujZapis } from './zapis.js';
 import * as K from './komiks-narzedzia.js';
 import { akcjeScen } from './komiks-sceny.js';
 import { karty, strojPostaci } from '../postacie.js';
@@ -159,6 +161,20 @@ export const akcjeWidoku = {
   jezyk: () => biezacyJezyk(),
 };
 
+export function tekstDoScenariusza(o) {
+  const klucz = o?.z_dialogu?.klucz;
+  const tb = klucz ? (stan.projekt?.tabele || []).find((x) => x.id === o.z_dialogu.tabela) || K.scenariuszProjektu() : null;
+  if (!tb) return false;
+  const nr = wierszDymka(tb, klucz);
+  const k = kolumnyDialogu(tb);
+  const tekst = String(o.text ?? '').trim();
+  if (nr < 0 || !tekst || String(tb.wiersze[nr][k.tekst] ?? '').trim() === tekst) return false;
+  tb.wiersze[nr][k.tekst] = tekst;
+  o.set?.({ z_dialogu: { ...o.z_dialogu, wiersz: nr } });
+  zaplanujZapis();
+  return true;
+}
+
 function zaznaczPasek() {
   for (const b of document.querySelectorAll('[data-komiks-swiat]')) b.setAttribute('aria-pressed', String(b.dataset.komiksSwiat === prawy));
 }
@@ -177,6 +193,8 @@ export function podlaczWidok() {
   c.on('selection:created', zZaznaczenia);
   c.on('selection:updated', zZaznaczenia);
   c.on('object:modified', () => { powiadom(); akcjeScen.odswiez(); });
+  // Tekst dymka poprawiony na stronie wraca do scenariusza (Andrzej: tekst dymka nie może żyć w dwóch miejscach).
+  c.on('text:editing:exited', (e) => { if (tekstDoScenariusza(e?.target)) powiadom(); });
   akcjeScen.sluchaj(() => { biezacy = null; sluchacze.forEach((f) => f()); }); // obraz kadru narysowany – kropka w scenariuszu
   document.body.classList.toggle('lewy-scenariusz', zakladka === 'scenariusz');
 }
