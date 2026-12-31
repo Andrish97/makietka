@@ -693,18 +693,8 @@
        OpenRouter albo zgodne API), wybór modelu, uprawnienia do projektu – te same narzędzia co łącznik MCP. -->
   <dialog id="dlg-czat-ai" class="dialog-czatu obok-strony" aria-labelledby="czat-ai-tytul" data-bez-tlumaczenia></dialog>
 
-  <dialog id="dlg-biblioteka" class="dialog-biblioteki" aria-labelledby="biblioteka-tytul">
-    <div class="biblioteka">
-      <div class="naglowek-dialogu">
-        <h2 id="biblioteka-tytul" data-i18n="bibliotekaTytul.biblioteka">Biblioteka</h2>
-        <button type="button" class="przycisk-ikona x-okna" id="biblioteka-zamknij" data-ikona="zamknij" aria-label="Zamknij bibliotekę" data-i18n-aria-label="bibliotekaZamknij.zamknijBiblioteke"></button>
-      </div>
-      <label class="szukaj-w-bibliotece"><span data-ikona="szukaj" data-rozmiar="16"></span><input type="search" id="szukaj-w-bibliotece" placeholder="Szukaj (strzałka, dymek, serce, kalendarz…)" aria-label="Szukaj w bibliotece" autocomplete="off" spellcheck="false" data-i18n-placeholder="szukajWBibliotece.szukajStrzalkaDymekSerce" data-i18n-aria-label="szukajWBibliotece.szukajWBibliotece"></label>
-      <div class="kategorie-biblioteki" id="kategorie-biblioteki" role="toolbar" aria-label="Kategorie" data-i18n-aria-label="kategorieBiblioteki.kategorie"></div>
-      <div class="elementy-biblioteki" id="elementy-biblioteki"></div>
-      <p class="ciche podpowiedz-biblioteki" data-i18n="dlgBiblioteka.kliknijElementZebyWstawic">Kliknij element, żeby wstawić go na środek strony, albo przeciągnij go na stronę.</p>
-    </div>
-  </dialog>
+  <!-- Treść okna „Biblioteka” rysuje React: interfejs/src/okna/Biblioteka.tsx. -->
+  <dialog id="dlg-biblioteka" class="dialog-biblioteki" aria-labelledby="biblioteka-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Treść okien „Wstaw tabelę” i „Seria dla innego programu” rysuje React: interfejs/src/okna/Tabela.tsx. -->
   <dialog id="dlg-tabela" aria-labelledby="tabela-tytul" data-bez-tlumaczenia></dialog>

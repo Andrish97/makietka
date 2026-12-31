@@ -5,7 +5,8 @@
 
 import { $, zapytajOWybor } from '../ui.js';
 import { moznaWzor } from '../wzor-wypelnienia.js';
-import { ikona } from '../ikony.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+import { dodajUchwyt } from '../zaslonki.js';
 import { kategorieBiblioteki, szukajWBibliotece, elementBiblioteki } from '../biblioteka.js';
 import { ustawDomyslneDaneWykresu } from '../biblioteka-elementy.js';
 import { edytor, stan } from './kontekst.js';
@@ -14,10 +15,8 @@ import { t } from '../jezyk.js';
 export const TYP_PRZECIAGANIA = 'application/x-makietka-biblioteka';
 
 const dlg = $('#dlg-biblioteka');
-const pole = $('#szukaj-w-bibliotece');
-const chipy = $('#kategorie-biblioteki');
-const lista = $('#elementy-biblioteki');
 let kategoria = 'ksztalty';
+let zapytanie = '';
 
 // Wykres z biblioteki: pierwsza tabela danych – podpisy z pierwszej kolumny, liczby z kolumn z liczbami.
 ustawDomyslneDaneWykresu(() => {
@@ -29,52 +28,44 @@ ustawDomyslneDaneWykresu(() => {
 });
 
 const naKomputerze = () => window.matchMedia('(pointer: fine)').matches && window.innerWidth > 860;
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function pokazChipy() {
-  chipy.innerHTML = kategorieBiblioteki().map((k) => `<button type="button" class="chip-biblioteki" data-kategoria="${k.id}" aria-pressed="${k.id === kategoria}">${ikona(k.ikona, { rozmiar: 16 })}<span>${esc(k.nazwa)}</span></button>`).join('');
-}
-
-function pokazElementy() {
-  const zapytanie = pole.value.trim();
+// ---------- Widok (React rysuje go w interfejs/src/okna/Biblioteka.tsx) ----------
+const sluchacze = new Set();
+let widok = { kategorie: [], kategoria, zapytanie: '', pozycje: [], pusto: '', przeciagalne: false };
+function rysuj() {
+  const z = zapytanie.trim();
   // Z wpisanym słowem szukamy we wszystkich kategoriach – nie trzeba zgadywać, gdzie leży strzałka.
-  const trafione = szukajWBibliotece(zapytanie, zapytanie ? null : kategoria);
-  chipy.classList.toggle('przy-szukaniu', Boolean(zapytanie));
-  if (!trafione.length) {
-    const k = !zapytanie && kategorieBiblioteki().find((x) => x.id === kategoria);
-    lista.innerHTML = `<p class="ciche pusto-biblioteki">${esc(k?.pusto || 'Nic nie pasuje – spróbuj innego słowa.')}</p>`;
-    return;
-  }
-  const przeciagalne = naKomputerze();
+  const trafione = szukajWBibliotece(z, z ? null : kategoria);
+  const pozycje = [];
   // Długie kategorie (#155): nagłówki grup (Podstawowe, Wielokąty…) – tylko przy przeglądaniu kategorii.
   let grupa = null;
-  lista.innerHTML = trafione.map(({ kategoria: k, element: e }) => {
-    const naglowek = !zapytanie && e.grupa && e.grupa !== grupa ? `<h3 class="grupa-biblioteki">${esc(e.grupa)}</h3>` : '';
-    if (!zapytanie && e.grupa) grupa = e.grupa;
-    return naglowek + kafelek(k, e, przeciagalne);
-  }).join('');
-}
-
-function kafelek(k, e, przeciagalne) {
-  const kafel = `<button type="button" class="kafel-biblioteki${e.duzy ? ' duzy' : ''}" data-kategoria="${k.id}" data-element="${esc(e.id)}"${przeciagalne ? ' draggable="true"' : ''} title="${esc(e.nazwa)}${przeciagalne ? ' – kliknij albo przeciągnij na stronę' : ''}" aria-label="${esc(e.nazwa)}"><span class="podglad-biblioteki">${e.podglad}</span>${e.duzy ? `<strong>${esc(e.nazwa)}</strong>${e.opis ? `<small>${esc(e.opis)}</small>` : ''}` : ''}</button>`;
-  // Elementy z akcjami (Moje elementy: zmień nazwę, usuń) – małe przyciski w rogu kafelka.
-  if (!e.akcje?.length) return kafel;
-  return `<div class="kafel-z-akcjami">${kafel}<span class="akcje-kafla">${e.akcje.map((a, i) => `<button type="button" class="przycisk-ikona maly" data-akcja-kafla="${i}" data-kategoria="${k.id}" data-element="${esc(e.id)}" title="${esc(a.nazwa)}" aria-label="${esc(a.nazwa)}: ${esc(e.nazwa)}">${ikona(a.ikona, { rozmiar: 14 })}</button>`).join('')}</span></div>`;
+  for (const { kategoria: k, element: e } of trafione) {
+    if (!z && e.grupa && e.grupa !== grupa) { grupa = e.grupa; pozycje.push({ typ: 'grupa', klucz: `g:${k.id}:${e.grupa}`, nazwa: e.grupa }); }
+    pozycje.push({
+      typ: 'element', klucz: `${k.id}|${e.id}`, kategoria: k.id, id: e.id, nazwa: e.nazwa, opis: e.opis || '', podglad: e.podglad, duzy: Boolean(e.duzy),
+      wlasny: Boolean(e.akcje?.length), akcje: (e.akcje || []).map((a) => ({ nazwa: a.nazwa, ikona: a.ikona })),
+    });
+  }
+  const k = !z && kategorieBiblioteki().find((x) => x.id === kategoria);
+  widok = {
+    kategorie: kategorieBiblioteki().map((x) => ({ id: x.id, nazwa: x.nazwa, ikona: x.ikona })),
+    kategoria, zapytanie, pozycje, pusto: k?.pusto || '', przeciagalne: naKomputerze(),
+  };
+  for (const f of sluchacze) f();
 }
 
 // Kategoria z danymi z konta (Moje elementy): lista odświeża się przy otwarciu i po każdej zmianie.
 export function odswiezBiblioteke() {
   if (!dlg.open) return;
-  pokazChipy();
-  pokazElementy();
+  rysuj();
 }
 
 export function otworzBiblioteke(idKategorii = null) {
   if (idKategorii) kategoria = idKategorii;
-  pole.value = '';
-  pokazChipy();
-  pokazElementy();
+  zapytanie = '';
+  flushSync(rysuj);
   for (const k of kategorieBiblioteki()) k.odswiez?.().then(odswiezBiblioteke).catch(() => {});
+  const pole = $('#szukaj-w-bibliotece');
   if (dlg.open) { pole.focus(); return; }
   dlg.classList.toggle('obok-strony', naKomputerze());
   if (naKomputerze()) dlg.show(); else dlg.showModal();
@@ -105,30 +96,17 @@ export function wstawZBiblioteki(idKategorii, idElementu, punkt = null) {
   return obj;
 }
 
-chipy.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-kategoria]');
-  if (!b) return;
-  kategoria = b.dataset.kategoria;
-  pole.value = '';
-  pokazChipy();
-  pokazElementy();
-});
-lista.addEventListener('click', (e) => {
-  const a = e.target.closest('[data-akcja-kafla]');
-  if (a) {
-    const el = elementBiblioteki(a.dataset.kategoria, a.dataset.element);
-    el?.akcje?.[Number(a.dataset.akcjaKafla)]?.fn();
-    return;
-  }
-  const b = e.target.closest('.kafel-biblioteki');
-  if (b) wstawZBiblioteki(b.dataset.kategoria, b.dataset.element);
-});
-lista.addEventListener('dragstart', (e) => {
-  const b = e.target.closest('.kafel-biblioteki');
-  if (!b) return;
-  e.dataTransfer.setData(TYP_PRZECIAGANIA, `${b.dataset.kategoria}|${b.dataset.element}`);
-  e.dataTransfer.effectAllowed = 'copy';
-});
-pole.addEventListener('input', pokazElementy);
-$('#biblioteka-zamknij').addEventListener('click', () => dlg.close());
+flushSync(() => zamontuj('biblioteka', dlg, {
+  akcje: {
+    sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
+    stan: () => widok,
+    kategoria: (id) => { kategoria = id; zapytanie = ''; rysuj(); },
+    szukaj: (tekst) => { zapytanie = tekst; rysuj(); },
+    wstaw: (k, id) => wstawZBiblioteki(k, id),
+    akcjaKafla: (k, id, i) => elementBiblioteki(k, id)?.akcje?.[i]?.fn(),
+    przeciagnij: (e, k, id) => { e.dataTransfer.setData(TYP_PRZECIAGANIA, `${k}|${id}`); e.dataTransfer.effectAllowed = 'copy'; },
+    zamknij: () => dlg.close(),
+  },
+}));
+dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
 dlg.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.matches(':modal')) { e.preventDefault(); dlg.close(); } });
