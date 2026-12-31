@@ -27,6 +27,7 @@ import { OknoMakiety } from './okna/Makieta';
 import { PanelAi, NowyKluczAi } from './okna/DostepAi';
 import { OknoWspolpracy } from './okna/Wspolpraca';
 import { OknoCzatuAi } from './okna/CzatAi';
+import { OknoBiblioteki } from './okna/Biblioteka';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
 import { OknoZrodlaObrazu } from './okna/ZrodloObrazu';
 import { OknoUsuwaniaTla } from './okna/UsunTlo';
@@ -65,6 +66,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'nowy-klucz-ai': NowyKluczAi,
   wspolpraca: OknoWspolpracy,
   'czat-ai': OknoCzatuAi,
+  biblioteka: OknoBiblioteki,
   tabela: OknoTabeli,
   seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,

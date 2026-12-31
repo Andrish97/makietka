@@ -1215,7 +1215,11 @@ details > summary:focus-visible { outline: 2px solid var(--akcent); outline-offs
 @media (hover: hover) { .chip-biblioteki:hover { border-color: var(--linia-mocna); } }
 :root[data-dotyk] .chip-biblioteki { height: 38px; }
 /* Telefon: kategorie w jednym przewijanym rzędzie. */
-@media (max-width: 860px) { .kategorie-biblioteki { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; } }
+/* Telefon i tablet: kategorie w jednym rzędzie przewijanym w poziomie; zanikanie przy prawej krawędzi mówi, że jest ich więcej. */
+@media (max-width: 860px) {
+  .kategorie-biblioteki { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px;
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 32px), transparent); mask-image: linear-gradient(to right, black calc(100% - 32px), transparent); }
+}
 .elementy-biblioteki {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; overflow-y: auto; min-height: 120px;
   align-content: start; overscroll-behavior: contain; padding: 2px;

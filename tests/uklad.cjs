@@ -1,6 +1,6 @@
 // Sprawdzenie układu (warunek Andrzeja do przejścia na React: „nic się nie chowa i nie rozjeżdża”).
 // sprawdzUklad(strona, selektor) zwraca listę problemów z elementami sterującymi w obszarze:
-//   – poza oknem (wystaje w poziomie albo cały jest pod/nad ekranem przy braku przewijania),
+//   – poza oknem (wystaje w poziomie albo cały jest pod/nad ekranem przy braku przewijania; nie w rzędzie przewijanym w poziomie),
 //   – ucięty tekst (treść szersza niż element, chyba że celowo skracana wielokropkiem),
 //   – nachodzenie na siebie dwóch elementów sterujących (żaden nie zawiera drugiego; wyjątki: przycisk w polu, .z-przyciskiem,
 //     i pole przewijanej treści pod przyklejoną stopką okna – da się je przewinąć w widok).
@@ -21,9 +21,17 @@ async function sprawdzUklad(strona, selektor) {
     const korzenie = [...document.querySelectorAll(sel)];
     const elementy = korzenie.flatMap((k) => [...k.querySelectorAll('button, input, textarea, select, [role="option"], h2, h3, label > span:first-child')]).filter(widoczny);
     const szer = document.documentElement.clientWidth;
+    // Rząd przewijany w poziomie (np. kategorie Biblioteki na telefonie): element poza oknem da się przewinąć w widok.
+    const wPrzewijanymRzedzie = (el) => {
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        const o = getComputedStyle(p).overflowX;
+        if ((o === 'auto' || o === 'scroll') && p.scrollWidth > p.clientWidth + 1) return true;
+      }
+      return false;
+    };
     for (const el of elementy) {
       const r = el.getBoundingClientRect();
-      if (r.left < -0.5 || r.right > szer + 0.5) problemy.push(`poza oknem w poziomie: ${opis(el)} (${Math.round(r.left)}–${Math.round(r.right)} przy szerokości ${szer})`);
+      if ((r.left < -0.5 || r.right > szer + 0.5) && !wPrzewijanymRzedzie(el)) problemy.push(`poza oknem w poziomie: ${opis(el)} (${Math.round(r.left)}–${Math.round(r.right)} przy szerokości ${szer})`);
       const s = getComputedStyle(el);
       const celowo = s.textOverflow === 'ellipsis' || el.querySelector?.('[style*="ellipsis"], .wybor-tekst');
       if (!celowo && !['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) && el.scrollWidth > el.clientWidth + 1 && s.overflowX !== 'visible') {
@@ -44,7 +52,18 @@ async function sprawdzUklad(strona, selektor) {
       const pojemnik = przewijany(inny);
       return Boolean(pojemnik && pojemnik.contains(st));
     };
-    const sterujace = elementy.filter((el) => el.matches('button, input:not([type="radio"]):not([type="checkbox"]), textarea, select'));
+    // Element przewinięty poza pojemnik (np. dalsze rzędy kategorii w przewijanym pasku) jest przycięty – nie nachodzi.
+    const przewinietyPoza = (el) => {
+      const r = el.getBoundingClientRect();
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        const s = getComputedStyle(p);
+        if (s.overflowY === 'visible' && s.overflowX === 'visible') continue;
+        const q = p.getBoundingClientRect();
+        if (r.bottom <= q.top + 0.5 || r.top >= q.bottom - 0.5 || r.right <= q.left + 0.5 || r.left >= q.right - 0.5) return true;
+      }
+      return false;
+    };
+    const sterujace = elementy.filter((el) => el.matches('button, input:not([type="radio"]):not([type="checkbox"]), textarea, select') && !przewinietyPoza(el));
     for (let i = 0; i < sterujace.length; i++) {
       for (let j = i + 1; j < sterujace.length; j++) {
         const a = sterujace[i];
