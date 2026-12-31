@@ -37,10 +37,11 @@ function rysuj() {
   // Z wpisanym słowem szukamy we wszystkich kategoriach – nie trzeba zgadywać, gdzie leży strzałka.
   const trafione = szukajWBibliotece(z, z ? null : kategoria);
   const pozycje = [];
-  // Długie kategorie (#155): nagłówki grup (Podstawowe, Wielokąty…) – tylko przy przeglądaniu kategorii.
+  // Długie kategorie (#155): nagłówki grup (Podstawowe, Wielokąty…) – tylko przy przeglądaniu kategorii. Ta sama
+  // grupa może wrócić niżej (gotowe sekcje w kolejności szablonów), więc klucz zawiera też pierwszy element.
   let grupa = null;
   for (const { kategoria: k, element: e } of trafione) {
-    if (!z && e.grupa && e.grupa !== grupa) { grupa = e.grupa; pozycje.push({ typ: 'grupa', klucz: `g:${k.id}:${e.grupa}`, nazwa: e.grupa }); }
+    if (!z && e.grupa && e.grupa !== grupa) { grupa = e.grupa; pozycje.push({ typ: 'grupa', klucz: `g:${k.id}:${e.grupa}:${e.id}`, nazwa: e.grupa }); }
     pozycje.push({
       typ: 'element', klucz: `${k.id}|${e.id}`, kategoria: k.id, id: e.id, nazwa: e.nazwa, opis: e.opis || '', podglad: e.podglad, duzy: Boolean(e.duzy),
       wlasny: Boolean(e.akcje?.length), akcje: (e.akcje || []).map((a) => ({ nazwa: a.nazwa, ikona: a.ikona })),
