@@ -2,20 +2,27 @@
 // i ułożenie dymków; karty są wspólne. Przejście do strony innej sekcji przełącza komiks, powrót przywraca poprzedni.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const { otworz } = require('./pomoc.cjs');
 
-test('dwie sekcje komiksu: osobne scenariusze, ujęcia i stan, wspólne karty', async (t) => {
-  const { strona, bledy } = await otworz(t);
+const ZRZUTY = process.env.ZRZUTY_KOMIKSU;
+
+async function nowyKomiks(strona, nazwa) {
   await strona.locator('[data-akcja="nowy-projekt"]:visible').first().click();
   await strona.waitForSelector('#dlg-nowy[open]');
-  await strona.fill('#form-nowy [name="nazwa"]', 'Dwa komiksy');
+  await strona.fill('#form-nowy [name="nazwa"]', nazwa);
   for (let i = 0; i < 10 && !await strona.isChecked('#form-nowy input[name="start"][value="szablon"]'); i += 1) {
     await strona.check('#form-nowy input[name="start"][value="szablon"]', { force: true }).catch(() => strona.waitForTimeout(200));
   }
   await strona.click('#nowy-szablony .karta-szablonu[data-id="komiks"]');
   await strona.waitForSelector('#nowy-szablony #gotowe-szczegoly:not([hidden])');
   await strona.click('#gotowe-wstaw');
-  await strona.waitForFunction(() => !document.querySelector('#dlg-nowy').open && window.seriodruk.stan.projekt?.nazwa === 'Dwa komiksy', null, { timeout: 15000 });
+  await strona.waitForFunction((n) => !document.querySelector('#dlg-nowy').open && window.seriodruk.stan.projekt?.nazwa === n, nazwa, { timeout: 15000 });
+}
+
+test('dwie sekcje komiksu: osobne scenariusze, ujęcia i stan, wspólne karty', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyKomiks(strona, 'Dwa komiksy');
   const przejdz = (sekcja) => strona.evaluate(async (s) => {
     const x = window.seriodruk.stan.projekt;
     await window.seriodruk.przejdzDoStrony(x.strony.findIndex((q) => q.sekcja === s));
@@ -77,5 +84,67 @@ test('dwie sekcje komiksu: osobne scenariusze, ujęcia i stan, wspólne karty', 
   assert.equal(s3.ujec, s1.ujec);
   assert.equal(s3.obrazow, s1.obrazow);
   assert.deepEqual(s3.kolejnosc, s1.kolejnosc);
+  assert.deepEqual(bledy, []);
+});
+
+test('nowa część historii: nowa sekcja komiksu z okna i nowy projekt z wybranymi kartami', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyKomiks(strona, 'Przygody');
+  await strona.evaluate(async () => {
+    const x = window.seriodruk.stan.projekt;
+    await window.seriodruk.przejdzDoStrony(x.strony.findIndex((q) => q.sekcja === x.sekcje.find((s2) => s2.typ === 'komiks').id));
+  });
+  await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
+  const przed = await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const { karty } = await import('./js/postacie.js');
+    const p = window.seriodruk.stan.projekt;
+    return { id: p.id, ujec: K.listaUjec(p).length, miejsca: karty(p, 'miejsca').map((k) => k.nazwa), postacie: karty(p, 'postacie').length, komiksow: K.sekcjeKomiksu(p).length };
+  });
+  assert.ok(przed.ujec > 0 && przed.miejsca.length > 0);
+  // 1. nowa sekcja w tym projekcie
+  await strona.locator('[data-akcja-widoku="nowa-czesc"]').click();
+  const okno = strona.locator('#dlg-nowa-czesc');
+  await okno.waitFor();
+  assert.equal(await okno.locator('input[name="nazwa-czesci"]').inputValue(), 'Część 2');
+  if (ZRZUTY) await strona.screenshot({ path: path.join(ZRZUTY, 'nowa-czesc-sekcja.png') });
+  await okno.locator('[data-akcja-czesci="utworz"]').click();
+  await okno.waitFor({ state: 'detached' });
+  await strona.waitForFunction(() => import('./js/app/komiks-narzedzia.js').then((K) => K.aktywnyKomiks(window.seriodruk.stan.projekt)?.nazwa === 'Część 2'));
+  const sek = await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const p = window.seriodruk.stan.projekt;
+    return { komiksow: K.sekcjeKomiksu(p).length, ujec: K.listaUjec(p).length, scenariusz: K.scenariuszProjektu(p), biezaca: p.sekcje.find((s) => s.id === p.strony[window.seriodruk.stan.indeks].sekcja)?.nazwa };
+  });
+  assert.deepEqual(sek, { komiksow: przed.komiksow + 1, ujec: 0, scenariusz: null, biezaca: 'Część 2' });
+  // 2. nowy projekt bez pierwszego miejsca
+  await strona.evaluate(async () => {
+    const x = window.seriodruk.stan.projekt;
+    await window.seriodruk.przejdzDoStrony(x.strony.findIndex((q) => q.sekcja === x.sekcje.find((s2) => s2.typ === 'komiks').id));
+  });
+  await strona.waitForFunction(() => import('./js/app/komiks-narzedzia.js').then((K) => K.listaUjec(window.seriodruk.stan.projekt).length > 0));
+  await strona.locator('[data-akcja-widoku="nowa-czesc"]').click();
+  await okno.waitFor();
+  await okno.locator('input[name="gdzie-czesci"][value="projekt"]').check();
+  await okno.locator(`input[name="zostaw-miejsca"][value="${przed.miejsca[0]}"]`).uncheck();
+  await okno.locator('input[name="nazwa-czesci"]').fill('Przygody 2');
+  assert.equal(await okno.locator(`input[name="zostaw-miejsca"][value="${przed.miejsca[0]}"]`).isChecked(), false);
+  if (ZRZUTY) { await strona.waitForTimeout(400); await strona.screenshot({ path: path.join(ZRZUTY, 'nowa-czesc-projekt.png') }); }
+  await okno.locator('[data-akcja-czesci="utworz"]').click();
+  await strona.waitForFunction(() => window.seriodruk.stan.projekt?.nazwa === 'Przygody 2', null, { timeout: 15000 });
+  const po = await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const { karty } = await import('./js/postacie.js');
+    const p = window.seriodruk.stan.projekt;
+    return { id: p.id, miejsca: karty(p, 'miejsca').map((k) => k.nazwa), postacie: karty(p, 'postacie').length, komiksow: K.sekcjeKomiksu(p).length, scenariusz: K.scenariuszProjektu(p), ujec: K.listaUjec(p).length, obrazyUjec: Object.values(p.zasoby || {}).filter((z) => z.ujecie || z.bazowe).length, stronKomiksu: K.stronyKomiksu(p).length };
+  });
+  assert.notEqual(po.id, przed.id);
+  assert.deepEqual(po.miejsca, przed.miejsca.slice(1), 'odznaczone miejsce nie przechodzi');
+  assert.equal(po.postacie, przed.postacie, 'postacie przechodzą');
+  assert.equal(po.komiksow, 1);
+  assert.equal(po.scenariusz, null, 'bez scenariusza');
+  assert.equal(po.ujec, 0);
+  assert.equal(po.obrazyUjec, 0);
+  assert.equal(po.stronKomiksu, 1);
   assert.deepEqual(bledy, []);
 });

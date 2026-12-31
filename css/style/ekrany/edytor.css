@@ -723,6 +723,14 @@ body.w-komiksie .menu .tylko-waski-telefon[data-akcja="dane"] { display: flex; }
 .stan-w-tle { margin: 0; font-size: 12.5px; }
 .naglowek-wieku { margin: 8px 0 2px; font-size: 13px; font-weight: 600; color: var(--tusz); }
 .grupa-wieku .karty-komiksu { margin-bottom: 8px; }
+.nowa-czesc { margin: 14px 0 4px; font-size: 13px; }
+.okno-nowej-czesci { width: min(560px, 100vw - 24px); }
+.wybor-czesci { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.wybor-czesci .przelacznik { align-items: flex-start; }
+.grupa-kart-czesci { border: 0; padding: 0; margin: 6px 0 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.grupa-kart-czesci legend { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.karta-czesci { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 1px solid var(--linia); border-radius: var(--r-s); font-size: 13px; cursor: pointer; min-height: 44px; }
+.karta-czesci img, .karta-czesci .bez-obrazu { width: 32px; height: 32px; object-fit: cover; border-radius: calc(var(--r-s) - 2px); background: var(--akcent-tlo); flex: none; }
 .powieksz-obraz { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .powieksz-obraz img { width: 100%; height: 100%; object-fit: contain; }
 .podglad-obrazu-karty { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--zaslona-ciemna); cursor: zoom-out; }

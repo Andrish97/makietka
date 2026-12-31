@@ -16,6 +16,7 @@ import { poNazwie } from '../obrazy-projektu.js';
 import { adresZasobu } from '../zasoby.js';
 import { opisKosztu, maWTle } from '../ai-koszty.js';
 import { jakoscKomiksu } from '../komiks-ai.js';
+import * as C from './komiks-nowa-czesc.js';
 import { zlecWTle, odbierzWTle, stanWTle, pilnujWTle, sluchajWTle } from './komiks-w-tle.js';
 
 let wybrany = null; // „strona/kadr” scenariusza
@@ -202,6 +203,18 @@ export const akcjeWidoku = {
     } catch (e) { import('../ui.js').then(({ powiadom: p }) => p(e?.message || String(e), true)); } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
   },
   odbierzWTle: async () => { await odbierzWTle(); powiadom(); akcjeScen.odswiez(); },
+  // „Nowa część historii”: nowa sekcja komiksu w tym projekcie albo nowy projekt z wybranymi kartami
+  nazwyCzesci: () => ({ sekcja: C.nazwaKolejnejCzesci(), projekt: `${stan.projekt?.nazwa || ''} – ${C.nazwaKolejnejCzesci()}` }),
+  utworzCzesc: async ({ gdzie, nazwa, zostaw }) => {
+    const { powiadom: info } = await import('../ui.js');
+    try {
+      if (gdzie === 'sekcja') {
+        const { indeks } = C.nowaCzescWSekcji({ nazwa });
+        await window.seriodruk?.przejdzDoStrony?.(indeks);
+      } else await C.nowaCzescWProjekcie({ nazwa, zostaw });
+      info(t('komiksCzesc.gotowe', { nazwa }));
+    } catch (e) { info(e?.message || String(e), true); throw e; }
+  },
   t: (k, z) => t(k, z),
   jezyk: () => biezacyJezyk(),
 };

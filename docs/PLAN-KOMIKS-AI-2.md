@@ -194,3 +194,8 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
 - Projekty sprzed zmiany: pierwszy komiks przejmuje dotychczasowy scenariusz i obrazy ujęć bez sekcji.
 - Rysowanie w tle: zlecenie pamięta komiks i odbiera się, gdy jesteśmy w nim.
 - Test: `tests/komiks-osobne-sekcje.test.cjs`.
+
+## „Nowa część historii” (31.12, zrobione)
+
+- Na końcu historii (lewy panel) „Nowa część historii…”: okno z wyborem „W tym projekcie – nowa sekcja komiksu” (karty i styl wspólne) albo „Nowy projekt” (kopia z wybranymi postaciami, miejscami i rekwizytami; stroje idą z postaciami). W obu: pusty scenariusz, bez ujęć, rysunków scen i dymków; styl, wygląd kadrów, model rysunków i polecenia kart zostają.
+- Kod: `js/app/komiks-nowa-czesc.js`, `interfejs/src/komiks/NowaCzesc.tsx`; test w `tests/komiks-osobne-sekcje.test.cjs`.

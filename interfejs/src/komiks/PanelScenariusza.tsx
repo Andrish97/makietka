@@ -1,9 +1,10 @@
 // Scenariusz w lewym panelu edytora w sekcji komiksu (jeden widok komiksu – Andrzej 31.12): strony → kadry → kwestie,
 // wspólne zaznaczenie z płótnem. Dane i czynności w js/app/komiks-widok.js; tu tylko rysowanie.
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Przycisk } from '../komponenty/Przycisk';
 import { useJezyk } from '../komponenty/jezyk';
+import { NowaCzesc, type OpcjeCzesci } from './NowaCzesc';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 const RODZAJE = ['mysl', 'krzyk', 'szept', 'narracja', 'dzwiek'];
@@ -30,6 +31,8 @@ export interface AkcjeWidoku {
   wrocDoKadru: () => void;
   narysujBrakujace: () => void;
   narysujWTle?: () => void;
+  nazwyCzesci: () => { sekcja: string; projekt: string };
+  utworzCzesc: (o: OpcjeCzesci) => Promise<void>;
   odbierzWTle?: () => void;
   zmienKadr: (ref: string, zmiany: { ujecie?: string; gra?: GraPostaci[]; opis?: string }) => void;
 }
@@ -100,6 +103,11 @@ function GoraHistorii({ s, akcje }: { s: StanWidoku; akcje: AkcjeWidoku }) {
 export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
   useJezyk();
   const s = useSyncExternalStore(akcje.sluchaj, akcje.stan);
+  const [czesc, ustawCzesc] = useState(0); // 0 – zamknięte; inaczej numer otwarcia (świeży formularz)
+  const oknoCzesci = czesc > 0 && s.swiat ? (
+    <NowaCzesc key={czesc} otwarte onZamknij={() => ustawCzesc(0)} karty={{ postacie: s.swiat.postacie, miejsca: s.swiat.miejsca, rekwizyty: s.swiat.rekwizyty }}
+      nazwy={akcje.nazwyCzesci()} onUtworz={async (o) => { await akcje.utworzCzesc(o); ustawCzesc(0); }} />
+  ) : null;
   if (!s.jest) {
     return (
       <div className="panel-scenariusza pusty">
@@ -119,7 +127,9 @@ export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
             <ol>{st.kadry.map((k) => <KadrNaLiscie key={k.ref} k={k} wybrany={s.wybrany === k.ref} onWybierz={() => akcje.wybierz(k.ref)} />)}</ol>
           </section>
         ))}
+        <button type="button" className="link nowa-czesc" data-akcja-widoku="nowa-czesc" onClick={() => ustawCzesc((n) => n + 1)}>{t('komiksCzesc.przycisk')}</button>
       </div>
+      {oknoCzesci}
       <div className="stopka-panelu stopka-scenariusza">
         <Przycisk ikona="tabela" onClick={akcje.otworzTabele}>{t('komiksWidok.tabela')}</Przycisk>
         <Przycisk ikona="iskry" onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
