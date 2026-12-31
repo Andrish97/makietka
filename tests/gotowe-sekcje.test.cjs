@@ -133,7 +133,8 @@ test('nowy projekt z gotowego szablonu: szablony PROJEKTÓW od razu w oknie „N
   await strona.click('#nowy-szablony .karta-szablonu[data-id="ksiazka-twarda"]');
   await strona.waitForSelector('#nowy-szablony #gotowe-szczegoly:not([hidden])');
   assert.equal(await strona.textContent('#gotowe-wstaw'), 'Utwórz projekt z tym szablonem');
-  await strona.selectOption('#gotowe-pytania select[name="stron"]', '96');
+  await strona.click('#gotowe-pytanie-stron .wybor-przycisk');
+  await strona.click('.wybor-lista [data-wartosc="96"]');
   await strona.waitForFunction(() => /blok 96 stron \(krotność 16\)/.test(document.querySelector('#gotowe-podsumowanie').textContent));
   await strona.click('#gotowe-wstaw');
   await strona.waitForFunction(() => !document.querySelector('#dlg-nowy').open && window.seriodruk.stan.projekt?.nazwa === 'Moja książka', null, { timeout: 15000 });
