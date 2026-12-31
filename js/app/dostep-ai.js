@@ -19,9 +19,36 @@ import { adresEkranu } from './mapa-ekranow.js';
 import { edytorGotowy } from './doczytaj.js';
 import { DOSTAWCY, modeleDostawcy, nazwaZMozliwosciami, zalecaneModele } from '../ai-dostawcy.js';
 import { wydatki, ustawLimit, opisKosztu } from '../ai-koszty.js';
-import { wstawIkony } from '../ikony.js';
 import { otwartySejf, sejfKonta } from './sejf-ai.js';
 import { wpiszNazwe, t as tt, jezykDat, biezacyJezyk } from '../jezyk.js';
+import { zamontuj, flushSync } from '../react/wyspy.js';
+
+// Panel w React (interfejs/src/okna/DostepAi.tsx). Magazyn: wybrana droga, wybrana pozycja listy (null – „Jak to
+// działa”, 'nowy' – nowy klucz, inaczej id pozycji), widok szczegółów na wąskim ekranie, nagłówek szczegółów
+// (klucze napisów albo tekst użytkownika – React przepuszcza je przez t()), listy kluczy i stan sejfu.
+let widok = { sekcja: 'czat', wybrana: null, szczegoly: false, naglowek: { rodzaj: '', tytul: '' }, dostawcy: [], klucze: { czat: [], lacznik: [], zwykly: [] }, sejf: null };
+const sluchacze = new Set();
+const ustawWidok = (zmiana) => { widok = { ...widok, ...zmiana }; flushSync(() => { for (const f of sluchacze) f(); }); };
+// Czynność pozycji listy (id → otwarcie jej ustawień); wypełniają odswiezListe i rysujDostawcow.
+const pozycje = new Map();
+const akcjePanelu = {
+  sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
+  stan: () => widok,
+  sekcja: (z) => ustawSekcjeAi(z),
+  wybierz: (id) => wybierzPozycje(id),
+  dodaj: (r) => dodajKluczAi(r),
+  wstecz: () => zamknijSzczegoly(),
+  zamknijSejf: async () => { await sejfKonta()?.zamknij(); zamknijSzczegoly(); },
+  usunSejf: async () => {
+    if (!await potwierdz(tt('dostepAi.usunacZapisaneKlucze'), tt('dostepAi.wszystkieKluczeApiDostawcow'), tt('dostepAi.usun'), true)) return;
+    await sejfKonta()?.usun();
+    zamknijSzczegoly();
+  },
+};
+flushSync(() => {
+  zamontuj('panel-ai', $('#dostep-ai'), { akcje: akcjePanelu });
+  zamontuj('nowy-klucz-ai', $('#dodaj-klucz-ai'));
+});
 
 const ROLE = { edycja: 'czyta i zmienia', odczyt: 'tylko czyta' };
 // Drobniejsze zakresy (#252) – pilnuje baza (ai_zakres_brak). Brak listy (null) – wszystko.
@@ -43,7 +70,7 @@ function poleUprawnien(kontener, wybrane) {
     const l = document.createElement('label');
     l.className = 'przelacznik';
     const pole = Object.assign(document.createElement('input'), { type: 'checkbox', value: k, checked: !Array.isArray(wybrane) || wybrane.includes(k) });
-    l.append(pole, Object.assign(document.createElement('span'), { textContent: t }));
+    l.append(pole, Object.assign(document.createElement('span'), { textContent: tt(t) }));
     return l;
   }));
   return () => {
@@ -158,7 +185,7 @@ function przyciskiZakresu(nazwa, zakres) {
   const w = document.createElement('div');
   w.className = 'zakres-klucza';
   w.setAttribute('role', 'radiogroup');
-  for (const [wartosc, etykieta] of [['wybrane', 'Wybrane projekty'], ['pelny', 'Pełny dostęp']]) {
+  for (const [wartosc, etykieta] of [['wybrane', 'dostepAiNowy.wybraneProjekty'], ['pelny', 'panelAi.pelnyDostep']]) {
     const l = document.createElement('label');
     l.className = 'przelacznik';
     const r = document.createElement('input');
@@ -167,7 +194,7 @@ function przyciskiZakresu(nazwa, zakres) {
     r.value = wartosc;
     r.checked = zakres === wartosc;
     const s = document.createElement('span');
-    s.textContent = etykieta;
+    s.textContent = tt(etykieta);
     l.append(r, s);
     w.append(l);
   }
@@ -179,41 +206,43 @@ function przyciskiZakresu(nazwa, zakres) {
 const sposobKlucza = (d) => d.sposob || (d.opis === 'Czat w Makietce' ? 'czat' : 'lacznik');
 // W sejfie (zaszyfrowany hasłem do kluczy) – żeby dało się pokazać klucz jeszcze raz.
 const wSejfie = (id) => `dostep:${id}`;
-const DNI = [['1', '1 dzień'], ['7', '7 dni'], ['30', '30 dni'], ['90', '90 dni'], ['365', 'rok'], ['bez', 'bez terminu']];
+const DNI = [['1', 'dostepAiDni.1Dzien'], ['7', 'dostepAiDni.7Dni'], ['30', 'dostepAiDni.30Dni'], ['90', 'dostepAiDni.90Dni'], ['365', 'dostepAiDni.rok'], ['bez', 'dostepAiDni.bezTerminu']];
 
 const przyciskAi = (tekst, fn, klasa = '') => { const b = Object.assign(document.createElement('button'), { type: 'button', className: `przycisk${klasa ? ` ${klasa}` : ''}`, textContent: tekst }); b.addEventListener('click', fn); return b; };
 const el = (tag, wlasnosci = {}, ...dzieci) => { const e = Object.assign(document.createElement(tag), wlasnosci); e.append(...dzieci); return e; };
-
-function pokazPusto() {
-  for (const sekcja of document.querySelectorAll('#dostep-ai .sekcja-kluczy-ai')) {
-    const ile = [...sekcja.querySelectorAll('.lista-dostawcow-ai, .lista-dostepow')].reduce((n, ul) => n + ul.children.length, 0);
-    const pusto = sekcja.querySelector('.pusto-kluczy');
-    if (pusto) pusto.hidden = ile > 0;
-  }
-}
 
 async function kopiujTekst(tekst, co) {
   try { await navigator.clipboard.writeText(tekst); powiadom(`${co} skopiowany.`); } catch { powiadom(tt('dostepAi.nieUdaloSieSkopiowac2'), true); }
 }
 
-// ---------- Edycja klucza – okienko (#248), spójne z dodawaniem ----------
+// ---------- Szczegóły (dawniej okienka #248/#249): ustawienia klucza i nowy klucz po prawej stronie listy ----------
 
-function oknoEdycji(tytul) {
-  let dlg = $('#dlg-edytuj-klucz-ai');
-  if (!dlg) {
-    dlg = el('dialog', { id: 'dlg-edytuj-klucz-ai', className: 'dialog-szeroki' });
-    document.body.append(dlg);
-    dlg.addEventListener('close', () => { dlg.querySelector('.formularz')?.remove(); rysujDostawcow(); odswiezListe(); document.dispatchEvent(new CustomEvent('makietka:klucze-ai')); });
-  }
-  dlg.querySelector('.formularz')?.remove();
-  const zamknij = Object.assign(document.createElement('button'), { type: 'button', className: 'przycisk-ikona' });
-  zamknij.dataset.ikona = 'zamknij';
-  zamknij.setAttribute('aria-label', tt('dostepAi.zamknij'));
-  zamknij.addEventListener('click', () => dlg.close());
-  const tresc = el('div', { className: 'formularz' }, el('div', { className: 'naglowek-dialogu' }, el('h2', { textContent: tytul }), zamknij));
-  dlg.append(tresc);
-  wstawIkony(dlg);
-  return { dlg, tresc };
+const miejsceTresci = (droga = widok.sekcja) => $(`#dostep-ai [data-tresc-ai="${droga}"]`);
+// Szczegóły wracają do „Jak to działa”: ustawienia klucza znikają, nowy klucz chowa się i nie trzyma klucza.
+function wyczyscTresc() {
+  $('#edytuj-klucz-ai')?.remove();
+  const nowy = $('#dodaj-klucz-ai');
+  if (!nowy.hidden) { nowy.hidden = true; wyczyscNowy(); }
+}
+function pokazSzczegoly(wybrana, naglowek) { ustawWidok({ wybrana, naglowek, szczegoly: true }); }
+function wybierzPozycje(id) {
+  if (id === null) { wyczyscTresc(); ustawWidok({ wybrana: null, szczegoly: true }); return; }
+  pozycje.get(id)?.();
+}
+// Zamknięcie szczegółów (zapisane, odebrane, anulowane, „Wszystkie klucze”): z powrotem lista i świeże dane.
+export function zamknijSzczegoly() {
+  wyczyscTresc();
+  ustawWidok({ wybrana: null, szczegoly: false });
+  rysujDostawcow();
+  odswiezListe();
+  document.dispatchEvent(new CustomEvent('makietka:klucze-ai'));
+}
+function formularzEdycji(sekcja) {
+  if (widok.sekcja !== sekcja) ustawSekcjeAi(sekcja);
+  wyczyscTresc();
+  const tresc = el('div', { className: 'formularz edycja-klucza-ai', id: 'edytuj-klucz-ai' });
+  miejsceTresci(sekcja).append(tresc);
+  return tresc;
 }
 
 // Miejsce na pokazany klucz: przycisk „Pokaż klucz” → tekst do skopiowania (z sejfu).
@@ -240,8 +269,8 @@ async function kluczZSejfu(nazwa) {
 }
 
 export function edytujKluczAi(d) {
-  const { dlg, tresc } = oknoEdycji(`Klucz: ${d.opis || 'bez opisu'}`);
   const sposob = sposobKlucza(d);
+  const tresc = formularzEdycji(sposob);
   tresc.append(el('p', { className: 'podpowiedz', textContent: `${ROLE[d.rola] ? tt(ROLE[d.rola]) : d.rola} · ${d.aktywny ? opisWaznosci(d) : tt('dostepAi.wygasl')} · ${d.ostatnie_uzycie ? tt('dostepAi.ostatnioUzyty', { kiedy: kiedy(d.ostatnie_uzycie) }) : tt('dostepAi.nieuzyty')}` }));
 
   // Klucz jeszcze raz.
@@ -264,20 +293,21 @@ export function edytujKluczAi(d) {
   tresc.append(el('fieldset', { className: 'grupa-pol zmiana-zakresu' }, el('legend', { textContent: tt('dostepAi.zakres') }), radia, lista));
   let czytajUprawnienia = null;
   if (d.rola === 'edycja') {
-    const pola = el('fieldset', { className: 'uprawnienia-klucza' }, el('legend', { textContent: tt('dostepAi.przyZmianachAiMoze') }));
+    const pola = el('fieldset', { className: 'uprawnienia-klucza' });
     czytajUprawnienia = poleUprawnien(pola, d.uprawnienia);
-    tresc.append(el('fieldset', { className: 'grupa-pol' }, el('legend', { textContent: tt('dostepAi.uprawnienia') }), pola));
+    tresc.append(el('fieldset', { className: 'grupa-pol' }, el('legend', { textContent: tt('dostepAi.przyZmianachAiMoze') }), pola));
   }
 
   // Ważność – od dziś.
   const wybor = el('select', { id: 'edytuj-klucz-dni' });
-  wybor.append(new Option('bez zmian', ''), ...DNI.map(([v, t]) => new Option(v === 'bez' ? t : tt('dostepAi.odDzis', { t }), v)));
+  wybor.append(new Option(tt('panelAi.bezZmian'), ''), ...DNI.map(([v, k]) => new Option(v === 'bez' ? tt(k) : tt('dostepAi.odDzis', { t: tt(k) }), v)));
   tresc.append(el('fieldset', { className: 'grupa-pol' }, el('legend', { textContent: tt('dostepAi.waznosc') }),
     el('label', { className: 'pole' }, el('span', { textContent: d.aktywny ? tt('dostepAi.teraz', { opisWaznosci: opisWaznosci(d) }) : tt('dostepAi.kluczWygaslUstawNowy') }), wybor)));
 
   const blad = el('p', { className: 'blad-polaczenia', hidden: true });
   blad.setAttribute('role', 'alert');
-  tresc.append(blad, el('div', { className: 'przyciski-dialogu' },
+  tresc.append(blad, el('div', { className: 'przyciski-dialogu ls-przyciski' },
+    przyciskAi(tt('nowyKluczAi.anuluj'), () => zamknijSzczegoly()),
     przyciskAi(tt('dostepAi.odbierzKlucz'), async () => {
       if (!await potwierdz(tt('dostepAi.odebracKlucz'), tt('dostepAi.kluczPrzestanieDzialacOd', { x: d.opis || tt('dostepAi.bezOpisu') }), tt('dostepAi.odbierz'), true)) return;
       try {
@@ -285,7 +315,7 @@ export function edytujKluczAi(d) {
         const s = sejfKonta();
         if (s && s.klucz(wSejfie(d.id))) await s.ustaw(wSejfie(d.id), '').catch(() => {});
         powiadom(tt('dostepAi.kluczOdebrany'));
-        dlg.close();
+        zamknijSzczegoly();
       } catch (e) { blad.textContent = chmura.komunikatBledu(e); blad.hidden = false; }
     }, 'niebezpieczny'),
     przyciskAi(tt('dostepAi.zapiszZmiany'), async () => {
@@ -300,10 +330,10 @@ export function edytujKluczAi(d) {
           if (JSON.stringify(u) !== JSON.stringify(d.uprawnienia ?? null)) await chmura.ustawUprawnieniaAi(d.id, u);
         }
         powiadom(tt('dostepAi.kluczZmienionyAdresZostaje'));
-        dlg.close();
+        zamknijSzczegoly();
       } catch (e) { blad.textContent = chmura.komunikatBledu(e); blad.hidden = false; }
     }, 'glowny')));
-  if (!dlg.open) dlg.showModal();
+  pokazSzczegoly(`dostep:${d.id}`, { rodzaj: 'panelAi.ustawieniaKlucza', tytul: d.opis || 'dostepAi.bezOpisu' });
   // Projekty mogą jeszcze dochodzić (pierwsze otwarcie) – odśwież listę wyboru, gdy będą.
   if (!projekty.length) wczytajProjekty().then(() => { listaWyboru(lista, new Set((d.projekty || []).map((p) => p.id))); pokazListe(); }).catch(() => {});
 }
@@ -358,7 +388,7 @@ function polaPolaczenia(id, kluczFn) {
 
 function edytujKluczDostawcy(id) {
   const d = DOSTAWCY[id];
-  const { dlg, tresc } = oknoEdycji(`Klucz API: ${d.nazwa}`);
+  const tresc = formularzEdycji('czat');
   const s = sejfKonta();
   tresc.append(el('p', { className: 'podpowiedz', textContent: tt('dostepAi.doAsystentaAiW', { slice: s.klucz(id).slice(-4) }) }));
   tresc.append(el('fieldset', { className: 'grupa-pol' }, el('legend', { textContent: tt('dostepAi.klucz') }), miejsceKlucza(async () => ({
@@ -369,29 +399,26 @@ function edytujKluczDostawcy(id) {
   tresc.append(el('fieldset', { className: 'grupa-pol' }, el('legend', { textContent: tt('dostepAi.zamienKlucz') }), el('label', { className: 'pole' }, el('span', { textContent: tt('dostepAi.nowyKluczApi') }), nowy), el('p', { className: 'podpowiedz' }, gdzie)));
   const polaczenie = polaPolaczenia(id, () => nowy.value.trim() || s.klucz(id));
   tresc.append(polaczenie.pole);
-  tresc.append(el('div', { className: 'przyciski-dialogu' },
+  tresc.append(el('div', { className: 'przyciski-dialogu ls-przyciski' },
+    przyciskAi(tt('nowyKluczAi.anuluj'), () => zamknijSzczegoly()),
     przyciskAi(tt('dostepAi.usunKlucz'), async () => {
       if (!await potwierdz(tt('dostepAi.usunacKlucz', { nazwa: d.nazwa }), tt('dostepAi.asystentAiNieBedzie'), tt('dostepAi.usun'), true)) return;
       await s.ustaw(id, '');
-      dlg.close();
+      zamknijSzczegoly();
     }, 'niebezpieczny'),
     przyciskAi(tt('dostepAi.zapisz'), async () => {
       const v = nowy.value.trim();
       if (v) { await s.ustaw(id, v); powiadom(tt('dostepAi.kluczZamieniony', { nazwa: d.nazwa })); }
       polaczenie.zapisz();
-      dlg.close();
+      zamknijSzczegoly();
     }, 'glowny')));
-  if (!dlg.open) dlg.showModal();
+  pokazSzczegoly(`dostawca:${id}`, { rodzaj: 'panelAi.kluczApiDostawcy', tytul: d.nazwa });
 }
 
-function wierszKlucza(d) {
-  const li = document.createElement('li');
-  li.dataset.id = d.id;
-  const zakres = el('span', { className: 'zakres-opis', textContent: opisZakresu(d) });
-  const szczegoly = el('span', { className: 'ciche', textContent: `${ROLE[d.rola] ? tt(ROLE[d.rola]) : d.rola}${d.rola === 'edycja' ? opisUprawnien(d) : ''} · ${d.aktywny ? opisWaznosci(d) : tt('dostepAi.wygasl')} · ${d.ostatnie_uzycie ? tt('dostepAi.ostatnioUzyty', { kiedy: kiedy(d.ostatnie_uzycie) }) : tt('dostepAi.nieuzyty')}` });
-  li.append(el('div', {}, el('strong', { textContent: d.opis || tt('dostepAi.kluczBezOpisu') }), zakres, szczegoly),
-    el('div', { className: 'klucz-akcje' }, przyciskAi(tt('dostepAi.edytuj'), () => edytujKluczAi(d))));
-  return li;
+function pozycjaKlucza(d) {
+  const id = `dostep:${d.id}`;
+  pozycje.set(id, () => edytujKluczAi(d));
+  return { id, tytul: d.opis || tt('dostepAi.kluczBezOpisu'), opis: [opisZakresu(d), `${ROLE[d.rola] ? tt(ROLE[d.rola]) : d.rola}${d.rola === 'edycja' ? opisUprawnien(d) : ''} · ${d.aktywny ? opisWaznosci(d) : tt('dostepAi.wygasl')} · ${d.ostatnie_uzycie ? tt('dostepAi.ostatnioUzyty', { kiedy: kiedy(d.ostatnie_uzycie) }) : tt('dostepAi.nieuzyty')}`] };
 }
 
 async function odswiezListe() {
@@ -402,10 +429,10 @@ async function odswiezListe() {
     powiadom(chmura.komunikatBledu(e), true);
   }
   const widoczne = lista.filter((d) => !d.odwolany);
-  for (const sposob of ['czat', 'lacznik', 'zwykly']) {
-    $(`#dostep-ai-lista-${sposob}`).replaceChildren(...widoczne.filter((d) => sposobKlucza(d) === sposob).map(wierszKlucza));
-  }
-  pokazPusto();
+  for (const id of [...pozycje.keys()]) if (id.startsWith('dostep:')) pozycje.delete(id);
+  const klucze = {};
+  for (const sposob of ['czat', 'lacznik', 'zwykly']) klucze[sposob] = widoczne.filter((d) => sposobKlucza(d) === sposob).map(pozycjaKlucza);
+  ustawWidok({ klucze });
   return widoczne.filter((d) => d.aktywny);
 }
 
@@ -416,28 +443,23 @@ function pokazZakresNowego() {
 
 // Klucze API dostawców (sejf): zapisane – z „Edytuj”; sejf zamknięty na tym urządzeniu – „Otwórz”.
 async function rysujDostawcow() {
-  const lista = $('#ai-dostawcy-lista');
-  const akcje = $('#ai-sejf-akcje');
   const s = sejfKonta();
   if (!s) return;
   let st;
-  try { st = await s.stan(); } catch (e) { lista.replaceChildren(); powiadom(chmura.komunikatBledu(e), true); return; }
-  const wiersz = (tytul, opis, przycisk) => el('li', {},
-    el('div', {}, el('strong', { className: 'nazwa-dostawcy', textContent: tytul }), el('span', { className: 'stan-klucza', textContent: opis })),
-    el('div', { className: 'klucz-akcje' }, przycisk));
+  try { st = await s.stan(); } catch (e) { ustawWidok({ dostawcy: [], sejf: null }); powiadom(chmura.komunikatBledu(e), true); return; }
+  for (const id of [...pozycje.keys()]) if (id.startsWith('dostawca:') || id === 'sejf') pozycje.delete(id);
+  let dostawcy = [];
   if (st === 'zamkniety') {
-    lista.replaceChildren(wiersz(tt('dostepAi.kluczeDostawcow'), tt('dostepAi.zaszyfrowane'),
-      przyciskAi(tt('dostepAi.otworz'), async () => { if (await otwartySejf()) { rysujDostawcow(); odswiezListe(); } }, 'glowny')));
-  } else {
-    lista.replaceChildren(...Object.entries(DOSTAWCY).filter(([id, d]) => !d.bezKlucza && st === 'otwarty' && s.klucz(id))
-      .map(([id]) => wiersz(nazwaZMozliwosciami(id), `klucz API · zaszyfrowany (…${s.klucz(id).slice(-4)})`, przyciskAi(tt('dostepAi.edytuj'), () => edytujKluczDostawcy(id)))));
+    pozycje.set('sejf', async () => { if (await otwartySejf()) { rysujDostawcow(); odswiezListe(); } });
+    dostawcy = [{ id: 'sejf', tytul: tt('dostepAi.kluczeDostawcow'), opis: [tt('dostepAi.zaszyfrowane')] }];
+  } else if (st === 'otwarty') {
+    dostawcy = Object.entries(DOSTAWCY).filter(([id, d]) => !d.bezKlucza && s.klucz(id)).map(([id]) => {
+      pozycje.set(`dostawca:${id}`, () => edytujKluczDostawcy(id));
+      return { id: `dostawca:${id}`, tytul: nazwaZMozliwosciami(id), opis: [tt('panelAi.kluczZaszyfrowany', { koncowka: s.klucz(id).slice(-4) })] };
+    });
   }
+  ustawWidok({ dostawcy, sejf: st });
   rysujWyborAsystenta(st === 'otwarty' ? Object.keys(DOSTAWCY).filter((id) => !DOSTAWCY[id].bezKlucza && s.klucz(id)) : null);
-  akcje.replaceChildren(...(st === 'otwarty'
-    ? [przyciskAi(tt('dostepAi.zamknijKluczeNaTym'), async () => { await s.zamknij(); rysujDostawcow(); }),
-      przyciskAi(tt('dostepAi.usunWszystkieZaszyfrowaneKlucze'), async () => { if (await potwierdz(tt('dostepAi.usunacZapisaneKlucze'), tt('dostepAi.wszystkieKluczeApiDostawcow'), tt('dostepAi.usun'), true)) { await s.usun(); rysujDostawcow(); } })]
-    : []));
-  pokazPusto();
 }
 
 // Czym rozmawia Asystent AI w edytorze (N1, 23.11): dostawca z zapisanym kluczem albo „kopiuj i wklej”, uprawnienia.
@@ -463,7 +485,7 @@ function zapiszAsystenta(zmiany) {
 
 // ---------- Nowy klucz – okienko (#248) ----------
 
-const TYTULY = { czat: 'Nowy klucz API dostawcy', lacznik: 'Nowy klucz – łącznik w aplikacji AI', zwykly: 'Nowy klucz – zwykły czat' };
+const TYTULY = { czat: 'panelAi.tytulCzat', lacznik: 'panelAi.tytulLacznik', zwykly: 'panelAi.tytulZwykly' };
 let projektWybrany = null;
 let czytajNoweUprawnienia = () => null;
 
@@ -485,7 +507,7 @@ function gdzieWziac() {
   $('#ai-nowy-polaczenie')?.remove();
   polaczenieNowego = polaPolaczenia(id, () => $('#ai-nowy-klucz').value.trim());
   polaczenieNowego.pole.id = 'ai-nowy-polaczenie';
-  $('#ai-nowy-dostawca-pola .rzad-przyciskow').before(polaczenieNowego.pole);
+  $('#ai-nowy-dostawca-pola').append(polaczenieNowego.pole);
   // OpenRouter (N6): zamiast wklejać klucz – logowanie u nich; klucz wraca do sejfu po powrocie.
   $('#ai-nowy-openrouter').hidden = !d?.logowanie;
   const a = $('#ai-nowy-gdzie');
@@ -500,14 +522,19 @@ function wyczyscNowy() {
   for (const id of ['#dostep-ai-claude-code', '#dostep-ai-claude-desktop']) $(id).textContent = '';
   $('#dostep-ai-gotowy').hidden = true;
   $('#dostep-ai-nowy').hidden = false;
+  delete $('#dodaj-klucz-ai').dataset.gotowy;
   $('#dostep-ai-zapamietaj')?.remove();
 }
 
 export function dodajKluczAi(rodzaj, { dostawca = null } = {}) {
   const r = TYTULY[rodzaj] ? rodzaj : 'czat';
+  if (widok.sekcja !== r) ustawSekcjeAi(r);
+  wyczyscTresc();
   wyczyscNowy();
-  $('#dodaj-klucz-ai').dataset.tryb = r;
-  $('#dodaj-klucz-ai-tytul').textContent = TYTULY[r];
+  const formularz = $('#dodaj-klucz-ai');
+  formularz.dataset.tryb = r;
+  miejsceTresci(r).append(formularz);
+  formularz.hidden = false;
   if (r === 'czat') przygotujKluczDostawcy(dostawca);
   else {
     $('#dostep-ai-opis').value = '';
@@ -518,12 +545,10 @@ export function dodajKluczAi(rodzaj, { dostawca = null } = {}) {
     czytajNoweUprawnienia = poleUprawnien($('#dostep-ai-uprawnienia'), null);
     $('#dostep-ai-uprawnienia').hidden = $('#dostep-ai-rola').value !== 'edycja';
   }
-  if (!$('#dlg-klucz-ai').open) $('#dlg-klucz-ai').showModal();
+  pokazSzczegoly('nowy', { rodzaj: 'panelAi.nowyKlucz', tytul: TYTULY[r] });
 }
 
-export function zamknijDodawanie() {
-  if ($('#dlg-klucz-ai').open) $('#dlg-klucz-ai').close();
-}
+export const zamknijDodawanie = () => zamknijSzczegoly();
 
 export async function zapiszKluczDostawcy() {
   const pole = $('#ai-nowy-klucz');
@@ -609,6 +634,7 @@ export async function utworzKluczAi() {
     $('#dostep-ai-aplikacje').open = true;
     $('#dostep-ai-nowy').hidden = true;
     $('#dostep-ai-gotowy').hidden = false;
+    $('#dodaj-klucz-ai').dataset.gotowy = '1';
     $('#dostep-ai-adres').select();
     await zapamietaj(wynik.id, wynik.klucz);
     odswiezListe();
@@ -634,8 +660,8 @@ export const kopiujKluczAi = () => kopiuj($('#dostep-ai-klucz'), 'klucz');
 export const kopiujAdresAi = () => kopiuj($('#dostep-ai-adres'), 'adres');
 
 export function zamknijDostepAi() {
-  zamknijDodawanie();
-  wyczyscNowy();
+  wyczyscTresc();
+  ustawWidok({ wybrana: null, szczegoly: false });
   if ($('#dlg-dostep-ai').open) $('#dlg-dostep-ai').close();
   przeniesPanel(false);
   document.dispatchEvent(new CustomEvent('makietka:klucze-ai'));
@@ -643,7 +669,6 @@ export function zamknijDostepAi() {
 
 // Zdarzenie close przychodzi z opóźnieniem – gdy okno zdążyło się otworzyć ponownie, panel zostaje w nim.
 $('#dlg-dostep-ai').addEventListener('close', () => { if (!$('#dlg-dostep-ai').open) przeniesPanel(false); });
-$('#dlg-klucz-ai').addEventListener('close', () => { if ($('#dlg-klucz-ai').open) return; wyczyscNowy(); rysujDostawcow(); odswiezListe(); document.dispatchEvent(new CustomEvent('makietka:klucze-ai')); });
 // „Kopiuj i wklej” (#254): projekt do otwarcia z Asystentem AI w tym trybie (#/p/<id>/asystent).
 async function wypelnijProjektyKopiuj() {
   const wybor = $('#ai-kopiuj-projekt');
@@ -665,16 +690,11 @@ const SEKCJE_AI = ['czat', 'lacznik', 'kopiuj', 'zwykly'];
 export function ustawSekcjeAi(z) {
   const sekcja = SEKCJE_AI.includes(z) ? z : 'czat';
   if (sekcja === 'kopiuj') wypelnijProjektyKopiuj();
-  const panel = $('#dostep-ai');
-  panel.dataset.sekcja = sekcja;
-  for (const b of panel.querySelectorAll('[data-sekcja-ai]')) b.setAttribute('aria-selected', String(b.dataset.sekcjaAi === sekcja));
+  $('#dostep-ai').dataset.sekcja = sekcja;
+  if (sekcja === widok.sekcja) return;
+  wyczyscTresc();
+  ustawWidok({ sekcja, wybrana: null, szczegoly: false });
 }
-$('#dostep-ai').addEventListener('click', (e) => {
-  const s = e.target.closest('[data-sekcja-ai]');
-  if (s) { ustawSekcjeAi(s.dataset.sekcjaAi); return; }
-  const b = e.target.closest('[data-dodaj-klucz-ai]');
-  if (b) dodajKluczAi(b.dataset.dodajKluczAi);
-});
 $('#dostep-ai-nowy').addEventListener('change', (e) => {
   if (e.target.name === 'dostep-ai-zakres') pokazZakresNowego();
   if (e.target.id === 'dostep-ai-rola') $('#dostep-ai-uprawnienia').hidden = e.target.value !== 'edycja';
@@ -706,3 +726,11 @@ export async function podsumowanieKluczy() {
 }
 
 document.addEventListener('makietka:klucze-ai', () => { podsumowanieKluczy(); });
+// Zmiana języka: listy i ustawienia otwartego klucza (budowane w module) od nowa; nowy klucz tłumaczy React.
+document.addEventListener('jezyk', () => {
+  pokazWydatki();
+  if (!stan.uzytkownik) return;
+  rysujDostawcow();
+  odswiezListe();
+  if ($('#edytuj-klucz-ai')) pozycje.get(widok.wybrana)?.();
+});

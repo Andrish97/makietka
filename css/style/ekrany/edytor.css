@@ -631,10 +631,25 @@ button.obraz-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-of
 #dodaj-klucz-ai[data-tryb="czat"] [data-dla]:not([data-dla~="czat"]),
 #dodaj-klucz-ai[data-tryb="lacznik"] [data-dla]:not([data-dla~="lacznik"]),
 #dodaj-klucz-ai[data-tryb="zwykly"] [data-dla]:not([data-dla~="zwykly"]) { display: none !important; }
-/* #248: trzy sekcje kluczy w ustawieniach; nowy klucz w okienku. */
-/* #250: przełącznik sekcji na górze (przełącznik segmentowy – wariant zakładek z components.css), jedna sekcja naraz. */
+/* Nowy klucz: przed utworzeniem „Anuluj” i „Utwórz klucz”, po utworzeniu tylko „Gotowe”. */
+#dodaj-klucz-ai[data-gotowy] [data-przed-utworzeniem], #dodaj-klucz-ai:not([data-gotowy]) [data-po-utworzeniu] { display: none !important; }
+/* #250: przełącznik dróg na górze (przełącznik segmentowy – wariant zakładek z components.css), jedna droga naraz.
+   Drogi z kluczami mają układ „Lista i szczegóły” (components.css); szczegóły to wyjaśnienie, nowy klucz albo ustawienia klucza. */
 .zakladki-ai { display: flex; margin: 4px 0 4px; }
-@media (max-width: 720px) { .zakladki-ai { flex-direction: column; } }
+/* Panel stoi w wąskiej kolumnie Ustawień albo w szerszym oknie edytora – układ zależy od jego szerokości, nie ekranu. */
+#dostep-ai { container-type: inline-size; }
+.sekcja-kluczy-ai { container-type: inline-size; }
+@container (max-width: 700px) { .zakladki-ai { display: grid; grid-template-columns: 1fr 1fr; } }
+@container (max-width: 420px) { .zakladki-ai { grid-template-columns: 1fr; } }
+/* Wąsko (kolumna Ustawień, telefon): lista i szczegóły na zmianę, jak w components.css poniżej 820 px. */
+@container (max-width: 679px) {
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista { display: flex; border: 0; border-radius: 0; overflow: visible; }
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista .ls-kolumna-listy { border: 1px solid var(--linia); border-radius: var(--r-m); }
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista:not(.ls-widok-szczegoly) > .ls-szczegoly { display: none; }
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista.ls-widok-szczegoly > .ls-kolumna-listy { display: none; }
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista .ls-wstecz { display: inline-flex; }
+  .sekcja-kluczy-ai .lista-szczegoly.z-lista .ls-szczegoly { padding: 0; border: 0; }
+}
 #dostep-ai[data-sekcja="czat"] .sekcja-kluczy-ai:not([data-sposob="czat"]),
 #dostep-ai[data-sekcja="lacznik"] .sekcja-kluczy-ai:not([data-sposob="lacznik"]),
 #dostep-ai[data-sekcja="kopiuj"] .sekcja-kluczy-ai:not([data-sposob="kopiuj"]),
@@ -646,11 +661,14 @@ ol.punkty-ai { padding-left: 20px; }
 .wyjasnienie-ai p { margin: 0; }
 .punkty-ai { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; color: var(--tusz-2); }
 .sekcja-kluczy-ai { display: flex; flex-direction: column; gap: 10px; padding: 8px 0 0; }
-.naglowek-kluczy-ai { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
-.naglowek-kluczy-ai h3 { margin: 0 0 2px; font-size: 15px; }
-.naglowek-kluczy-ai .podpowiedz { margin: 0; }
-.naglowek-kluczy-ai .przycisk { flex: none; }
-.sekcja-kluczy-ai .lista-dostawcow-ai:empty, .sekcja-kluczy-ai .lista-dostepow:empty { display: none; }
+.lista-kluczy-ai:empty { display: none; }
+.sekcja-kluczy-ai .ls-tytul-listy { margin-top: 6px; }
+.sekcja-kluczy-ai .pusto-kluczy { margin: 0; padding: 0 2px; }
+.ai-sejf-akcje { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 4px; }
+.ls-tresc:empty { display: none; }
+.ls-tresc > .formularz { gap: 14px; padding: 0; }
+/* Pierwsza grupa bez nagłówka pod nagłówkiem szczegółów – bez drugiej linii. */
+#ai-nowy-dostawca-pola, #dostep-ai-nowy { border-top: 0; padding-top: 0; }
 .wynik-polaczenia.dobrze { color: var(--sukces); }
 .wynik-polaczenia.blad { color: var(--blad); }
 #ai-nowy-dostawca-pola .grupa-pol { margin: 4px 0 0; padding: 0; border: 0; }
@@ -660,13 +678,6 @@ ol.punkty-ai { padding-left: 20px; }
 .klucz-pokazany { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .klucz-pokazany pre { white-space: pre-wrap; word-break: break-all; margin: 0; }
 .uwaga-planu { border-left: 3px solid var(--ostrzezenie); padding: 8px 12px; background: var(--ostrzezenie-tlo); border-radius: var(--r-s); }
-.lista-dostawcow-ai { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.lista-dostawcow-ai li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--linia); border-radius: var(--r-s); }
-.lista-dostawcow-ai .nazwa-dostawcy { flex: 1 1 180px; font-weight: 600; font-size: 14px; }
-.lista-dostawcow-ai .stan-klucza { font-size: 12.5px; color: var(--cichy); }
-.lista-dostawcow-ai li > div { display: flex; flex-direction: column; gap: 2px; flex: 1 1 200px; min-width: 0; }
-.klucz-akcje { display: flex; flex-wrap: wrap; gap: 6px; }
-.lista-dostawcow-ai input { flex: 1 1 200px; min-width: 0; }
 .lista-polaczen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .lista-polaczen button { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 6px 8px; border: 1px solid var(--linia); border-radius: var(--r-s); background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
 .lista-polaczen button:hover { border-color: var(--para); background: var(--para-tlo); }
@@ -1690,6 +1701,8 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .dialog-makieta .naglowek-dialogu [data-akcja="makieta-pelny-ekran"] { margin-left: auto; } /* obok krzyżyka, nie na środku nagłówka */
 .dialog-makieta.makieta-pelna .makieta-model, .dialog-makieta.makieta-pelna .przyciski-dialogu { display: none; }
 #dlg-ai-obraz .tryb-ai { border: 0; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; } #dlg-ai-obraz .tryb-ai legend { padding: 0; margin-bottom: 4px; }
+.koszty-ai { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--linia); }
+.limit-ai > .pole { flex: none; max-width: 360px; } /* w kolumnie podstawa .waskie (120px) robiła dziurę pod polem */
 .koszty-ai h3 { margin: 0 0 4px; font-size: 1rem; } .tabela-kosztow-ai { border-collapse: collapse; margin: 6px 0; width: 100%; max-width: 520px; font-size: .9rem; } .tabela-kosztow-ai td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--linia); } .tabela-kosztow-ai td:last-child { text-align: right; white-space: nowrap; }
 /* Uwaga E1: z rozwiniętymi dymkami i AI pasek bywa szerszy niż obszar – nie wychodzi poza ekran, przewija się w bok. */
 .pasek-narzedzi { max-width: calc(100% - 16px); overflow-x: auto; scrollbar-width: none; }
