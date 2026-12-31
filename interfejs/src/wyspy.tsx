@@ -21,7 +21,7 @@ import { OknoZnajdz } from './okna/Znajdz';
 import { OknoWzorcow } from './okna/Wzorce';
 import { OknoMarkiZastosuj } from './okna/MarkaZastosuj';
 import { OknoKonfliktu } from './okna/Konflikt';
-import { OknoDuplikatu, OknoListyKolumny } from './okna/Pytania';
+import { OknoDuplikatu, OknoListyKolumny, OknoNazwy, OknoPotwierdzenia } from './okna/Pytania';
 import { OknoSekcji } from './okna/Sekcja';
 import { OknoMakiety } from './okna/Makieta';
 import { PanelAi, NowyKluczAi } from './okna/DostepAi';
@@ -76,6 +76,8 @@ const WYSPY: Record<string, ComponentType<any>> = {
   konflikt: OknoKonfliktu,
   'obraz-duplikat': OknoDuplikatu,
   'lista-kolumny': OknoListyKolumny,
+  potwierdzenie: OknoPotwierdzenia,
+  nazwa: OknoNazwy,
   sekcja: OknoSekcji,
   makieta: OknoMakiety,
   'panel-ai': PanelAi,

@@ -23,48 +23,24 @@ export function powiadom(tekst, blad = false, akcja = null) {
   timerPowiadomienia = setTimeout(() => { el.hidden = true; }, akcja ? 9000 : (blad ? 6000 : 3000));
 }
 
-export function potwierdz(tytul, tresc, tak = 'OK', niebezpieczne = false, nie = 'Anuluj') {
-  const dlg = $('#dlg-potwierdz');
-  $('#potwierdz-tytul').textContent = tytul;
-  $('#potwierdz-tresc').textContent = tresc;
-  const b = $('#potwierdz-tak');
-  b.textContent = tak;
-  $('#potwierdz-nie').textContent = nie;
-  b.style.background = niebezpieczne ? 'var(--blad)' : '';
-  b.style.borderColor = niebezpieczne ? 'var(--blad)' : '';
-  dlg.returnValue = '';
-  dlg.showModal();
-  return new Promise((ok) => dlg.addEventListener('close', () => ok(dlg.returnValue === 'tak'), { once: true }));
+// Okna pytań rysuje React (js/okna-pytan.js). W aplikacji moduł jest od startu i sam się tu zgłasza, więc okno
+// otwiera się od razu (w tym samym zdarzeniu); gdzie indziej wczytuje się przy pierwszym pytaniu, żeby strony
+// bez okien (np. rysowanie na serwerze) nie ciągnęły interfejsu. Teksty przychodzą już przetłumaczone.
+let pytania = null;
+export function zglosOknaPytan(modul) { pytania = modul; }
+const zPytaniami = (f) => Promise.resolve(pytania ? f(pytania) : import('./okna-pytan.js').then((m) => { pytania = m; return f(m); }));
+
+export function potwierdz(tytul, tresc, tak = '', niebezpieczne = false, nie = '') {
+  return zPytaniami((m) => m.zapytajPotwierdzenie({ tytul, tresc, tak, nie, niebezpieczne })).then((w) => w === 'tak');
 }
 
 // Wybór jednej z dwóch dróg (#182): 'tak' | 'nie' | null (zamknięte bez wyboru – Esc, uchwyt, tło).
 export function zapytajOWybor(tytul, tresc, tak, nie) {
-  const dlg = $('#dlg-potwierdz');
-  $('#potwierdz-tytul').textContent = tytul;
-  $('#potwierdz-tresc').textContent = tresc;
-  const b = $('#potwierdz-tak');
-  b.textContent = tak;
-  b.style.background = '';
-  b.style.borderColor = '';
-  $('#potwierdz-nie').textContent = nie;
-  dlg.returnValue = '';
-  dlg.showModal();
-  return new Promise((ok) => dlg.addEventListener('close', () => ok(dlg.returnValue === 'tak' ? 'tak' : (dlg.returnValue === 'nie' ? 'nie' : null)), { once: true }));
+  return zPytaniami((m) => m.zapytajPotwierdzenie({ tytul, tresc, tak, nie })).then((w) => (w === 'tak' || w === 'nie' ? w : null));
 }
 
 export function zapytajONazwe(tytul, etykieta, wartosc) {
-  const dlg = $('#dlg-nazwa');
-  $('#nazwa-tytul').textContent = tytul;
-  $('#nazwa-etykieta').textContent = etykieta;
-  const input = dlg.querySelector('input');
-  input.value = wartosc;
-  dlg.returnValue = '';
-  dlg.showModal();
-  input.select();
-  return new Promise((ok) => dlg.addEventListener('close', () => {
-    const v = input.value.trim();
-    ok(dlg.returnValue === 'tak' && v ? v : null);
-  }, { once: true }));
+  return zPytaniami((m) => m.zapytajNazwe(tytul, etykieta, wartosc));
 }
 
 export function zamknijMenu() {

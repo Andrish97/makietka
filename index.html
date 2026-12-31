@@ -79,6 +79,7 @@
   <link rel="modulepreload" href="js/menu-kontekstowe.js">
   <link rel="modulepreload" href="js/menu-programu.js">
   <link rel="modulepreload" href="js/obrazy-ladowanie.js">
+  <link rel="modulepreload" href="js/okna-pytan.js">
   <link rel="modulepreload" href="js/okno-osobne.js">
   <link rel="modulepreload" href="js/paleta-polecen.js">
   <link rel="modulepreload" href="js/pasek.js">
@@ -529,16 +530,8 @@
   <!-- Seria dla innych programów (#226): szablon z polami + dane dla InDesigna/Affinity, Scribusa, Worda/Publishera. -->
   <dialog id="dlg-seria-programy" aria-labelledby="seria-programy-tytul" data-bez-tlumaczenia></dialog>
 
-  <dialog id="dlg-potwierdz">
-    <form method="dialog" class="formularz">
-      <h2 id="potwierdz-tytul"></h2>
-      <p id="potwierdz-tresc" class="ciche"></p>
-      <div class="przyciski-dialogu">
-        <button class="przycisk" value="nie" id="potwierdz-nie" data-i18n="potwierdzNie.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="tak" id="potwierdz-tak" data-i18n="potwierdzTak.ok">OK</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Potwierdzenie: React (interfejs/src/okna/Pytania.tsx), stan w js/okna-pytan.js, wołają js/ui.js potwierdz/zapytajOWybor. -->
+  <dialog id="dlg-potwierdz" aria-labelledby="potwierdz-tytul" aria-describedby="potwierdz-tresc" data-bez-tlumaczenia></dialog>
 
   <!-- Biblioteka (#131A, #134): jedno miejsce na gotowe elementy – kategorie dopisują moduły (js/biblioteka.js). -->
   <!-- Znajdź i zamień (#131C): na komputerze panel obok strony, na telefonie zasłonka. -->
@@ -574,16 +567,8 @@
   <!-- Treść okien „Wstaw tabelę” i „Seria dla innego programu” rysuje React: interfejs/src/okna/Tabela.tsx. -->
   <dialog id="dlg-tabela" aria-labelledby="tabela-tytul" data-bez-tlumaczenia></dialog>
 
-  <dialog id="dlg-nazwa">
-    <form method="dialog" class="formularz">
-      <h2 id="nazwa-tytul" data-i18n="nazwaTytul.zmienNazwe">Zmień nazwę</h2>
-      <label class="pole"><span id="nazwa-etykieta" data-i18n="nazwaEtykieta.nazwa">Nazwa</span><input name="wartosc" required maxlength="80"></label>
-      <div class="przyciski-dialogu">
-        <button class="przycisk" value="nie" formnovalidate data-i18n="dlgNazwa.anuluj">Anuluj</button>
-        <button class="przycisk glowny" value="tak" data-i18n="dlgNazwa.zapisz">Zapisz</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- Pytanie o nazwę: React (interfejs/src/okna/Pytania.tsx), stan w js/okna-pytan.js, woła js/ui.js zapytajONazwe. -->
+  <dialog id="dlg-nazwa" aria-labelledby="nazwa-tytul" data-bez-tlumaczenia></dialog>
 
   <!-- Lista dozwolonych wartości kolumny (okno Dane, ☰ przy kolumnie) -->
   <dialog id="dlg-lista-kolumny" aria-labelledby="lista-kolumny-tytul" data-bez-tlumaczenia>

@@ -125,7 +125,6 @@ export const MODULY_EDYTORA = [
   'js/ksztalty-obrazow.js',
   'js/ksztalty-wiecej.js',
   'js/obrazy-z-pol.js',
-  'js/okna-pytan.js',
   'js/rozkladanie-3d.js',
   'js/sejf-kluczy.js',
   'js/separacje.js',
