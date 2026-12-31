@@ -82,12 +82,12 @@ test('czat: wiadomość ma przycisk „Kopiuj”', async (t) => {
   const { strona, bledy } = await otworz(t);
   await strona.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await nowyProjekt(strona, 'Czat');
+  // Okno rysuje React po wczytaniu modułu czatu; odpowiedź dopisana tak jak robi to czat (dopisz z modułu).
   await strona.evaluate(async () => {
-    const lista = document.querySelector('#czat-ai-wiadomosci');
-    lista.closest('dialog').show();
+    const czat = await import('./js/app/czat-ai.js');
+    document.querySelector('#dlg-czat-ai').show();
+    czat.__dopiszDoTestu('ai', 'Odpowiedź do skopiowania.');
   });
-  // Dopisanie odpowiedzi tak jak robi to czat (dopisz z modułu czatu).
-  await strona.evaluate(async () => { (await import('./js/app/czat-ai.js')).__dopiszDoTestu?.('ai', 'Odpowiedź do skopiowania.'); });
   await strona.waitForSelector('#czat-ai-wiadomosci li.ai .czat-ai-kopiuj', { state: 'attached' });
   await strona.evaluate(() => document.querySelector('#czat-ai-wiadomosci li.ai .czat-ai-kopiuj').click());
   await strona.waitForFunction(async () => (await navigator.clipboard.readText()) === 'Odpowiedź do skopiowania.');

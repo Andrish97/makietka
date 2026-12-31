@@ -530,6 +530,7 @@ export default {
   "czatAi.czatWMakietce": "Czat w Makietce",
   "czatAi.czekamNaTwojaZgode": "Czekam na Twoją zgodę…",
   "czatAi.czytaIZmienia": "czyta i zmienia",
+  "czatAi.dolaczZdjeciaOpis": "Dołącz zdjęcia – AI je zobaczy, a Makietka wgra je do projektu",
   "czatAi.dolaczoneZdjeciaMakietkaWgrala": "\n\n[Dołączone zdjęcia – Makietka wgrała je do projektu (obrazy_projektu); wstawisz je narzędziem wstaw_obraz:\n{join}]",
   "czatAi.jakOdpowiadac": "JAK ODPOWIADAĆ: nie masz bezpośredniego dostępu do Makietki – użytkownik przenosi wiadomości. Napisz krótko (w języku użytkownika), co zrobisz, a potem JEDEN blok kodu z poleceniami:\n```makietka\n[{\"narzedzie\": \"nazwa_narzedzia\", \"parametry\": { … }}]\n```\nUżytkownik wklei go do Makietki; ona wykona polecenia po kolei i odda Ci wyniki. Gdy najpierw musisz coś przeczytać (czytaj, opis_formatu…), wyślij tylko te polecenia i poczekaj na wyniki. Parametry podawaj dokładnie według listy (* – wymagany).\n\nNARZĘDZIA:\n{narzedzia}\n\nSTAN PROJEKTU (przeglad_projektu):\n{przeglad}\n\nZADANIE UŻYTKOWNIKA:\n{tekst}",
   "czatAi.kluczNieZostalZapisany": "Klucz nie został zapisany – bez hasła do kluczy nie da się go zaszyfrować.",

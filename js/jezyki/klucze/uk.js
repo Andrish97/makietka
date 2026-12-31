@@ -530,6 +530,7 @@ export default {
   "czatAi.czatWMakietce": "Чат у Makietka",
   "czatAi.czekamNaTwojaZgode": "Чекаю на вашу згоду…",
   "czatAi.czytaIZmienia": "читає і змінює",
+  "czatAi.dolaczZdjeciaOpis": "Додайте фото – ШІ їх побачить, а Makietka завантажить їх у проєкт",
   "czatAi.dolaczoneZdjeciaMakietkaWgrala": "\n\n[Додані фото – Makietka завантажила їх до проєкту (obrazy_projektu); вставте їх інструментом wstaw_obraz:\n{join}]",
   "czatAi.jakOdpowiadac": "ЯК ВІДПОВІДАТИ: у тебе немає прямого доступу до Makietka – користувач переносить повідомлення. Коротко напиши (мовою користувача), що зробиш, а потім ОДИН блок коду з командами:\n```makietka\n[{\"narzedzie\": \"nazwa_narzedzia\", \"parametry\": { … }}]\n```\nКористувач вставить його в Makietka; вона виконає команди по черзі й поверне тобі результати. Коли спершу треба щось прочитати (czytaj, opis_formatu…), надішли лише ці команди й зачекай на результати. Параметри подавай точно за списком (* – обов’язковий).\n\nІНСТРУМЕНТИ:\n{narzedzia}\n\nСТАН ПРОЄКТУ (przeglad_projektu):\n{przeglad}\n\nЗАВДАННЯ КОРИСТУВАЧА:\n{tekst}",
   "czatAi.kluczNieZostalZapisany": "Ключ не збережено – без пароля до ключів його не можна зашифрувати.",
