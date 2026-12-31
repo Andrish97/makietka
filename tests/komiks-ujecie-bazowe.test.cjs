@@ -51,6 +51,11 @@ test('ujęcie bazowe: najpierw szeroki obraz sceny, potem kadry z nim jako wzorc
   const w = await K(async () => {
     const M = await import('./js/app/komiks-narzedzia.js');
     const p = window.seriodruk.stan.projekt;
+    // wycinek tylko dla kadru bez własnej chwili (opis, emocje) w planie ogólnym/pełnym/średnim (sposobUjecia) –
+    // takie kadry w scenach z kilkoma kadrami: bez opisu i emocji, ujęcie automatyczne
+    const tb = M.scenariuszProjektu();
+    const ko = (n) => tb.kolumny.indexOf(n);
+    for (const w of tb.wiersze) { w[ko('opis sceny')] = ''; w[ko('emocje i działania')] = ''; w[ko('ujęcie')] = ''; }
     const poz = M.pozycjeUjec(M.listaUjec().map((u) => ({ strona: u.strona, kadr: u.kadr })));
     const sceny = new Set(poz.map((x) => `${x.strona}|${x.miejsce?.nazwa || ''}`));
     const wieleKadrow = [...sceny].filter((s) => poz.filter((x) => `${x.strona}|${x.miejsce?.nazwa || ''}` === s).length >= 2).length;

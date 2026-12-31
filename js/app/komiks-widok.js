@@ -6,7 +6,7 @@
 
 import { stan, edytor } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
-import { scenariuszZTabeli } from '../komiks-scenariusz.js';
+import { scenariuszZTabeli, scenariuszDoTabeli, UJECIA, EMOCJE, idUjecia } from '../komiks-scenariusz.js';
 import { wierszDymka, kolumnyDialogu } from '../dialogi.js';
 import { zaplanujZapis } from './zapis.js';
 import * as K from './komiks-narzedzia.js';
@@ -97,7 +97,8 @@ function policz() {
     miejsce: s.kadry.find((kd) => kd.miejsce)?.miejsce || '',
     kadry: s.kadry.map((kd) => {
       const ref = `${s.nr}/${kd.nr}`;
-      return { ref, nr: kd.nr, ujecie: kd.ujecie, opis: kd.opis, postacie: kd.wKadrze,
+      return { ref, nr: kd.nr, ujecie: kd.ujecie, idUjecia: idUjecia(kd.ujecie) || '', opis: kd.opis, postacie: kd.wKadrze,
+        gra: kd.wKadrze.map((imie) => { const g = (kd.gra || []).find((x) => x.imie.toLowerCase() === imie.toLowerCase()); return { imie, emocja: g?.emocja || '', robi: g?.robi || '' }; }),
         kwestie: kd.kwestie.map((q) => ({ postac: q.postac, tekst: q.tekst, rodzaj: q.rodzaj })),
         obraz: Boolean(K.obrazUjecia(p, s.nr, kd.nr)), naStronie: naStronie.has(ref), karty: kartyKadru(p, s, kd, sw) };
     }),
@@ -105,7 +106,9 @@ function policz() {
   for (const st of strony) for (const kd of st.kadry) if (!kd.obraz) brak.push({ strona: st.nr, kadr: kd.nr });
   let koszt = '';
   try { koszt = brak.length ? opisKosztu(K.szacujUjecia(K.pozycjeUjec(brak)), biezacyJezyk()) : ''; } catch { koszt = ''; }
-  return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, rysuje, ...panel };
+  const j = biezacyJezyk();
+  const slownik = { ujecia: Object.entries(UJECIA).map(([id, u]) => ({ id, nazwa: u[j] || u.pl })), emocje: Object.values(EMOCJE).map((e) => e[j] || e.pl) };
+  return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, rysuje, slownik, ...panel };
 }
 
 export const akcjeWidoku = {
@@ -156,6 +159,26 @@ export const akcjeWidoku = {
     if (!brak.length || rysuje) return;
     rysuje = true; powiadom();
     try { await K.rysujUjecia(K.pozycjeUjec(brak)); } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
+  },
+  // Opis ujęcia krok po kroku w zakładce „Kadr” (Andrzej 31.12: „opis, który klarownie nas prowadzi”): ujęcie
+  // (przybliżenie albo kąt), emocja i działanie każdej postaci, co się dzieje – prosto do wiersza scenariusza.
+  zmienKadr: (ref, { ujecie, gra, opis } = {}) => {
+    const tb = K.scenariuszProjektu();
+    if (!tb || !ref) return;
+    const [nrS, nrK] = ref.split('/').map(Number);
+    const sc = scenariuszZTabeli(tb);
+    const kd = sc.find((x) => x.nr === nrS)?.kadry.find((x) => x.nr === nrK);
+    if (!kd) return;
+    if (ujecie !== undefined) kd.ujecie = UJECIA[ujecie] ? UJECIA[ujecie][biezacyJezyk()] || UJECIA[ujecie].pl : '';
+    if (gra !== undefined) {
+      const inne = (kd.gra || []).filter((g) => !gra.some((x) => x.imie.toLowerCase() === g.imie.toLowerCase()));
+      kd.gra = [...gra.map((g) => ({ ...((kd.gra || []).find((x) => x.imie.toLowerCase() === g.imie.toLowerCase()) || {}), ...g })), ...inne];
+    }
+    if (opis !== undefined) kd.opis = String(opis).trim();
+    scenariuszDoTabeli(tb, sc);
+    zaplanujZapis();
+    powiadom();
+    akcjeScen.odswiez();
   },
   t: (k, z) => t(k, z),
   jezyk: () => biezacyJezyk(),

@@ -55,6 +55,12 @@ async function projekt(strona, licznik) {
     await window.seriodruk.przejdzDoStrony(x.strony.findIndex((q) => q.sekcja === x.sekcje.find((s2) => s2.typ === 'komiks').id));
   });
   await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
+  // te testy sprawdzają wycinki: w szablonie kadry mają opisy i emocje, więc reguła wybrałaby nowe rysunki (sposobUjecia) –
+  // tu użytkownik wybrał wycinek dla każdego kadru
+  await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    for (const u of K.listaUjec()) K.ustawSposob(u.ref, 'wycinek');
+  });
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('sceny'));
 }
 

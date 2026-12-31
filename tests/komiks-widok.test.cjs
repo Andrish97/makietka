@@ -146,3 +146,30 @@ test('widok komiksu: tekst poprawiony w dymku na stronie wraca do scenariusza', 
   await strona.locator('#scenariusz-komiksu .kwestia-historii', { hasText: 'Biegnij szybciej' }).waitFor();
   assert.deepEqual(bledy, []);
 });
+
+test('widok komiksu: opis ujęcia krok po kroku w zakładce „Kadr” trafia do scenariusza', async (t) => {
+  const { strona, bledy } = await otworz(t, { widok: { width: 1440, height: 900 } });
+  await komiks(strona);
+  await strona.locator('#zakladka-kadr').click();
+  await strona.locator('#scenariusz-komiksu .kadr-historii').nth(1).click();
+  const opis = strona.locator('#kadr-komiksu .opis-ujecia');
+  await opis.waitFor();
+  // ujęcie z listy
+  await opis.locator('.wybor-przycisk').first().click();
+  await strona.locator('.wybor-opcja', { hasText: 'z dołu' }).click();
+  await strona.waitForFunction(() => window.seriodruk.stan.projekt.tabele.some((tb) => tb.wiersze.some((w) => w.includes('z dołu'))));
+  // co robi postać i co się dzieje
+  const gra = opis.locator('.gra-postaci').first();
+  const imie = (await gra.locator('legend').innerText()).trim();
+  await gra.locator('input').fill('macha ręką');
+  await opis.locator('textarea').click();
+  await opis.locator('textarea').fill('Wiatr porywa liście');
+  await opis.locator('h4').click();
+  const wiersz = await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.flatMap((tb) => tb.wiersze).find((w) => w.includes('z dołu')));
+  assert.ok(wiersz.some((c) => String(c).includes(`${imie}`) && String(c).includes('macha ręką')), `działanie postaci w scenariuszu: ${JSON.stringify(wiersz)}`);
+  assert.ok(wiersz.includes('Wiatr porywa liście'), 'opis sceny w scenariuszu');
+  assert.match(await opis.innerText(), /Wiatr porywa liście|Co się dzieje/);
+  if (ZRZUTY) await strona.locator('#kadr-komiksu').screenshot({ path: path.join(ZRZUTY, 'widok-opis-ujecia.png') });
+  assert.deepEqual(bledy, []);
+});
+

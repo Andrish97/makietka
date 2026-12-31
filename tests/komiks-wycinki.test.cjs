@@ -77,3 +77,15 @@ test('wycinki: położenie postaci z odpowiedzi modelu', async () => {
   assert.deepEqual(m.polozenieZOdpowiedzi(odp, ['Ala', 'Ola']), [{ imie: 'Ala', x: 0.3, y: 0.3, w: 0.1, h: 0.65 }]);
   assert.deepEqual(m.polozenieZOdpowiedzi({ candidates: [{ content: { parts: [{ text: 'nie wiem' }] } }] }, ['Ala']), []);
 });
+
+test('sposób ujęcia: wycinek tylko dla planu ogólnego/pełnego/średniego bez emocji i opisu; reszta – nowy rysunek; wybór użytkownika wygrywa', async () => {
+  const m = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'komiks-wycinki.js')).href);
+  assert.deepEqual(m.sposobUjecia({ ujecie: 'plan pełny' }), { sposob: 'wycinek', powod: 'plan' });
+  assert.deepEqual(m.sposobUjecia({ ujecie: '' }), { sposob: 'wycinek', powod: 'plan' });
+  assert.equal(m.sposobUjecia({ ujecie: 'z dołu' }).powod, 'kat');
+  assert.equal(m.sposobUjecia({ ujecie: 'close-up' }).powod, 'ostrosc');
+  assert.equal(m.sposobUjecia({ ujecie: 'plan średni', gra: [{ imie: 'Ala', emocja: 'radość', robi: '' }] }).powod, 'emocje');
+  assert.equal(m.sposobUjecia({ ujecie: 'widok ogólny', opis: 'Ala podnosi latawiec' }).powod, 'opis');
+  assert.deepEqual(m.sposobUjecia({ ujecie: 'zbliżenie', wybor: 'wycinek' }), { sposob: 'wycinek', powod: 'wybor' });
+  assert.deepEqual(m.sposobUjecia({ ujecie: 'plan pełny', wybor: 'rysunek' }), { sposob: 'rysunek', powod: 'wybor' });
+});

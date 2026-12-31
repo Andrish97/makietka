@@ -18,6 +18,9 @@ export interface KadrSceny {
   wyostrzony: boolean;
   skala: number;
   kosztWyostrzenia: string | null;
+  sposob: 'wycinek' | 'rysunek';
+  powod: string;
+  kosztRysunku: string;
 }
 export interface Scena {
   klucz: string; strona: number; miejsce: string; idSceny: string | null; adres: string | null;
@@ -33,6 +36,7 @@ export interface AkcjeScen {
   narysujOsobno: (ref: string) => void;
   wrocDoWycinka: (ref: string) => void;
   wyostrz: (ref: string) => void;
+  ustawSposob: (ref: string, wybor: 'wycinek' | 'rysunek' | null) => void;
 }
 
 export const proporcja = (k: string) => { const [a, b] = k.split(':').map(Number); return a > 0 && b > 0 ? a / b : 4 / 3; };

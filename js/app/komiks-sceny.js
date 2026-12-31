@@ -52,7 +52,8 @@ function policz() {
       const kosztWyostrzenia = skala > 1 ? opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[JAKOSC_KOMIKSU], rozdzielczosc: pxKadru * skala > 2048 ? '4K' : '2K', znakiOpisu: 400, wzorce: 1 }), biezacyJezyk()) : null;
       return { ref, strona: x.strona, kadr: x.kadr, ujecie: x.ujecie || '', ksztalt: x.ksztalt, opis: x.scena || '',
         postacie: (x.postacie || []).map((q) => q.imie), osobny: wymagaOsobnegoRysunku(x.ujecie), idObrazu: id,
-        adresObrazu: zk ? adresZasobu(zk) : null, wycinek, rysowanyOsobno: Boolean(id && !wycinek), jakosc, wyostrzony, skala, kosztWyostrzenia };
+        adresObrazu: zk ? adresZasobu(zk) : null, wycinek, rysowanyOsobno: Boolean(id && !wycinek), jakosc, wyostrzony, skala, kosztWyostrzenia,
+        sposob: x.sposob?.sposob || 'rysunek', powod: x.sposob?.powod || '', kosztRysunku: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[JAKOSC_KOMIKSU], znakiOpisu: (x.opis || '').length + 300, wzorce: (x.obrazy || []).length + 1 }), biezacyJezyk()) };
     });
     return { klucz, strona: grupa[0].strona, miejsce: grupa[0].miejsce?.nazwa || '', idSceny, adres: z ? adresZasobu(z) : null, obraz,
       kadry, koszt: opisKosztu(K.szacujUjecia(grupa), biezacyJezyk()) };
@@ -102,6 +103,8 @@ export const akcjeScen = {
     await K.wyostrzWycinek(k.idObrazu, x, { skala: k.skala > 1 ? k.skala : 2 });
     await K.poWycieciu();
   }),
+  // Sposób kadru wybrany przez użytkownika ('wycinek' | 'rysunek'; null – automatycznie według reguły).
+  ustawSposob: (ref, wybor) => { K.ustawSposob(ref, wybor); powiadom(); },
   // Powrót do wycinka po osobnym rysunku.
   wrocDoWycinka: (ref) => akcjeScen.ustawWycinek(ref, null),
   t: (k, z) => t(k, z),

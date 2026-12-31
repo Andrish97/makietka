@@ -13,6 +13,24 @@ import { proporcjaLiczbowo } from './komiks-ujecia.js';
 export const UJECIA_OSOBNE = ['zGory', 'zDolu', 'zaPlecami'];
 export const wymagaOsobnegoRysunku = (ujecie) => UJECIA_OSOBNE.includes(idUjecia(ujecie));
 
+// Sposób ujęcia (Andrzej 31.12: „ważne, żeby każde ujęcie było dobre”, „jeśli wycinek będzie tańszy i lepiej
+// powtarzalny, to też jest ok – trzeba zachować bilans”). Rysunek sceny pokazuje miejsce i postacie spokojnie, bez min
+// i akcji, więc wycinek jest dobry tylko dla kadru, który pokazuje to samo z innej odległości: plan ogólny, pełny albo
+// średni, bez emocji i działań, bez własnego opisu. Zbliżenie i detal z wycinka mają za mało pikseli do druku, inny kąt
+// to inny punkt widzenia, a mina czy akcja to treść, której na rysunku sceny nie ma – wtedy nowy rysunek z wzorców
+// (rysunek sceny idzie do niego jako wzór tła i ustawienia). Użytkownik może wybrać inaczej (wybor).
+// Zwraca { sposob: 'wycinek' | 'rysunek', powod: 'wybor' | 'kat' | 'ostrosc' | 'emocje' | 'opis' | 'plan' }.
+export const PLANY_WYCINKA = ['ogolny', 'pelny', 'sredni'];
+export function sposobUjecia({ ujecie = '', gra = [], opis = '', wybor = null } = {}) {
+  if (wybor === 'wycinek' || wybor === 'rysunek') return { sposob: wybor, powod: 'wybor' };
+  const id = idUjecia(ujecie);
+  if (UJECIA_OSOBNE.includes(id)) return { sposob: 'rysunek', powod: 'kat' };
+  if (id === 'zblizenie' || id === 'detal') return { sposob: 'rysunek', powod: 'ostrosc' };
+  if ((gra || []).some((g) => g.emocja || g.robi)) return { sposob: 'rysunek', powod: 'emocje' };
+  if (String(opis || '').trim()) return { sposob: 'rysunek', powod: 'opis' };
+  return { sposob: 'wycinek', powod: 'plan' };
+}
+
 // Wysokość wycinka względem wysokości postaci (od czubka głowy do stóp) i jego górny brzeg (w wysokościach postaci,
 // liczony od czubka głowy w górę – ujemny = nad głową). Plan pełny: cała postać z zapasem; średni: od pasa w górę;
 // zbliżenie: głowa i ramiona (głowa to ok. 1/7 wysokości postaci); detal: mniej niż twarz.

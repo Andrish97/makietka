@@ -709,6 +709,15 @@ body.w-komiksie .menu .tylko-waski-telefon[data-akcja="dane"] { display: flex; }
 .panel-kadru[aria-busy] .rysunek-sceny { opacity: .7; pointer-events: none; }
 .sekcja-kadru .znaczki-kadru { display: flex; flex-wrap: wrap; gap: 6px; }
 .sekcja-kadru .rzad-przyciskow { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Opis ujęcia krok po kroku i sposób obrazu kadru (wycinek sceny albo nowy rysunek) */
+.opis-ujecia .pole { margin: 0; }
+.opis-ujecia textarea { resize: vertical; min-height: 64px; }
+.gra-postaci { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.gra-postaci legend { grid-column: 1 / -1; padding: 0; font-size: 12.5px; font-weight: 600; color: var(--tusz-2); }
+.gra-postaci input { min-width: 0; }
+.sposob-kadru { display: flex; flex-direction: column; gap: 4px; }
+.sposob-kadru p { margin: 0; font-size: 12.5px; }
+.sposob-kadru .link { background: none; border: 0; padding: 0; color: var(--akcent); text-decoration: underline; cursor: pointer; font: inherit; }
 .kwestie-kadru { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .kwestie-kadru strong { font-weight: 600; color: var(--tusz-2); }
 /* Obsada (docs/PLAN-KOMIKS-AI-2.md): skąd jest obraz karty – „Twój”, „Z AI”, „Z AI według Twojego obrazu” */

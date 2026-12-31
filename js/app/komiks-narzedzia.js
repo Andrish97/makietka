@@ -36,7 +36,7 @@ import { generujIWstaw } from './generuj-obraz.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu } from '../ai-koszty.js';
 import { proporcjaRamki } from '../ai-obrazy.js';
 import { dataUrlZasobu, adresZasobu } from '../zasoby.js';
-import { wycinekKadru, wymagaOsobnegoRysunku, zapytaniePolozenia, polozenieZOdpowiedzi } from '../komiks-wycinki.js';
+import { wycinekKadru, wymagaOsobnegoRysunku, sposobUjecia, zapytaniePolozenia, polozenieZOdpowiedzi } from '../komiks-wycinki.js';
 
 export const wKomiksie = () => stan.tryb === 'strona' && typSekcji(biezacaSekcja()) === 'komiks';
 
@@ -1216,8 +1216,18 @@ export function pozycjeUjec(wybrane, { slajd = null } = {}) {
       const r = Math.sqrt(proporcjaLiczbowo(ksztaltUjecia(k, p, false)) * proporcjaLiczbowo(ksztaltUjecia(k, p, true)));
       ksztalt = najblizszyKsztalt(r, 1);
     }
-    return { ...plan, strona, kadr, slajd: Boolean(slajd), ksztalt };
+    return { ...plan, strona, kadr, slajd: Boolean(slajd), ksztalt, sposob: sposobKadru(p, `${strona}/${kadr}`, k) };
   });
+}
+// Sposób kadru (wycinek ze sceny albo nowy rysunek) – reguła w js/komiks-wycinki.js, wybór użytkownika w komiks_ai.sposoby.
+export const sposobKadru = (p, ref, k) => sposobUjecia({ ujecie: k?.ujecie, gra: k?.gra, opis: k?.opis, wybor: p?.komiks_ai?.sposoby?.[ref] || null });
+export function ustawSposob(ref, wybor, p = stan.projekt) {
+  const ai = { ...(p.komiks_ai || {}) };
+  const sp = { ...(ai.sposoby || {}) };
+  if (wybor) sp[ref] = wybor; else delete sp[ref];
+  ai.sposoby = sp;
+  p.komiks_ai = ai;
+  zaplanujZapis();
 }
 // Ujęcie bazowe sceny (#482, opcja w Przeglądzie): scena = kadry jednej strony scenariusza w jednym miejscu. Najpierw
 // szeroki obraz wszystkich postaci sceny na tle z obrazu miejsca (zapisany w obrazach projektu: zasob.bazowe), potem
@@ -1230,18 +1240,19 @@ export function planBazowych(pozycje, p = stan.projekt) {
   if (!maUjecieBazowe(p)) return [];
   const grupy = new Map();
   for (const x of pozycje) { const k = kluczSceny(x); if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(x); }
-  return [...grupy.entries()].filter(([, g]) => g.length >= 2 && !obrazBazowy(p, g[0])).map(([klucz, grupa]) => ({ klucz, grupa, ...opisUjeciaBazowego(p, grupa, biezacyJezyk()) }));
+  // rysunek sceny w 4K tylko wtedy, gdy któryś kadr będzie z niego wycięty; inaczej to sam wzór tła i ustawienia (2K)
+  return [...grupy.entries()].filter(([, g]) => g.length >= 2 && !obrazBazowy(p, g[0])).map(([klucz, grupa]) => ({ klucz, grupa, rozdzielczosc: grupa.some((x) => wycinanyZeSceny(x, p)) ? ROZDZIELCZOSC_SCENY : '2K', ...opisUjeciaBazowego(p, grupa, biezacyJezyk()) }));
 }
 // Kadry wycinane z rysunku sceny (decyzja 31.12, docs/PLAN-KOMIKS-AI-2.md) nie kosztują – płaci się za rysunek sceny
 // (w 4K, żeby wycinki miały dość pikseli) i za kadry z innym punktem widzenia kamery.
 export const ROZDZIELCZOSC_SCENY = '4K';
-const wycinanyZeSceny = (x, p = stan.projekt) => maUjecieBazowe(p) && !wymagaOsobnegoRysunku(x.ujecie);
+const wycinanyZeSceny = (x, p = stan.projekt) => maUjecieBazowe(p) && (x.sposob ? x.sposob.sposob === 'wycinek' : !wymagaOsobnegoRysunku(x.ujecie));
 export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => {
   const sceny = planBazowych(pozycje);
   const zeScen = new Set(sceny.flatMap((b) => b.grupa));
   const maScene = (x) => zeScen.has(x) || Boolean(maUjecieBazowe() && obrazBazowy(stan.projekt, x));
   return pozycje.filter((x) => !(maScene(x) && wycinanyZeSceny(x))).reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() + (maUjecieBazowe() ? 1 : 0) }), 0)
-    + sceny.reduce((a, b) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], rozdzielczosc: ROZDZIELCZOSC_SCENY, znakiOpisu: b.opis.length + 300, wzorce: b.obrazy.length + zWzoremStylu() }), 0);
+    + sceny.reduce((a, b) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], rozdzielczosc: b.rozdzielczosc, znakiOpisu: b.opis.length + 300, wzorce: b.obrazy.length + zWzoremStylu() }), 0);
 };
 const wczytajObrazUrl = (url) => new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = zle; i.src = url; });
 // Położenie postaci na rysunku sceny (zasob.bazowe.postacie) – odczytane raz tanim modelem tekstowym i zapamiętane;
@@ -1278,9 +1289,16 @@ export async function wytnijZeSceny(idSceny, x, { wycinek = null, p = stan.proje
   if (w.osobny) return null;
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w.w * obraz.szer)); c.height = Math.max(1, Math.round(w.h * obraz.wys));
-  c.getContext('2d').drawImage(img, w.x * obraz.szer, w.y * obraz.wys, c.width, c.height, 0, 0, c.width, c.height);
-  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.93));
-  const { id } = await przyjmijPlik(p, blob, `${(z?.nazwa || 'scena').replace(/\.[a-z0-9]+$/i, '')}-${x.strona}-${x.kadr}.jpg`);
+  // dwa kadry z identycznym wycinkiem dałyby ten sam plik (jeden obraz projektu z jednym ujęciem) – drugi przesunięty o piksel
+  let id = null;
+  for (let przes = 0; przes < 4 && !id; przes += 1) {
+    c.getContext('2d').drawImage(img, w.x * obraz.szer + przes, w.y * obraz.wys, c.width, c.height, 0, 0, c.width, c.height);
+    const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.93));
+    const r = await przyjmijPlik(p, blob, `${(z?.nazwa || 'scena').replace(/\.[a-z0-9]+$/i, '')}-${x.strona}-${x.kadr}.jpg`);
+    const u = p.zasoby[r.id]?.ujecie;
+    if (!r.byl || !u || (u.strona === x.strona && u.kadr === x.kadr)) id = r.id;
+  }
+  if (!id) return null;
   p.zasoby[id].zeSceny = { id: idSceny, x: w.x, y: w.y, w: w.w, h: w.h };
   p.zasoby[id].ujecie = { strona: x.strona, kadr: x.kadr, ...(x.slajd ? { wersja: 'slajdy' } : {}) };
   return id;
@@ -1346,7 +1364,7 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
     try {
       postep({ nr: 0, ile: pozycje.length, ref: `${b.grupa[0].strona}/*`, krok: 'bazowe' });
       const wz = (await Promise.all(b.obrazy.map(wzorzecKarty))).filter(Boolean);
-      const w = await generujIWstaw({ opis: b.opis, jakosc, rozdzielczosc: ROZDZIELCZOSC_SCENY, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true, pamiec: zPamieci ? { pomin: uzyte } : null });
+      const w = await generujIWstaw({ opis: b.opis, jakosc, rozdzielczosc: b.rozdzielczosc, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true, pamiec: zPamieci ? { pomin: uzyte } : null });
       wynik.zl += w.zl;
       uzyte.add(w.id);
       if (w.zPamieci) wynik.zPamieci += 1;

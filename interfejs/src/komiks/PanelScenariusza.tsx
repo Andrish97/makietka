@@ -11,10 +11,12 @@ export const rodzaj = (r: string) => (RODZAJE.includes(r) ? t(`komiksWidok.rodza
 
 export interface Kwestia { postac: string; tekst: string; rodzaj: string }
 export interface KartaSwiata { rodzaj: 'postacie' | 'miejsca' | 'stroje' | 'rekwizyty'; wiersz: number | null; nazwa: string; adres: string | null; postac?: string }
-export interface KadrScenariusza { ref: string; nr: number; ujecie: string; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; naStronie: boolean; karty: KartaSwiata[] }
+export interface GraPostaci { imie: string; emocja: string; robi: string }
+export interface KadrScenariusza { ref: string; nr: number; ujecie: string; idUjecia: string; gra: GraPostaci[]; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; naStronie: boolean; karty: KartaSwiata[] }
 interface Swiat { postacie: KartaSwiata[]; miejsca: KartaSwiata[]; stroje: KartaSwiata[]; rekwizyty: KartaSwiata[]; bezObrazu: number }
 export interface StronaScenariusza { nr: number; miejsce: string; kadry: KadrScenariusza[] }
 export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean;
+  slownik?: { ujecia: { id: string; nazwa: string }[]; emocje: string[] };
   prawy: 'postacie' | 'miejsca' | 'rekwizyty' | 'styl' | null; kartaStart: { rodzaj: 'postacie' | 'miejsca' | 'rekwizyty' | 'stroje'; wiersz: number | null; nazwa?: string; postac?: string } | null; nrPanelu: number }
 export interface AkcjeWidoku {
   sluchaj: (f: () => void) => () => void;
@@ -26,6 +28,7 @@ export interface AkcjeWidoku {
   karta: (k: KartaSwiata) => void;
   wrocDoKadru: () => void;
   narysujBrakujace: () => void;
+  zmienKadr: (ref: string, zmiany: { ujecie?: string; gra?: GraPostaci[]; opis?: string }) => void;
 }
 
 function KadrNaLiscie({ k, wybrany, onWybierz }: { k: KadrScenariusza; wybrany: boolean; onWybierz: () => void }) {
