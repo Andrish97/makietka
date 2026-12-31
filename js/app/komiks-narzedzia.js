@@ -385,7 +385,27 @@ export const sekcjeKomiksu = (p) => (p?.sekcje || []).filter((x) => typSekcji(x)
 // w komiksie aktywnym (p.komiks_aktywny – sekcja bieżącej strony, ustawiana przy przejściu do niej). Stan komiksu
 // aktywnego jest w p.komiks_kadry i p.komiks_ai.sposoby (jak dotąd), pozostałych – w ich sekcjach (sekcja.komiks).
 // Pierwszy komiks projektu przyjmuje obrazy ujęć bez sekcji (projekty sprzed podziału).
-export const aktywnyKomiks = (p = stan.projekt) => { const l = sekcjeKomiksu(p); return l.find((x) => x.id === p?.komiks_aktywny) || l[0] || null; };
+// Projekty sprzed podziału z kilkoma sekcjami komiksu miały jeden komiks na wszystkie sekcje (strony liczone przez
+// sekcje) – zostają tak (p.komiks_razem); sekcja dodana potem przez „Nowa część historii” jest osobna (komiks_osobny).
+// Decyzja zapada raz, przy pierwszym użyciu komiksu w projekcie.
+function grupaRazem(p) {
+  if (!p) return null;
+  const l = sekcjeKomiksu(p);
+  if (p.komiks_razem === undefined && l.length) {
+    p.komiks_razem = l.length > 1 && !p.komiks_aktywny && !l.some((x) => x.komiks_scenariusz || x.komiks || x.komiks_osobny);
+  }
+  if (!p.komiks_razem) return null;
+  const g = l.filter((x) => !x.komiks_osobny);
+  return g.length > 1 ? g : null;
+}
+export const aktywnyKomiks = (p = stan.projekt) => {
+  const l = sekcjeKomiksu(p);
+  const a = l.find((x) => x.id === p?.komiks_aktywny) || l[0] || null;
+  const g = grupaRazem(p);
+  return g && g.includes(a) ? g[0] : a;
+};
+// Sekcje bieżącego komiksu (zwykle jedna; w starym projekcie „razem” – wszystkie jego sekcje).
+const sekcjeAktywnegoKomiksu = (p) => { const a = aktywnyKomiks(p); if (!a) return []; const g = grupaRazem(p); return g && g[0] === a ? g : [a]; };
 export function ujecieWKomiksie(u, p = stan.projekt) {
   if (!u) return false;
   const sek = aktywnyKomiks(p);
@@ -397,7 +417,9 @@ export { ujecieZasobu };
 const UKLAD_WSPOLNY = ['wyglad', 'rynna', 'tryb', 'slajd', 'slajd_tytulowy'];
 export function ustawAktywnyKomiks(id, p = stan.projekt) {
   const obecny = aktywnyKomiks(p);
-  const nowy = sekcjeKomiksu(p).find((x) => x.id === id);
+  const g = grupaRazem(p);
+  let nowy = sekcjeKomiksu(p).find((x) => x.id === id);
+  if (g && g.includes(nowy)) nowy = g[0];
   if (!nowy || !obecny || nowy === obecny) { if (nowy && p.komiks_aktywny !== nowy.id) p.komiks_aktywny = nowy.id; return false; }
   obecny.komiks = { ...(obecny.komiks || {}), kadry: p.komiks_kadry || {}, sposoby: p.komiks_ai?.sposoby || {} };
   const z = nowy.komiks || {};
@@ -439,7 +461,7 @@ function wygladKadrow(p) {
 // Strony komiksu bez slajdu tytułowego (#470) – tylko strony z ujęciami scenariusza.
 export const stronyKomiksu = (p) => {
   const w = wersjaRobocza(p);
-  const sekcje = new Set((w ? [w === 'slajdy' ? sekcjaSlajdow(p) : sekcjaDruku(p)] : [aktywnyKomiks(p)].filter(Boolean)).map((s) => s.id));
+  const sekcje = new Set((w ? [w === 'slajdy' ? sekcjaSlajdow(p) : sekcjaDruku(p)] : sekcjeAktywnegoKomiksu(p)).map((s) => s.id));
   return (sekcje.size ? p.strony.filter((s) => sekcje.has(s.sekcja)) : p.strony).filter((s) => !s.slajd_tytulowy);
 };
 

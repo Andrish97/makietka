@@ -13,6 +13,8 @@ import { kolumnyDialogu } from '../dialogi.js';
 import { zaplanujZapis } from './zapis.js';
 import * as K from './komiks-narzedzia.js';
 
+const typSekcjiKomiks = (x) => K.sekcjeKomiksu({ sekcje: [x] }).length > 0;
+
 const RODZAJE = ['postacie', 'miejsca', 'rekwizyty'];
 const bez = (x) => String(x || '').trim().toLowerCase();
 const jestScenariuszem = (tb) => kolumnyDialogu(tb).strona >= 0 && kolumnyDialogu(tb).tekst >= 0;
@@ -29,8 +31,11 @@ export function nowaCzescWSekcji({ nazwa = '' } = {}, p = stan.projekt) {
   const kopia = JSON.parse(JSON.stringify(wzor));
   const sek = { ...kopia, id: `sek_${Date.now().toString(36)}`, nazwa: nazwa.trim() || nazwaKolejnejCzesci(p) };
   delete sek.komiks_scenariusz; delete sek.komiks;
-  p.sekcje.splice(p.sekcje.indexOf(wzor) + 1, 0, sek);
-  const ostatnia = p.strony.reduce((n, st, i) => (st.sekcja === wzor.id ? i : n), p.strony.length - 1);
+  sek.komiks_osobny = true; // w starym projekcie z jednym komiksem na kilka sekcji – nowa część jest osobna
+  const ostatniaSekcja = p.sekcje.reduce((n, x, i) => (typSekcjiKomiks(x) && (x === wzor || (p.komiks_razem && !x.komiks_osobny)) ? i : n), p.sekcje.indexOf(wzor));
+  p.sekcje.splice(ostatniaSekcja + 1, 0, sek);
+  const doTego = new Set(p.sekcje.slice(0, ostatniaSekcja + 1).map((x) => x.id));
+  const ostatnia = p.strony.reduce((n, st, i) => (doTego.has(st.sekcja) ? i : n), p.strony.length - 1);
   const st = nowaStrona(t('komiksCzesc.strona1'), sek.id);
   p.strony.splice(ostatnia + 1, 0, st);
   zaplanujZapis();
@@ -60,7 +65,7 @@ export function projektNowejCzesci(p, { nazwa, zostaw = {} } = {}) {
   const komiksy = new Set(K.sekcjeKomiksu(kopia).map((x) => x.id));
   if (aktywna) {
     kopia.sekcje = kopia.sekcje.filter((x) => !komiksy.has(x.id) || x.id === aktywna.id);
-    delete aktywna.komiks_scenariusz; delete aktywna.komiks;
+    delete aktywna.komiks_scenariusz; delete aktywna.komiks; delete aktywna.komiks_osobny;
     const pierwsza = kopia.strony.findIndex((st) => komiksy.has(st.sekcja));
     kopia.strony = kopia.strony.filter((st) => !komiksy.has(st.sekcja));
     kopia.strony.splice(Math.max(0, pierwsza), 0, nowaStrona(t('komiksCzesc.strona1'), aktywna.id));
@@ -72,6 +77,7 @@ export function projektNowejCzesci(p, { nazwa, zostaw = {} } = {}) {
   delete ai.sposoby; delete ai.w_tle;
   kopia.komiks_ai = ai;
   delete kopia.komiks_aktywny;
+  kopia.komiks_razem = false;
   // obrazy: bez obrazów ujęć, rysunków scen i wycinków; rysunki AI, których już nic nie używa – też
   const uzyte = JSON.stringify({ strony: kopia.strony, sekcje: kopia.sekcje, tabele: kopia.tabele, wzorce: kopia.wzorce, style: kopia.style, komiks_ai: kopia.komiks_ai });
   for (const [id, z] of Object.entries(kopia.zasoby || {})) {

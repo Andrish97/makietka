@@ -148,3 +148,58 @@ test('nowa część historii: nowa sekcja komiksu z okna i nowy projekt z wybran
   assert.equal(po.stronKomiksu, 1);
   assert.deepEqual(bledy, []);
 });
+
+test('stary projekt z komiksem na dwie sekcje zostaje jednym komiksem; nowa część obok jest osobna', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyKomiks(strona, 'Stary');
+  // stary zapis: druga sekcja komiksu z dalszymi stronami tego samego komiksu, obrazy ujęć bez sekcji
+  const przed = await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const { nowaStrona } = await import('./js/projekt.js');
+    const { przyjmijPlik } = await import('./js/obrazy-projektu.js');
+    const p = window.seriodruk.stan.projekt;
+    const wzor = p.sekcje.find((s) => s.typ === 'komiks');
+    const sek = { ...JSON.parse(JSON.stringify(wzor)), id: 'sek_dalej', nazwa: 'Dalej' };
+    const ostatnia = p.strony.reduce((n, st, i) => (st.sekcja === wzor.id ? i : n), 0);
+    p.sekcje.splice(p.sekcje.indexOf(wzor) + 1, 0, sek);
+    p.strony.splice(ostatnia + 1, 0, nowaStrona('Strona X', sek.id));
+    delete p.komiks_razem; delete p.komiks_aktywny; delete wzor.komiks_scenariusz;
+    const u = K.listaUjec(p).at(-1);
+    const blob = await (await fetch('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==')).blob();
+    const r = await przyjmijPlik(p, blob, 'stary.png');
+    p.zasoby[r.id].ujecie = { strona: u.strona, kadr: u.kadr };
+    return { stron: K.stronyKomiksu(p).length, ujec: K.listaUjec(p).length, ref: u.ref };
+  });
+  const stan = () => strona.evaluate(async (ref) => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const p = window.seriodruk.stan.projekt;
+    const [s1, k1] = ref.split('/').map(Number);
+    return { razem: p.komiks_razem, stron: K.stronyKomiksu(p).length, ujec: K.listaUjec(p).length, obraz: Boolean(K.obrazUjecia(p, s1, k1)), aktywny: K.aktywnyKomiks(p)?.nazwa };
+  }, przed.ref);
+  // strona drugiej sekcji – nadal ten sam komiks
+  await strona.evaluate(async () => { const x = window.seriodruk.stan.projekt; await window.seriodruk.przejdzDoStrony(x.strony.findIndex((q) => q.sekcja === 'sek_dalej')); await new Promise((ok) => setTimeout(ok, 300)); });
+  const s1 = await stan();
+  assert.equal(s1.razem, true);
+  assert.equal(s1.stron, przed.stron, 'strony obu sekcji');
+  assert.ok(await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).stronyKomiksu(window.seriodruk.stan.projekt).some((st) => st.sekcja === 'sek_dalej')));
+  assert.equal(s1.ujec, przed.ujec);
+  assert.ok(s1.obraz, 'stary obraz ujęcia zostaje');
+  // nowa część – osobny komiks za obiema sekcjami
+  const nowa = await strona.evaluate(async () => {
+    const C = await import('./js/app/komiks-nowa-czesc.js');
+    const { indeks } = C.nowaCzescWSekcji({ nazwa: 'Część nowa' });
+    const p = window.seriodruk.stan.projekt;
+    await window.seriodruk.przejdzDoStrony(indeks);
+    await new Promise((ok) => setTimeout(ok, 300));
+    return { po: p.sekcje.map((s) => s.id).indexOf(p.strony[indeks].sekcja) > p.sekcje.map((s) => s.id).indexOf('sek_dalej') };
+  });
+  assert.ok(nowa.po, 'nowa sekcja za starym komiksem');
+  const s2 = await stan();
+  assert.equal(s2.aktywny, 'Część nowa');
+  assert.equal(s2.ujec, 0);
+  assert.equal(s2.stron, 1);
+  await strona.evaluate(async () => { const x = window.seriodruk.stan.projekt; await window.seriodruk.przejdzDoStrony(x.strony.findIndex((q) => q.sekcja === 'sek_dalej')); await new Promise((ok) => setTimeout(ok, 300)); });
+  const s3 = await stan();
+  assert.deepEqual({ stron: s3.stron, ujec: s3.ujec, obraz: s3.obraz }, { stron: s1.stron, ujec: s1.ujec, obraz: true });
+  assert.deepEqual(bledy, []);
+});
