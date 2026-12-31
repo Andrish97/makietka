@@ -34,6 +34,7 @@ import { OknoSejfu } from './okna/SejfAi';
 import { OknoPolaczenia } from './okna/PolaczAi';
 import { OknoTekstuAi, OknoKolumnyAi } from './okna/TekstAi';
 import { OknoObrazuAi } from './okna/ObrazAi';
+import { Paleta } from './okna/Paleta';
 import { PasekPodgladu } from './ekrany/PasekPodgladu';
 import { PasekEdytora } from './ekrany/PasekEdytora';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
@@ -82,6 +83,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   tekstAi: OknoTekstuAi,
   kolumnaAi: OknoKolumnyAi,
   obrazAi: OknoObrazuAi,
+  paleta: Paleta,
   tabela: OknoTabeli,
   seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,

@@ -4803,6 +4803,7 @@ export default {
   "oknoPdf.wrocIPopraw": "Wróć i popraw",
   "oknoPdf.zdjeciaTezWCmyk": "Zdjęcia też w CMYK (większy plik)",
   "opisFormatu.a5": "A5",
+  "paletaPolecen.nicNiePasuje": "Nic nie pasuje.",
   "paletaPolecen.polecenia": "Polecenia",
   "paletaPolecen.szukajPolecenia": "Szukaj polecenia",
   "paletaPolecen.szukajPoleceniaNpPdf": "Szukaj polecenia… (np. pdf, dane, obraz)",

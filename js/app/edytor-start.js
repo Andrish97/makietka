@@ -1096,13 +1096,13 @@ export function wstawKod(rodzaj = 'qr') {
 }
 const wEdytorze = () => document.body.dataset.ekran === 'edytor' && Boolean(stan.projekt);
 // Praca (#131C): znajdź i zamień, malarz formatów, Moje elementy, pisownia.
-dodajPolecenie({ nazwa: 'Komentarze', opis: t('edytorStart.listaKomentarzyProjektuPrzycisk'), wykonaj: () => otworzKomentarze(), dostepne: () => Boolean(stan.projekt) });
-dodajPolecenie({ nazwa: 'Dodaj komentarz', opis: t('edytorStart.narzedzieKomentarzKliknijMiejsce'), wykonaj: () => narzedzieKomentarz(), dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Znajdź i zamień', opis: t('edytorStart.tekstyWszystkichStronI'), wykonaj: () => otworzZnajdz(), dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Kopiuj wygląd', opis: t('edytorStart.malarzFormatowWygladZaznaczonego'), wykonaj: () => kopiujWyglad(false), dostepne: () => wEdytorze() && Boolean(edytor.aktywny) });
-dodajPolecenie({ nazwa: 'Zapisz w bibliotece', opis: t('edytorStart.zaznaczenieTrafiDoBiblioteki'), wykonaj: () => zapiszWBibliotece(), dostepne: () => wEdytorze() && Boolean(edytor.aktywny) });
-dodajPolecenie({ nazwa: 'Moje elementy', opis: t('edytorStart.bibliotekaElementyZapisaneNa'), wykonaj: () => otworzBiblioteke('moje'), dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Sprawdzaj pisownię', opis: t('edytorStart.wlaczAlboWylaczFalista'), wykonaj: () => { sprawdzanie.ustawWlaczona(!sprawdzanie.wlaczona()); panel.zbuduj(); }, dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Komentarze', opis: 'edytorStart.listaKomentarzyProjektuPrzycisk', wykonaj: () => otworzKomentarze(), dostepne: () => Boolean(stan.projekt) });
+dodajPolecenie({ nazwa: 'Dodaj komentarz', opis: 'edytorStart.narzedzieKomentarzKliknijMiejsce', wykonaj: () => narzedzieKomentarz(), dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Znajdź i zamień', opis: 'edytorStart.tekstyWszystkichStronI', wykonaj: () => otworzZnajdz(), dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Kopiuj wygląd', opis: 'edytorStart.malarzFormatowWygladZaznaczonego', wykonaj: () => kopiujWyglad(false), dostepne: () => wEdytorze() && Boolean(edytor.aktywny) });
+dodajPolecenie({ nazwa: 'Zapisz w bibliotece', opis: 'edytorStart.zaznaczenieTrafiDoBiblioteki', wykonaj: () => zapiszWBibliotece(), dostepne: () => wEdytorze() && Boolean(edytor.aktywny) });
+dodajPolecenie({ nazwa: 'Moje elementy', opis: 'edytorStart.bibliotekaElementyZapisaneNa', wykonaj: () => otworzBiblioteke('moje'), dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Sprawdzaj pisownię', opis: 'edytorStart.wlaczAlboWylaczFalista', wykonaj: () => { sprawdzanie.ustawWlaczona(!sprawdzanie.wlaczona()); panel.zbuduj(); }, dostepne: wEdytorze });
 podlaczPisownie();
 ustawPisowniePanelu(sprawdzanie);
 $('#widok-pisownia').addEventListener('change', (e) => { sprawdzanie.ustawWlaczona(e.target.checked); panel.zbuduj(); });
@@ -1110,12 +1110,12 @@ $('#widok-pisownia').addEventListener('change', (e) => { sprawdzanie.ustawWlaczo
 // Książka (#131B): spis treści, skorowidz, przypis, hasło skorowidza.
 const poKsiazce = () => { zaplanujZapis(); setTimeout(() => odswiezKsiazke().catch((e) => console.error(e)), 50); };
 const zTekstem = () => wEdytorze() && edytor.aktywny?.type === 'textbox';
-dodajPolecenie({ nazwa: 'Wstaw spis treści', opis: t('edytorStart.rozdzialyZNumeramiStron'), wykonaj: () => { edytor.dodajElementKsiazki('spis'); poKsiazce(); }, dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Wstaw skorowidz', opis: t('edytorStart.haslaAlfabetycznieZNumerami'), wykonaj: () => { edytor.dodajElementKsiazki('skorowidz'); poKsiazce(); }, dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Wstaw przypis', opis: t('edytorStart.przypisDolnyWMiejscu'), wykonaj: () => { edytor.wstawPrzypis(''); poKsiazce(); panel.zbuduj(); }, dostepne: zTekstem });
-dodajPolecenie({ nazwa: 'Dodaj do skorowidza', opis: t('edytorStart.zaznaczoneSlowoTrafiaDo'), wykonaj: () => { if (edytor.dodajDoSkorowidza()) poKsiazce(); else powiadom(t('edytorStart.zaznaczSlowoWPisanym'), true); }, dostepne: zTekstem });
-dodajPolecenie({ nazwa: 'Wstaw kod QR', opis: t('edytorStart.adresTekstEMail'), wykonaj: () => wstawKod('qr'), dostepne: wEdytorze });
-dodajPolecenie({ nazwa: 'Wstaw kod kreskowy EAN / ISBN', opis: t('edytorStart.ean13AlboIsbn'), wykonaj: () => wstawKod('ean'), dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Wstaw spis treści', opis: 'edytorStart.rozdzialyZNumeramiStron', wykonaj: () => { edytor.dodajElementKsiazki('spis'); poKsiazce(); }, dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Wstaw skorowidz', opis: 'edytorStart.haslaAlfabetycznieZNumerami', wykonaj: () => { edytor.dodajElementKsiazki('skorowidz'); poKsiazce(); }, dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Wstaw przypis', opis: 'edytorStart.przypisDolnyWMiejscu', wykonaj: () => { edytor.wstawPrzypis(''); poKsiazce(); panel.zbuduj(); }, dostepne: zTekstem });
+dodajPolecenie({ nazwa: 'Dodaj do skorowidza', opis: 'edytorStart.zaznaczoneSlowoTrafiaDo', wykonaj: () => { if (edytor.dodajDoSkorowidza()) poKsiazce(); else powiadom(t('edytorStart.zaznaczSlowoWPisanym'), true); }, dostepne: zTekstem });
+dodajPolecenie({ nazwa: 'Wstaw kod QR', opis: 'edytorStart.adresTekstEMail', wykonaj: () => wstawKod('qr'), dostepne: wEdytorze });
+dodajPolecenie({ nazwa: 'Wstaw kod kreskowy EAN / ISBN', opis: 'edytorStart.ean13AlboIsbn', wykonaj: () => wstawKod('ean'), dostepne: wEdytorze });
 
 export { otworzProjekt, zapiszTeraz, sprawdzKonto, synchronizuj, poWysylkach, pokazEdytor } from './zapis.js';
 export { pokazPodglad, otworzUdostepnianie } from './podglad-ekran.js';

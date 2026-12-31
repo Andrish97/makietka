@@ -4803,6 +4803,7 @@ export default {
   "oknoPdf.wrocIPopraw": "Повернутися й виправити",
   "oknoPdf.zdjeciaTezWCmyk": "Фото теж у CMYK (більший файл)",
   "opisFormatu.a5": "A5",
+  "paletaPolecen.nicNiePasuje": "Нічого не знайдено.",
   "paletaPolecen.polecenia": "Команди",
   "paletaPolecen.szukajPolecenia": "Пошук команди",
   "paletaPolecen.szukajPoleceniaNpPdf": "Пошук команди… (напр. pdf, дані, зображення)",

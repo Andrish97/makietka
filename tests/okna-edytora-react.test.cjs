@@ -17,6 +17,7 @@ const OKNA = [
   ['wypełnij kolumnę AI', async () => {
     (await import('./js/app/tekst-ai.js')).oknoKolumnyAi({ kolumny: ['dzien', 'mysl'], wiersze: [['poniedziałek', ''], ['wtorek', 'Już jest.']] }, 1);
   }, '#dlg-ai-kolumna', 'textarea[name="polecenie"]'],
+  ['paleta poleceń', async () => { (await import('./js/paleta-polecen.js')).otworzPalete(); }, '#paleta-polecen', '.paleta-lista li'],
   ['eksport', async () => { (await import('./js/app/eksport-okno.js')).otworzEksport(); }, '#dlg-eksport', '.lista-formatow'],
   ['raport przeniesienia', async () => {
     const [{ Raport }, { pokazRaport }] = await Promise.all([import('./js/raport-przeniesienia.js'), import('./js/app/raport-okno.js')]);
