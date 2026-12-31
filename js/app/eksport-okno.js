@@ -1,18 +1,51 @@
-// Okno „Eksport” (silnik eksportów, krok 1): spis formatów z js/eksport-formaty.js, okno rysuje React
-// (interfejs/src/okna/Eksport.tsx). Wybrany format zapamiętany na urządzeniu; wykonanie przez rejestr akcji
-// (data-akcja formatu) – te same czynności co z dawnego podmenu „Inne formaty i import”.
+// Okno „Eksport” (silnik eksportów): spis formatów z js/eksport-formaty.js, okno rysuje React
+// (interfejs/src/okna/Eksport.tsx). Wykonanie przez rejestr akcji (data-akcja formatu) – te same czynności co
+// z dawnego podmenu „Inne formaty i import”. Krok 2: formaty stron (wyborZakresu) dostają zakres – cały projekt,
+// wybrane sekcje albo strony jak w Wordzie; format i zakres zapamiętane w projekcie (projekt.eksport, wspólne
+// z oknem PDF), a bez projektu na urządzeniu.
 import { $ } from '../ui.js';
 import { zamontuj, flushSync } from '../react/wyspy.js';
 import { dodajUchwyt } from '../zaslonki.js';
 import { GRUPY_EKSPORTU, FORMATY_EKSPORTU, formatEksportu } from '../eksport-formaty.js';
+import { uwagaZakresu, zakresProjektu, zapamietajEksport } from '../zakres-eksportu.js';
+import { wybierzEgzemplarze } from '../eksport.js';
+import { rozwin } from '../serie.js';
+import { stan } from './kontekst.js';
+import { zapiszBiezacyCel, zaplanujZapis } from './zapis.js';
 
 const dlg = $('#dlg-eksport');
 const PAMIEC = 'makietka-eksport-format';
 const pamietany = () => { try { return localStorage.getItem(PAMIEC); } catch { return null; } };
 
 const sluchacze = new Set();
-let widok = { grupy: GRUPY_EKSPORTU, formaty: FORMATY_EKSPORTU, wybrany: formatEksportu(pamietany())?.id || 'pdf', szczegoly: false };
+const ZAKRES_PUSTY = { tryb: 'wszystko', sekcje: [], wybrane: [], strony: '', ileStron: 0, ile: 0 };
+let widok = { grupy: GRUPY_EKSPORTU, formaty: FORMATY_EKSPORTU, wybrany: formatEksportu(pamietany())?.id || 'pdf', szczegoly: false, zakres: ZAKRES_PUSTY };
+let ciag = null; // strony projektu po rozwinięciu serii – liczone przy otwarciu okna
 const ustaw = (zmiany) => { widok = { ...widok, ...zmiany }; for (const f of sluchacze) f(); };
+
+// Ile stron obejmie zakres (napisy i uwagi składa okno – po zmianie języka od razu w nowym).
+function przeliczZakres(z) {
+  const nowy = { ...widok.zakres, ...z };
+  nowy.ile = ciag ? wybierzEgzemplarze(ciag, { zakres: nowy.tryb, sekcje: nowy.wybrane, strony: nowy.strony }).length : 0;
+  ustaw({ zakres: nowy });
+}
+
+function przygotujZakres() {
+  const projekt = stan.projekt;
+  if (!projekt) { ciag = null; ustaw({ zakres: ZAKRES_PUSTY }); return; }
+  zapiszBiezacyCel();
+  ciag = rozwin(projekt);
+  const ile = new Map();
+  for (const e of ciag.egzemplarze) ile.set(e.sekcja.id, (ile.get(e.sekcja.id) || 0) + 1);
+  const sekcje = projekt.sekcje.filter((s) => ile.get(s.id)).map((s) => ({ id: s.id, nazwa: s.nazwa, ile: ile.get(s.id) }));
+  const zap = zakresProjektu(projekt, ciag);
+  const n = ciag.egzemplarze.length;
+  przeliczZakres({
+    tryb: zap.zakres, sekcje, ileStron: n,
+    wybrane: zap.zakres === 'sekcje' ? zap.sekcje : sekcje.slice(0, 1).map((s) => s.id),
+    strony: zap.strony || (n > 1 ? `1-${n}` : '1'),
+  });
+}
 
 // Czynność formatu przez rejestr akcji – jak kliknięcie przycisku z data-akcja.
 function wykonaj(akcja) {
@@ -23,21 +56,39 @@ function wykonaj(akcja) {
   b.remove();
 }
 
+async function eksportuj() {
+  const f = formatEksportu(widok.wybrany);
+  if (!f) return;
+  const z = widok.zakres;
+  if (f.wyborZakresu && !z.ile) return; // pusty zakres – przycisk i tak wyłączony
+  const opcje = f.wyborZakresu ? { zakres: z.tryb, sekcje: z.wybrane, strony: z.strony } : {};
+  if (stan.projekt && zapamietajEksport(stan.projekt, { format: f.id, ...opcje })) zaplanujZapis({ historia: false }); // bez kroku cofania
+  dlg.close();
+  if (f.wyborZakresu) (await import('./edytor-start.js')).akcje[f.id](opcje);
+  else wykonaj(f.id);
+}
+
 flushSync(() => zamontuj('eksport', dlg, {
   akcje: {
     sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
     stan: () => widok,
     wybierz: (id) => { ustaw({ wybrany: id, szczegoly: true }); try { localStorage.setItem(PAMIEC, id); } catch { /* tryb prywatny */ } },
     doListy: () => ustaw({ szczegoly: false }),
-    eksportuj: () => { const id = widok.wybrany; dlg.close(); wykonaj(id); },
+    ustawZakres: (tryb) => przeliczZakres({ tryb }),
+    przelaczSekcje: (id, wl) => przeliczZakres({ wybrane: widok.zakres.sekcje.map((s) => s.id).filter((x) => (x === id ? wl : widok.zakres.wybrane.includes(x))) }),
+    ustawStrony: (strony) => przeliczZakres({ strony }),
+    uwagaStron: uwagaZakresu,
+    eksportuj,
     zamknij: () => dlg.close(),
   },
 }));
 dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
 
-// format – od razu ten format (np. 'pdf'); bez – ostatnio wybrany.
+// format – od razu ten format (np. 'pdf'); bez – ostatni format tego projektu albo urządzenia.
 export function otworzEksport(format = null) {
-  ustaw({ ...(formatEksportu(format) ? { wybrany: format } : {}), szczegoly: Boolean(formatEksportu(format)) });
+  przygotujZakres();
+  const wybrany = formatEksportu(format)?.id || formatEksportu(stan.projekt?.eksport?.format)?.id || formatEksportu(pamietany())?.id || widok.wybrany;
+  ustaw({ wybrany, szczegoly: Boolean(formatEksportu(format)) });
   if (!dlg.open) dlg.showModal();
   dlg.querySelector('[aria-current="true"]')?.focus();
 }

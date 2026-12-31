@@ -178,6 +178,10 @@ dialog h2 { font-size: 19px; }
 .fakty-eksportu { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 13.5px; }
 .fakty-eksportu dt { color: var(--cichy); }
 .fakty-eksportu dd { margin: 0; }
+.zakres-eksportu { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--linia); border-radius: var(--r-m); }
+.zakres-eksportu .lista-sekcji-eksportu { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.zakres-eksportu .lista-sekcji-eksportu legend { padding: 0; margin-bottom: 4px; font-size: 13px; color: var(--cichy); }
+.uwaga-zakresu { margin: 0; font-size: 13px; color: var(--blad); }
 /* Wąski ekran (telefon, wąski tablet): lista i szczegóły to dwa widoki jednego okna. Najpierw lista; wybór pozycji
    albo „Nowy …” otwiera szczegóły (.ls-widok-szczegoly) z przyciskiem powrotu do listy (.ls-wstecz). */
 .ls-wstecz { display: none; align-self: flex-start; margin: 0 0 8px -4px; }
