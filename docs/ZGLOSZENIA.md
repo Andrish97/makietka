@@ -33,9 +33,9 @@ Aplikacja na komputer – uwagi ze zrzutów z 27.12, przy nowym silniku (Tauri i
 | Uwaga | Stan |
 |---|---|
 | Wszystkie okna (np. „Nowy projekt”, „Kontakt”) mają mieć natywne zamykanie systemu zamiast własnego ✕, a główne przyciski na dole w stopce, pod linią oddzielającą | ⏳ przy nowym silniku |
-| Ekran logowania też ma mieć pasek okna (jak pozostałe ekrany) | ⏳ przy nowym silniku |
-| Logo i tytuł na pasku okna mają stać w jednej linii z przyciskami okna (na Macu są niżej niż kółka zamykania) | ⏳ przy nowym silniku |
-| Instrukcja na Macu: przyciski okna zasłaniają „Wróć” w lewym górnym rogu | ⏳ przy nowym silniku |
+| Ekran logowania też ma mieć pasek okna (jak pozostałe ekrany) | 🟡 30.12 górny pas logowania z logo i przyciskami jest paskiem okna (PR 167); 31.12 objęty testem pasków okna |
+| Logo i tytuł na pasku okna mają stać w jednej linii z przyciskami okna (na Macu są niżej niż kółka zamykania) | 🟡 31.12 interfejs gotowy (wspólne --okno-lewo/--okno-prawo, logo na środku paska, test); powłoka ustawi kółka na środku paska przy Tauri |
+| Instrukcja na Macu: przyciski okna zasłaniają „Wróć” w lewym górnym rogu | ✅ 31.12 (reguły desktopu celowały w ukryty pasek spisu; górny pas Instrukcji robi miejsce na przyciski okna, w osobnym oknie bez „Wróć”) |
 | Ikona programu na Macu jest za duża (w Docku i Launchpadzie większa niż ikony innych programów) – dodać standardowy margines ikony macOS | ⏳ przy nowym silniku |
 | „Nowy projekt”: miniatury formatów mają złe proporcje (np. A4 i B5 wyglądają prawie jak kwadrat) – mają odpowiadać wymiarom i orientacji | ✅ 31.12 (miniatury w proporcjach i orientacji, React) |
 | Panel administratora: własne listy wyboru zamiast natywnych (jak w reszcie aplikacji) | ⏳ przy nowym silniku |
