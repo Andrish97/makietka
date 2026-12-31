@@ -1601,7 +1601,8 @@ export async function wstawUjecieNaStrone(ref) {
 // i dymki) przy składaniu całości znikają. Dymki ze scenariusza idą za swoim kadrem – w to samo miejsce kadru, także na
 // inną stronę. Inne elementy stron zostają. strony – numery stron komiksu (planu). zPlotna=false – dane stron są już
 // aktualne. Strony ułożone ręcznie (kadr ujęcia zmieniony na stronie – z_ujecia.reczny, #455) zostają, chyba że
-// sila = true. Tryb swobodny – błąd (układanie ręczne). Zwraca { stron, obrazow, kadrow, pominiete: [nr strony] }.
+// sila = true; gdy mają te same ujęcia, dostają tylko nowe obrazy i dymki (odswiezone). Tryb swobodny – błąd (układanie
+// ręczne). Zwraca { stron, obrazow, kadrow, pominiete: [nr strony], odswiezone: [nr strony] }.
 export const stronaReczna = (st) => (st?.obiekty || []).some((o) => o.z_ujecia?.reczny);
 // Dzielnik dwóch ujęć na slajdzie (#465): lekka czarna linia na wspólnej krawędzi (pionowa albo pozioma), zablokowana;
 // przy składaniu od nowa zastępowana, w druku jej nie ma.
@@ -1615,6 +1616,21 @@ function dzielnikSlajdu(a, b) {
   if (pion) { const x = Math.max(a.x, b.x); const y = Math.min(a.y, b.y); return { ...wspolne, left: x - g / 2, top: y, width: g, height: Math.max(a.y + a.h, b.y + b.h) - y }; }
   const y = Math.max(a.y, b.y); const x = Math.min(a.x, b.x);
   return { ...wspolne, left: x, top: y - g / 2, width: Math.max(a.x + a.w, b.x + b.w) - x, height: g };
+}
+// Strona ręczna przy składaniu: kadry ujęć zostają na swoich miejscach (z przycięciem obrazu ustawionym na stronie),
+// zmienia się tylko obraz kadru, gdy ujęcie ma nowszy. Zwraca false, gdy na stronie są inne ujęcia niż w planie.
+function odswiezRecznaStrone(p, st, e, slajd, nowe, wynik) {
+  const kadry = (st?.obiekty || []).filter((o) => o.z_ujecia && o.kadr_nr != null);
+  const refy = new Set(kadry.map((o) => refUjecia(o.z_ujecia.strona, o.z_ujecia.kadr)));
+  if (refy.size !== kadry.length || refy.size !== e.ujecia.length || !e.ujecia.every((x) => refy.has(x.ref))) return false;
+  for (const o of kadry) {
+    const id = obrazUjecia(p, o.z_ujecia.strona, o.z_ujecia.kadr, slajd);
+    if (id && o.zasob !== id) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); }
+    if (id) wynik.obrazow += 1;
+    nowe.set(refUjecia(o.z_ujecia.strona, o.z_ujecia.kadr), { st, r: prostokat(o), obraz: prostokatObrazu(p, o) });
+  }
+  wynik.kadrow += kadry.length;
+  return true;
 }
 // Złożenie stron; w dwóch wersjach (#467) – obie: najpierw wersja robocza (wybrane strony i warianty dotyczą jej), potem druga.
 export async function zlozStrony(opcje = {}) {
@@ -1646,11 +1662,16 @@ async function zlozWersje({ strony: wybrane = null, warianty = {}, zPlotna = tru
   uporzadkujStrony(p);
   const strony = stronyKomiksu(p);
   const wyglad = wygladKadrow(p);
-  const wynik = { stron: 0, obrazow: 0, kadrow: 0, pominiete: [] };
+  const wynik = { stron: 0, obrazow: 0, kadrow: 0, pominiete: [], odswiezone: [] };
   const nowe = new Map(); // ref → { st, prostokąt }
   for (const e of doZlozenia) {
     const st = strony[e.nr - 1];
-    if (!sila && !wymusStrony.includes(e.nr) && stronaReczna(st)) { wynik.pominiete.push(e.nr); continue; }
+    if (!sila && !wymusStrony.includes(e.nr) && stronaReczna(st)) {
+      // strona ułożona ręcznie (Andrzej 31.12: komiks nie może kolidować z edytorem): układ zostaje, a gdy na stronie
+      // są dokładnie te same ujęcia, kadry dostają nowe obrazy i dymki idą za nimi; inne ujęcia – strona pominięta
+      if (odswiezRecznaStrone(p, st, e, slajd, nowe, wynik)) wynik.odswiezone.push(e.nr); else wynik.pominiete.push(e.nr);
+      continue;
+    }
     const uklady = wariantyUkladu(p, e);
     const nr = Math.min(uklady.length - 1, Math.max(0, warianty[e.nr] ?? st.uklad_ujec ?? 0));
     const u = uklady[nr];
