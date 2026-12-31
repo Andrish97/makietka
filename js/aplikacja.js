@@ -230,7 +230,7 @@ async function start() {
   import('./jezyk.js').then((m) => m.ustawJezyk(m.wybranyJezyk(), { zapamietaj: false })).catch(() => {});
   // Górne paski ekranów poza edytorem i zachęta do instalacji w React (stan w js/pasek.js).
   flushSync(() => {
-    for (const w of ['pasek-logowania', 'bok-logowania', 'stopka-logowania', 'pasek-projektow', 'pasek-ustawien', 'pasek-podgladu']) zamontuj(w, $(`#${w}`), {});
+    for (const w of ['pasek-logowania', 'bok-logowania', 'stopka-logowania', 'pasek-projektow', 'pasek-ustawien', 'pasek-podgladu', 'pasek-edytora']) zamontuj(w, $(`#${w}`), {});
     zamontuj('zacheta-instalacji', $('#wyspa-zachety'), {});
   });
   odswiezPelnyEkran();

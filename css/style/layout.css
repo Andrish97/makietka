@@ -51,6 +51,11 @@ body.startuje #ekran-start { display: flex; position: fixed; inset: 0; z-index: 
 .menu button .ikona { color: var(--cichy); }
 @media (hover: hover) { .menu button:hover { background: var(--wypelnienie); } }
 .menu hr { border: 0; border-top: 1px solid var(--linia); margin: 6px 0; width: 100%; }
+/* Menu w nazwanych grupach (menu „⋯” edytora): tytuł grupy mały, nad pozycjami; między grupami kreska. */
+.menu-grupa { display: flex; flex-direction: column; }
+.menu-grupa + .menu-grupa { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--linia); }
+.menu button > kbd { margin-left: auto; padding-left: 16px; font: 500 12px/1 Inter, system-ui, sans-serif; color: var(--cichy); }
+.menu-grupa-tytul { padding: 4px 10px 2px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--cichy); }
 .menu-naglowek { padding: 8px 10px 10px; font-size: 13px; color: var(--cichy); border-bottom: 1px solid var(--linia); margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; }
 /* Menu przy miniaturze strony, sekcji i wzorca: ustawiane w miejscu przycisku, szerokie na swoją treść
    (bez „right: 0” z .menu, które rozciągało je do prawej krawędzi okna). */

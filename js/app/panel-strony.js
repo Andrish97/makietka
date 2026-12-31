@@ -18,6 +18,7 @@ import { otworzUstawieniaSekcji } from './sekcje.js';
 import { OPRAWY } from '../okladka.js';
 import { opisTrybu } from './komiks-tryb.js';
 import { t as tt } from '../jezyk.js';
+import { ustawPasekEdytora } from '../pasek-edytora.js';
 
 function opisMarginesow(wydruk, rozkladowki) {
   const m = wydruk.marginesy;
@@ -63,27 +64,24 @@ export function odswiezPasekEdytora() {
   // slajdy w trybie rozkładanym (#472): bez [Kadry] – wygląd slajdów wynika z trybu, układ – ze składania
   import('./komiks-narzedzia.js').then((K) => document.body.classList.toggle('komiks-bez-kadrow', K.bezOknaKadrow())).catch(() => {});
   // komiks książka + slajdy (#462): przełącznik Druk / Slajdy także w edytorze
-  const grupaWersji = $('#edytor-wersja');
-  if (grupaWersji) {
+  {
     const kk = stan.projekt?.komiks_kadry;
-    grupaWersji.hidden = !(!wz && typSekcji(biezacaSekcja()) === 'komiks' && kk?.tryb === 'ksiazka-slajdy');
     // dwie sekcje (#467): wersja z sekcji bieżącej strony; jedna sekcja – z wyglądu kadrów
     const sek = biezacaSekcja();
     const slajdy = sek?.komiks_wersja === 'slajdy' || (!(stan.projekt?.sekcje || []).some((x) => x.komiks_wersja === 'slajdy') && kk?.wyglad === 'slajdy');
-    for (const x of grupaWersji.querySelectorAll('button')) x.setAttribute('aria-pressed', String((x.dataset.akcja === 'edytor-slajdy') === slajdy));
+    ustawPasekEdytora({ wersja: { widoczna: !wz && typSekcji(biezacaSekcja()) === 'komiks' && kk?.tryb === 'ksiazka-slajdy', slajdy } });
   }
   $('#pasek-wzorca').hidden = !wz;
   if (wz) {
     const w = biezacyWzorzec();
     const n = stronyZWzorcem(stan.projekt, w.id).length;
     $('#pasek-wzorca-tekst').textContent = tt('panelStrony.edytujeszWzorzec', { nazwa: w.nazwa, x: n ? tt('panelStrony.widocznyNa', { n, x: n === 1 ? tt('panelStrony.stronie') : tt('panelStrony.stronach') }) : tt('panelStrony.nieuzywany') });
-    $('#opis-formatu').textContent = tt('panelStrony.wzorzec2', { liczba: liczba(w.wydruk.szerokosc_mm), liczba2: liczba(w.wydruk.wysokosc_mm) });
+    ustawPasekEdytora({ format: { opis: tt('panelStrony.wzorzec2', { liczba: liczba(w.wydruk.szerokosc_mm), liczba2: liczba(w.wydruk.wysokosc_mm) }), wylaczony: true } });
   } else {
     const sek = biezacaSekcja();
     const bok = bokStrony(biezacaStrona(), rozwin(stan.projekt));
-    $('#opis-formatu').textContent = `${sek.nazwa} · ${nazwaFormatu(sek.wydruk)}${bok ? ` · ${bok}` : ''}`;
+    ustawPasekEdytora({ format: { opis: `${sek.nazwa} · ${nazwaFormatu(sek.wydruk)}${bok ? ` · ${bok}` : ''}`, wylaczony: false } });
   }
-  $('#przycisk-format').disabled = wz;
 }
 
 // ---------- Pola: co można wstawić i co jest znane na otwartej stronie ----------

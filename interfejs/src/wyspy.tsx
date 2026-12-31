@@ -29,6 +29,7 @@ import { OknoWspolpracy } from './okna/Wspolpraca';
 import { OknoCzatuAi } from './okna/CzatAi';
 import { OknoBiblioteki } from './okna/Biblioteka';
 import { PasekPodgladu } from './ekrany/PasekPodgladu';
+import { PasekEdytora } from './ekrany/PasekEdytora';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
 import { OknoZrodlaObrazu } from './okna/ZrodloObrazu';
 import { OknoUsuwaniaTla } from './okna/UsunTlo';
@@ -85,6 +86,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'zacheta-instalacji': ZachetaInstalacji,
   'pasek-ustawien': PasekUstawien,
   'pasek-podgladu': PasekPodgladu,
+  'pasek-edytora': PasekEdytora,
   'projekty-lista': ProjektyLista,
   kontakt: OknoKontaktu,
   instrukcja: OknoInstrukcji,
