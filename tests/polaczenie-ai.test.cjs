@@ -72,7 +72,7 @@ test('okienko klucza dostawcy: Sprawdź połączenie i model domyślny', async (
   await strona.evaluate(() => { location.hash = '#/konto/ai'; });
   await strona.waitForSelector('#dostep-ai[data-gotowy] [data-dodaj-klucz-ai="czat"]');
   await strona.click('[data-dodaj-klucz-ai="czat"]');
-  await strona.waitForSelector('#dlg-klucz-ai[open] #ai-nowy-polaczenie');
+  await strona.waitForSelector('#dodaj-klucz-ai:not([hidden]) #ai-nowy-polaczenie');
   await strona.selectOption('#ai-nowy-dostawca', 'anthropic');
   await strona.fill('#ai-nowy-klucz', 'sk-ant-sprawdz');
   await strona.click('#ai-nowy-polaczenie button:has-text("Sprawdź połączenie")');
@@ -87,7 +87,7 @@ test('okienko klucza dostawcy: Sprawdź połączenie i model domyślny', async (
   await strona.fill('#dlg-sejf-ai [name="haslo"]', 'haslo-do-kluczy');
   await strona.fill('#dlg-sejf-ai [name="powtorz"]', 'haslo-do-kluczy');
   await strona.click('#dlg-sejf-ai button[value="tak"]');
-  await strona.waitForFunction(() => !document.querySelector('#dlg-klucz-ai').open);
+  await strona.waitForFunction(() => document.querySelector('#dodaj-klucz-ai').hidden);
   // Model domyślny trafia do ustawień czatu (Asystent AI zacznie od niego).
   assert.equal(await strona.evaluate(() => JSON.parse(localStorage.getItem('makietka-czat-ai')).dostawcy.anthropic.model), 'claude-haiku-5-5');
   assert.deepEqual(bledy.filter((b) => !/401/.test(b)), []);

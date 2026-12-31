@@ -24,6 +24,7 @@ import { OknoKonfliktu } from './okna/Konflikt';
 import { OknoDuplikatu, OknoListyKolumny } from './okna/Pytania';
 import { OknoSekcji } from './okna/Sekcja';
 import { OknoMakiety } from './okna/Makieta';
+import { PanelAi, NowyKluczAi } from './okna/DostepAi';
 import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
 import { OknoZrodlaObrazu } from './okna/ZrodloObrazu';
 import { OknoUsuwaniaTla } from './okna/UsunTlo';
@@ -54,6 +55,8 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'lista-kolumny': OknoListyKolumny,
   sekcja: OknoSekcji,
   makieta: OknoMakiety,
+  'panel-ai': PanelAi,
+  'nowy-klucz-ai': NowyKluczAi,
   tabela: OknoTabeli,
   seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,
