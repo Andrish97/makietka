@@ -71,11 +71,30 @@ export function opisWzorcaStroju(k, stroj, j = 'pl') {
 // Ile obrazów wzorcowych idzie z jednym kadrem (#443) – przy większej liczbie najpierw odpadają rekwizyty, potem
 // miejsce i całe postacie; twarze zostają najdłużej (trzymają tożsamość).
 export const NAJWIECEJ_WZORCOW = 8;
-export function wybierzWzorce(lista, ile = NAJWIECEJ_WZORCOW) {
-  if (lista.length <= ile) return lista;
+// Modele obrazów Gemini trzymają spójnie najwyżej 4 obrazy postaci w jednym zapytaniu (dokumentacja, 31.12.2026;
+// docs/PLAN-KOMIKS-AI-2.md). Najpierw jeden obraz na postać (twarz, a bez niej cała postać), potem – jeśli zostało
+// miejsce – drugi obraz tych samych postaci. Obrazy bez przypisanej postaci liczą się jak osobne postacie.
+export const NAJWIECEJ_OBRAZOW_POSTACI = 4;
+const zPostacia = (x) => x.rodzaj === 'twarz' || x.rodzaj === 'postac';
+export function wybierzWzorce(lista, ile = NAJWIECEJ_WZORCOW, { postaci = NAJWIECEJ_OBRAZOW_POSTACI } = {}) {
+  const ludzie = lista.filter(zPostacia);
+  const zostaja = new Set();
+  if (ludzie.length <= postaci) ludzie.forEach((x) => zostaja.add(x));
+  else {
+    const pierwsze = new Map();
+    for (const x of ludzie) {
+      const kto = x.kto || x;
+      const byl = pierwsze.get(kto);
+      if (!byl || (x.rodzaj === 'twarz' && byl.rodzaj !== 'twarz')) pierwsze.set(kto, x);
+    }
+    for (const x of pierwsze.values()) if (zostaja.size < postaci) zostaja.add(x);
+    for (const x of ludzie) if (zostaja.size < postaci) zostaja.add(x);
+  }
   const kolejnosc = ['twarz', 'postac', 'miejsce', 'rekwizyt'];
-  const zostaja = new Set([...lista].sort((a, b) => kolejnosc.indexOf(a.rodzaj) - kolejnosc.indexOf(b.rodzaj)).slice(0, ile));
-  return lista.filter((x) => zostaja.has(x));
+  const reszta = lista.filter((x) => !zPostacia(x)).sort((a, b) => kolejnosc.indexOf(a.rodzaj) - kolejnosc.indexOf(b.rodzaj));
+  const ludzieWybrani = [...zostaja].sort((a, b) => kolejnosc.indexOf(a.rodzaj) - kolejnosc.indexOf(b.rodzaj));
+  const wynik = new Set([...ludzieWybrani, ...reszta].slice(0, ile));
+  return lista.filter((x) => wynik.has(x));
 }
 
 export function opisWzorcaMiejsca(k, j = 'pl') {

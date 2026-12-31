@@ -120,9 +120,16 @@ bez nazw modeli i rozdzielczości dla użytkownika (D2). Podział plików uzgodn
 
 Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do desktopu bez zmian.
 
-## 7. Do decyzji Andrzeja
+## 7. Decyzje i stan
 
-- Czy przybliżenia robić **wycinkami jednego rysunku sceny** (polecane: identyczne tło i postacie, taniej), czy dalej
-  każdy kadr rysować osobno.
-- Próba z etapu 1 wymaga klucza Gemini: dodaj w prywatnym repo makietka-server sekret `GEMINI_TEST_KEY` (Settings →
-  Secrets and variables → Actions); próbę uruchomię przebiegiem na serwerze, a obrazy pokażę tutaj.
+- 31.12: przybliżenia **wycinkami jednego rysunku sceny** (wybór koordynatora pod nieobecność Andrzeja, zgodny z jego
+  prośbą o oszczędność i powtarzalność; do zmiany, jeśli Andrzej zechce inaczej). Kadr z innym kątem, pozą albo miną
+  użytkownik może zawsze narysować osobno.
+- Piksele do druku (js/komiks-wycinki.js, test komiks-wycinki): rysunek sceny 4K (4096 px wszerz) wystarcza na plan
+  ogólny, pełny i średni w kadrach do szerokości strony; **zbliżenie twarzy na kadr 60 mm wychodzi ok. 165 dpi** (próg
+  240 dpi), więc takie kadry dostają „Wyostrz” (powiększenie AI 2×) – Makietka sama to wykrywa i proponuje. Na slajdach
+  zbliżenie na cały ekran też wymaga powiększenia.
+- Zrobione bez kosztów: limit 4 obrazów postaci w zapytaniu (najpierw po jednym na postać), moduł wycinków z oceną
+  pikseli.
+- Próba z etapu 1 wymaga klucza Gemini: sekret `GEMINI_TEST_KEY` w prywatnym repo makietka-server (Settings → Secrets
+  and variables → Actions); próbę uruchomię przebiegiem na serwerze, a obrazy pokażę w wątku.
