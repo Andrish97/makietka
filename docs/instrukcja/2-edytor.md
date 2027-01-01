@@ -1710,7 +1710,12 @@ spadem, a kadry strony znikają (są już na obrazie). Gdy chcesz poprawiać kad
 
 ![Cała strona komiksu narysowana jednym obrazem (Szkic) – przed dodaniem dymków](k-komiks-cala-strona.jpg)
 
-**Jakość.** W komiksie domyślna jest jakość **Dokładny** – światło, faktury i szczegóły. **Szkic** rysuje płasko i prosto, ale jest ok. 3 razy tańszy (ok. 0,14 zł zamiast ok. 0,41 zł za kadr) – dobry do próby.
+**Model rysunków.** Nowy komiks rysuje modelem **Oszczędny**: te same twarze, stroje i miejsca z kart co model
+**Dokładny**, a kadr kosztuje ok. 0,28–0,34 zł (zależnie od liczby kart w kadrze; w tle za pół ceny – ok. 0,15 zł).
+**Dokładny** (ok. 0,41 zł za kadr) wybierzesz w [Styl] → **Model rysunków**. Komiksy zaczęte przed 1 stycznia 2027 zostają
+przy modelu **Dokładny**, dopóki go nie zmienisz.
+
+**Jakość.** W starszych komiksach domyślna jest jakość **Dokładny** – światło, faktury i szczegóły. **Szkic** rysuje płasko i prosto, ale jest ok. 3 razy tańszy (ok. 0,14 zł zamiast ok. 0,41 zł za kadr) – dobry do próby.
 
 **Rysuj jeszcze raz.** Obraz się nie podoba? Otwórz znów [Rysuj kadry tej strony…] i zaznacz ten kadr. Pole opisu
 pokazuje opis, **z którego powstał obecny obraz** – popraw jedno słowo albo narysuj jeszcze raz bez zmian. [Opis ze

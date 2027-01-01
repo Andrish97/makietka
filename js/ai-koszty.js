@@ -9,7 +9,8 @@ export const CENY = {
   'gemini-3.1-flash-image': { wejscie: 0.5, tekst: 3, obraz: 60, tokenyObrazu: { '512': 747, '1K': 1120, '2K': 1680, '4K': 2520 } },
   'gemini-3-pro-image': { wejscie: 2, tekst: 12, obraz: 120, tokenyObrazu: { '1K': 1120, '2K': 1120, '4K': 2000 } },
   // Nano Banana 3 (cennik 31.12.2026): 1K/2K/4K = 0,0336/0,0504/0,113 $ za obraz; w tle (Batch API) połowa ceny
-  'gemini-nano-banana-3': { wejscie: 1.5, tekst: 7.5, obraz: 30, tokenyObrazu: { '1K': 1120, '2K': 1680, '4K': 3767 }, wTle: 0.5 },
+  // tokenyWzorca – wejście za jeden obraz wzorcowy; zmierzone 1.01.2027 (kadr 2K z 2–3 kartami: 0,26–0,34 zł)
+  'gemini-nano-banana-3': { wejscie: 1.5, tekst: 7.5, obraz: 30, tokenyObrazu: { '1K': 1120, '2K': 1680, '4K': 3767 }, tokenyWzorca: 6500, wTle: 0.5 },
   'gemini-3.1-flash-lite': { wejscie: 0.25, tekst: 1.5 },
   'gemini-3.5-flash-lite': { wejscie: 0.3, tekst: 2.5 },
 };
@@ -34,7 +35,7 @@ export function szacujObraz({ model, rozdzielczosc = '1K', ile = 1, znakiOpisu =
   if (!c) return null;
   if (wTle && c.wTle) return szacujObraz({ model, rozdzielczosc, ile, znakiOpisu, wzorce }) * c.wTle;
   const tokWy = c.tokenyObrazu?.[rozdzielczosc] ?? c.tokenyObrazu?.['1K'] ?? 1300;
-  const tokWe = Math.ceil(znakiOpisu / 3) + wzorce * 560;
+  const tokWe = Math.ceil(znakiOpisu / 3) + wzorce * (c.tokenyWzorca ?? 560);
   return naZl(usd(tokWy, c.obraz) + usd(tokWe, c.wejscie)) * ile;
 }
 export function szacujTekst({ model = MODEL_TEKSTU, znakiWe = 1000, znakiWy = 1000 }) {
