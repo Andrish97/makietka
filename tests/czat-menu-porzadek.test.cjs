@@ -9,21 +9,23 @@ test('menu ⋯: inne formaty w jednym oknie „Eksport”, import tekstu osobno'
   await nowyProjekt(strona, 'Porządek menu');
   await strona.click('#przycisk-wiecej');
   const pozycje = await strona.$$eval('#menu-wiecej button[data-akcja]', (b) => b.map((x) => x.dataset.akcja));
-  for (const a of ['png', 'idml', 'scribus', 'tekst-epub', 'czat-ai', 'cofnij-ai']) assert.ok(!pozycje.includes(a), a);
-  for (const a of ['pdf', 'drukuj', 'eksport', 'wstaw-tekst-z-pliku']) assert.ok(pozycje.includes(a), a);
+  // Jedno „Eksport…” (1.01.2027): PDF i druk w domu są formatami w tym oknie, nie osobnymi pozycjami menu.
+  for (const a of ['pdf', 'drukuj', 'png', 'idml', 'scribus', 'tekst-epub', 'czat-ai', 'cofnij-ai']) assert.ok(!pozycje.includes(a), a);
+  for (const a of ['eksport', 'wstaw-tekst-z-pliku']) assert.ok(pozycje.includes(a), a);
   // Na komputerze „Znajdź i zamień” jest na górnym pasku – w menu ⋯ tylko na wąskim ekranie (bez powtórzeń).
   assert.equal(await strona.isVisible('#menu-wiecej [data-akcja="znajdz"]'), false);
   await strona.click('#menu-wiecej [data-akcja="eksport"]');
   await strona.waitForSelector('#dlg-eksport[open] [data-format="idml"]');
   assert.deepEqual(await strona.$$eval('#dlg-eksport [data-format]', (b) => b.map((x) => x.dataset.format)),
     ['pdf', 'drukuj', 'specyfikacja', 'ploter-svg', 'png', 'obrazy-stron', 'svg-strony', 'idml', 'scribus', 'docx-uklad', 'seria-programy', 'tekst-docx', 'tekst-epub']);
-  // Format z ustawieniami: „Dalej…” otwiera jego okno; zwykły: „Eksportuj”. Ostatni wybór zostaje zapamiętany.
+  // „Drukuj w domu” ma ustawienia od razu w szczegółach i dwa przyciski w stopce; zwykły format: „Eksportuj”.
+  // Ostatni wybór zostaje zapamiętany.
   await strona.click('#dlg-eksport [data-format="drukuj"]');
-  assert.equal((await strona.textContent('#eksport-wykonaj')).trim(), 'Dalej…');
-  await strona.click('#eksport-wykonaj');
-  await strona.waitForSelector('#dlg-druk[open]');
-  assert.equal(await strona.isVisible('#dlg-eksport'), false);
-  await strona.evaluate(() => document.querySelector('#dlg-druk').close());
+  await strona.waitForSelector('#dlg-eksport #form-druk #druk-plan .arkusz-planu');
+  assert.equal((await strona.textContent('#druk-drukuj')).trim(), 'Drukuj');
+  assert.equal(await strona.isVisible('#druk-pobierz'), true);
+  assert.equal(await strona.locator('#eksport-wykonaj').count(), 0);
+  await strona.evaluate(() => document.querySelector('#dlg-eksport').close());
   await strona.evaluate(async () => (await import('./js/app/eksport-okno.js')).otworzEksport());
   assert.equal(await strona.textContent('#eksport-format'), 'Drukuj w domu');
   await strona.click('#dlg-eksport [data-format="idml"]');

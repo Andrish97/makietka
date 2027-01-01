@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt, zPlikow } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, zPlikow, otworzPdf } = require('./pomoc.cjs');
 
 test('czcionki są w repozytorium: aplikacja nie pyta serwerów Google, polskie znaki mają swój plik', async (t) => {
   const { strona, bledy } = await otworz(t);
@@ -96,13 +96,13 @@ test('eksport PDF: strony z powieleniami serii, spad i znaki cięcia, podział n
 
   // Okno: podsumowanie liczy powielenia; eksport do drukarni w 150 dpi.
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   assert.equal(await strona.textContent('#pdf-podsumowanie'), 'Do eksportu: 4 strony (w tym 2 z powieleń serii).');
   await strona.selectOption('#form-pdf select[name=dpi]', '150');
   const [plik] = await Promise.all([strona.waitForEvent('download'), strona.click('#pdf-eksportuj')]);
   assert.equal(plik.suggestedFilename(), 'Do druku.pdf');
-  await strona.waitForSelector('#dlg-pdf', { state: 'hidden' });
+  await strona.waitForSelector('#dlg-eksport', { state: 'hidden' });
   const pdf = await strona.evaluate(async () => {
     const dok = await window.PDFLib.PDFDocument.load(await window.seriodruk.oknoPdf.ostatni.blob.arrayBuffer());
     const mm = (pt) => Math.round((pt * 25.4 / 72) * 10) / 10;
@@ -115,7 +115,7 @@ test('eksport PDF: strony z powieleniami serii, spad i znaki cięcia, podział n
 
   // Do oglądania, strony 2–4, części po 2 strony: dwa pliki w archiwum ZIP, strona równo do formatu.
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
+  await otworzPdf(strona);
   await strona.selectOption('#form-pdf select[name=zakres]', 'strony');
   await strona.fill('#form-pdf input[name=strony]', '2-');
   await strona.selectOption('#form-pdf select[name=druk]', 'podglad');

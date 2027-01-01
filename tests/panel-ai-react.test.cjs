@@ -37,7 +37,9 @@ test('panel AI: lista i szczegóły bez chowania i rozjeżdżania (Ustawienia i 
     assert.equal(await strona.locator('#edytuj-klucz-ai').count(), 0, 'Anuluj zamyka ustawienia klucza');
   }
   await strona.evaluate(async () => (await import('./js/app/dostep-ai.js')).zamknijDostepAi());
-  // W kolumnie Ustawień (wąsko): lista, potem szczegóły z „Wszystkie klucze”.
+  // W Ustawieniach: na komputerze (dział w karcie, 1.01.2027) lista i szczegóły obok siebie, wąsko – lista, potem
+  // szczegóły z „Wszystkie klucze”. „Wszystkie klucze” klikane tylko tam, gdzie jest widoczne.
+  const wstecz = async (z) => { if (await strona.isVisible(wSekcji(z, '.ls-wstecz'))) await strona.click(wSekcji(z, '.ls-wstecz')); };
   await strona.evaluate(() => { location.hash = '#/projekty'; });
   await strona.waitForFunction(() => document.body.dataset.ekran === 'projekty');
   await strona.evaluate(() => { location.hash = '#/konto/ai'; });
@@ -52,18 +54,20 @@ test('panel AI: lista i szczegóły bez chowania i rozjeżdżania (Ustawienia i 
     await strona.click(wSekcji('czat', '.ls-lista button:has-text("Jak to działa")'));
     await strona.waitForSelector('#asystent-rola', { state: 'visible' });
     await sprawdz(`${r.nazwa}, Ustawienia, jak to działa`, '#ust-ai');
-    await strona.click(wSekcji('czat', '.ls-wstecz'));
+    await wstecz('czat');
     await strona.click('[data-sekcja-ai="lacznik"]');
     await strona.click('[data-dodaj-klucz-ai="lacznik"]');
     await strona.waitForSelector('#dodaj-klucz-ai:not([hidden]) #dostep-ai-opis');
-    assert.equal(await strona.isVisible(wSekcji('lacznik', '.ls-kolumna-listy')), false, 'wąsko: szczegóły zamiast listy');
+    if (r.width <= 760) assert.equal(await strona.isVisible(wSekcji('lacznik', '.ls-kolumna-listy')), false, 'wąsko: szczegóły zamiast listy');
     await sprawdz(`${r.nazwa}, Ustawienia, nowy łącznik`, '#ust-ai');
-    await strona.click(wSekcji('lacznik', '.ls-wstecz'));
-    assert.equal(await strona.isVisible('#dodaj-klucz-ai'), false, '„Wszystkie klucze” chowa nowy klucz');
+    if (await strona.isVisible(wSekcji('lacznik', '.ls-wstecz'))) {
+      await strona.click(wSekcji('lacznik', '.ls-wstecz'));
+      assert.equal(await strona.isVisible('#dodaj-klucz-ai'), false, '„Wszystkie klucze” chowa nowy klucz');
+    }
     await strona.click('#dostep-ai-lista-lacznik li button');
     await strona.waitForSelector('#edytuj-klucz-ai');
     await sprawdz(`${r.nazwa}, Ustawienia, ustawienia klucza`, '#ust-ai');
-    await strona.click(wSekcji('lacznik', '.ls-wstecz'));
+    await wstecz('lacznik');
   }
   assert.deepEqual(problemy, []);
   // Zmiana języka przy otwartych ustawieniach klucza: nagłówek i treść po angielsku, klucz dalej wybrany.

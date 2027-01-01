@@ -2,7 +2,7 @@
 // linie, brakujące czcionki, tekst przy krawędzi cięcia, element do krawędzi bez spadu, element poza stroną.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, otworzPdf } = require('./pomoc.cjs');
 
 test('kontrola elementów: rozdzielczość, mały tekst, cienka linia, czcionka, krawędź cięcia, spad, poza stroną', async (t) => {
   const { strona, bledy } = await otworz(t);
@@ -131,7 +131,7 @@ test('poważne uwagi na czerwono i pytanie przed eksportem PDF', async (t) => {
   assert.ok(await strona.evaluate(() => document.querySelector('#licznik-ostrzezen').classList.contains('powazne')), 'licznik ostrzeżeń na czerwono');
   // Okno PDF: poważne na czerwono, eksport pyta – „Wróć i popraw” nie eksportuje.
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
+  await otworzPdf(strona);
   await strona.waitForSelector('#pdf-uwagi.powazne li.powazna');
   await strona.click('#pdf-eksportuj');
   await strona.waitForSelector('#dlg-potwierdz[open]');

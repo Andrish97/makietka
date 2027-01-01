@@ -148,7 +148,7 @@ Gdy projekt zmieniono w dwóch miejscach naraz, aplikacja **łączy zmiany eleme
 **Tekst z innych programów i do nich.** W edytorze, w menu **⋯**:
 
 - **Wstaw tekst z pliku (Word, ODT, Markdown)…** — plik `.docx` (Word), `.odt` (LibreOffice, OpenOffice), `.md` (Markdown) albo `.txt` trafia do jednej ramki na bieżącej stronie, w marginesach, z włączonym **Dokładaj strony**: tekst sam rozkłada się na tyle stron, ile trzeba. Nagłówki zostają nagłówkami (większe, pogrubione), rozdziały (nagłówek 1) zaczynają się od nowej strony, a pogrubienia, kursywy i podkreślenia fragmentów zostają. Tabele wchodzą jako wiersze z tabulatorami; obrazy i przypisy z pliku trzeba wstawić osobno — aplikacja powie, ile ich było.
-- **Inne formaty…** → **Sam tekst do Worda** albo **E-book** — sama treść stron (całego projektu, wybranych sekcji albo stron) w kolejności czytania (bez okładki), z nagłówkami i formatowaniem fragmentów; e-book ma spis treści i rozdział w osobnym pliku. Układ stron i obrazy zostają w Makietce.
+- **Eksport…** → **Sam tekst do Worda** albo **E-book** — sama treść stron (całego projektu, wybranych sekcji albo stron) w kolejności czytania (bez okładki), z nagłówkami i formatowaniem fragmentów; e-book ma spis treści i rozdział w osobnym pliku. Układ stron i obrazy zostają w Makietce.
 - **Zapisz dla Scribusa (.sla)** — cały projekt z układem stron do darmowego programu do składu Scribus (1.5 i 1.6): strony w kolejności druku, ze spadem i marginesami, serie rozwinięte i dane podstawione. Teksty są zwykłymi ramkami tekstowymi Scribusa (czcionka, wielkość, kolor, pogrubienie, kursywa, podkreślenie, wyrównanie, akapity) — można je dalej poprawiać; prostokąty, elipsy, wielokąty, linie i ścieżki są kształtami z kolorami; zdjęcia, tabele, kalendarze, grupy i elementy z cieniem lub przezroczystością wchodzą jako obrazy (300 dpi) zapisane w samym pliku. Czcionki trzeba mieć zainstalowane w systemie — aplikacja podaje, których plik używa. Linie wykrojnika nie przechodzą (są w pliku dla plotera).
 - **Zapisz dla InDesigna (.idml)** — to samo w formacie IDML, który otwiera Adobe InDesign (CS4 i nowsze), a także Affinity Publisher i QuarkXPress: ramki tekstowe z formatowaniem, kształty z kolorami, reszta jako obrazy osadzone w pliku. Każda strona jest osobną stroną dokumentu (bez łączenia w rozkładówki); marginesy i spad zostają.
 - **Zapisz dla Worda z układem stron (.docx)** — strony projektu jako strony dokumentu Worda: ramki tekstu (pola tekstowe) z czcionką, kolorem, wyrównaniem i interlinią, kształty i obrazy na swoich miejscach, tło strony; tabele, kalendarze i elementy z efektami jako obrazy. Taki plik otwiera też LibreOffice (Writer).
@@ -193,7 +193,7 @@ Pozycje są w grupach:
 | Szukanie i uwagi | **Znajdź i zamień…** (rozdział „5.15 Znajdź i zamień”), **Komentarze** (rozdział „24.7 Komentarze”). |
 | Zasoby projektu | **Obrazy projektu…** (rozdział „7.5 Okno Obrazy projektu”), **Czcionki projektu…** (rozdział „5.8 Czcionki”), **Kolory projektu…** — kolory projektu i sekcji, kolory dodatkowe, wykończenia (rozdział „22.1 Kolory dodatkowe”, „22.5 Kolory projektu i druk kolorów — dla całości albo dla sekcji”); na telefonie też **Wzorce stron…** i **Dane…**. |
 | Format i marka | **Zmień format projektu…** (rozdział „10.9 Zmiana formatu ze skalowaniem”), **Zastosuj markę do projektu…** (rozdział „27.9 Zestaw marki”). |
-| Druk i eksport | **Sprawdź przed drukiem** (rozdział „20 Sprawdź przed drukiem”), **Eksportuj do PDF…** (rozdział „21 Eksport do PDF i PNG”), **Drukuj w domu…** (rozdział „21.8 Drukuj w domu”), **Inne formaty…** — okno **Eksport** ze wszystkimi formatami: obrazy stron (rozdział „21.5 Strony jako obrazy”), Word, EPUB, InDesign, Scribus, SVG, plik dla plotera, seria dla innego programu, specyfikacja dla drukarni (rozdział „10.6 Okładka z grzbietem”), **Wstaw tekst z pliku…** (rozdział „1 Makietka w skrócie”). |
+| Druk i eksport | **Sprawdź przed drukiem** (rozdział „20 Sprawdź przed drukiem”), **Eksport…** — jedno okno **Eksport** ze wszystkimi formatami: PDF (rozdział „21 Eksport do PDF i PNG”), druk w domu (rozdział „21.8 Drukuj w domu”), obrazy stron (rozdział „21.5 Strony jako obrazy”), Word, EPUB, InDesign, Scribus, SVG, plik dla plotera, seria dla innego programu, specyfikacja dla drukarni (rozdział „10.6 Okładka z grzbietem”), **Wstaw tekst z pliku…** (rozdział „1 Makietka w skrócie”). |
 | Pozostałe | **Współpraca…** (rozdział „24 Współpraca”) i przełącznik motywu (rozdział „27.4 Motyw”). |
 
 ### 3.4 Pasek wstawiania
@@ -1159,7 +1159,7 @@ Gdy w środku przybędzie stron albo zmienisz papier, okładka przelicza się sa
 
 Na okleinie grafika okładki się nie drukuje — zostają elementy ze złoceniem albo tłoczeniem (Kolory do druku → Uszlachetnienie). Makieta 3D pokazuje okleinę w wybranym kolorze, z fakturą tkaniny, skóry albo papieru, a na niej złocenia i tłoczenia. **Sprawdź przed drukiem** przypomina o okleinie i rogach.
 
-**Specyfikacja dla drukarni** (menu **⋯** → **Inne formaty…**) pobiera dwa pliki: tekst do zamówienia albo maila i JSON. Są w nich formaty i liczby stron sekcji, oprawa i grzbiet, papier środka, materiał, folia i rogi okładki, tasiemka, składki, podłoże, tryb kolorów, kolory dodatkowe i uszlachetnienia.
+**Specyfikacja dla drukarni** (menu **⋯** → **Eksport…**) pobiera dwa pliki: tekst do zamówienia albo maila i JSON. Są w nich formaty i liczby stron sekcji, oprawa i grzbiet, papier środka, materiał, folia i rogi okładki, tasiemka, składki, podłoże, tryb kolorów, kolory dodatkowe i uszlachetnienia.
 
 ### 10.7 Składki
 
@@ -1278,7 +1278,7 @@ W tej sekcji pasek wstawiania ma dodatkowe narzędzia:
 - **Zgięcia** – **góra** (od siebie, kreska–kropka – nadruk zostaje na zewnątrz; tak są zgięcia szablonów i nowe zgięcia) albo **dolina** (do siebie, kreski) i **kąt po złożeniu** – kąt między ścianami w gotowym modelu (pudełko 90°, ściany sześciokątnego graniastosłupa 120°), a w kartce pop-up przełącznik **Grzbiet kartki (pop-up)**;
 - **Miejsca klejenia** i **Szczeliny** – numer pary, wymiary, na spodzie, usuwanie.
 
-Na arkuszu zakładki są jasnoszare z numerem pary, a ten sam numer stoi przy krawędzi albo w miejscu, do którego się przyklejają – po wycięciu wiesz, co z czym skleić. Plik dla plotera (menu **⋯** → **Inne formaty…**) i PDF dla drukarni dostają obrys cięcia części z zakładkami i szczelinami, zgięcia (także u nasady każdej zakładki) i miejsca klejenia.
+Na arkuszu zakładki są jasnoszare z numerem pary, a ten sam numer stoi przy krawędzi albo w miejscu, do którego się przyklejają – po wycięciu wiesz, co z czym skleić. Plik dla plotera (menu **⋯** → **Eksport…**) i PDF dla drukarni dostają obrys cięcia części z zakładkami i szczelinami, zgięcia (także u nasady każdej zakładki) i miejsca klejenia.
 
 **Co się z czym łączy.** Gdy nic nie jest zaznaczone, panel strony w sekcji składanki ma listę **Połączenia**: każdy numer z tym, co go nosi, np. „1 – A: zakładka 2 ↔ B: krawędź 4”, a przy kilku arkuszach także numer arkusza. Najechanie na pozycję podświetla na pomarańczowo obie strony pary na arkuszu, kliknięcie zaznacza część. Numer bez pary albo użyty więcej niż dwa razy ma pasek ostrzeżenia. Najechanie myszą na część podświetla wszystkie jej pary.
 
@@ -2163,7 +2163,7 @@ Plik dla drukarni, do oglądania na ekranie albo do wydruku w domu. Plik może t
 
 ### 21.1 Okno eksportu
 
-Wybierz **⋯** → **Eksportuj do PDF…**.
+Wybierz **⋯** → **Eksport…** → **PDF**. Ustawienia PDF są od razu po prawej, a **Eksportuj** jest w stopce okna.
 
 ![Eksportuj do PDF w menu ⋯](https://makietka.app/img/instrukcja/k-menu-pdf.png)
 
@@ -2213,9 +2213,9 @@ Element z cieniem, element przycięty maską i rysunek SVG z filtrem trafiają d
 
 ### 21.5 Strony jako obrazy
 
-**⋯** → **Inne formaty…** → **Bieżąca strona jako obraz** zapisuje obraz otwartej strony w 300 dpi, ze spadem — np. do pokazania komuś w wiadomości.
+**⋯** → **Eksport…** → **Bieżąca strona jako obraz** zapisuje obraz otwartej strony w 300 dpi, ze spadem — np. do pokazania komuś w wiadomości.
 
-**Strony jako obrazy.** **⋯** → **Inne formaty…** → **Strony jako obrazy** pobiera archiwum ZIP z obrazem każdej strony wydruku (z powieleniami serii, w kolejności wydruku). W oknie **Eksport** wybierasz:
+**Strony jako obrazy.** **⋯** → **Eksport…** → **Strony jako obrazy** pobiera archiwum ZIP z obrazem każdej strony wydruku (z powieleniami serii, w kolejności wydruku). W oknie **Eksport** wybierasz:
 
 - **Format** — PNG (bez strat, większe pliki) albo JPG (mniejsze pliki, dobre do zdjęć i na ekran),
 - **Rozdzielczość** — 96 dpi (podgląd, e-mail), 150 dpi (ekran, internet) albo 300 dpi (druk),
@@ -2240,7 +2240,7 @@ Pliki nazywają się strona-01.png, strona-02.png… (przy kilku sekcjach z nazw
 
 Przy **Do drukarni** arkusze mają znaki cięcia, a broszura — przerywane znaki złamu. Strony na arkuszach stoją równo do formatu, bez spadu.
 
-> **Wskazówka:** Broszurę na domowej drukarce łatwiej wydrukować przez **Drukuj w domu…** (rozdział „21.8 Drukuj w domu”).
+> **Wskazówka:** Broszurę na domowej drukarce łatwiej wydrukować przez **Eksport…** → **Drukuj w domu** (rozdział „21.8 Drukuj w domu”).
 
 ### 21.7 PDF do czytania na ekranie
 
@@ -2255,7 +2255,7 @@ Linki są w pliku wektorowym; zakładki — w obu rodzajach pliku. W PDF/X-4 dla
 
 ### 21.8 Drukuj w domu
 
-Wydruk na zwykłej drukarce: **⋯** → **Drukuj w domu…** albo `Ctrl`+`P` w edytorze i podglądzie. Okno samo układa strony na kartkach — nie drukuj projektu z menu przeglądarki.
+Wydruk na zwykłej drukarce: **⋯** → **Eksport…** → **Drukuj w domu** albo `Ctrl`+`P` w edytorze i podglądzie. Okno samo układa strony na kartkach — nie drukuj projektu z menu przeglądarki.
 
 ![Okno Drukuj w domu](https://makietka.app/img/instrukcja/k-druk.png)
 
@@ -2337,7 +2337,7 @@ W tej samej części jest **Farba specjalna** — wypełnienie elementu kolorem 
 | **Perforacja** | Linia do oderwania (kupon, bilet). | pomarańczowa kropkowana | Perforation |
 | **Klej** | Pole, na które idzie klej (zakładka pudełka, koperty). | zielone pole | Glue |
 
-Linie zawsze widać na stronie, ale nie drukują się farbą — w PDF wektorowym trafiają na osobne płyty (CutContour rozpoznaje większość ploterów print & cut). Menu **⋯** → **Inne formaty…** → **Plik dla plotera** pobiera same linie bieżącej strony w milimetrach — dla Cricut, Silhouette albo plotera w drukarni (kolor linii mówi, co robić). **Sprawdź przed drukiem** pilnuje, czy da się wyciąć i złożyć: cięcie z otwartej linii, big albo klej bez linii cięcia, big albo klej poza wycinanym kawałkiem. Gotowe wykroje koperty, teczki i pudełka z makietą 3D daje sekcja typu **Wykrojnik** (rozdział „10.4 Ustawienia sekcji”).
+Linie zawsze widać na stronie, ale nie drukują się farbą — w PDF wektorowym trafiają na osobne płyty (CutContour rozpoznaje większość ploterów print & cut). Menu **⋯** → **Eksport…** → **Plik dla plotera** pobiera same linie bieżącej strony w milimetrach — dla Cricut, Silhouette albo plotera w drukarni (kolor linii mówi, co robić). **Sprawdź przed drukiem** pilnuje, czy da się wyciąć i złożyć: cięcie z otwartej linii, big albo klej bez linii cięcia, big albo klej poza wycinanym kawałkiem. Gotowe wykroje koperty, teczki i pudełka z makietą 3D daje sekcja typu **Wykrojnik** (rozdział „10.4 Ustawienia sekcji”).
 
 ### 22.3 Widok uszlachetnień
 

@@ -5,7 +5,7 @@
 import { t } from './jezyk.js';
 
 // Okna, przy których dopisek się pokazuje (tytuł okna dostaje drugą, cichą linijkę).
-export const OKNA_Z_DOPISKIEM = ['dlg-dane', 'dlg-wzorce', 'dlg-kolory-druku', 'dlg-separacje', 'dlg-pdf', 'dlg-czcionki'];
+export const OKNA_Z_DOPISKIEM = ['dlg-dane', 'dlg-wzorce', 'dlg-kolory-druku', 'dlg-separacje', 'dlg-czcionki'];
 
 function ustaw() {
   document.documentElement.style.setProperty('--dopisek-ekranu', JSON.stringify(t('dopisekEkranu.wygodniej')));

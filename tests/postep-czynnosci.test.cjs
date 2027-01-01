@@ -4,7 +4,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, otworzPdf } = require('./pomoc.cjs');
 
 test('postęp: krótka czynność nie mruga, długa pokazuje licznik i pasek z wartością, potem znika', async (t) => {
   const { strona, bledy } = await otworz(t);
@@ -64,16 +64,16 @@ test('eksport PDF: postęp „strona i z n” w oknie, Anuluj przerywa bez pliku
     }
   });
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   let pobrano = false;
   strona.on('download', () => { pobrano = true; });
   await strona.click('#pdf-eksportuj');
   // Karta postępu w oknie PDF z licznikiem stron.
-  await strona.waitForSelector('#dlg-pdf .postep .postep-licznik:not(:empty)', { timeout: 20000 });
-  const licznik = await strona.textContent('#dlg-pdf .postep .postep-licznik');
+  await strona.waitForSelector('#dlg-eksport .postep .postep-licznik:not(:empty)', { timeout: 20000 });
+  const licznik = await strona.textContent('#dlg-eksport .postep .postep-licznik');
   assert.match(licznik, /^\d+ z \d+$/);
-  await strona.click('#dlg-pdf .postep .postep-anuluj');
+  await strona.click('#dlg-eksport .postep .postep-anuluj');
   await strona.waitForFunction(() => /przerwany/i.test(document.querySelector('#pdf-komunikat').textContent), null, { timeout: 30000 });
   await strona.waitForTimeout(300);
   assert.equal(pobrano, false, 'po Anuluj nie ma pliku');

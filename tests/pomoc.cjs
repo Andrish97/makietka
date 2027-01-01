@@ -979,6 +979,13 @@ async function zPlikow(strona, akcja) {
 // Długie okna w działach (interfejs/src/komponenty/Dzialy.tsx): pokazuje dział, w którym jest element (selektor CSS
 // albo „dzial:<id>”) – jak kliknięcie jego zakładki. Element spoza działów albo w dziale schowanym przez okno
 // (np. Format przy okładce) – nic nie robi, więc isVisible dalej mówi prawdę o polu.
+// Ustawienia PDF są w oknie „Eksport” (jedno okno eksportu, 1.01.2027): otwiera je z wybranym PDF i czeka na pola.
+async function otworzPdf(strona) {
+  await strona.evaluate(async () => (await import('./js/app/eksport-okno.js')).otworzEksport('pdf'));
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf', { timeout: 20000 });
+  await strona.waitForFunction(() => document.querySelector('#pdf-podsumowanie')?.textContent.trim(), null, { timeout: 20000 }).catch(() => {});
+}
+
 async function pokazDzial(strona, cel) {
   let id = cel.startsWith('dzial:') ? cel.slice(6) : null;
   if (!id) {
@@ -1005,5 +1012,5 @@ async function pokazDzial(strona, cel) {
 }
 
 module.exports = {
-  pokazDzial, zPlikow,
+  pokazDzial, otworzPdf, zPlikow,
   krotkieLinkiGoscia, oknoAi, zamknijAi, otworz, drugieUrzadzenie, nowyProjekt, ekran, wAplikacji, PNG_2X2, podlaczAtrape, zaloguj, zamknijOkno, krokKomiksu, przypiszUjecia, zMenu };

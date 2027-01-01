@@ -15,8 +15,8 @@ import { OknoFormatu } from './okna/Format';
 import { OknoSeparacji } from './okna/Separacje';
 import { OknoKolorowDruku } from './okna/KoloryDruku';
 import { OknoCzcionek } from './okna/Czcionki';
-import { OknoDruku } from './okna/Druk';
-import { OknoPdf } from './okna/Pdf';
+import { UstawieniaDruku } from './okna/Druk';
+import { UstawieniaPdf } from './okna/Pdf';
 import { OknoZnajdz } from './okna/Znajdz';
 import { OknoWzorcow } from './okna/Wzorce';
 import { OknoMarkiZastosuj } from './okna/MarkaZastosuj';
@@ -40,7 +40,7 @@ import { OknoMarki } from './okna/Marka';
 import { Gotowe } from './okna/Gotowe';
 import { PasekPodgladu } from './ekrany/PasekPodgladu';
 import { PasekEdytora } from './ekrany/PasekEdytora';
-import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
+import { OknoTabeli } from './okna/Tabela';
 import { OknoZrodlaObrazu } from './okna/ZrodloObrazu';
 import { OknoUsuwaniaTla } from './okna/UsunTlo';
 import { ListaUstawien, SekcjaWygladu } from './ekrany/Ustawienia';
@@ -65,8 +65,8 @@ import { PasekLogowania, BokLogowania, StopkaLogowania, PasekProjektow, ZachetaI
 
 const WYSPY: Record<string, ComponentType<any>> = {
   znajdz: OknoZnajdz,
-  pdf: OknoPdf,
-  druk: OknoDruku,
+  pdf: UstawieniaPdf,
+  druk: UstawieniaDruku,
   czcionki: OknoCzcionek,
   'kolory-druku': OknoKolorowDruku,
   separacje: OknoSeparacji,
@@ -101,7 +101,6 @@ const WYSPY: Record<string, ComponentType<any>> = {
   marka: OknoMarki,
   gotowe: Gotowe,
   tabela: OknoTabeli,
-  seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,
   usunTlo: OknoUsuwaniaTla,
   'katalog-przyciski': PrzykladPrzyciskow,

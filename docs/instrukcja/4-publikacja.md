@@ -214,7 +214,7 @@ Plik dla drukarni, do oglądania na ekranie albo do wydruku w domu. Plik może t
 
 ## 21.1 Okno eksportu
 
-Wybierz [⋯] → [Eksportuj do PDF…].
+Wybierz [⋯] → [Eksport…] → [PDF]. Ustawienia PDF są od razu po prawej, a [Eksportuj] jest w stopce okna.
 
 ![Eksportuj do PDF w menu ⋯](k-menu-pdf.png)
 
@@ -271,10 +271,10 @@ trafia do pliku jako krzywe. Po eksporcie aplikacja mówi, jeśli coś takiego s
 
 ## 21.5 Strony jako obrazy
 
-[⋯] → [Inne formaty…] → [Bieżąca strona jako obraz] zapisuje obraz otwartej strony w 300 dpi, ze spadem —
+[⋯] → [Eksport…] → [Bieżąca strona jako obraz] zapisuje obraz otwartej strony w 300 dpi, ze spadem —
 np. do pokazania komuś w wiadomości.
 
-**Strony jako obrazy.** [⋯] → [Inne formaty…] → [Strony jako obrazy] pobiera archiwum ZIP z obrazem każdej strony wydruku (z powieleniami serii, w kolejności wydruku). W oknie **Eksport** wybierasz:
+**Strony jako obrazy.** [⋯] → [Eksport…] → [Strony jako obrazy] pobiera archiwum ZIP z obrazem każdej strony wydruku (z powieleniami serii, w kolejności wydruku). W oknie **Eksport** wybierasz:
 
 - **Format** — PNG (bez strat, większe pliki) albo JPG (mniejsze pliki, dobre do zdjęć i na ekran),
 - **Rozdzielczość** — 96 dpi (podgląd, e-mail), 150 dpi (ekran, internet) albo 300 dpi (druk),
@@ -299,7 +299,7 @@ Pliki nazywają się strona-01.png, strona-02.png… (przy kilku sekcjach z nazw
 ![Broszura: plan arkuszy w oknie eksportu](k-pdf-arkusze.png)
  Przy **Do drukarni** arkusze mają znaki cięcia, a broszura — przerywane znaki złamu. Strony na arkuszach stoją równo do formatu, bez spadu.
 
-> Wskazówka: Broszurę na domowej drukarce łatwiej wydrukować przez [Drukuj w domu…] (→ 21.8).
+> Wskazówka: Broszurę na domowej drukarce łatwiej wydrukować przez [Eksport…] → [Drukuj w domu] (→ 21.8).
 
 ## 21.7 PDF do czytania na ekranie
 
@@ -314,7 +314,7 @@ Linki są w pliku wektorowym; zakładki — w obu rodzajach pliku. W PDF/X-4 dla
 
 ## 21.8 Drukuj w domu
 
-Wydruk na zwykłej drukarce: [⋯] → [Drukuj w domu…] albo <kbd>Ctrl</kbd>+<kbd>P</kbd> w edytorze i podglądzie.
+Wydruk na zwykłej drukarce: [⋯] → [Eksport…] → [Drukuj w domu] albo <kbd>Ctrl</kbd>+<kbd>P</kbd> w edytorze i podglądzie.
 Okno samo układa strony na kartkach — nie drukuj projektu z menu przeglądarki.
 
 ![Okno Drukuj w domu](k-druk.png)
@@ -408,7 +408,7 @@ linia, zamknięty kształt piórem, cała grupa) przestaje być rysunkiem i staj
 | **Klej** | Pole, na które idzie klej (zakładka pudełka, koperty). | zielone pole | Glue |
 
 Linie zawsze widać na stronie, ale nie drukują się farbą — w PDF wektorowym trafiają na osobne płyty (CutContour
-rozpoznaje większość ploterów print & cut). Menu **⋯** → [Inne formaty…] → [Plik dla plotera] pobiera same
+rozpoznaje większość ploterów print & cut). Menu **⋯** → [Eksport…] → [Plik dla plotera] pobiera same
 linie bieżącej strony w milimetrach — dla Cricut, Silhouette albo plotera w drukarni (kolor linii mówi, co robić).
 **Sprawdź przed drukiem** pilnuje, czy da się wyciąć i złożyć: cięcie z otwartej linii, big albo klej bez linii
 cięcia, big albo klej poza wycinanym kawałkiem. Gotowe wykroje koperty, teczki i pudełka z makietą 3D daje sekcja

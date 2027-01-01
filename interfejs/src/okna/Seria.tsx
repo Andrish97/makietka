@@ -4,6 +4,7 @@
 // po który sięgają testy). Identyfikatory i nazwy pól jak w dawnym HTML.
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
+import { Dzialy } from '../komponenty/Dzialy';
 import { Ikona } from '../komponenty/Ikona';
 import { useJezyk } from '../komponenty/jezyk';
 import { PoleWyboru, type OpcjaWyboru } from '../komponenty/PoleWyboru';
@@ -91,8 +92,16 @@ function FormularzSerii({ akcje, poczatek, tabele, znacznik }: { akcje: AkcjeSer
         <h2 id="seria-tytul">{t('dlgSeria.seria')}</h2>
         <button type="button" className="przycisk-ikona x-okna" value="anuluj" aria-label={t('dlgSeria.zamknij')} onClick={akcje.anuluj}><Ikona nazwa="zamknij" /></button>
       </div>
-      <p className="podpowiedz">{t('dlgSeria.stronyZTaSama')}</p>
-      <div className="rzad">
+      {/* Działy (komponenty/Dzialy.tsx): powielanie, rozkładówki (tylko przy rozkładówkach), dodatkowe tabele, pola stron.
+          Podsumowanie i braki danych bez data-dzial – widać je w każdym dziale. */}
+      <Dzialy etykieta={t('dlgSeria.dzialy')} dzialy={[
+        { id: 'powielanie', nazwa: t('dlgSeria.dzialPowielanie'), ikona: 'strony' },
+        { id: 'rozkladowki', nazwa: t('seriaPoleStrony.rozkladowki'), ikona: 'rozkladowka' },
+        { id: 'dodatkowe', nazwa: t('seriaDodatkowe.dodatkoweTabele'), ikona: 'tabela', licznik: f.dodatkowe.length },
+        { id: 'pola', nazwa: t('dlgSeria.dzialPola'), ikona: 'dane' },
+      ]}>
+      <p className="podpowiedz" data-dzial="powielanie">{t('dlgSeria.stronyZTaSama')}</p>
+      <div className="rzad" data-dzial="powielanie">
         <label className="pole"><span>{t('dlgSeria.nazwaSerii')}</span>
           <input name="nazwa" required maxLength={60} placeholder={t('dlgSeria.npDniTygodnieMiesiace')} value={f.nazwa} onChange={(e) => zmien({ nazwa: e.target.value })} />
         </label>
@@ -100,7 +109,7 @@ function FormularzSerii({ akcje, poczatek, tabele, znacznik }: { akcje: AkcjeSer
           <PoleWyboru name="tabela" opcje={[{ wartosc: '', tekst: t('seria.bezTabeli') }, ...opcjeTabel]} wartosc={f.tabela} onZmiana={(tabela) => zmien({ tabela })} />
         </label>
       </div>
-      <fieldset className="grupa-pol">
+      <fieldset className="grupa-pol grupa-w-dziale" data-dzial="powielanie">
         <legend>{t('dlgSeria.ileRazyPowielic')}</legend>
         <Segmenty nazwa="tryb" etykieta={t('dlgSeria.ileRazyPowielic')} wartosc={tryb} onZmiana={(v) => zmien({ tryb: v })}
           opcje={[{ wartosc: 'tabela', tekst: t('dlgSeria.tyleIleWierszyTabeli'), wylaczona: !w.maTabele }, { wartosc: 'stala', tekst: t('dlgSeria.stalaLiczbeRazy') }]} />
@@ -108,7 +117,7 @@ function FormularzSerii({ akcje, poczatek, tabele, znacznik }: { akcje: AkcjeSer
           <input name="ile" type="number" min={1} max={2000} step={1} inputMode="numeric" value={f.ile} onChange={(e) => zmien({ ile: e.target.value })} />
         </label>
       </fieldset>
-      <fieldset className="grupa-pol" id="seria-pole-uklad" hidden={!(w.maTabele && tryb === 'tabela')}>
+      <fieldset className="grupa-pol grupa-w-dziale" data-dzial="powielanie" id="seria-pole-uklad" hidden={!(w.maTabele && tryb === 'tabela')}>
         <legend>{t('seriaPoleUklad.jakCzytacTabele')}</legend>
         <Segmenty nazwa="uklad" etykieta={t('seriaPoleUklad.jakCzytacTabele')} wartosc={f.uklad} onZmiana={(v) => zmien({ uklad: v })}
           opcje={[{ wartosc: 'szeroki', tekst: t('seriaPoleUklad.wierszNaCalyBlok') }, { wartosc: 'dlugi', tekst: t('seriaPoleUklad.wierszNaKazdaStrone') }]} />
@@ -118,14 +127,14 @@ function FormularzSerii({ akcje, poczatek, tabele, znacznik }: { akcje: AkcjeSer
         <p className="podpowiedz" id="seria-opis-konca" hidden={!dlugi || f.dopelnij}>{t('seriaOpisKonca.seriaKonczySieNa')}</p>
         <p className="podpowiedz" id="seria-opis-pomijania">{zZnacznikami(t('seria.opisPomijania', { znacznik }))}</p>
       </fieldset>
-      <fieldset className="grupa-pol" id="seria-pole-strony" hidden={!w.rozkladowki}>
+      <fieldset className="grupa-pol" data-dzial="rozkladowki" id="seria-pole-strony" hidden={!w.rozkladowki}>
         <legend>{t('seriaPoleStrony.rozkladowki')}</legend>
         <label className="przelacznik">
           <input type="checkbox" name="pilnuj_stron" checked={f.pilnuj_stron} onChange={(e) => zmien({ pilnuj_stron: e.target.checked })} /><span>{t('seriaPoleStrony.pilnujLewejIPrawej')}</span>
         </label>
         <p className="podpowiedz">{t('seriaPoleStrony.stronaZaprojektowanaJakoLewa')}</p>
       </fieldset>
-      <fieldset className="grupa-pol" id="seria-dodatkowe">
+      <fieldset className="grupa-pol" data-dzial="dodatkowe" id="seria-dodatkowe">
         <legend>{t('seriaDodatkowe.dodatkoweTabele')}</legend>
         <p className="podpowiedz">{zZnacznikami(t('seria.opisDodatkowych'))}</p>
         <div id="seria-dodatkowe-lista">
@@ -141,9 +150,7 @@ function FormularzSerii({ akcje, poczatek, tabele, znacznik }: { akcje: AkcjeSer
           </button>
         </div>
       </fieldset>
-      <p className="podpowiedz" id="seria-podsumowanie">{w.podsumowanie}</p>
-      <p className="podpowiedz uwaga-danych" id="seria-braki" role="status" hidden={!w.braki}>{w.braki}</p>
-      <fieldset className="grupa-pol" id="seria-pola">
+      <fieldset className="grupa-pol" data-dzial="pola" id="seria-pola">
         <legend>{t('seriaPola.daneKtorychPotrzebujaStrony')}</legend>
         <p className="podpowiedz" id="seria-pola-opis">{w.polaOpis}</p>
         <div className="rzad-przyciskow">
@@ -155,6 +162,9 @@ function FormularzSerii({ akcje, poczatek, tabele, znacznik }: { akcje: AkcjeSer
           </button>
         </div>
       </fieldset>
+      <p className="podpowiedz podsumowanie-dzialu" id="seria-podsumowanie">{w.podsumowanie}</p>
+      <p className="podpowiedz uwaga-danych" id="seria-braki" role="status" hidden={!w.braki}>{w.braki}</p>
+      </Dzialy>
       <div className="przyciski-dialogu">
         <button type="button" className="przycisk-ikona niebezpieczny-ikona" id="seria-usun" title={t('seriaUsun.usunSerieStronyZostaja')} aria-label={t('seriaUsun.usunSerie')} onClick={akcje.usun}><Ikona nazwa="kosz" /></button>
         <span className="odstep" />

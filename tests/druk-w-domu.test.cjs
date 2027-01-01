@@ -16,15 +16,17 @@ test('druk w domu: menu ⋯ i Ctrl+P, broszura A4 – 2 kartki dla 6 stron, druk
     window.__druk = [];
     window.seriodruk.drukujTestowo = (url) => window.__druk.push(url);
   });
-  // Widoczne miejsce: menu ⋯ projektu (#140, #142).
+  // Widoczne miejsce: menu ⋯ projektu → „Eksport…” → „Drukuj w domu” (od 1.01.2027 jedno okno eksportu).
   // Projekt otwarty wprost zmienia adres – obsługa adresu przychodzi chwilę później i zamyka otwarte menu
   // (pokazEkran). Menu otwieramy, aż pozycja jest widoczna (#160).
-  for (let i = 0; i < 10 && !(await strona.isVisible('#menu-wiecej [data-akcja="drukuj"]')); i += 1) {
+  for (let i = 0; i < 10 && !(await strona.isVisible('#menu-wiecej [data-akcja="eksport"]')); i += 1) {
     if (await strona.evaluate(() => document.querySelector('#menu-wiecej').hidden)) await strona.click('#przycisk-wiecej');
     await strona.waitForTimeout(300);
   }
-  await strona.click('#menu-wiecej [data-akcja="drukuj"]');
-  await strona.waitForSelector('#dlg-druk[open]');
+  await strona.click('#menu-wiecej [data-akcja="eksport"]');
+  await strona.click('#dlg-eksport [data-format="drukuj"]');
+  await strona.waitForSelector('#dlg-eksport[open] #form-druk #druk-plan .arkusz-planu');
+  assert.equal(await strona.locator('#dlg-druk').count(), 0, 'bez osobnego okna druku');
   await strona.click('#druk-pole-uklad .wybor-przycisk');
   await strona.click('.wybor-lista .wybor-opcja:has-text("Broszura")');
   await strona.waitForFunction(() => document.querySelectorAll('#druk-plan .arkusz-planu').length === 4);
@@ -55,9 +57,11 @@ test('druk w domu: menu ⋯ i Ctrl+P, broszura A4 – 2 kartki dla 6 stron, druk
   assert.equal(probna.strony, 1);
   assert.ok(Math.abs(probna.szer - 595.28) < 1 && Math.abs(probna.wys - 841.89) < 1, `A4 pionowo: ${probna.szer}×${probna.wys}`);
   assert.equal(probna.skala, 'None');
-  // Ctrl+P otwiera to samo okno, z zapamiętanym układem.
+  // „Drukuj” zamyka okno Eksport; Ctrl+P otwiera je od razu na „Drukuj w domu”, z zapamiętanym układem.
+  assert.equal(await strona.isVisible('#dlg-eksport'), false);
   await strona.keyboard.press('Control+p');
-  await strona.waitForSelector('#dlg-druk[open]');
+  await strona.waitForSelector('#dlg-eksport[open] #form-druk');
+  assert.equal(await strona.textContent('#eksport-format'), 'Drukuj w domu');
   assert.match(await strona.textContent('#druk-pole-uklad .wybor-przycisk'), /Broszura/);
   assert.match(await strona.textContent('#druk-ustawienia'), /100%.*Nagłówki i stopki/s);
   await strona.click('#druk-probna');
@@ -75,8 +79,8 @@ test('druk w domu: menu ⋯ i Ctrl+P, broszura A4 – 2 kartki dla 6 stron, druk
   // W podglądzie Ctrl+P też otwiera okno druku.
   await strona.click('[data-akcja="podglad"]');
   await strona.waitForFunction(() => document.body.dataset.ekran === 'podglad');
-  await strona.evaluate(() => document.querySelector('#dlg-druk')?.close());
+  await strona.evaluate(() => document.querySelector('#dlg-eksport')?.close());
   await strona.keyboard.press('Control+p');
-  await strona.waitForSelector('#dlg-druk[open]');
+  await strona.waitForSelector('#dlg-eksport[open] #form-druk');
   assert.deepEqual(bledy, []);
 });

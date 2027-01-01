@@ -165,7 +165,7 @@ zmiany zrobione na tym urządzeniu; zmiany innych osób i AI zostają.
   tekst sam rozkłada się na tyle stron, ile trzeba. Nagłówki zostają nagłówkami (większe, pogrubione), rozdziały
   (nagłówek 1) zaczynają się od nowej strony, a pogrubienia, kursywy i podkreślenia fragmentów zostają. Tabele
   wchodzą jako wiersze z tabulatorami; obrazy i przypisy z pliku trzeba wstawić osobno — aplikacja powie, ile ich było.
-- [Inne formaty…] → [Sam tekst do Worda] albo [E-book] — sama treść stron (całego projektu, wybranych sekcji albo stron) w kolejności czytania
+- [Eksport…] → [Sam tekst do Worda] albo [E-book] — sama treść stron (całego projektu, wybranych sekcji albo stron) w kolejności czytania
   (bez okładki), z nagłówkami i formatowaniem fragmentów; e-book ma spis treści i rozdział w osobnym pliku.
   Układ stron i obrazy zostają w Makietce.
 - [Zapisz dla Scribusa (.sla)] — cały projekt z układem stron do darmowego programu do składu Scribus (1.5 i 1.6):

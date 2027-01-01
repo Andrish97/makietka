@@ -5,7 +5,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz } = require('./pomoc.cjs');
+const { otworz, otworzPdf } = require('./pomoc.cjs');
 
 async function nowyZOkladka(strona, nazwa, oprawa) {
   await strona.click('[data-akcja="nowy-projekt"]:visible');
@@ -17,11 +17,11 @@ async function nowyZOkladka(strona, nazwa, oprawa) {
 
 async function eksportujPdf(strona) {
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   await strona.selectOption('#form-pdf select[name=dpi]', '150');
   await Promise.all([strona.waitForEvent('download'), strona.click('#pdf-eksportuj')]);
-  await strona.waitForSelector('#dlg-pdf', { state: 'hidden' });
+  await strona.waitForSelector('#dlg-eksport', { state: 'hidden' });
   return strona.evaluate(async () => {
     const dok = await window.PDFLib.PDFDocument.load(await window.seriodruk.oknoPdf.ostatni.blob.arrayBuffer());
     const mm = (pt) => Math.round((pt * 25.4 / 72) * 10) / 10;

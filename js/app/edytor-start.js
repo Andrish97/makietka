@@ -297,10 +297,10 @@ const oknoKontroli = new OknoKontroli({
   },
 });
 
-// Okno eksportu PDF razem z całym zapisem PDF (pdf-lib, czcionki, profile barwne) wczytuje się przy pierwszym
-// otwarciu – edytor bez eksportu jest o kilkaset kilobajtów lżejszy.
+// Ustawienia PDF (w oknie „Eksport”) razem z całym zapisem PDF (pdf-lib, czcionki, profile barwne) wczytują się przy
+// pierwszym wyborze PDF – edytor bez eksportu jest o kilkaset kilobajtów lżejszy. kontener i okno daje okno „Eksport”.
 let oknoPdf = null;
-async function otworzOknoPdf() {
+export async function pdfWEksporcie({ kontener, okno }) {
   if (!oknoPdf) {
     const czekaj = setTimeout(() => powiadom(t('edytorStart.wczytujeEksportPdf')), 400);
     try {
@@ -311,22 +311,24 @@ async function otworzOknoPdf() {
         // komiks w dwóch wersjach (#467): dymki przesunięte w jednej – także w drugiej, zanim powstanie plik
         przedEksportem: () => { zapiszBiezacyCel(); },
         zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie, bez kroku cofania
+        kontener, okno,
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac', { message: e.message }), true);
-      return;
+      return null;
     } finally {
       clearTimeout(czekaj);
     }
   }
-  oknoPdf.otworz();
+  oknoPdf.przygotuj();
+  return oknoPdf;
 }
 
-// Druk w domu (#145): okno wczytuje się przy pierwszym otwarciu (razem z zapisem PDF). Ctrl+P w edytorze
-// i w podglądzie otwiera to okno zamiast drukowania strony aplikacji (#150); druk z menu przeglądarki
-// dostaje zamiast zrzutu aplikacji kartkę z podpowiedzią (css: @media print).
+// Druk w domu (#145): ustawienia w oknie „Eksport” (od 1.01.2027, bez osobnego okna) wczytują się przy pierwszym
+// wyborze (razem z zapisem PDF). Ctrl+P w edytorze i w podglądzie otwiera okno „Eksport” na „Drukuj w domu” zamiast
+// drukowania strony aplikacji (#150); druk z menu przeglądarki dostaje kartkę z podpowiedzią (css: @media print).
 let oknoDruku = null;
-async function otworzOknoDruku() {
+export async function drukWEksporcie({ kontener, okno }) {
   if (!oknoDruku) {
     try {
       const { OknoDruku } = await import('../okno-druku.js');
@@ -335,14 +337,17 @@ async function otworzOknoDruku() {
         biezacaStrona: () => (stan.tryb === 'strona' ? biezacyCel()?.id : null),
         przedDrukiem: zapiszBiezacyCel,
         zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie
+        kontener, okno,
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac2', { message: e.message }), true);
-      return;
+      return null;
     }
   }
-  oknoDruku.otworz();
+  oknoDruku.przygotuj();
+  return oknoDruku;
 }
+const otworzOknoDruku = async () => (await import('./eksport-okno.js')).otworzEksport('drukuj');
 window.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'p') return;
   if (!['edytor', 'podglad'].includes(document.body.dataset.ekran) || !stan.projekt || document.body.dataset.blokada) return;
@@ -352,14 +357,12 @@ window.addEventListener('keydown', (e) => {
 }, true);
 Object.defineProperty(window.seriodruk, 'oknoDruku', { get: () => oknoDruku, configurable: true });
 
-// Okna „Wstaw tabelę” i „Seria dla innego programu” rysuje React (interfejs/src/okna/Tabela.tsx) – od razu, bo
+// Okno „Wstaw tabelę” rysuje React (interfejs/src/okna/Tabela.tsx) – od razu, bo
 // testy i kod sięgają do ich formularzy jeszcze przed otwarciem.
 flushSync(() => {
   zamontuj('tabela', $('#dlg-tabela'));
-  zamontuj('seriaProgramy', $('#dlg-seria-programy'), { akcje: { pobierz: pobierzSerieProgramow } });
 });
 dodajUchwyt($('#dlg-tabela'));
-dodajUchwyt($('#dlg-seria-programy'));
 
 $('#dlg-tabela').addEventListener('close', (e) => {
   if (e.target.returnValue !== 'tak') return;
@@ -423,7 +426,7 @@ export const akcje = {
       powiadom(t('obrazyStron.gotowe', { stron: w.stron }));
     } catch (er) { powiadom(er.message || String(er), true); } finally { pasek.koniec(); }
   },
-  pdf: () => { zamknijMenu(); otworzOknoPdf(); },
+  pdf: async () => { zamknijMenu(); (await import('./eksport-okno.js')).otworzEksport('pdf'); }, // jedno okno „Eksport”
   // Tekst dla innych programów (#216): Word i EPUB – treść stron w kolejności czytania, z nagłówkami.
   // Plik dla plotera (#218): linie wykrojnika bieżącej strony jako SVG w milimetrach.
   'ploter-svg': async () => {
@@ -471,12 +474,14 @@ export const akcje = {
     powiadom(t('edytorStart.zapisanoStronJakoSvg', { stron: w.stron }));
   },
   // Seria dla innych programów (#226): szablon z polami + dane (InDesign/Affinity, Scribus, Word/Publisher).
-  'seria-programy': async () => {
+  // Program wybiera się w oknie „Eksport” (bez osobnego okna) – wywołanie bez programu otwiera tamto okno.
+  'seria-programy': async (o) => {
     zamknijMenu();
+    if (!o?.program) { (await import('./eksport-okno.js')).otworzEksport('seria-programy'); return; }
     zapiszBiezacyCel();
     const { daneSerii } = await import('../eksport-serii.js');
     if (!daneSerii(stan.projekt).length) { powiadom(t('edytorStart.projektNieMaSerii'), true); return; }
-    $('#dlg-seria-programy').showModal();
+    pobierzSerieProgramow(o.program);
   },
   // Scribus (#220): cały projekt jako plik .sla – teksty edytowalne, kształty wektorowe, reszta jako obrazy w pliku.
   scribus: async (z) => {
@@ -1203,10 +1208,7 @@ function otworzWyborWielokata() {
 }
 new MutationObserver(() => { odswiezWiecejNarzedzi(); odswiezKsztalty(); }).observe($('#pasek-narzedzi'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
 
-async function pobierzSerieProgramow() {
-  const dlg = $('#dlg-seria-programy');
-  dlg.close();
-  const program = dlg.querySelector('input[name="program"]:checked')?.value || 'indesign';
+async function pobierzSerieProgramow(program) {
   const [{ biblioteka }, { pakietSerii }] = await Promise.all([import('../biblioteki.js'), import('../eksport-serii.js')]);
   try {
     const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');

@@ -1,4 +1,5 @@
-// Okno „Eksport do PDF”: zakres stron, jakość, spady i podział na pliki.
+// Ustawienia i eksport PDF: zakres stron, jakość, spady i podział na pliki. Od 1.01.2027 bez osobnego okna – ustawienia
+// rysują się w oknie „Eksport” (pojemnik #eksport-pdf, js/app/eksport-okno.js), a jego stopka eksportuje.
 
 import { uzyteKoloryDruku, trybKolorow, trybyWSekcjach, TRYBY_KOLOROW } from './kolory-druku.js';
 import { $, pobierz, powiadom, potwierdz } from './ui.js';
@@ -14,38 +15,33 @@ import * as chmura from './chmura.js';
 import { planImpozycji, opisPlanu } from './impozycja.js';
 import { t as tt } from './jezyk.js';
 import { zamontuj, flushSync } from './react/wyspy.js';
-import { dodajUchwyt } from './zaslonki.js';
 
 const POCZATEK = {
   tryb: 'wektor', zakres: 'wszystko', strony: '', druk: 'drukarnia', uklad: 'zwykly', formatArkusza: 'auto', skladka: '16',
   pelzanie: '0', dpi: '300', krzywe: false, cmyk: false, uszlachetnienia: 'plyty', pdfx: '', zdjeciaCmyk: false, podzial: 'jeden', ile: '50',
   czcionki: false, nawigacja: true,
 };
-// Napisy list – do podsumowania zwiniętych „Zaawansowanych” (to samo co w interfejs/src/okna/Pdf.tsx).
-const NAPISY = {
-  uklad: { zwykly: 'formPdf.zwykleStronyStronaPo', broszura: 'formPdf.broszuraDoSkladaniaZeszyt', skladki: 'formPdf.broszuraZeSkladek', dwie: 'formPdf.2StronyNaArkuszu', cztery: 'formPdf.4StronyNaArkuszu' },
-  podzial: { jeden: 'pdfZaawansowane.jedenPlik', sekcje: 'pdfZaawansowane.osobnyPlikDlaKazdej', role: 'pdfZaawansowane.plikiDlaDrukarniOkladka', czesci: 'pdfZaawansowane.czesciPoTyleStron' },
-};
-const skrot = (tekst) => String(tekst || '').split(/ [–-] /)[0];
 
 export class OknoPdf {
   // projekt() → bieżący projekt, sekcja() → bieżąca sekcja, przedEksportem() –
   // zapisuje to, co jest na płótnie, do projektu.
   // Treść okna rysuje React (interfejs/src/okna/Pdf.tsx); tu stan, opisy i eksport.
-  constructor({ projekt, sekcja, przedEksportem, zapiszProjekt = () => {} }) {
+  // kontener – miejsce na ustawienia w oknie „Eksport”, okno – samo okno „Eksport” (zamykane po eksporcie).
+  constructor({ projekt, sekcja, przedEksportem, zapiszProjekt = () => {}, kontener, okno }) {
     this.zrodlo = { projekt, sekcja, przedEksportem, zapiszProjekt };
-    this.okno = $('#dlg-pdf');
+    this.okno = okno;
+    this.kontener = kontener;
     this.trwa = false;
     this.przerwane = false;
     this.profilWlasny = null; // profil od drukarni: plik .icc z dysku (zostaje w pamięci okna, nie w projekcie)
     this.widok = {
       opcje: { ...POCZATEK }, jakosci: JAKOSCI_PDF.map((j) => ({ wartosc: String(j.dpi), tekst: j.opis })),
       etykietaDpi: '', opisTrybu: '', opisKolorow: '', pokazUszl: false, etykietaZdjecia: '', nazwaProfilu: '', opisPdfx: '',
-      opisArkuszy: '', podsumowanie: '', zaawansowaneOpis: '', nawigacjaWylaczona: false,
+      opisArkuszy: '', podsumowanie: '', nawigacjaWylaczona: false,
       uwagiTytul: '', uwagi: [], uwagiPowazne: false, komunikat: '', trwa: false, eksportujWylaczony: false,
     };
     this.sluchacze = new Set();
-    flushSync(() => zamontuj('pdf', this.okno, {
+    flushSync(() => zamontuj('pdf', this.kontener, {
       akcje: {
         sluchaj: (f) => { this.sluchacze.add(f); return () => this.sluchacze.delete(f); },
         stan: () => this.widok,
@@ -55,7 +51,6 @@ export class OknoPdf {
         zamknij: () => this.zamknij(),
       },
     }));
-    dodajUchwyt(this.okno); // React wyczyścił okno przy pierwszym rysowaniu
     this.sekcje = $('#pdf-lista-sekcji'); // pola sekcji rysuje js/zakres-eksportu.js – poza Reactem
     this.sekcje.addEventListener('change', () => this.odswiez());
     this.plikProfilu = Object.assign(document.createElement('input'), { type: 'file', accept: '.icc,.icm', hidden: true, id: 'pdf-plik-profilu' });
@@ -67,6 +62,7 @@ export class OknoPdf {
       this.odswiez();
     });
     this.okno.addEventListener('cancel', (e) => { if (this.trwa) { e.preventDefault(); this.przerwane = true; } });
+    this.okno.addEventListener('close', () => { this.nrSprawdzenia = (this.nrSprawdzenia || 0) + 1; }); // przerwij sprawdzanie tekstów
   }
 
   ustaw(zmiany) {
@@ -86,7 +82,9 @@ export class OknoPdf {
     this.odswiez();
   }
 
-  otworz() {
+  // Przygotowanie ustawień, gdy w oknie „Eksport” wybrano PDF (okno jest już otwarte).
+  przygotuj() {
+    if (this.trwa) return;
     this.zrodlo.przedEksportem();
     this.ciag = rozwin(this.zrodlo.projekt());
     const ile = this.ciag.egzemplarze.length;
@@ -114,10 +112,7 @@ export class OknoPdf {
     };
     const uwagi = sprawdzProjekt(this.zrodlo.projekt(), this.ciag);
     pokazUwagi(uwagi);
-    // Na telefonie ustawienia zaawansowane zwinięte (podsumowanie w nagłówku); na większym ekranie rozwinięte (#103).
-    $('#pdf-zaawansowane').open = document.documentElement.dataset.urzadzenie !== 'telefon';
     this.odswiez();
-    this.okno.showModal();
     // Teksty w ramkach na wszystkich powielonych stronach – to trwa chwilę, więc lista uzupełnia się po otwarciu okna.
     const nr = this.nrSprawdzenia = (this.nrSprawdzenia || 0) + 1;
     sprawdzMieszczenie(this.zrodlo.projekt(), this.ciag, { przerwij: () => nr !== this.nrSprawdzenia || !this.okno.open }).then((teksty) => {
@@ -211,9 +206,6 @@ export class OknoPdf {
       : tt('oknoPdf.wWybranymZakresieNie');
     const uwagaStron = o.zakres === 'strony' ? uwagaZakresu(o.strony, this.ciag.egzemplarze.length) : null;
     if (uwagaStron) z.podsumowanie = `${uwagaStron} ${z.podsumowanie}`;
-    // Podsumowanie zwiniętej sekcji „Zaawansowane”: jakość, kolory, standard, podział.
-    const jakosc = this.widok.jakosci.find((j) => j.wartosc === String(o.dpi))?.tekst;
-    z.zaawansowaneOpis = [arkusze ? skrot(tt(NAPISY.uklad[o.uklad])) : '', skrot(jakosc), o.cmyk && wektor ? 'CMYK' : 'RGB', o.pdfx ? 'PDF/X-4' : '', skrot(tt(NAPISY.podzial[o.podzial]))].filter(Boolean).join(' · ');
     z.eksportujWylaczony = this.trwa || !egz.length || (o.pdfx === 'wlasny' && !this.profilWlasny);
     flushSync(() => this.ustaw(z));
     if (arkusze) pokazPlanArkuszy($('#pdf-plan-arkuszy'), egz, o);

@@ -37,13 +37,13 @@ const OKNA = [
   ['podgląd separacji', async () => { (await import('./js/app/separacje-okno.js')).otworzSeparacje(window.seriodruk.stan.projekt); }, '#dlg-separacje', '#separacje-plyty input'],
   ['kolory projektu', async () => { (await import('./js/app/kolory-druku-okno.js')).otworzKoloryDruku(); }, '#dlg-kolory-druku', '#kolory-dodaj'],
   ['czcionki', async () => { window.seriodruk.oknoCzcionek.otworz(); }, '#dlg-czcionki', '#czcionki-zestaw li'],
-  ['drukuj w domu', async () => { (await import('./js/app/edytor-start.js')).akcje.drukuj(); }, '#dlg-druk', '#druk-plan .arkusz-planu'],
-  ['eksport do PDF', async () => { (await import('./js/app/edytor-start.js')).akcje.pdf(); }, '#dlg-pdf', '#pdf-eksportuj'],
+  ['drukuj w domu', async () => { (await import('./js/app/edytor-start.js')).akcje.drukuj(); }, '#dlg-eksport', '#druk-plan .arkusz-planu'],
+  ['eksport do PDF', async () => { (await import('./js/app/edytor-start.js')).akcje.pdf(); }, '#dlg-eksport', '#pdf-eksportuj'],
   // Oba okna obrazów potrzebują obrazu w projekcie – wystarczy wpis w zasobach (okno usuwania tła pokaże wtedy błąd wczytania).
   ['skąd wziąć obraz', async () => { const z = window.seriodruk.stan.projekt.zasoby ||= {}; z.uklad = { nazwa: 'a.png', typ: 'image/png' }; (await import('./js/app/zrodlo-obrazu.js')).wybierzZrodloObrazu({ tytul: 'Wstaw obraz', zUrzadzenia() {}, zProjektu() {} }); delete z.uklad; }, '#dlg-zrodlo-obrazu', '#zrodlo-projekt'],
   ['usuń tło', async () => { const z = window.seriodruk.stan.projekt.zasoby ||= {}; z.uklad = { nazwa: 'a.png', typ: 'image/png' }; await (await import('./js/app/usun-tlo.js')).otworzUsuwanieTla({ zasob: 'uklad' }); delete z.uklad; }, '#dlg-usun-tlo', '#usun-tlo-zapisz'],
   ['wstaw tabelę', async () => { document.querySelector('#dlg-tabela').showModal(); }, '#dlg-tabela', 'button[value=tak]'],
-  ['seria dla innego programu', async () => { document.querySelector('#dlg-seria-programy').showModal(); }, '#dlg-seria-programy', '#seria-programy-ok'],
+  ['seria dla innego programu', async () => { (await import('./js/app/eksport-okno.js')).otworzEksport('seria-programy'); }, '#dlg-eksport', '#seria-programy-lista'],
   ['konflikt zapisu', async () => { const d = { nazwa: 'Strona „Okładka”: tekst „Kalendarz na rok 2027 – wersja z bardzo długim tytułem”', moje: 'zmieniony tutaj', konto: 'zmieniony na koncie' }; (await import('./js/app/zapis.js')).zapytajOKonflikty(window.seriodruk.stan.projekt, [{ klucz: 'a', ...d }, { klucz: 'b', ...d }]); }, '#dlg-konflikt', '#konflikt-zastosuj'],
   ['zestaw marki', async () => {
     const m = await import('./js/zestaw-marki.js');

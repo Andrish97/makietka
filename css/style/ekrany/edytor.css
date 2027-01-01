@@ -722,8 +722,6 @@ button.kwestia-kadru:hover { background: var(--wypelnienie); }
 /* Panel stoi w wąskiej kolumnie Ustawień albo w szerszym oknie edytora – układ zależy od jego szerokości, nie ekranu. */
 #dostep-ai { container-type: inline-size; }
 .sekcja-kluczy-ai { container-type: inline-size; }
-@container (max-width: 700px) { .zakladki-ai { display: grid; grid-template-columns: 1fr 1fr; } }
-@container (max-width: 420px) { .zakladki-ai { grid-template-columns: 1fr; } }
 /* Wąsko (kolumna Ustawień, telefon): lista i szczegóły na zmianę, jak w components.css poniżej 820 px. */
 @container (max-width: 679px) {
   .sekcja-kluczy-ai .lista-szczegoly.z-lista { display: flex; border: 0; border-radius: 0; overflow: visible; }
@@ -760,7 +758,10 @@ ol.punkty-ai { padding-left: 20px; }
 .uprawnienia-klucza[hidden] { display: none; }
 .klucz-pokazany { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .klucz-pokazany pre { white-space: pre-wrap; word-break: break-all; margin: 0; }
-.uwaga-planu { border-left: 3px solid var(--ostrzezenie); padding: 8px 12px; background: var(--ostrzezenie-tlo); border-radius: var(--r-s); }
+/* Uwaga o płatnym planie zwinięta – jedna linia nad polami, rozwija się na kliknięcie. */
+.uwaga-planu { border-left: 3px solid var(--ostrzezenie); padding: 2px 0 2px 10px; }
+.uwaga-planu > summary { cursor: pointer; font-weight: 600; color: var(--tusz-2); }
+.uwaga-planu > p { margin: 6px 0 2px; }
 .lista-polaczen { grid-column: 1 / -1; width: 100%; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .lista-polaczen button { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 6px 8px; border: 1px solid var(--linia); border-radius: var(--r-s); background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
 .lista-polaczen button:hover { border-color: var(--para); background: var(--para-tlo); }
@@ -1450,7 +1451,6 @@ body.malarz-aktywny .upper-canvas { cursor: copy !important; }
 }
 
 /* ---------- Drukuj w domu (#145) ---------- */
-#dlg-druk { width: min(560px, calc(100vw - 24px)); }
 .druk-ustawienia { border: 1px solid var(--linia); border-radius: var(--r-m); padding: 8px 12px; font-size: 13px; line-height: 1.45; }
 .druk-ustawienia p { margin: 0; }
 .druk-ustawienia ul { margin: 6px 0; padding-left: 18px; }
@@ -1763,7 +1763,7 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .czat-ai-pisz textarea { flex: 1; resize: none; min-height: 44px; max-height: 140px; }
 
 /* Seria dla innych programów (#226): karty wyboru programu jedna pod drugą, wybrana – obramowana. */
-#seria-programy-lista { display: grid; gap: 8px; margin: 12px 0; }
+#seria-programy-lista { display: grid; gap: 8px; margin: 0; }
 #seria-programy-lista .karta-typu { width: 100%; }
 #seria-programy-lista .karta-typu:has(input:checked) { border-color: var(--akcent); box-shadow: inset 0 0 0 1px var(--akcent); }
 
@@ -1938,6 +1938,68 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .scenariusz-w-panelu .uklad-scenariusza { display: block; }
 .scenariusz-w-panelu .spis-stron { display: none; }
 .scenariusz-w-panelu .przycisk { max-width: 100%; box-sizing: border-box; }
+/* Kilka grup w jednym dziale okna (np. Seria → Powielanie): tytuł grupy zostaje, druga grupa z kreską nad sobą. */
+.dz-tresc > fieldset.grupa-pol.grupa-w-dziale[data-dzial] > legend { display: block; }
+.dz-tresc > fieldset.grupa-pol.grupa-w-dziale[data-dzial] + fieldset.grupa-pol.grupa-w-dziale[data-dzial] { border-top: 1px solid var(--linia); padding-top: 12px; }
+/* Podsumowanie pod każdym działem (np. „Blok 1 strony × 4 = 4 strony w wydruku”) – odsunięte kreską od treści działu. */
+.dz-tresc > .podsumowanie-dzialu { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--linia); }
+/* Dział złożony z kilku pól (np. Eksport do PDF → Plik i zakres): pola pod sobą z takim odstępem jak w treści działu. */
+.dz-tresc > .grupa-dzialu { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* Ustawienia formatu w oknie „Eksport” (PDF – js/okno-pdf.js): grupy pod sobą, jak w szczegółach innych okien. */
+.ustawienia-wbudowane > .ustawienia-formatu { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ustawienia-formatu .grupa-w-polu { display: flex; flex-direction: column; gap: 12px; }
+.ustawienia-formatu .grupa-w-polu[hidden] { display: none; }
+/* Zestaw marki: zwykła wskazówka (np. pusty zestaw przy „Zastosuj markę”) szarym tekstem, czerwień tylko przy błędzie. */
+#marka-komunikat:not(.blad) { color: var(--tusz-2); }
+
+/* Drukuj w domu (1.01.2027): miniatury kartek i opis w jednym polu z podpisem; ustawienia okna drukarki i pomoc
+   zwinięte tak samo, jedno pod drugim. */
+.druk-podsumowanie { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia-2); }
+.druk-podsumowanie-tytul { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--cichy); }
+.druk-podsumowanie .plan-arkuszy { margin: 0; }
+.druk-podsumowanie .podpowiedz { margin: 0; }
+.druk-najpewniej { margin: 0; }
+.druk-najpewniej .przycisk-tekst { padding: 0; min-height: 0; border: 0; background: none; color: var(--akcent); font: inherit; text-decoration: underline; cursor: pointer; }
+.druk-ustawienia.druk-pomoc { font-size: 13px; line-height: 1.45; }
+.druk-ustawienia.druk-pomoc > p { margin: 8px 0 0; }
+
+/* Sztuczna inteligencja w oknie edytora: panel i formularz nowego klucza to zagnieżdżone .formularz – bez drugiego
+   wcięcia okna (robiło dziurę pod tytułem) i ze stopką na szerokość szczegółów (wystawała za ich ramkę). */
+dialog .formularz .formularz.panel-ai, dialog .formularz .formularz.nowy-klucz-ai { padding: 0; }
+dialog .ls-szczegoly .formularz > .przyciski-dialogu:last-child { margin: 4px 0 0; padding: 12px 0 0; }
+.sekcja-kluczy-ai .ls-szczegoly .wyjasnienie-ai { padding: 0; background: none; border: 0; }
+/* Okno „Sztuczna inteligencja” na komputerze: stała wysokość i układ jak „działy” – lista kluczy i szczegóły od brzegu
+   do brzegu okna (bez ramki w ramce), każda kolumna przewija się sama, stopka nowego klucza na dole szczegółów. */
+@media (min-width: 820px) {
+  :root:not([data-zaslonka]) #dlg-dostep-ai { height: min(760px, calc(100dvh - 24px)); overflow: hidden; }
+  :root:not([data-zaslonka]) #dlg-dostep-ai > .formularz { height: 100%; padding-bottom: 0; overflow: hidden; }
+  :root:not([data-zaslonka]) #dlg-dostep-ai .miejsce-panelu-ai,
+  :root:not([data-zaslonka]) #dlg-dostep-ai #dostep-ai { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  :root:not([data-zaslonka]) #dlg-dostep-ai #dostep-ai > .sekcja-kluczy-ai { flex: 1 1 auto; min-height: 0; margin: 0 -24px; padding: 0; border-top: 1px solid var(--linia); }
+  :root:not([data-zaslonka]) #dlg-dostep-ai #dostep-ai > .sekcja-kluczy-ai[data-sposob="kopiuj"] { overflow-y: auto; padding: 16px 24px 20px; }
+  :root:not([data-zaslonka]) #dlg-dostep-ai .lista-szczegoly.z-lista { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); border: 0; border-radius: 0; }
+  :root:not([data-zaslonka]) #dlg-dostep-ai .ls-kolumna-listy { overflow-y: auto; border-radius: 0; padding: 14px 12px; }
+  :root:not([data-zaslonka]) #dlg-dostep-ai .ls-szczegoly { overflow-y: auto; overscroll-behavior: contain; border-radius: 0; padding: 18px 24px 0; }
+  :root:not([data-zaslonka]) #dlg-dostep-ai .ls-szczegoly::after { content: ''; flex: none; height: 6px; }
+  :root:not([data-zaslonka]) #dlg-dostep-ai .ls-szczegoly:has(.przyciski-dialogu:not([hidden]))::after { display: none; }
+  :root:not([data-zaslonka]) #dlg-dostep-ai .ls-szczegoly .formularz > .przyciski-dialogu:last-child { margin: auto -24px 0; padding: 12px 24px 16px; border-top: 1px solid var(--linia); background: var(--powierzchnia); }
+}
+/* Telefon: stopka nowego klucza przy samej dolnej krawędzi arkusza, na całą szerokość – bez treści pod nią. */
+:root[data-zaslonka] #dlg-dostep-ai > .formularz:has(.ls-widok-szczegoly .przyciski-dialogu) { padding-bottom: 0; }
+:root[data-zaslonka] #dlg-dostep-ai .ls-szczegoly .formularz > .przyciski-dialogu:last-child { margin: 2px -16px 0; padding: 10px 16px calc(12px + var(--bezp-dol, 0px)); border-top: 1px solid var(--linia); background: var(--powierzchnia); }
+@media (min-width: 601px) { :root[data-zaslonka] #dlg-dostep-ai .ls-szczegoly .formularz > .przyciski-dialogu:last-child { margin: 4px -24px 0; padding: 12px 24px calc(14px + var(--bezp-dol, 0px)); } }
+/* Drogi AI na wąsko: jeden rząd zakładek przewijany w bok (jak rząd działów), zamiast siatki 2×2 albo 4 rzędów. */
+@container (max-width: 700px) {
+  .zakladki-ai { display: flex; overflow-x: auto; scrollbar-width: none; gap: 6px; padding: 0 0 2px; background: none; border-radius: 0; }
+  .zakladki-ai::-webkit-scrollbar { display: none; }
+  .zakladki-ai > button { flex: none; min-height: 36px; padding: 6px 12px; border: 1px solid var(--linia); border-radius: 999px; box-shadow: none; }
+  .zakladki-ai > button[aria-selected="true"] { border-color: var(--akcent); background: var(--akcent-tlo); color: var(--akcent); box-shadow: none; }
+}
+.sekcja-kluczy-ai .klucz-pokazany > .przycisk { align-self: flex-start; }
+.druk-podsumowanie .arkusz-planu:not(.reszta):has(> span:only-child) { grid-template-columns: 1fr; width: 44px; height: 60px; box-shadow: var(--cien-1); }
+/* Na telefonie rząd dróg dochodzi do brzegów arkusza – widać, że przewija się w bok. */
+:root[data-zaslonka] #dlg-dostep-ai .zakladki-ai { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+@media (min-width: 601px) { :root[data-zaslonka] #dlg-dostep-ai .zakladki-ai { margin-inline: -24px; padding-inline: 24px; scroll-padding-inline: 24px; } }
 /* Przyciski komiksu na pasku wstawiania mają podpis pod ikoną (przegląd 1.01.2027: same ikony Postacie/Miejsca/Rekwizyty/Styl
    były nieczytelne, a na telefonie nie ma podpowiedzi po najechaniu). Zwykłe narzędzia zostają samymi ikonami. */
 body.w-komiksie #ekran-edytora .pasek-narzedzi button.tylko-komiks { flex-direction: column; justify-content: center; gap: 2px; height: 50px; min-width: 50px; padding: 3px 6px; }
