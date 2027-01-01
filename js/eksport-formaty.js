@@ -30,7 +30,7 @@ export const FORMATY_EKSPORTU = [
   { id: 'idml', grupa: 'programy', ikona: 'pobierz', nazwa: 'eksport.idml', opis: 'eksport.idmlOpis', zakres: 'projekt', wyborZakresu: true, rozszerzenie: 'IDML' },
   { id: 'scribus', grupa: 'programy', ikona: 'pobierz', nazwa: 'eksport.scribus', opis: 'eksport.scribusOpis', zakres: 'projekt', wyborZakresu: true, rozszerzenie: 'SLA' },
   { id: 'docx-uklad', grupa: 'programy', ikona: 'pobierz', nazwa: 'eksport.docxUklad', opis: 'eksport.docxUkladOpis', zakres: 'projekt', wyborZakresu: true, rozszerzenie: 'DOCX' },
-  { id: 'seria-programy', grupa: 'programy', ikona: 'dane', nazwa: 'eksport.seria', opis: 'eksport.seriaOpis', zakres: 'wybor', dalej: true, rozszerzenie: 'ZIP' },
+  { id: 'seria-programy', grupa: 'programy', ikona: 'dane', nazwa: 'eksport.seria', opis: 'eksport.seriaOpis', zakres: 'projekt', ustawienia: 'program', rozszerzenie: 'ZIP' },
   { id: 'tekst-docx', grupa: 'tekst', ikona: 'tekst', nazwa: 'eksport.tekstDocx', opis: 'eksport.tekstDocxOpis', zakres: 'projekt', wyborZakresu: true, rozszerzenie: 'DOCX' },
   { id: 'tekst-epub', grupa: 'tekst', ikona: 'ksiazka', nazwa: 'eksport.epub', opis: 'eksport.epubOpis', zakres: 'projekt', wyborZakresu: true, rozszerzenie: 'EPUB' },
 ];

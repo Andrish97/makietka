@@ -2372,6 +2372,7 @@ export default {
   "eksport.sekcje": "Розділи",
   "eksport.seria": "Серія для іншої програми",
   "eksport.seriaOpis": "Шаблон з полями та дані з таблиці – для злиття даних в InDesign, Affinity, Scribus або Word.",
+  "eksport.seriaProgram": "Програма",
   "eksport.specyfikacja": "Специфікація для друкарні",
   "eksport.specyfikacjaOpis": "Формат, палітурка, папір, кольори й оздоблення – текст для листа і JSON для системи друкарні.",
   "eksport.strony": "Сторінки",

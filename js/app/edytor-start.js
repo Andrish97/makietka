@@ -358,14 +358,12 @@ window.addEventListener('keydown', (e) => {
 }, true);
 Object.defineProperty(window.seriodruk, 'oknoDruku', { get: () => oknoDruku, configurable: true });
 
-// Okna „Wstaw tabelę” i „Seria dla innego programu” rysuje React (interfejs/src/okna/Tabela.tsx) – od razu, bo
+// Okno „Wstaw tabelę” rysuje React (interfejs/src/okna/Tabela.tsx) – od razu, bo
 // testy i kod sięgają do ich formularzy jeszcze przed otwarciem.
 flushSync(() => {
   zamontuj('tabela', $('#dlg-tabela'));
-  zamontuj('seriaProgramy', $('#dlg-seria-programy'), { akcje: { pobierz: pobierzSerieProgramow } });
 });
 dodajUchwyt($('#dlg-tabela'));
-dodajUchwyt($('#dlg-seria-programy'));
 
 $('#dlg-tabela').addEventListener('close', (e) => {
   if (e.target.returnValue !== 'tak') return;
@@ -477,12 +475,14 @@ export const akcje = {
     powiadom(t('edytorStart.zapisanoStronJakoSvg', { stron: w.stron }));
   },
   // Seria dla innych programów (#226): szablon z polami + dane (InDesign/Affinity, Scribus, Word/Publisher).
-  'seria-programy': async () => {
+  // Program wybiera się w oknie „Eksport” (bez osobnego okna) – wywołanie bez programu otwiera tamto okno.
+  'seria-programy': async (o) => {
     zamknijMenu();
+    if (!o?.program) { (await import('./eksport-okno.js')).otworzEksport('seria-programy'); return; }
     zapiszBiezacyCel();
     const { daneSerii } = await import('../eksport-serii.js');
     if (!daneSerii(stan.projekt).length) { powiadom(t('edytorStart.projektNieMaSerii'), true); return; }
-    $('#dlg-seria-programy').showModal();
+    pobierzSerieProgramow(o.program);
   },
   // Scribus (#220): cały projekt jako plik .sla – teksty edytowalne, kształty wektorowe, reszta jako obrazy w pliku.
   scribus: async (z) => {
@@ -1218,10 +1218,7 @@ function otworzWyborWielokata() {
 }
 new MutationObserver(() => { odswiezWiecejNarzedzi(); odswiezKsztalty(); }).observe($('#pasek-narzedzi'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
 
-async function pobierzSerieProgramow() {
-  const dlg = $('#dlg-seria-programy');
-  dlg.close();
-  const program = dlg.querySelector('input[name="program"]:checked')?.value || 'indesign';
+async function pobierzSerieProgramow(program) {
   const [{ biblioteka }, { pakietSerii }] = await Promise.all([import('../biblioteki.js'), import('../eksport-serii.js')]);
   try {
     const JSZip = await biblioteka('js/zewnetrzne/jszip-3.10.1.min.js', 'JSZip', 'modułu ZIP');

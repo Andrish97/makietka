@@ -40,7 +40,7 @@ import { OknoMarki } from './okna/Marka';
 import { Gotowe } from './okna/Gotowe';
 import { PasekPodgladu } from './ekrany/PasekPodgladu';
 import { PasekEdytora } from './ekrany/PasekEdytora';
-import { OknoTabeli, OknoSeriiProgramow } from './okna/Tabela';
+import { OknoTabeli } from './okna/Tabela';
 import { OknoZrodlaObrazu } from './okna/ZrodloObrazu';
 import { OknoUsuwaniaTla } from './okna/UsunTlo';
 import { ListaUstawien, SekcjaWygladu } from './ekrany/Ustawienia';
@@ -101,7 +101,6 @@ const WYSPY: Record<string, ComponentType<any>> = {
   marka: OknoMarki,
   gotowe: Gotowe,
   tabela: OknoTabeli,
-  seriaProgramy: OknoSeriiProgramow,
   zrodloObrazu: OknoZrodlaObrazu,
   usunTlo: OknoUsuwaniaTla,
   'katalog-przyciski': PrzykladPrzyciskow,

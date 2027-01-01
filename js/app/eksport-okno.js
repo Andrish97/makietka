@@ -24,7 +24,7 @@ const ZAKRES_PUSTY = { tryb: 'wszystko', sekcje: [], wybrane: [], strony: '', il
 const OBRAZY = { format: 'png', dpi: '150', spad: false }; // „Wszystkie strony jako obrazy” (#483)
 const PDF_PUSTY = { gotowy: false, wylaczony: true, trwa: false };
 const DRUK_PUSTY = { gotowy: false, trwa: false };
-let widok = { grupy: GRUPY_EKSPORTU, formaty: FORMATY_EKSPORTU, wybrany: formatEksportu(pamietany())?.id || 'pdf', szczegoly: false, zakres: ZAKRES_PUSTY, obrazy: OBRAZY, pdf: PDF_PUSTY, druk: DRUK_PUSTY };
+let widok = { grupy: GRUPY_EKSPORTU, formaty: FORMATY_EKSPORTU, wybrany: formatEksportu(pamietany())?.id || 'pdf', szczegoly: false, zakres: ZAKRES_PUSTY, obrazy: OBRAZY, pdf: PDF_PUSTY, druk: DRUK_PUSTY, program: 'indesign' };
 const trwa = () => widok.pdf.trwa || widok.druk.trwa;
 let ciag = null; // strony projektu po rozwinięciu serii – liczone przy otwarciu okna
 const ustaw = (zmiany) => { widok = { ...widok, ...zmiany }; for (const f of sluchacze) f(); };
@@ -108,8 +108,9 @@ async function eksportuj() {
   const opcje = f.wyborZakresu ? { zakres: z.tryb, sekcje: z.wybrane, strony: z.strony } : {};
   if (f.ustawienia === 'obrazy') opcje.obrazy = { ...widok.obrazy, dpi: Number(widok.obrazy.dpi) };
   if (stan.projekt && zapamietajEksport(stan.projekt, { format: f.id, ...opcje })) zaplanujZapis({ historia: false }); // bez kroku cofania
+  if (f.ustawienia === 'program') opcje.program = widok.program;
   dlg.close();
-  if (f.wyborZakresu) (await import('./edytor-start.js')).akcje[f.id](opcje);
+  if (f.wyborZakresu || f.ustawienia === 'program') (await import('./edytor-start.js')).akcje[f.id](opcje);
   else wykonaj(f.id);
 }
 
@@ -127,6 +128,7 @@ flushSync(() => zamontuj('eksport', dlg, {
     przelaczSekcje: (id, wl) => przeliczZakres({ wybrane: widok.zakres.sekcje.map((s) => s.id).filter((x) => (x === id ? wl : widok.zakres.wybrane.includes(x))) }),
     ustawStrony: (strony) => przeliczZakres({ strony }),
     ustawObrazy: (z) => ustaw({ obrazy: { ...widok.obrazy, ...z } }),
+    ustawProgram: (program) => ustaw({ program }),
     uwagaStron: uwagaZakresu,
     eksportuj,
     pobierzDruk: () => oknoDruku?.wykonaj(false), // „Pobierz PDF do druku” – drugi przycisk stopki przy „Drukuj w domu”

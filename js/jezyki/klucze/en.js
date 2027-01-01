@@ -2372,6 +2372,7 @@ export default {
   "eksport.sekcje": "Sections",
   "eksport.seria": "Series for another program",
   "eksport.seriaOpis": "A template with fields and table data – for data merge in InDesign, Affinity, Scribus or Word.",
+  "eksport.seriaProgram": "Program",
   "eksport.specyfikacja": "Print shop specification",
   "eksport.specyfikacjaOpis": "Format, binding, paper, colors and finishes – text for an email and JSON for the print shop system.",
   "eksport.strony": "Pages",
