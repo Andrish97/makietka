@@ -73,7 +73,8 @@ test('okna edytora (React) bez rozjeżdżania w 4 rozmiarach okna', async (t) =>
     await strona.setViewportSize({ width: r.width, height: r.height });
     for (const [nazwa, otworzOkno, okno, gotowe] of OKNA) {
       await strona.evaluate(otworzOkno);
-      await strona.waitForSelector(`${okno}[open] ${gotowe}`);
+      // Długie okna w działach: pole gotowości bywa w innym dziale niż pierwszy (sprawdzamy widoczny dział).
+      await strona.waitForSelector(`${okno}[open] ${gotowe}`, { state: 'attached' });
       if (okno === '#dlg-znajdz') { await strona.fill('#znajdz-fraza', 'kalendarz'); await strona.waitForSelector('#znajdz-lista .trafienie'); }
       await strona.waitForTimeout(150);
       for (const p of await sprawdzUklad(strona, okno)) problemy.push(`${r.nazwa}, ${nazwa}: ${p}`);

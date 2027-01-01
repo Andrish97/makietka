@@ -3,7 +3,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 test('materiał okładki: płótno bordowe z rogami 5 mm – ustawienia, kontrola, tekstura 3D, specyfikacja', async (t) => {
   const { strona, bledy } = await otworz(t);
@@ -17,12 +17,18 @@ test('materiał okładki: płótno bordowe z rogami 5 mm – ustawienia, kontrol
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje[0].okladka);
   await strona.evaluate(async () => (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(window.seriodruk.stan.projekt.sekcje[0].id));
   await strona.waitForSelector('#dlg-sekcja[open]');
+  await pokazDzial(strona, '#pole-ok-folia');
   assert.ok(await strona.isVisible('#pole-ok-folia'), 'druk – wybór folii');
+  await pokazDzial(strona, '#dlg-sekcja select[name="ok_material"]');
   await strona.selectOption('#dlg-sekcja select[name="ok_material"]', 'plotno');
   assert.ok(await strona.isHidden('#pole-ok-folia'));
+  await pokazDzial(strona, '#dlg-sekcja select[name="ok_kolor_materialu"]');
   await strona.selectOption('#dlg-sekcja select[name="ok_kolor_materialu"]', '#6d1a24');
+  await pokazDzial(strona, '#dlg-sekcja select[name="ok_rogi"]');
   await strona.selectOption('#dlg-sekcja select[name="ok_rogi"]', '5');
+  await pokazDzial(strona, '#opis-materialu');
   assert.match(await strona.textContent('#opis-materialu'), /Grafika okładki się nie drukuje/);
+  await pokazDzial(strona, '#dlg-sekcja button[value="ok"]');
   await strona.click('#dlg-sekcja button[value="ok"]');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje[0].okladka.wykonczenie?.material === 'plotno');
   const w = await strona.evaluate(async () => {

@@ -4,7 +4,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 const widoczne = (strona, sel) => strona.evaluate((s) => [...document.querySelectorAll(s)].map((e) => getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0), sel);
 
@@ -120,6 +120,7 @@ test('ustawienia sekcji: marginesy i spad na schemacie strony, rysowany na bież
   await nowyProjekt(strona, 'Schemat');
   await strona.click('#przycisk-format');
   await strona.waitForSelector('#dlg-sekcja[open]');
+  await pokazDzial(strona, 'dzial:marginesy');
   const pozycje = await strona.evaluate(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect();
     return { strona: r('.schemat-strona'), gora: r('.schemat-gora'), dol: r('.schemat-dol'), lewy: r('.schemat-lewy'), prawy: r('.schemat-prawy'), spad: r('.schemat-spad-pole') };
@@ -129,11 +130,15 @@ test('ustawienia sekcji: marginesy i spad na schemacie strony, rysowany na bież
   assert.ok(pozycje.lewy.right <= pozycje.strona.left + 1, 'lewy z lewej');
   assert.ok(pozycje.prawy.left >= pozycje.strona.right - 1, 'prawy z prawej');
   assert.ok(pozycje.spad.width > 0, 'spad na schemacie');
+  await pokazDzial(strona, '#etykieta-wewnetrzny');
   assert.equal(await strona.textContent('#etykieta-wewnetrzny'), 'Lewy');
+  await pokazDzial(strona, '#dlg-sekcja input[name=margines_gora]');
   await strona.fill('#dlg-sekcja input[name=margines_gora]', '40');
   const gora = await strona.evaluate(() => document.querySelector('#schemat-marginesow').style.getPropertyValue('--m-gora'));
   assert.match(gora, /^19\.\d+%$/, `40 mm z 210 mm: ${gora}`);
+  await pokazDzial(strona, '#dlg-sekcja label:has-text("Rozkładówki")');
   await strona.click('#dlg-sekcja label:has-text("Rozkładówki")');
+  await pokazDzial(strona, '#etykieta-wewnetrzny');
   assert.equal(await strona.textContent('#etykieta-wewnetrzny'), 'Wewnętrzny');
   assert.ok(await strona.evaluate(() => document.querySelector('#schemat-marginesow').classList.contains('rozkladowki')));
   await strona.click('#zapisz-sekcje');
@@ -147,6 +152,7 @@ test('okna: kosz w Serii, gumka w Danych, „+” przy wzorcach standardowych; t
   await nowyProjekt(strona, 'Okna');
   await strona.evaluate(() => document.querySelector('[data-akcja="wzorce"]').click());
   await strona.waitForSelector('#dlg-wzorce[open]');
+  await pokazDzial(strona, 'dzial:g0');
   const plus = await strona.evaluate(() => { const b = document.querySelector('#wzorce-standardowe button[data-standard]'); const z = b.querySelector('.znak-dodaj'); return { tekst: z.innerText.trim(), aria: b.getAttribute('aria-label'), ikona: Boolean(z.querySelector('svg')) }; });
   assert.deepEqual([plus.tekst, plus.ikona], ['Dodaj', true], 'karta z „+ Dodaj” (#164)');
   assert.match(plus.aria, /^Dodaj wzorzec „.+” do stron sekcji „.+”$/);

@@ -40,20 +40,28 @@ test('style marki: gotowe miejsca, własne bez limitu, normalizacja i przeniesie
 });
 
 test('zestaw marki w aplikacji: gotowe style, własny styl, zapis; „Zastosuj markę” aktualizuje styl projektu i teksty z nim', async (t) => {
-  const { otworz, nowyProjekt } = require('./pomoc.cjs');
+  const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
   const { strona, bledy } = await otworz(t);
   await strona.evaluate(() => { location.hash = '#/konto/marka'; });
   await strona.waitForSelector('#ust-marka', { state: 'visible' });
   await strona.click('#ust-marka [data-akcja="marka-edytuj"]');
   await strona.waitForSelector('#dlg-marka[open]');
+  await pokazDzial(strona, '#marka-pole-naglowek .wybor-przycisk');
   await strona.click('#marka-pole-naglowek .wybor-przycisk');
   await strona.click('.wybor-lista [data-wartosc="Playfair Display"]');
+  await pokazDzial(strona, '#marka-gotowe-style');
   await strona.click('#marka-gotowe-style');
+  await pokazDzial(strona, '#marka-style li');
   assert.equal(await strona.locator('#marka-style li').count(), 14);
+  await pokazDzial(strona, '#marka-gotowe-style');
   assert.equal(await strona.isVisible('#marka-gotowe-style'), false, 'wszystkie gotowe miejsca już są');
+  await pokazDzial(strona, '#marka-dodaj-styl');
   await strona.click('#marka-dodaj-styl');
+  await pokazDzial(strona, '#marka-style li:last-child [data-pole="nazwa"]');
   await strona.fill('#marka-style li:last-child [data-pole="nazwa"]', 'Cena');
+  await pokazDzial(strona, '#marka-style li:last-child [data-pole="rozmiar"]');
   await strona.fill('#marka-style li:last-child [data-pole="rozmiar"]', '20');
+  await pokazDzial(strona, '#marka-style li:last-child .proba-stylu');
   assert.equal(await strona.textContent('#marka-style li:last-child .proba-stylu'), 'Cena', 'podgląd w wyglądzie stylu');
   await strona.click('#marka-zapisz');
   await strona.waitForFunction(() => /15 styl/.test(document.querySelector('[data-podsumowanie="marka"]')?.textContent || ''));

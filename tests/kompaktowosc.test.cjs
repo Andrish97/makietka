@@ -2,7 +2,7 @@
 // ikony zamiast przycisków z napisem (Dane, czcionki, obrazy, import), nagłówek jednej sekcji w podglądzie.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 test('paleta poleceń: Ctrl+K, szukanie po kilku literach (bez polskich znaków), Enter wykonuje; Esc zamyka', async (t) => {
   const { strona, bledy } = await otworz(t);
@@ -58,6 +58,7 @@ test('telefon: „Zaawansowane” w eksporcie PDF zwinięte z podsumowaniem; czc
   assert.ok(pdf.opis.length > 3, `podsumowanie: ${pdf.opis}`);
   await strona.evaluate(() => document.querySelector('#dlg-pdf').close());
   await strona.evaluate(() => document.querySelector('[data-akcja="czcionki"]').click());
+  await pokazDzial(strona, '#czcionki-zestaw li button');
   await strona.waitForSelector('#czcionki-zestaw li button');
   // Mierzymy po wjeździe okna (zasłonka na telefonie) – w trakcie animacji wysokość jest jeszcze przeskalowana (#137).
   await strona.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 10000 }).catch(() => {});

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 const PLIK_CZCIONKI = fs.readFileSync(path.join(__dirname, '..', 'css', 'czcionki', 'caveat-prosta-400-700-latin.woff2'));
 
@@ -89,6 +89,7 @@ test('własna czcionka: wgranie z panelu tekstu, okno czcionek, zapis w projekci
   assert.equal(wOknie.lista.length, 55); // + Bangers, Comic Neue, Pangolin (#363)
   assert.match(await strona.textContent('#czcionki-zestaw li[data-rodzina="Pacifico"] .opis'), /odręczna · jedna grubość, bez kursywy/);
   assert.match(await strona.textContent('#czcionki-zestaw li[data-rodzina="Lora"] .opis'), /szeryfowa · zwykła i pogrubiona, prosta i kursywa · używana w tym projekcie/);
+  await pokazDzial(strona, 'dzial:zestaw');
   const [zestaw] = await Promise.all([strona.waitForEvent('download'), strona.click('#czcionki-pobierz-zestaw')]);
   assert.equal(zestaw.suggestedFilename(), 'Czcionki Makietki.zip');
   const wZestawie = await strona.evaluate(async () => Object.keys((await window.JSZip.loadAsync(window.seriodruk.oknoCzcionek.ostatniZestaw.blob)).files).filter((n) => !n.endsWith('/')));
@@ -97,6 +98,7 @@ test('własna czcionka: wgranie z panelu tekstu, okno czcionek, zapis w projekci
   assert.ok(wZestawie.includes('Open Sans/OpenSans-BoldItalic.ttf') && wZestawie.includes('Caveat/Caveat-Bold.ttf') && wZestawie.includes('LICENCJA czcionek Makietki.txt'));
   const [jedna] = await Promise.all([strona.waitForEvent('download'), strona.click('#czcionki-zestaw li[data-rodzina="Inter"] button')]);
   assert.equal(jedna.suggestedFilename(), 'Czcionka Inter.zip');
+  await pokazDzial(strona, 'dzial:projekt');
   await strona.fill('#czcionki-wlasne input[data-rodzina]', 'Pismo odręczne');
   await strona.press('#czcionki-wlasne input[data-rodzina]', 'Tab');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.strony[0].obiekty[0].fontFamily === 'Pismo odręczne');
@@ -183,12 +185,15 @@ test('moje czcionki: czcionka wgrana w jednym projekcie jest pod ręką w nastę
   await strona.click('#przycisk-wiecej');
   await strona.click('[data-akcja="czcionki"]');
   await strona.waitForSelector('#dlg-czcionki[open]');
+  await pokazDzial(strona, 'dzial:moje');
   assert.ok(await strona.isVisible('#czcionki-moje-pusto'));
+  await pokazDzial(strona, 'dzial:projekt');
   for (let i = 0; i < 2; i += 1) {
     await strona.click('#czcionki-wlasne [data-usun] >> nth=0');
     if (await strona.isVisible('#dlg-potwierdz[open]')) await strona.click('#potwierdz-tak');
     await strona.waitForFunction((n) => window.seriodruk.stan.projekt.czcionki.length === n, 1 - i);
   }
+  await pokazDzial(strona, 'dzial:moje');
   await strona.waitForSelector('#czcionki-moje li');
   assert.equal(await strona.textContent('#czcionki-moje .probka'), 'Odreczna');
   assert.equal(await strona.textContent('#czcionki-moje .opis'), 'Regular, Bold · 2 pliki');
@@ -241,6 +246,7 @@ test('moje czcionki na koncie: plik i spis w prywatnym folderze, drugie urządze
   // Usunięcie z moich czcionek: plik znika z konta, w spisie zostaje znacznik.
   await strona.click('#przycisk-wiecej');
   await strona.click('[data-akcja="czcionki"]');
+  await pokazDzial(strona, 'dzial:moje');
   await strona.waitForSelector('#czcionki-moje li');
   await strona.click('#czcionki-moje [data-zapomnij]');
   // Plik znika z konta chwilę przed zapisaniem nowego spisu – czekamy na oba.

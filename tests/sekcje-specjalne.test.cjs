@@ -6,7 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 const modul = (p) => import(pathToFileURL(path.join(__dirname, '..', p)).href);
 
@@ -171,11 +171,17 @@ test('aplikacja: okno sekcji tworzy ulotkę, edytor rysuje strefy i ostrzega o t
   // Nowa sekcja: rodzaj „Ulotka składana”.
   await strona.evaluate(async () => (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(null));
   await strona.waitForSelector('#dlg-sekcja[open]');
+  await pokazDzial(strona, '#dlg-sekcja .karta-typu[data-typ="ulotka"]');
   await strona.click('#dlg-sekcja .karta-typu[data-typ="ulotka"]');
+  await pokazDzial(strona, '#sekcja-specjalna:not([hidden])');
   await strona.waitForSelector('#sekcja-specjalna:not([hidden])');
+  await pokazDzial(strona, '#sekcja-format');
   assert.equal(await strona.isVisible('#sekcja-format'), false);
+  await pokazDzial(strona, '#schemat-specjalnej svg .sp-big');
   assert.ok(await strona.locator('#schemat-specjalnej svg .sp-big').count() >= 4, 'schemat ma linie zgięć obu stron');
+  await pokazDzial(strona, '#dlg-sekcja input[name="sp_szerokosc_mm"]');
   await strona.fill('#dlg-sekcja input[name="sp_szerokosc_mm"]', '99');
+  await pokazDzial(strona, '#dlg-sekcja input[name="sp_wysokosc_mm"]');
   await strona.fill('#dlg-sekcja input[name="sp_wysokosc_mm"]', '210');
   await strona.click('#zapisz-sekcje');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.some((s) => s.specjalna?.rodzaj === 'ulotka' && s.specjalna.wynik));
@@ -199,7 +205,9 @@ test('aplikacja: okno sekcji tworzy ulotkę, edytor rysuje strefy i ostrzega o t
     const p = window.seriodruk.stan.projekt;
     (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(p.sekcje.find((x) => x.specjalna).id);
   });
+  await pokazDzial(strona, '#dlg-sekcja input[name="typ"]:checked');
   assert.equal(await strona.inputValue('#dlg-sekcja input[name="typ"]:checked'), 'ulotka');
+  await pokazDzial(strona, '#dlg-sekcja input[name="sp_szerokosc_mm"]');
   assert.equal(await strona.inputValue('#dlg-sekcja input[name="sp_szerokosc_mm"]'), '99');
   await strona.keyboard.press('Escape');
   // PDF: koperta (wymiar arkusza + CutContour) i wizytówki na arkuszu.

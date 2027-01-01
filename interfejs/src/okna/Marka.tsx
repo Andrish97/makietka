@@ -7,6 +7,7 @@ import { Ikona } from '../komponenty/Ikona';
 import { Lista } from '../komponenty/Lista';
 import { PoleKoloru } from '../komponenty/PoleKoloru';
 import { useJezyk } from '../komponenty/jezyk';
+import { Dzialy } from '../komponenty/Dzialy';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
@@ -173,13 +174,18 @@ export function OknoMarki({ akcje: a }: { akcje: AkcjeMarki }) {
           </div>
           <p className="podpowiedz" id="marka-zestaw-opis">{t(s.wProjekcie ? 'markaOkno.tenZestawJestMarka' : 'markaOkno.zestawWUzyciuMarka')}</p>
           {m && (
-            <>
-              <fieldset className="grupa-pol">
+            <Dzialy poziomo etykieta={t('formMarka.dzialy')} dzialy={[
+              { id: 'kolory', nazwa: t('formMarka.dzialKolory'), licznik: m.kolory.length },
+              { id: 'czcionki', nazwa: t('formMarka.dzialCzcionki') },
+              { id: 'style', nazwa: t('formMarka.dzialStyle'), licznik: m.style.length },
+              { id: 'logo', nazwa: t('formMarka.logo'), licznik: m.loga.length },
+            ]}>
+              <fieldset data-dzial="kolory" className="grupa-pol">
                 <legend>{t('formMarka.koloryMarki')}</legend>
                 <ul className="lista-kolorow-marki" id="marka-kolory">{m.kolory.map((k, i) => <Kolor key={k.id} k={k} a={a} i={i} />)}</ul>
                 <button type="button" className="przycisk" id="marka-dodaj-kolor" onClick={a.dodajKolor}><Ikona nazwa="plus" />{t('markaDodajKolor.dodajKolor')}</button>
               </fieldset>
-              <fieldset className="grupa-pol">
+              <fieldset data-dzial="czcionki" className="grupa-pol">
                 <legend>{t('formMarka.czcionkiMarki')}</legend>
                 <div className="rzad">
                   <div className="pole" id="marka-pole-naglowek"><span>{t('formMarka.naglowki')}</span>
@@ -188,7 +194,7 @@ export function OknoMarki({ akcje: a }: { akcje: AkcjeMarki }) {
                     <Lista etykieta={t('formMarka.tekst')} wartosc={m.czcionki.tekst} onZmiana={(v) => a.zmien((r) => { r.czcionki.tekst = v; })} opcje={czcionkiMarki(m.czcionki.tekst)} /></div>
                 </div>
               </fieldset>
-              <fieldset className="grupa-pol">
+              <fieldset data-dzial="style" className="grupa-pol">
                 <legend>{t('formMarka.styleTekstu')}</legend>
                 <p className="podpowiedz">{t('formMarka.wygladTytulowNaglowkowAkapitow')}</p>
                 <ul className="lista-stylow-marki" id="marka-style">{m.style.map((st, i) => <Styl key={st.id} st={st} a={a} i={i} m={m} s={s} />)}</ul>
@@ -197,7 +203,7 @@ export function OknoMarki({ akcje: a }: { akcje: AkcjeMarki }) {
                   <button type="button" className="przycisk" id="marka-dodaj-styl" onClick={a.wlasnyStyl}><Ikona nazwa="plus" />{t('markaDodajStyl.wlasnyStyl')}</button>
                 </div>
               </fieldset>
-              <fieldset className="grupa-pol">
+              <fieldset data-dzial="logo" className="grupa-pol">
                 <legend>{t('formMarka.logo')}</legend>
                 {m.loga.length > 0 && (
                   <ul className="lista-logo-marki" id="marka-loga">
@@ -213,7 +219,7 @@ export function OknoMarki({ akcje: a }: { akcje: AkcjeMarki }) {
                   <input type="file" id="marka-plik-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden onChange={(e) => { const p = [...(e.target.files ?? [])]; e.target.value = ''; a.dodajLoga(p); }} />
                 </label>
               </fieldset>
-            </>
+            </Dzialy>
           )}
           <p className={`komunikat${s.blad ? ' blad' : ''}`} id="marka-komunikat" role="status">{s.komunikat}</p>
         </section>

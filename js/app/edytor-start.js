@@ -655,7 +655,8 @@ $('#lista-wzorcow').addEventListener('click', (e) => {
   if (przycisk.dataset.op === 'sekcja') przelaczWzorzecWSekcji(id);
   if (przycisk.dataset.op === 'edytuj') edytujWzorzec(id);
 });
-$('#wzorce-standardowe').addEventListener('click', (e) => {
+// Gotowe wzorce są w kilku działach okna (każda grupa osobno) – jedno nasłuchiwanie na całe okno.
+$('#dlg-wzorce').addEventListener('click', (e) => {
   const klucz = e.target.closest('[data-standard]')?.dataset.standard;
   if (klucz) dodajWzorzecStandardowy(klucz);
 });
