@@ -77,3 +77,34 @@ test('okno Układ: rozkładówka dodaje dwie strony obok siebie, miejsce przez g
   assert.deepEqual(wynik.kadry, [3, 2], 'lewa: pas przez grzbiet + 2, prawa: 2');
   assert.deepEqual(bledy, []);
 });
+
+test('puste miejsce: zaznaczony kadr bez ujęcia pokazuje ujęcia scenariusza, wybór trafia do kadru', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyKomiks(strona);
+  await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const tb = K.scenariuszProjektu();
+    tb.kolumny = ['strona', 'kadr', 'postać', 'tekst', 'rodzaj', 'opis sceny'];
+    tb.wiersze = [['1', '1', 'Ala', 'Cześć!', 'mowa', 'Ala macha'], ['1', '2', 'Ola', 'Hej!', 'mowa', 'Ola odpowiada'], ['1', '3', '', 'Tymczasem…', 'narracja', 'Miasto']];
+    (await import('./js/app/komiks-widok.js')).akcjeWidoku.odswiez();
+  });
+  await strona.locator('.pasek-narzedzi [data-akcja="komiks-kadry"]').click();
+  const dlg = strona.locator('#dlg-komiks-uklad[open]');
+  await dlg.waitFor();
+  await dlg.locator('.uklad-strony[data-uklad="3-rzedy"]:not([data-rozkladowka])').click();
+  await dlg.locator('[data-rola="na-tej-stronie"]').click();
+  await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr != null).length === 3);
+  // zaznaczenie pierwszego kadru – panel pustego miejsca z trzema ujęciami „bez miejsca”
+  await strona.evaluate(async () => { const c = window.seriodruk.edytor.canvas; const k = c.getObjects().find((o) => o.kadr_nr === 1); c.setActiveObject(k); c.fire('selection:created', { selected: [k] }); (await import('./js/app/dok-warstw.js')).ustawZakladkePrawa('kadr'); });
+  const panel = strona.locator('.puste-miejsce');
+  await panel.waitFor();
+  assert.equal(await panel.locator('.ujecie-do-miejsca').count(), 3);
+  assert.deepEqual(await panel.locator('.znaczek-miejsca').allTextContents(), ['bez miejsca', 'bez miejsca', 'bez miejsca']);
+  if (process.env.ZRZUT3) await strona.screenshot({ path: process.env.ZRZUT3 });
+  await panel.locator('.ujecie-do-miejsca[data-ref="1/2"]').click();
+  await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().find((o) => o.kadr_nr === 1)?.z_ujecia?.kadr === 2);
+  // panel przechodzi na kadr ujęcia, scenariusz pokazuje „na str. 1”
+  await strona.waitForFunction(() => /Kadr 2\b/.test(document.querySelector('.panel-kadru .naglowek-kadru h3')?.textContent || ''));
+  assert.equal(await strona.locator('.kadr-historii[data-ref="1/2"] .znaczek-miejsca').textContent(), 'na str. 1');
+  assert.deepEqual(bledy, []);
+});

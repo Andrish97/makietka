@@ -2068,3 +2068,15 @@ body.w-komiksie #ekran-edytora .pasek-narzedzi button.tylko-komiks > span { disp
 .podglad-ukladu .miejsce.grzbiet { fill: var(--akcent-tlo); stroke: var(--akcent); }
 .podglad-ukladu .linia-grzbietu { stroke: var(--akcent); stroke-dasharray: 3 2; stroke-width: 1; }
 .okno-ukladu .ustawienia-ukladu { margin-top: 12px; align-items: end; }
+/* Puste miejsce układu w zakładce „Kadr” (komiks układany ręcznie): lista ujęć scenariusza do wyboru. */
+.ujecia-do-miejsca { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ujecie-do-miejsca { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 6px; border: 1px solid var(--linia); border-radius: var(--r-s); background: var(--powierzchnia); font: inherit; color: var(--tusz); text-align: left; cursor: pointer; }
+@media (hover: hover) { .ujecie-do-miejsca:hover { border-color: var(--akcent); } }
+.ujecie-do-miejsca.zajete { opacity: .75; }
+.ujecie-do-miejsca img, .ujecie-do-miejsca .bez-obrazu { width: 48px; height: 36px; object-fit: cover; border-radius: 3px; background: var(--wypelnienie); }
+.opis-ujecia-do-miejsca { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
+.opis-ujecia-do-miejsca .ciche { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.znaczek-miejsca { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--wypelnienie); color: var(--cichy); white-space: nowrap; }
+.znaczek-miejsca.jest { background: var(--akcent-tlo); color: var(--akcent); }
+.tytul-kadru-historii .znaczek-miejsca { margin-left: auto; }
+.puste-miejsce > p, .puste-miejsce > .rzad-przyciskow { margin: 0; padding: 10px 14px; }

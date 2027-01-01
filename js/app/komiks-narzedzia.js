@@ -102,7 +102,7 @@ export function ulozKadry(idUkladu, { rynna = 4, naSpadStrony = false, wyglad = 
   const a = obszarStrony(strony[0]);
   const { strona, spad, x0 } = a;
   const obrazy = new Map();
-  for (const i of strony) for (const o of kadryNaStronie(i)) { if (o.zasob) obrazy.set(`${i}|${o.kadr_nr}`, o.zasob); edytor.canvas.remove(o); }
+  for (const i of strony) for (const o of kadryNaStronie(i)) { if (o.zasob || o.z_ujecia) obrazy.set(`${i}|${o.kadr_nr}`, { zasob: o.zasob, z_ujecia: o.z_ujecia }); edytor.canvas.remove(o); }
   const r = rynnaWygladu(wyglad, rynna);
   let obszar;
   if (dwie) {
@@ -126,8 +126,9 @@ export function ulozKadry(idUkladu, { rynna = 4, naSpadStrony = false, wyglad = 
   // numery w kolejności czytania – osobno na każdej stronie (kadr przez grzbiet należy do lewej strony)
   for (const i of strony) przenumeruj(i);
   for (const k of nowe) {
-    const id = obrazy.get(`${dwie ? edytor.stronaObiektu(k) : strony[0]}|${k.kadr_nr}`);
-    if (id) edytor.wstawObrazDoKsztaltu(k, id);
+    const z = obrazy.get(`${dwie ? edytor.stronaObiektu(k) : strony[0]}|${k.kadr_nr}`);
+    if (z?.z_ujecia) k.set({ z_ujecia: z.z_ujecia });
+    if (z?.zasob) edytor.wstawObrazDoKsztaltu(k, z.zasob);
   }
   edytor.canvas.requestRenderAll();
   edytor.zatwierdz();
@@ -142,7 +143,7 @@ export function ulozUklad(uklad, { rozkladowka = false, rynna = 4, wyglad = 'ram
   const dwie = rozkladowka && edytor.rozkladowka;
   const strony = dwie ? [0, 1] : [edytor.aktywna];
   const obrazy = new Map();
-  for (const i of strony) for (const o of kadryNaStronie(i)) { if (o.zasob) obrazy.set(`${i}|${o.kadr_nr}`, o.zasob); edytor.canvas.remove(o); }
+  for (const i of strony) for (const o of kadryNaStronie(i)) { if (o.zasob || o.z_ujecia) obrazy.set(`${i}|${o.kadr_nr}`, { zasob: o.zasob, z_ujecia: o.z_ujecia }); edytor.canvas.remove(o); }
   const w = wyglad === 'slajdy' ? 'bez-ramek' : wyglad;
   const obszarNa = (i, bok) => {
     const a = obszarStrony(i);
@@ -158,8 +159,9 @@ export function ulozUklad(uklad, { rozkladowka = false, rynna = 4, wyglad = 'ram
   nowe.forEach((k, i) => edytor.canvas.insertAt(i, k));
   for (const i of strony) przenumeruj(i);
   for (const k of nowe) {
-    const id = obrazy.get(`${dwie ? edytor.stronaObiektu(k) : strony[0]}|${k.kadr_nr}`);
-    if (id) edytor.wstawObrazDoKsztaltu(k, id);
+    const z = obrazy.get(`${dwie ? edytor.stronaObiektu(k) : strony[0]}|${k.kadr_nr}`);
+    if (z?.z_ujecia) k.set({ z_ujecia: z.z_ujecia });
+    if (z?.zasob) edytor.wstawObrazDoKsztaltu(k, z.zasob);
   }
   edytor.canvas.requestRenderAll();
   edytor.zatwierdz();
@@ -2272,6 +2274,27 @@ export async function zapiszUkladDymkow(uklady) {
   zaplanujZapis();
   return zmienione;
 }
+// Puste miejsce układu (komiks układany ręcznie, 1.01.2027): wybrane ujęcie scenariusza trafia do zaznaczonego kadru –
+// z obrazem, gdy ujęcie już go ma; kształt do rysowania bierze się potem z kadru (ksztaltKadru).
+export async function przypiszUjecie(kadr, ref) {
+  const [s, k] = String(ref).split('/').map(Number);
+  if (!kadr || kadr.kadr_nr == null || !(s > 0 && k > 0)) return false;
+  const p = stan.projekt;
+  const id = obrazUjecia(p, s, k, naSlajdach(p));
+  kadr.set({ z_ujecia: { strona: s, kadr: k, reczny: true } });
+  if (id) await edytor.wstawObrazDoKsztaltu(kadr, id);
+  edytor.canvas.requestRenderAll();
+  edytor.zatwierdz();
+  zapiszBiezacyCel(); // dane strony od razu – scenariusz pokazuje „na str. N”
+  zaplanujZapis();
+  return true;
+}
+// Kształt ujęcia z kadru na stronie (najbliższa proporcja z listy kształtów) – rysowanie „w kształcie miejsca”.
+export function ksztaltKadru(kadr) {
+  const r = kadr?.getBoundingRect?.();
+  return r && r.width > 0 && r.height > 0 ? najblizszyKsztalt(r.width, r.height) : null;
+}
+
 // Ujęcie upuszczone na stronę (panel Ujęcia, #455): na kadr – obraz ujęcia w kadrze; na wolne miejsce – nowy kadr
 // w kształcie ujęcia (80 mm szerokości, w trybie swobodnym – w wymiarze ujęcia). Kadr dostaje z_ujecia (ręcznie).
 export async function upuscUjecie(ref, punkt = null) {
