@@ -114,5 +114,51 @@ test('puste miejsce: zaznaczony kadr bez ujęcia pokazuje ujęcia scenariusza, w
   });
   assert.deepEqual(dymki.map((d) => [d.tekst, d.klucz.split('|').slice(0, 2).join('/'), d.wRogu]), [['Hej!', '1/2', true]]);
   if (process.env.ZRZUT4) await strona.screenshot({ path: process.env.ZRZUT4 });
+  // „Kadr” wymienia kwestie kadru z miejscem dymka; klik zaznacza dymek na stronie
+  const kwestia = strona.locator('.dymki-kadru li[data-dymek="jest"] button.kwestia-kadru');
+  await kwestia.waitFor();
+  assert.match(await kwestia.textContent(), /Ola:.*Hej!.*na str\. 1/);
+  if (process.env.ZRZUT5) { await kwestia.scrollIntoViewIfNeeded(); await strona.screenshot({ path: process.env.ZRZUT5 }); }
+  await kwestia.click();
+  await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getActiveObject()?.text === 'Hej!');
+  // dymek usunięty ze strony: kwestia „bez dymka” i przycisk wstawiający go z powrotem w rogu kadru
+  await strona.evaluate(() => { const e = window.seriodruk.edytor; const d = e.canvas.getActiveObject(); e.canvas.remove(d); e.canvas.fire('object:removed', { target: d }); e.zatwierdz(); });
+  await strona.evaluate(async () => { (await import('./js/app/zapis.js')).zapiszBiezacyCel(); (await import('./js/app/komiks-widok.js')).akcjeWidoku.odswiez(); });
+  await strona.locator('.dymki-kadru li[data-dymek="brak"]').waitFor();
+  await strona.locator('[data-akcja-kadru="wstaw-dymki"]').click();
+  await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().some((o) => o.dymek && o.text === 'Hej!'));
+  // przesunięty blisko krawędzi kadru dymek przyciąga się do marginesu kadru (2,5 mm + pół obrysu)
+  const przyciagniety = await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const { marginesDymka } = await import('./js/dymek.js');
+    const c = window.seriodruk.edytor.canvas;
+    const k = c.getObjects().find((o) => o.kadr_nr === 1);
+    const kr = k.getBoundingRect();
+    const d = c.getObjects().find((o) => o.dymek && o.text === 'Hej!');
+    d.set({ left: d.left - (d.getBoundingRect().left - marginesDymka(d) - kr.left) + 1.5 / (c.getZoom() || 1) * 2 }); d.setCoords();
+    K.przyciagnijDoKadru(d);
+    return Math.abs(d.getBoundingRect().left - marginesDymka(d) - (kr.left + K.MARGINES_DYMKA_W_KADRZE)) < 0.6 + (k.strokeWidth || 0);
+  });
+  assert.ok(przyciagniety);
+  assert.deepEqual(bledy, []);
+});
+
+test('dymek na grzbiecie rozkładówki dostaje ostrzeżenie', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyKomiks(strona);
+  const typy = await strona.evaluate(async () => {
+    const e = window.seriodruk.edytor;
+    const { domyslnyDymek } = await import('./js/dymek.js');
+    const w = e.wydruk;
+    e.ustawWydruk(w, [{ lewy: 10, prawy: 10, gora: 10, dol: 10, grzbiet: 'prawy' }, { lewy: 10, prawy: 10, gora: 10, dol: 10, grzbiet: 'lewy' }]);
+    const d = new fabric.Textbox('Na grzbiecie', { id: 'dymek-grzbiet', left: w.szerokosc_mm - 15, top: 40, width: 30, fontSize: 4, dymek: domyslnyDymek({ rodzaj: 'mowa' }) });
+    e.canvas.add(d); d.setCoords();
+    e.przeliczOstrzezenia();
+    const przez = e.ostrzezenia.filter((o) => o.id === 'dymek-grzbiet').map((o) => o.typ);
+    d.set({ left: w.szerokosc_mm + 20 }); d.setCoords(); e.przeliczOstrzezenia();
+    return { przez, obok: e.ostrzezenia.filter((o) => o.id === 'dymek-grzbiet').map((o) => o.typ) };
+  });
+  assert.ok(typy.przez.includes('na_grzbiecie'), JSON.stringify(typy));
+  assert.ok(!typy.obok.includes('na_grzbiecie'), JSON.stringify(typy));
   assert.deepEqual(bledy, []);
 });

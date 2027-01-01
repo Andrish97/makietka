@@ -13,7 +13,7 @@ import { stan, edytor, biezacaSekcja } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { stylKomiksu, wartosciStylu, zastosujStyl } from '../style-tekstu.js';
 import { kolorPostaci, karty } from '../postacie.js';
-import { domyslnyDymek } from '../dymek.js';
+import { domyslnyDymek, marginesDymka } from '../dymek.js';
 import { oknoPostaci } from './komiks-postacie.js';
 import { planImportu, wstawStrone, wstawDoKadru, pusteKadry } from '../import-stron.js';
 import { przyjmijPlik, wymiaryPliku, poNazwie, usunObraz } from '../obrazy-projektu.js';
@@ -474,6 +474,7 @@ export function podlaczKomiks() {
   };
   c.on('object:moving', idzZaKadrem);
   c.on('object:scaling', idzZaKadrem);
+  c.on('object:moving', (e) => { if (wKomiksie() && e.target?.dymek && !e.e?.altKey) przyciagnijDoKadru(e.target); });
   c.on('object:modified', (e) => {
     idzZaKadrem(e);
     const o = e.target;
@@ -481,6 +482,27 @@ export function podlaczKomiks() {
     ruch = null;
   });
 }
+// Dymek przy przesuwaniu przyciąga się do marginesu kadru, w którym leży jego środek (Alt – bez przyciągania).
+export const MARGINES_DYMKA_W_KADRZE = 2.5;
+export function przyciagnijDoKadru(d) {
+  const c = edytor.canvas;
+  const sr = d.getCenterPoint();
+  const kadr = c.getObjects().filter((o) => o.kadr_nr != null && !o.zWzorca && o.points).map((o) => ({ o, r: ramkaPunktow(punktyKadru(o)) }))
+    .find(({ r }) => sr.x >= r.x && sr.x <= r.x + r.w && sr.y >= r.y && sr.y <= r.y + r.h);
+  if (!kadr) return null;
+  const m = MARGINES_DYMKA_W_KADRZE + (kadr.o.strokeWidth || 0) / 2;
+  const wn = { x1: kadr.r.x + m, y1: kadr.r.y + m, x2: kadr.r.x + kadr.r.w - m, y2: kadr.r.y + kadr.r.h - m };
+  const b = d.getBoundingRect();
+  const md = marginesDymka(d) * Math.abs(d.scaleX ?? 1);
+  const k = { x1: b.left - md, y1: b.top - md, x2: b.left + b.width + md, y2: b.top + b.height + md };
+  const tol = 6 / (c.getZoom?.() || 1);
+  let dx = 0; let dy = 0;
+  if (Math.abs(k.x1 - wn.x1) < tol) dx = wn.x1 - k.x1; else if (Math.abs(k.x2 - wn.x2) < tol) dx = wn.x2 - k.x2;
+  if (Math.abs(k.y1 - wn.y1) < tol) dy = wn.y1 - k.y1; else if (Math.abs(k.y2 - wn.y2) < tol) dy = wn.y2 - k.y2;
+  if (dx || dy) { d.set({ left: d.left + dx, top: d.top + dy }); d.setCoords(); }
+  return { dx, dy };
+}
+
 // Dymki ze scenariusza kadru ujęcia na płótnie (klucz dymka zaczyna się od „strona|kadr|”).
 function dymkiKadru(o) {
   const pref = `${o.z_ujecia.strona}|${o.z_ujecia.kadr}|`;

@@ -10,7 +10,7 @@ const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => st
 const RODZAJE = ['mysl', 'krzyk', 'szept', 'narracja', 'dzwiek'];
 export const rodzaj = (r: string) => (RODZAJE.includes(r) ? t(`komiksWidok.rodzaj_${r}`) : r);
 
-export interface Kwestia { postac: string; tekst: string; rodzaj: string }
+export interface Kwestia { postac: string; tekst: string; rodzaj: string; klucz?: string | null; dymek?: number | null }
 export interface KartaSwiata { rodzaj: 'postacie' | 'miejsca' | 'stroje' | 'rekwizyty'; wiersz: number | null; nazwa: string; adres: string | null; postac?: string }
 export interface GraPostaci { imie: string; emocja: string; robi: string; stroj?: string; stroje?: { nazwa: string; wiek: string }[] }
 export interface KadrScenariusza { ref: string; nr: number; ujecie: string; idUjecia: string; gra: GraPostaci[]; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; adres?: string | null; starszy?: boolean; naStronie: boolean; nrStrony?: number | null; karty: KartaSwiata[] }
@@ -39,6 +39,8 @@ export interface AkcjeWidoku {
   odbierzWTle?: () => void;
   narysujUjecie: (ref: string) => void;
   przypiszUjecie: (ref: string) => void;
+  pokazDymek: (klucz: string) => void;
+  wstawDymki: () => void;
   wgrajDoMiejsca: (plik: File) => void;
   panel: import('./PanelKomiksu').AkcjePaneluKomiksu;
   pokazKadr: () => void;

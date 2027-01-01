@@ -906,7 +906,12 @@ async function krokKomiksu(strona, akcja) {
     await strona.evaluate(async () => (await import('./js/app/komiks-widok.js')).akcjeWidoku.napiszZAi());
     return;
   }
-  if (akcja === 'dymki') await przypiszUjecia(strona);
+  if (akcja === 'dymki') {
+    // dymki przychodzą z ujęciem (bez przycisku „Ustaw dymki”): kadry dostają ujęcia, brakujące dymki wstawia „Kadr”
+    await przypiszUjecia(strona);
+    await strona.evaluate(async () => (await import('./js/app/komiks-widok.js')).akcjeWidoku.wstawDymki());
+    return;
+  }
   await strona.evaluate(async (c) => (await import('./js/app/komiks-okno.js')).oknoKomiksu(c === 'dymki' ? 'dymki' : c === 'gotowe' ? 'gotowe' : 'obrazy'), CZESC_KROKU[akcja]);
   const b = strona.locator(`.panel-komiksu [data-krok-akcja="${akcja}"]`);
   await b.waitFor({ state: 'attached' });

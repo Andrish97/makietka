@@ -10,7 +10,6 @@ const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => st
 export type CzescKomiksu = 'tryb' | 'strony' | 'dymki' | 'gotowe';
 export interface AkcjePaneluKomiksu {
   buduj: (co: 'tryb' | 'strony' | 'dymki', el: HTMLElement) => (() => void) | void;
-  ustawDymki: () => void;
   podglad: () => void;
   pdf: () => void;
   webtoon: () => void;
@@ -45,7 +44,6 @@ export function PanelKomiksu({ akcje, otwarta, onWroc, tryb = '' }: { akcje: Akc
       {czesc('strony', t('komiksPanel.strony'), <Wstawka key={tryb} co="strony" akcje={akcje} />)}
       {czesc('dymki', t('komiksPanel.dymki'), <>
         <p className="ciche">{t('komiksOkno.dymkiOpis')}</p>
-        <div className="rzad-przyciskow"><Przycisk maly ikona="dymek" data-krok-akcja="dymki" onClick={akcje.ustawDymki}>{t('komiks.ustawDymki')}</Przycisk></div>
         <Wstawka co="dymki" akcje={akcje} />
       </>)}
       {czesc('gotowe', t('komiksPanel.gotowe'), <>

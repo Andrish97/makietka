@@ -68,11 +68,30 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
         <h4>{t('komiksKadr.dymki')}</h4>
         {kadrScenariusza.kwestie.length ? (
           <ul className="kwestie-kadru">
-            {kadrScenariusza.kwestie.map((q, i) => (
-              <li key={i}><strong>{q.postac || t('komiksWidok.narracja')}{q.rodzaj && q.rodzaj !== 'mowa' && q.postac ? ` (${rodzaj(q.rodzaj)})` : ''}:</strong> {q.tekst}</li>
-            ))}
+            {kadrScenariusza.kwestie.map((q, i) => {
+              const tresc = <><strong>{q.postac || t('komiksWidok.narracja')}{q.rodzaj && q.rodzaj !== 'mowa' && q.postac ? ` (${rodzaj(q.rodzaj)})` : ''}:</strong> {q.tekst}</>;
+              return (
+                <li key={i} data-dymek={q.dymek ? 'jest' : 'brak'}>
+                  {q.dymek && q.klucz ? (
+                    <button type="button" className="kwestia-kadru" title={t('komiksKadr.pokazDymek')} onClick={() => akcje.pokazDymek(q.klucz as string)}>
+                      <span className="tekst-kwestii">{tresc}</span>
+                      <span className="znaczek-miejsca jest">{t('komiksMiejsce.naStronie', { nr: q.dymek })}</span>
+                    </button>
+                  ) : (
+                    <span className="kwestia-kadru">
+                      <span className="tekst-kwestii">{tresc}</span>
+                      {q.klucz && <span className="znaczek-miejsca">{t('komiksKadr.bezDymka')}</span>}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         ) : <p className="ciche">{t('komiksWidok.bezTekstu')}</p>}
+        {kadrScenariusza.naStronie && kadrScenariusza.kwestie.some((q) => q.klucz && !q.dymek) && (
+          <Przycisk maly ikona="dymek" data-akcja-kadru="wstaw-dymki" onClick={akcje.wstawDymki}>{t('komiksKadr.wstawDymki')}</Przycisk>
+        )}
+        {!kadrScenariusza.naStronie && kadrScenariusza.kwestie.some((q) => q.klucz) && <p className="ciche">{t('komiksKadr.dymkiPoUjeciu')}</p>}
         <button type="button" className="link" onClick={akcje.otworzTabele}>{t('komiksKadr.edytujWTabeli')}</button>
       </section>
 

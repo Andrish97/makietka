@@ -755,6 +755,12 @@ body.w-komiksie .menu .tylko-waski-telefon[data-akcja="dane"] { display: flex; }
 .polecenia-karty .link, .pole .link { background: none; border: 0; padding: 0; color: var(--akcent); text-decoration: underline; cursor: pointer; font: inherit; font-weight: 400; }
 .kwestie-kadru { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .kwestie-kadru strong { font-weight: 600; color: var(--tusz-2); }
+.kwestia-kadru { display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 4px 6px; margin: 0 -6px; border-radius: 6px; }
+button.kwestia-kadru { cursor: pointer; }
+button.kwestia-kadru:hover { background: var(--wypelnienie); }
+.kwestia-kadru .tekst-kwestii { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kwestia-kadru .znaczek-miejsca { flex: none; margin-top: 1px; }
+.dymki-kadru > .przycisk { align-self: flex-start; }
 /* Obsada (docs/PLAN-KOMIKS-AI-2.md): skąd jest obraz karty – „Twój”, „Z AI”, „Z AI według Twojego obrazu” */
 .znaczek-obsady { align-self: flex-start; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 500; background: var(--wypelnienie); color: var(--tusz-2); }
 .znaczek-obsady.twoje { background: var(--sukces-tlo); color: var(--sukces); }

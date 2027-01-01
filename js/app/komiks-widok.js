@@ -7,7 +7,7 @@
 import { stan, edytor } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { scenariuszZTabeli, scenariuszDoTabeli, UJECIA, EMOCJE, idUjecia } from '../komiks-scenariusz.js';
-import { wierszDymka, kolumnyDialogu } from '../dialogi.js';
+import { wierszDymka, kolumnyDialogu, bezOgonkow } from '../dialogi.js';
 import { zaplanujZapis } from './zapis.js';
 import * as K from './komiks-narzedzia.js';
 import { akcjeScen } from './komiks-sceny.js';
@@ -90,6 +90,9 @@ function policz() {
   const naStronie = new Set();
   const gdzieNaStronie = new Map(); // ref → numer strony edytora (1…) z tym ujęciem
   for (const st of K.stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.kadr_nr != null && o.z_ujecia) { const r = `${o.z_ujecia.strona}/${o.z_ujecia.kadr}`; naStronie.add(r); if (!gdzieNaStronie.has(r)) gdzieNaStronie.set(r, p.strony.indexOf(st) + 1); }
+  // dymki na stronach: klucz kwestii („strona|kadr|postać|która”) → numer strony edytora i id dymka
+  const dymki = new Map();
+  for (const st of K.stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.z_dialogu?.tabela === tb.id && !dymki.has(o.z_dialogu.klucz)) dymki.set(o.z_dialogu.klucz, { nrStrony: p.strony.indexOf(st) + 1, id: o.id });
   const sw = swiat(p);
   const brak = [];
   const strony = scenariuszZTabeli(tb).map((s) => ({
@@ -101,7 +104,13 @@ function policz() {
       return { ref, nr: kd.nr, ujecie: kd.ujecie, idUjecia: idUjecia(kd.ujecie) || '', opis: kd.opis, postacie: kd.wKadrze,
         gra: kd.wKadrze.map((imie) => { const g = (kd.gra || []).find((x) => x.imie.toLowerCase() === imie.toLowerCase()); return { imie, emocja: g?.emocja || '', robi: g?.robi || '', stroj: g?.stroj || '', stroje: strojePostaci(p, imie).map((x) => ({ nazwa: x.nazwa, wiek: String(x.wiek || '').trim() })) }; }),
         adres: idObr && p.zasoby[idObr] ? adresZasobu(p.zasoby[idObr]) : null,
-        kwestie: kd.kwestie.map((q) => ({ postac: q.postac, tekst: q.tekst, rodzaj: q.rodzaj })),
+        kwestie: (() => { const ile = new Map(); return kd.kwestie.map((q) => {
+          // ta sama numeracja co klucz dymka (dialogi.js): tylko kwestie z tekstem, osobno dla każdej postaci
+          let klucz = null;
+          if (String(q.tekst || '').trim()) { const kp = `${s.nr}|${kd.nr}|${bezOgonkow(String(q.postac || '').trim())}`; const n = ile.get(kp) || 0; ile.set(kp, n + 1); klucz = `${kp}|${n}`; }
+          const d = klucz ? dymki.get(klucz) : null;
+          return { postac: q.postac, tekst: q.tekst, rodzaj: q.rodzaj, klucz, dymek: d ? d.nrStrony : null };
+        }); })(),
         obraz: Boolean(idObr), starszy: Boolean(idObr && K.starszyWyglad(p, idObr)), naStronie: naStronie.has(ref), nrStrony: gdzieNaStronie.get(ref) || null, karty: kartyKadru(p, s, kd, sw) };
     }),
   }));
@@ -151,6 +160,20 @@ export const akcjeWidoku = {
     else if (co === 'spad') K.przelaczSpadKadru(o);
     else if (co === 'podziel') K.zacznijPodzial();
   },
+  // Kwestia z listy „Kadr”: dymek na stronie – przejście do niego i zaznaczenie (otwiera jego ustawienia).
+  pokazDymek: async (klucz) => {
+    const p = stan.projekt; const tb = K.scenariuszProjektu();
+    const st = tb && p.strony.find((x) => (x.obiekty || []).some((o) => o.z_dialogu?.tabela === tb.id && o.z_dialogu.klucz === klucz));
+    if (!st) return;
+    const id = st.obiekty.find((o) => o.z_dialogu?.tabela === tb.id && o.z_dialogu.klucz === klucz).id;
+    const i = p.strony.indexOf(st);
+    if (i !== stan.indeks) await window.seriodruk?.przejdzDoStrony(i);
+    const c = edytor.canvas;
+    const o = c?.getObjects().find((x) => x.id === id);
+    if (o) { c.setActiveObject(o); c.requestRenderAll(); }
+  },
+  // Brakujące dymki kadrów z ujęciem (np. dymek usunięty albo kwestia dopisana) – w rogu kadru.
+  wstawDymki: async () => { await K.dymkiUjecia(); powiadom(); },
   // Puste miejsce: wybrane ujęcie scenariusza do zaznaczonego kadru (z obrazem, gdy ujęcie go ma).
   przypiszUjecie: async (ref) => {
     const o = pusty && edytor.canvas?.getObjects().includes(pusty) ? pusty : null;
@@ -233,7 +256,6 @@ export const akcjeWidoku = {
       });
       return undefined;
     },
-    ustawDymki: () => K.ustawDymkiZWyborem(),
     podglad: () => document.querySelector('[data-akcja="podglad"]')?.click(),
     pdf: () => document.querySelector('[data-akcja="pdf"]')?.click(),
     webtoon: () => K.eksportWebtoon(),
