@@ -7,7 +7,8 @@
 // - przy myszy pokazuje się po 400 ms, przy przejściu klawiszem Tab – od razu;
 // - znika przy wyjściu, kliknięciu, Esc i przewijaniu;
 // - stoi pod elementem (albo nad nim, gdy brakuje miejsca), więc nie zasłania wskaźnika;
-// - na ekranie dotykowym się nie pokazuje (stuknięcie to zwykłe kliknięcie).
+// - na ekranie dotykowym stuknięcie to zwykłe kliknięcie; przytrzymanie przycisku na pasku (pół sekundy) pokazuje dymek
+//   zamiast kliknięcia – na telefonie nie ma najechania, a przyciski pasków to często same ikony (przegląd 1.01.2027).
 //
 // Trzy odmiany, zawsze w tym samym wyglądzie (katalog komponentów):
 // - sama nazwa                      – „Pełny ekran”;
@@ -27,6 +28,7 @@ let cel = null; // element, którego dotyczy pokazany albo czekający dymek
 let zegar = null;
 let pokazany = false;
 let obserwator = null;
+let zDotyku = false; // dymek pokazany przytrzymaniem palca – znika sam, nie przy „wyjściu” wskaźnika
 
 function element() {
   if (!dymek) {
@@ -143,6 +145,7 @@ export function schowajDymek() {
   }
   cel = null;
   pokazany = false;
+  zDotyku = false;
   dymek?.remove();
 }
 
@@ -154,15 +157,49 @@ function zacznij(el, odRazu) {
 }
 
 const zTytulem = (el) => el?.closest?.('[title], [data-dymek]');
+// Paski, na których przytrzymanie palcem pokazuje dymek (tu nie ma własnych menu przytrzymania).
+const PASKI_DOTYKU = '.pasek-narzedzi, .pasek-edytora, .pasek-podgladu, .kontrolki-widoku, [role="toolbar"], [role="tablist"]';
+const PRZYTRZYMANIE = 500;
+
+function wlaczPrzytrzymanie() {
+  let czekaj = null;
+  let start = null;
+  let zjedzKlik = false;
+  const przerwij = () => { clearTimeout(czekaj); czekaj = null; };
+  document.addEventListener('pointerdown', (e) => {
+    przerwij();
+    zjedzKlik = false;
+    if (e.pointerType !== 'touch') return;
+    const el = zTytulem(e.target);
+    if (!el || !el.matches(INTERAKTYWNY) || !el.closest(PASKI_DOTYKU) || !tekstCelu(el)) return;
+    start = { x: e.clientX, y: e.clientY };
+    czekaj = setTimeout(() => {
+      czekaj = null;
+      zacznij(el, true);
+      zDotyku = true;
+      zjedzKlik = true;
+      setTimeout(() => { if (cel === el) schowajDymek(); }, 2500);
+    }, PRZYTRZYMANIE);
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    if (czekaj && start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) przerwij();
+  }, true);
+  document.addEventListener('pointerup', przerwij, true);
+  document.addEventListener('pointercancel', przerwij, true);
+  // Po pokazaniu dymku puszczenie palca nie klika przycisku (ani nie otwiera menu systemowego).
+  document.addEventListener('click', (e) => { if (zjedzKlik) { zjedzKlik = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('contextmenu', (e) => { if (zjedzKlik || czekaj) e.preventDefault(); }, true);
+}
 
 export function wlaczDymki() {
   document.addEventListener('pointerover', (e) => {
-    if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    if ((e.pointerType !== 'mouse' && e.pointerType !== 'pen') || zDotyku) return;
     const el = zTytulem(e.target);
     if (el && tekstCelu(el)) zacznij(el, false);
     else if (cel && !cel.contains(e.target)) schowajDymek();
   }, true);
   document.addEventListener('pointerout', (e) => {
+    if (e.pointerType === 'touch' || zDotyku) return;
     if (cel && (!e.relatedTarget || !cel.contains(e.relatedTarget))) schowajDymek();
   }, true);
   document.addEventListener('pointerdown', schowajDymek, true);
@@ -175,4 +212,5 @@ export function wlaczDymki() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (pokazany || zegar)) schowajDymek(); }, true);
   document.addEventListener('scroll', () => { if (pokazany || zegar) schowajDymek(); }, true);
   window.addEventListener('blur', schowajDymek);
+  wlaczPrzytrzymanie();
 }
