@@ -373,12 +373,19 @@ button.zalacznik:hover { border-color: var(--akcent); color: var(--akcent); }
     position: static; width: auto; height: auto; clip: auto; overflow: visible; max-width: none;
     font-size: 14px; font-weight: 500; line-height: 1.2;
   }
-  #ekran-admin .admin-nawigacja a[aria-selected="true"] .etykieta-admin { font-weight: 600; }
   #ekran-admin .admin-nawigacja .licznik-admin, #ekran-admin[data-zakladka="skrzynka"] .admin-nawigacja .licznik-admin {
     position: static; margin: 0 0 0 2px; min-width: 20px; height: 20px; font-size: 12px; padding: 0 6px;
   }
   #ekran-admin .admin-tresc .konto-uklad { grid-template-columns: minmax(0, 1fr); }
-  #ekran-admin:not([data-zakladka="skrzynka"]) .admin-tresc .konto-uklad { padding-top: 0; gap: 16px; }
+}
+/* Jedna rama dla wszystkich zakładek (1.01.2027): pasek zakładek stoi zawsze w tym samym miejscu – wcześniej
+   skrzynka miała inny margines i szerokość niż reszta, więc boczne przyciski skakały przy przełączaniu. */
+#ekran-admin .admin-tresc .konto-uklad { max-width: none; margin: 0; padding: 12px 16px 12px 12px; gap: 12px; }
+#ekran-admin .admin-nawigacja { top: 0; }
+#ekran-admin:not([data-zakladka="skrzynka"]) .admin-sekcje { width: 100%; max-width: 1100px; padding-top: 8px; }
+@media (max-width: 900px) {
+  #ekran-admin .admin-tresc .konto-uklad { padding: 0; gap: 0; }
+  #ekran-admin:not([data-zakladka="skrzynka"]) .admin-sekcje { padding: 16px 16px 24px; max-width: none; }
 }
 /* Sprzątanie kopii (#207) */
 .admin-kopie-stan { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--linia); border-radius: var(--r-m); }
