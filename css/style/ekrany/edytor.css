@@ -2043,3 +2043,19 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
    były nieczytelne, a na telefonie nie ma podpowiedzi po najechaniu). Zwykłe narzędzia zostają samymi ikonami. */
 body.w-komiksie #ekran-edytora .pasek-narzedzi button.tylko-komiks { flex-direction: column; justify-content: center; gap: 2px; height: 50px; min-width: 50px; padding: 3px 6px; }
 body.w-komiksie #ekran-edytora .pasek-narzedzi button.tylko-komiks > span { display: block; font-size: 10.5px; line-height: 1.1; white-space: nowrap; }
+/* Okno „Układ” komiksu (js/app/komiks-uklad-okno.js): miniatury układów dla formatu sekcji. */
+.okno-ukladu { width: min(760px, calc(100vw - 24px)); }
+.okno-ukladu .naglowek-ukladow { margin: 10px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--cichy); }
+.uklady-stron { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.uklady-stron.rozkladowki { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.uklad-strony { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; padding: 6px 4px; border: 1px solid transparent; border-radius: var(--r-s); background: none; font: inherit; color: var(--tusz-2); cursor: pointer; }
+@media (hover: hover) { .uklad-strony:hover { background: var(--wypelnienie); } }
+.uklad-strony.wybrany { border-color: var(--akcent); background: var(--akcent-tlo); color: var(--akcent); }
+.uklad-strony .nazwa-ukladu { font-size: 11px; line-height: 1.2; min-height: 2.4em; text-align: center; }
+.okno-ukladu [data-rola="bez-rozkladowek"] { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.podglad-ukladu svg { display: block; }
+.podglad-ukladu .kartka-ukladu { fill: var(--powierzchnia, #fff); stroke: var(--linia-mocna); stroke-width: 1.2; }
+.podglad-ukladu .miejsce { fill: var(--wypelnienie); stroke: var(--tusz-2); stroke-width: 1; }
+.podglad-ukladu .miejsce.grzbiet { fill: var(--akcent-tlo); stroke: var(--akcent); }
+.podglad-ukladu .linia-grzbietu { stroke: #e0338a; stroke-dasharray: 3 2; stroke-width: 1; }
+.okno-ukladu .ustawienia-ukladu { margin-top: 12px; align-items: end; }

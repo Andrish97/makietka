@@ -3,6 +3,7 @@
 // układy z rynną, kadry na spad), podział kadru dwoma kliknięciami (także ukośny), scenariusz (tabela) i „Ustaw dymki”
 // (dymki z tabeli, js/dialogi.js). Działa bez AI; AI korzysta z tych samych kadrów, tabeli i dymków.
 
+import { prostokatyUkladu, punktyProstokata, rodzajFormatu } from '../komiks-uklady.js';
 import { siatkaKadrow, podzielKadr, naSpad, rynnaPodPunktem, przesunRynne, polaczKadry, numerujKadry, UKLADY_KADROW, kawalkiWebtoonu, UKLADY_SLAJDOW, NAJWIECEJ_NA_SLAJDZIE, wygladKadrow as wygladKadrowProjektu, rynnaWygladu, obszarKadrow, stylKadru } from '../kadry.js';
 import { dymkiZTabeli, kolumnyDialogu, kolumnyTekstu, bezOgonkow as bezOgonkowDialogu } from '../dialogi.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis } from './zapis.js';
@@ -123,6 +124,38 @@ export function ulozKadry(idUkladu, { rynna = 4, naSpadStrony = false, wyglad = 
   // kadry na spodzie strony – obrazy i dymki nad nimi
   nowe.forEach((k, i) => edytor.canvas.insertAt(i, k));
   // numery w kolejności czytania – osobno na każdej stronie (kadr przez grzbiet należy do lewej strony)
+  for (const i of strony) przenumeruj(i);
+  for (const k of nowe) {
+    const id = obrazy.get(`${dwie ? edytor.stronaObiektu(k) : strony[0]}|${k.kadr_nr}`);
+    if (id) edytor.wstawObrazDoKsztaltu(k, id);
+  }
+  edytor.canvas.requestRenderAll();
+  edytor.zatwierdz();
+  return nowe.length;
+}
+
+// Układ strony z zestawu (js/komiks-uklady.js, Andrzej 1.01.2027): puste miejsca na ujęcia na bieżącej stronie albo
+// na całej widocznej rozkładówce. Kadry tej strony (obu stron) zastępuje; obraz przechodzi do kadru o tym samym numerze.
+// wyglad: ramki (w marginesach) | bez-ramek (do krawędzi spadu, na grzbiecie bez spadu).
+export function ulozUklad(uklad, { rozkladowka = false, rynna = 4, wyglad = 'ramki' } = {}) {
+  if (!uklad) return 0;
+  const dwie = rozkladowka && edytor.rozkladowka;
+  const strony = dwie ? [0, 1] : [edytor.aktywna];
+  const obrazy = new Map();
+  for (const i of strony) for (const o of kadryNaStronie(i)) { if (o.zasob) obrazy.set(`${i}|${o.kadr_nr}`, o.zasob); edytor.canvas.remove(o); }
+  const w = wyglad === 'slajdy' ? 'bez-ramek' : wyglad;
+  const obszarNa = (i, bok) => {
+    const a = obszarStrony(i);
+    if (w === 'ramki') return a.obszar;
+    let x = a.x0 - a.spad; let x1 = a.x0 + a.strona.w + a.spad;
+    if (bok === 'lewa') x1 = a.x0 + a.strona.w; // na grzbiecie bez spadu
+    if (bok === 'prawa') x = a.x0;
+    return { x, y: -a.spad, w: x1 - x, h: a.strona.h + 2 * a.spad };
+  };
+  const obszary = dwie ? [obszarNa(0, 'lewa'), obszarNa(1, 'prawa')] : obszarNa(strony[0]);
+  const r = rodzajFormatu(edytor.wydruk) === 'slajd' ? 0 : rynna;
+  const nowe = prostokatyUkladu(uklad, obszary, r).map((q, i) => nowyKadr(punktyProstokata(q), i + 1, w));
+  nowe.forEach((k, i) => edytor.canvas.insertAt(i, k));
   for (const i of strony) przenumeruj(i);
   for (const k of nowe) {
     const id = obrazy.get(`${dwie ? edytor.stronaObiektu(k) : strony[0]}|${k.kadr_nr}`);
@@ -1154,7 +1187,7 @@ export function obsluzAkcjeKomiksu(akcja) {
   const rodzaj = /^komiks-dymek-(mowa|mysl|krzyk|szept|narracja)$/.exec(akcja)?.[1];
   if (rodzaj) return wStyluKomiksu(edytor.dodajDymek(rodzaj), 'dialog');
   if (akcja === 'komiks-efekt') return efektDzwiekowy();
-  if (akcja === 'komiks-kadry') return oknoKadrow();
+  if (akcja === 'komiks-kadry') return import('./komiks-uklad-okno.js').then((m) => m.otworzOknoUkladu());
   if (akcja === 'komiks-podziel') return narzedziePodzialu() ? zakonczPodzial() : zacznijPodzial();
   if (akcja === 'komiks-scenariusz') return otworzScenariusz();
   if (akcja === 'komiks-dymki') return ustawDymkiZWyborem();
