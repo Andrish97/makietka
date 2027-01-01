@@ -19,7 +19,11 @@ export interface Dzial {
   naglowek?: ReactNode;
 }
 
-export function Dzialy({ dzialy, children, etykieta }: { dzialy: Dzial[]; children: ReactNode; etykieta: string }) {
+export function Dzialy({ dzialy, children, etykieta, poziomo = false }: {
+  dzialy: Dzial[]; children: ReactNode; etykieta: string;
+  /** Rząd zakładek nad treścią także na komputerze – dla działów w części okna (np. szczegóły w „Lista i szczegóły”). */
+  poziomo?: boolean;
+}) {
   const tresc = useRef<HTMLDivElement>(null);
   const [aktywny, ustawAktywny] = useState(dzialy[0]?.id);
   const [ukryte, ustawUkryte] = useState<string[]>([]);
@@ -62,6 +66,26 @@ export function Dzialy({ dzialy, children, etykieta }: { dzialy: Dzial[]; childr
     rzad.scrollTo({ left: b.offsetLeft - (rzad.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
   }, [biezacy]);
 
+  // Pole z błędem przy zapisie: przełączenie na jego dział – „pokaz-pole” z własnego sprawdzania formularzy
+  // (js/kontrolki.js) albo invalid z przeglądarki (nie bubbluje, więc nasłuch w fazie przechwytywania). Od razu w DOM:
+  // zaraz potem fokus idzie na to pole, a ukrytego nie da się pokazać.
+  const biezacyRef = useRef(biezacy);
+  biezacyRef.current = biezacy;
+  useEffect(() => {
+    const el = tresc.current;
+    if (!el) return undefined;
+    const naBlad = (e: Event) => {
+      const dz = (e.target as HTMLElement).closest<HTMLElement>('[data-dzial]')?.dataset.dzial;
+      if (!dz || dz === biezacyRef.current) return;
+      for (const c of el.querySelectorAll<HTMLElement>(':scope > [data-dzial]')) c.toggleAttribute('data-dzial-aktywny', c.dataset.dzial === dz);
+      biezacyRef.current = dz;
+      ustawAktywny(dz);
+    };
+    el.addEventListener('invalid', naBlad, true);
+    el.addEventListener('pokaz-pole', naBlad);
+    return () => { el.removeEventListener('invalid', naBlad, true); el.removeEventListener('pokaz-pole', naBlad); };
+  }, []);
+
   // Okno otwarte od nowa zaczyna od pierwszego działu.
   useEffect(() => {
     const dlg = tresc.current?.closest('dialog');
@@ -90,8 +114,8 @@ export function Dzialy({ dzialy, children, etykieta }: { dzialy: Dzial[]; childr
   };
 
   return (
-    <div className="dzialy">
-      <div className="dz-lista" role="tablist" aria-label={etykieta} aria-orientation="vertical">
+    <div className={`dzialy${poziomo ? ' dz-poziomo' : ''}`}>
+      <div className="dz-lista" role="tablist" aria-label={etykieta} aria-orientation={poziomo ? 'horizontal' : 'vertical'}>
         {widoczne.map((d, i) => [
           d.naglowek ? <span key={`n:${d.id}`} className="dz-naglowek" aria-hidden="true">{d.naglowek}</span> : null,
           <button key={d.id} type="button" role="tab" className="dz-pozycja" data-dzial-przycisk={d.id} aria-selected={d.id === biezacy} tabIndex={d.id === biezacy ? 0 : -1} onClick={() => wybierz(d.id)} onKeyDown={(e) => klawisz(e, i)}>
@@ -101,13 +125,7 @@ export function Dzialy({ dzialy, children, etykieta }: { dzialy: Dzial[]; childr
           </button>,
         ])}
       </div>
-      <div className="dz-tresc" ref={tresc} role="tabpanel" onInvalidCapture={(e) => {
-        const dz = (e.target as HTMLElement).closest<HTMLElement>('[data-dzial]')?.dataset.dzial;
-        if (!dz || dz === biezacy) return;
-        // Od razu w DOM: przeglądarka zaraz przeniesie fokus na to pole, a ukrytego nie umie pokazać.
-        for (const c of tresc.current?.querySelectorAll<HTMLElement>(':scope > [data-dzial]') || []) c.toggleAttribute('data-dzial-aktywny', c.dataset.dzial === dz);
-        ustawAktywny(dz);
-      }}>
+      <div className="dz-tresc" ref={tresc} role="tabpanel">
         {children}
       </div>
     </div>

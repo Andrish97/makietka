@@ -906,6 +906,34 @@ async function zPlikow(strona, akcja) {
   await strona.click('#dlg-eksport #eksport-wykonaj');
 }
 
+// Długie okna w działach (interfejs/src/komponenty/Dzialy.tsx): pokazuje dział, w którym jest element (selektor CSS
+// albo „dzial:<id>”) – jak kliknięcie jego zakładki. Element spoza działów albo w dziale schowanym przez okno
+// (np. Format przy okładce) – nic nie robi, więc isVisible dalej mówi prawdę o polu.
+async function pokazDzial(strona, cel) {
+  let id = cel.startsWith('dzial:') ? cel.slice(6) : null;
+  if (!id) {
+    const el = strona.locator(cel.replace(/:not\(\[hidden\]\)/g, '')).first();
+    const koniec = Date.now() + 5000;
+    for (;;) {
+      if (!(await el.count())) return;
+      // false – lista działów jeszcze się nie odświeżyła (okno zmieniło typ sekcji itp.), 'brak' – poza działami.
+      id = await el.evaluate((e) => {
+        const dz = e.closest('[data-dzial]');
+        if (!dz) return 'brak';
+        const przycisk = dz.closest('.dzialy')?.querySelector(`[data-dzial-przycisk="${dz.dataset.dzial}"]`);
+        const czesci = [...dz.parentElement.querySelectorAll(`:scope > [data-dzial="${dz.dataset.dzial}"]`)];
+        if (!przycisk) return czesci.every((x) => x.hidden) ? 'brak' : false;
+        return dz.dataset.dzial;
+      });
+      if (id || Date.now() > koniec) break;
+      await strona.waitForTimeout(50);
+    }
+    if (!id || id === 'brak') return;
+  }
+  const sel = `dialog[open] [data-dzial-przycisk="${id}"]`;
+  if (await strona.getAttribute(sel, 'aria-selected') !== 'true') await strona.click(sel);
+}
+
 module.exports = {
-  zPlikow,
+  pokazDzial, zPlikow,
   krotkieLinkiGoscia, oknoAi, zamknijAi, otworz, drugieUrzadzenie, nowyProjekt, ekran, wAplikacji, PNG_2X2, podlaczAtrape, zaloguj, zamknijOkno, krokKomiksu, zMenu };

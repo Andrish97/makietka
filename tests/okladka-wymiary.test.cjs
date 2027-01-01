@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 const modul = (p) => import(pathToFileURL(path.join(__dirname, '..', p)).href);
 
@@ -69,17 +69,27 @@ test('okładka w oknie sekcji (#125): „Wpisz grzbiet” – pole z liczoną wa
   await strona.waitForFunction(() => window.seriodruk.stan.projekt?.sekcje.length === 2 && window.seriodruk.edytor?.wydruk);
   await strona.evaluate(async () => (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(window.seriodruk.stan.projekt.sekcje[0].id));
   await strona.waitForSelector('#dlg-sekcja[open]');
+  await pokazDzial(strona, '#pole-ok-wymiary');
   assert.equal(await strona.isVisible('#pole-ok-wymiary'), false, 'przy „Policz same” bez pól');
+  await pokazDzial(strona, '#dlg-sekcja label:has-text("Wpisz grzbiet")');
   await strona.click('#dlg-sekcja label:has-text("Wpisz grzbiet")');
+  await pokazDzial(strona, '#pole-ok-grzbiet');
   assert.equal(await strona.isVisible('#pole-ok-grzbiet'), true);
+  await pokazDzial(strona, '#pole-ok-szerokosc');
   assert.equal(await strona.isVisible('#pole-ok-szerokosc'), false);
   assert.ok(Number(await strona.inputValue('#dlg-sekcja input[name=ok_grzbiet]')) > 0, 'pole dostaje liczony grzbiet');
+  await pokazDzial(strona, '#dlg-sekcja input[name=ok_grzbiet]');
   await strona.fill('#dlg-sekcja input[name=ok_grzbiet]', '8');
   await strona.waitForFunction(() => /Grzbiet 8 mm/.test(document.querySelector('#wynik-okladki').textContent));
+  await pokazDzial(strona, '#ok-liczone');
   assert.match(await strona.textContent('#ok-liczone'), /Z papieru i formatu środka wychodzi: grzbiet .* mm/);
+  await pokazDzial(strona, '#dlg-sekcja label:has-text("Wpisz rozmiar")');
   await strona.click('#dlg-sekcja label:has-text("Wpisz rozmiar")');
+  await pokazDzial(strona, '#pole-ok-szerokosc');
   assert.equal(await strona.isVisible('#pole-ok-szerokosc'), true);
+  await pokazDzial(strona, '#dlg-sekcja input[name=ok_szerokosc]');
   await strona.fill('#dlg-sekcja input[name=ok_szerokosc]', '320');
+  await pokazDzial(strona, '#dlg-sekcja input[name=ok_wysokosc]');
   await strona.fill('#dlg-sekcja input[name=ok_wysokosc]', '220');
   await strona.waitForFunction(() => /Okładka 320 × 220 mm/.test(document.querySelector('#wynik-okladki').textContent));
   await strona.click('#zapisz-sekcje');

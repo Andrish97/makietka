@@ -813,6 +813,8 @@ export function sprawdzFormularz(form) {
   }
   if (pierwsze) {
     const cel = pierwsze.classList.contains('wybor-natywny') ? pierwsze.parentElement.querySelector('.wybor-przycisk') : pierwsze;
+    // Pole w schowanym dziale długiego okna (interfejs/src/komponenty/Dzialy.tsx): okno najpierw pokazuje jego dział.
+    cel.dispatchEvent(new CustomEvent('pokaz-pole', { bubbles: true }));
     cel.focus();
     cel.scrollIntoView?.({ block: 'nearest' });
   }

@@ -1109,6 +1109,9 @@ When nothing is selected, the properties panel shows the settings of the open pa
 
 A section is a part of the publication with its own settings, e.g. “Cover” and “Interior”. You open the window
 with the format button on the top bar or with [⋯] next to the section header → [Section settings].
+The settings are grouped: **Name and type**, **Format**, **Margins and bleed**, **Pages** and **Baseline grid** – on a
+computer on the left of the window, on a phone as tabs at the top. A cover and special types (e.g. calendar, leaflet)
+add a group with their own settings. A field with an error on saving shows its group by itself.
 
 | Setting | Meaning |
 |---|---|

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Okno } from '../komponenty/Okno';
 import { Lista } from '../komponenty/Lista';
 import { ListaSzczegoly } from '../komponenty/ListaSzczegoly';
+import { Dzialy } from '../komponenty/Dzialy';
 import { PoleTekstu, PoleWielowierszowe, Przelacznik, Rzad, Pole } from '../komponenty/Pole';
 import { Przycisk } from '../komponenty/Przycisk';
 import { Segmenty } from '../komponenty/Segmenty';
@@ -60,6 +61,12 @@ export function PrzykladKomponentow() {
       >
         <PoleTekstu etykieta="Nazwa linku" defaultValue="Drukarnia" />
       </ListaSzczegoly>
+      {/* Długie okno w działach: w oknie dialogowym lista działów z boku (na telefonie zakładki), tu w wersji poziomej. */}
+      <Dzialy poziomo etykieta="Części zestawu" dzialy={[{ id: 'kolory', nazwa: 'Kolory', licznik: 2 }, { id: 'czcionki', nazwa: 'Czcionki' }, { id: 'logo', nazwa: 'Logo' }]}>
+        <p data-dzial="kolory" className="ciche">Granat marki, Czerwień</p>
+        <p data-dzial="czcionki" className="ciche">Lora, Inter</p>
+        <p data-dzial="logo" className="ciche">Brak logo</p>
+      </Dzialy>
     </div>
   );
 }
