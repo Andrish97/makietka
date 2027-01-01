@@ -44,8 +44,8 @@ body[data-ekran="admin"] #ekran-admin { display: flex; }
 :root[data-dotyk] .adres button { width: 32px; height: 32px; }
 
 .skrzynka {
-  --szer-folderow: 196px; --szer-listy: minmax(300px, 400px);
-  display: grid; grid-template-columns: var(--szer-folderow) var(--szer-listy) minmax(0, 1fr); height: 100%; min-height: 480px;
+  --szer-listy: minmax(320px, 420px);
+  display: grid; grid-template-columns: var(--szer-listy) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 480px;
   border: 1px solid var(--linia); border-radius: var(--r-l); background: var(--powierzchnia); overflow: hidden;
 }
 .skrzynka [hidden] { display: none !important; }
@@ -58,6 +58,16 @@ body[data-ekran="admin"] #ekran-admin { display: flex; }
 .skrzynka .plakietka.robocza { color: var(--blad); border-color: var(--blad-linia); }
 
 /* Foldery */
+/* Foldery (1.01.2027, prośba Andrzeja): jedna lista wyboru w pasku listy – wspólna Lista Makietki – zamiast kolumny
+   folderów i drugiego nagłówka z nazwą folderu. Kolumna folderów zostaje w DOM tylko dla „Napisz” (pływające). */
+.lista-folderow, .skrzynka-tytul, .skrzynka-adres { display: none !important; }
+.skrzynka-wybor-folderu:not([hidden]) { display: block; flex: 1 1 auto; min-width: 0; max-width: 280px; }
+.skrzynka { position: relative; }
+.skrzynka-lista { grid-column: 1; grid-row: 1; }
+.skrzynka-podglad, .skrzynka-pisz { grid-column: 2; grid-row: 1; }
+.skrzynka > .skrzynka-foldery { display: contents; }
+/* „Napisz” w lewym dolnym rogu listy, nad stronicowaniem – nie zasłania podglądu ani pisania. */
+.skrzynka-napisz { position: absolute; left: 16px; bottom: 64px; z-index: 5; min-height: 48px; padding: 0 18px; border-radius: 16px; box-shadow: var(--cien-3); }
 .skrzynka-foldery { display: flex; flex-direction: column; gap: 10px; padding: 12px 8px; border-right: 1px solid var(--linia); background: var(--powierzchnia-2); min-height: 0; overflow: auto; }
 .skrzynka-napisz { justify-content: flex-start; padding: 0 16px; min-height: 44px; border-radius: 14px; box-shadow: var(--cien-1); }
 .lista-folderow { display: flex; flex-direction: column; gap: 1px; }
@@ -92,7 +102,7 @@ body[data-ekran="admin"] #ekran-admin { display: flex; }
   background: var(--powierzchnia-2); color: var(--tusz); font: inherit; font-size: 14px;
 }
 .skrzynka-szukaj input[type="search"]:focus { outline: 2px solid var(--akcent); outline-offset: -1px; border-color: var(--akcent); background: var(--powierzchnia); }
-.lista-watkow { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.lista-watkow { list-style: none; margin: 0; padding: 0 0 76px; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .lista-watkow li { position: relative; display: grid; grid-template-columns: 34px 28px minmax(0, 1fr); align-items: stretch; border-bottom: 1px solid var(--linia); }
 .lista-watkow li:hover { background: var(--powierzchnia-2); }
 .lista-watkow li.nowy { background: var(--powierzchnia); }
@@ -244,43 +254,22 @@ button.zalacznik:hover { border-color: var(--akcent); color: var(--akcent); }
 .pisz-stopka .przycisk.glowny { border-radius: 999px; padding: 0 22px; }
 .pisz-stopka label.przycisk { cursor: pointer; }
 
-/* Średni ekran: foldery jako same ikony. */
-@media (max-width: 1240px) and (min-width: 901px) {
-  .skrzynka { --szer-folderow: 60px; --szer-listy: minmax(280px, 340px); }
-  .skrzynka-foldery { padding: 10px 6px; align-items: center; }
-  .skrzynka-napisz { width: 44px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
-  .lista-folderow button { width: 44px; justify-content: center; padding: 0; position: relative; }
-  .lista-folderow .nazwa-folderu, .skrzynka-adres { display: none; }
-  .lista-folderow .licznik-folderu { position: absolute; top: 0; right: 0; font-size: 10px; }
-  .lista-folderow .licznik-folderu:empty { display: none; }
-}
+/* Średni ekran: węższa lista. */
+@media (max-width: 1240px) and (min-width: 901px) { .skrzynka { --szer-listy: minmax(280px, 340px); } }
 
 /* Telefon i wąskie okno: osobne ekrany – foldery (pasek) i lista → rozmowa → pisanie; „Napisz” w rogu. */
 @media (max-width: 900px) {
   #ekran-admin[data-zakladka="skrzynka"] .admin-tresc .konto-uklad { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 0; gap: 0; }
   #ekran-admin[data-zakladka="skrzynka"] .admin-nawigacja { border-bottom: 1px solid var(--linia); }
-  .skrzynka { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border: 0; border-radius: 0; min-height: 0; }
+  .skrzynka { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); border: 0; border-radius: 0; min-height: 0; }
   /* Foldery w siatce (bez przewijania w bok – nic się nie chowa): 4 w rzędzie na telefonie, wszystkie w rzędzie szerzej. */
-  .skrzynka-foldery { flex-direction: row; align-items: center; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--linia); }
-  .lista-folderow { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; width: 100%; }
-  .lista-folderow button { position: relative; min-width: 0; min-height: 50px; padding: 6px 4px 5px; gap: 3px; flex-direction: column; justify-content: center; border: 1px solid var(--linia); font-size: 11.5px; line-height: 1.1; }
-  .lista-folderow .nazwa-folderu { flex: none; max-width: 100%; }
-  .lista-folderow .licznik-folderu { position: absolute; top: 3px; right: 6px; font-size: 10.5px; }
-  .lista-folderow .licznik-folderu:empty { display: none; }
-  .lista-folderow button[aria-pressed="true"] { border-color: transparent; }
-  .lista-folderow .ikona { width: 16px; height: 16px; }
-  .skrzynka-adres { display: none; }
-  .skrzynka-napisz {
-    position: fixed; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 20;
-    min-height: 52px; padding: 0 20px; border-radius: 18px; box-shadow: var(--cien-3);
-  }
-  .skrzynka-lista, .skrzynka-podglad, .skrzynka-pisz { grid-row: 2; grid-column: 1; border-right: 0; }
-  .skrzynka:not([data-widok="lista"]) .skrzynka-foldery, .skrzynka:not([data-widok="lista"]) .skrzynka-lista { display: none; }
-  .skrzynka[data-widok="lista"] .skrzynka-podglad { display: none; }
-  .skrzynka:not([data-widok="lista"]) .skrzynka-podglad, .skrzynka:not([data-widok="lista"]) .skrzynka-pisz { grid-row: 1 / -1; }
+    .skrzynka-napisz { position: fixed; left: auto; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 20; min-height: 52px; padding: 0 20px; border-radius: 18px; }
   .lista-watkow { padding-bottom: 84px; }
-  /* Pasek stron listy nie chowa się pod przyciskiem „Napisz”; filtry zawijają się do następnego rzędu. */
   .skrzynka-stopka { padding-right: calc(150px + env(safe-area-inset-right)); }
+  .skrzynka-lista, .skrzynka-podglad, .skrzynka-pisz { grid-row: 1; grid-column: 1; border-right: 0; }
+  .skrzynka:not([data-widok="lista"]) .skrzynka-napisz, .skrzynka:not([data-widok="lista"]) .skrzynka-lista { display: none; }
+  .skrzynka[data-widok="lista"] .skrzynka-podglad { display: none; }
+  /* Pasek stron listy nie chowa się pod przyciskiem „Napisz”; filtry zawijają się do następnego rzędu. */
   .watek-wstecz, .pisz-wstecz { display: inline-flex; }
   .pisz-zamknij { display: none; }
   .watek-pasek { justify-content: space-between; }
@@ -368,26 +357,35 @@ button.zalacznik:hover { border-color: var(--akcent); color: var(--akcent); }
 .stan-sekretu { font-size: 12.5px; font-weight: 600; }
 .stan-sekretu.ok { color: var(--sukces); }
 .stan-sekretu.brak { color: var(--blad); }
-/* Panel administratora na telefonie i w wąskim oknie (#207): zakładki zawsze na górze, równe, z ikoną i podpisem –
-   bez przewijania w bok i bez obcinania (dawniej na skrzynce same ikony, na innych zakładkach ucięty pasek). */
+/* Panel administratora na telefonie i w wąskim oknie: zakładki jak działy w oknach Makietki (components.css .dz-lista) –
+   przewijany w poziomie rząd „ikona + nazwa”, bez ucinania nazw (1.01.2027, zamiast ściśniętej siatki z podpisami). */
 @media (max-width: 900px) {
   #ekran-admin .admin-nawigacja {
-    position: sticky; top: 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; /* wszystkie zakładki w jednym rzędzie, ile by ich nie było */
-    padding: 4px 6px; margin: 0; background: var(--tlo); overflow: visible; flex-direction: row;
+    position: sticky; top: 0; z-index: 5; display: flex; flex-direction: row; gap: 4px; margin: 0; padding: 6px 12px;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--papier); border-bottom: 1px solid var(--linia);
   }
+  #ekran-admin .admin-nawigacja::-webkit-scrollbar { display: none; }
   #ekran-admin .admin-nawigacja a {
-    flex-direction: column; justify-content: center; align-items: center; gap: 3px; min-height: 52px; padding: 6px 2px;
-    position: relative; width: auto; white-space: nowrap;
+    flex: none; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; min-height: 38px; padding: 7px 12px;
+    width: auto; border-radius: var(--r-s); white-space: nowrap; position: relative;
   }
   #ekran-admin .admin-nawigacja .etykieta-admin {
-    position: static; width: auto; height: auto; clip: auto; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
-    font-size: 11.5px; font-weight: 500; line-height: 1.1;
+    position: static; width: auto; height: auto; clip: auto; overflow: visible; max-width: none;
+    font-size: 14px; font-weight: 500; line-height: 1.2;
   }
   #ekran-admin .admin-nawigacja .licznik-admin, #ekran-admin[data-zakladka="skrzynka"] .admin-nawigacja .licznik-admin {
-    position: absolute; top: 2px; left: calc(50% + 6px); right: auto; margin: 0; min-width: 17px; height: 17px; font-size: 10.5px; padding: 0 4px;
+    position: static; margin: 0 0 0 2px; min-width: 20px; height: 20px; font-size: 12px; padding: 0 6px;
   }
   #ekran-admin .admin-tresc .konto-uklad { grid-template-columns: minmax(0, 1fr); }
-  #ekran-admin:not([data-zakladka="skrzynka"]) .admin-tresc .konto-uklad { padding-top: 0; gap: 16px; }
+}
+/* Jedna rama dla wszystkich zakładek (1.01.2027): pasek zakładek stoi zawsze w tym samym miejscu – wcześniej
+   skrzynka miała inny margines i szerokość niż reszta, więc boczne przyciski skakały przy przełączaniu. */
+#ekran-admin .admin-tresc .konto-uklad { max-width: none; margin: 0; padding: 12px 16px 12px 12px; gap: 12px; }
+#ekran-admin .admin-nawigacja { top: 0; }
+#ekran-admin:not([data-zakladka="skrzynka"]) .admin-sekcje { width: 100%; max-width: 1100px; padding-top: 8px; }
+@media (max-width: 900px) {
+  #ekran-admin .admin-tresc .konto-uklad { padding: 0; gap: 0; }
+  #ekran-admin:not([data-zakladka="skrzynka"]) .admin-sekcje { padding: 16px 16px 24px; max-width: none; }
 }
 /* Sprzątanie kopii (#207) */
 .admin-kopie-stan { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--linia); border-radius: var(--r-m); }
@@ -401,3 +399,19 @@ button.zalacznik:hover { border-color: var(--akcent); color: var(--akcent); }
 .admin-przerwa-szybkie .chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border: 1px solid var(--linia); border-radius: 999px; background: var(--powierzchnia); color: var(--tusz-2); font: inherit; font-size: 12.5px; cursor: pointer; }
 :root[data-dotyk] .admin-przerwa-szybkie .chip { min-height: 34px; }
 #ekran-admin .admin-nawigacja #admin-przerwa-znacznik { background: var(--uwaga); }
+
+/* Wspólne klocki zakładek panelu (zamiast stylów w kodzie): karty w siatce, wiersze list, filtr stanu jako lista wyboru. */
+.admin-dostawca { background: var(--powierzchnia); }
+.admin-karty { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 8px; }
+.admin-karta-pola { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.admin-karta-naglowek { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.admin-filtr-stanu { flex: 0 1 240px; min-width: 0; }
+.admin-wiersze { list-style: none; margin: 4px 0 12px; padding: 0; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia); }
+.admin-wiersze > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; }
+.admin-wiersze > li + li { border-top: 1px solid var(--linia); }
+.admin-wiersze > li > .przycisk:first-of-type { margin-left: auto; }
+.admin-wiersze .admin-wiersze { margin: 4px 0 0; }
+.admin-szukaj-kont { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.admin-przerwa-koniec { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.admin-szukaj-kont .skrzynka-szukaj { flex: 1 1 auto; min-width: 0; margin: 0; }
+.admin-szukaj-kont .skrzynka-szukaj input[type="search"] { height: 40px; }
