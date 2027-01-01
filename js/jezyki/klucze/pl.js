@@ -7049,6 +7049,7 @@ export default {
   "warstwy.zwinTabele": "Zwiń tabelę",
   "wartoscZoom.dopasujDoOkna": "Dopasuj do okna",
   "widokFormularz.politykaPrywatnosci": "Polityka prywatności",
+  "widokFormularz.regulamin": "Regulamin",
   "widokFormularz.pracujBezKonta": "Pracuj bez konta na tym komputerze",
   "widokFormularz.zobaczJakToDziala": "Zobacz, jak to działa",
   "widokKrok.krokSiatkiWMilimetrach": "Krok siatki w milimetrach",

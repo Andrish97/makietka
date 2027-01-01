@@ -7049,6 +7049,7 @@ export default {
   "warstwy.zwinTabele": "Collapse table",
   "wartoscZoom.dopasujDoOkna": "Fit to window",
   "widokFormularz.politykaPrywatnosci": "Privacy policy",
+  "widokFormularz.regulamin": "Terms of service",
   "widokFormularz.pracujBezKonta": "Work without an account on this computer",
   "widokFormularz.zobaczJakToDziala": "See how it works",
   "widokKrok.krokSiatkiWMilimetrach": "Grid step in millimeters",

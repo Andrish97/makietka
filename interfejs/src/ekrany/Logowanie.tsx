@@ -201,7 +201,10 @@ export function EkranLogowania({ konto }: { konto: Konto }) {
               <Ikona nazwa="komputer" /><span>{t('widokFormularz.pracujBezKonta')}</span>
             </button>
           )}
-          <a className="link-prywatnosci" href="/prywatnosc" target="_blank" rel="noopener">{t('widokFormularz.politykaPrywatnosci')}</a>
+          <p className="linki-dokumentow">
+            <a className="link-prywatnosci" href="/prywatnosc" target="_blank" rel="noopener">{t('widokFormularz.politykaPrywatnosci')}</a>
+            <a className="link-prywatnosci" href="/regulamin" target="_blank" rel="noopener">{t('widokFormularz.regulamin')}</a>
+          </p>
         </div>
       )}
       {wyl && (
