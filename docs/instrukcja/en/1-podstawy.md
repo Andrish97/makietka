@@ -165,7 +165,7 @@ changes made on this device; changes by other people and AI stay.
   the text spreads itself over as many pages as needed. Headings stay headings (larger, bold), chapters
   (heading 1) start on a new page, and bold, italic and underlined parts of text are kept. Tables
   come in as rows with tabs; images and footnotes from the file have to be inserted separately — the app will tell you how many there were.
-- [Other formats…] → [Text only for Word] or [E-book] — just the page content (of the whole project, chosen sections or pages) in reading order
+- [Export…] → [Text only for Word] or [E-book] — just the page content (of the whole project, chosen sections or pages) in reading order
   (without the cover), with headings and formatting of parts of text; the e-book has a table of contents and each chapter in a separate file.
   The page layout and images stay in Makietka.
 - [Save for Scribus (.sla)] — the whole project with its page layout for the free layout program Scribus (1.5 and 1.6):

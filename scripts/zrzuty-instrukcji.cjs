@@ -351,7 +351,7 @@ if (require.main === module) (async () => {
   await kadr(s, 'k-podglad.png', { obszar: przyciskiPaska, zaznacz: '.pasek-edytora [data-akcja="podglad"]', margines: 10 });
   await s.click('#przycisk-wiecej');
   await kadr(s, 'k-menu-wiecej.png', { obszar: ['#menu-wiecej', '#przycisk-wiecej'] });
-  await kadr(s, 'k-menu-pdf.png', { obszar: ['#menu-wiecej', '#przycisk-wiecej'], zaznacz: '#menu-wiecej [data-akcja="pdf"]' });
+  await kadr(s, 'k-menu-pdf.png', { obszar: ['#menu-wiecej', '#przycisk-wiecej'], zaznacz: '#menu-wiecej [data-akcja="eksport"]' });
   await kadr(s, 'k-menu-kontrola.png', { obszar: ['#menu-wiecej', '#przycisk-wiecej'], zaznacz: '#menu-wiecej [data-akcja="kontrola"]' });
   await kadr(s, 'k-menu-wspolpraca.png', { obszar: ['#menu-wiecej', '#przycisk-wiecej'], zaznacz: '#menu-wiecej [data-akcja="wspolpraca"]' });
   await s.keyboard.press('Escape');
@@ -570,8 +570,8 @@ if (require.main === module) (async () => {
   await d.click('[data-akcja="podglad-zamknij"]');
   await d.waitForFunction(() => document.body.dataset.ekran === 'edytor');
   await d.click('#przycisk-wiecej');
-  await d.click('[data-akcja="pdf"]');
-  await d.waitForSelector('#dlg-pdf[open]');
+  await d.evaluate(async () => (await import('./js/app/eksport-okno.js')).otworzEksport('pdf'));
+  await d.waitForSelector('#dlg-eksport[open] #form-pdf');
   await d.evaluate(() => { document.querySelector('#pdf-uwagi').open = true; });
   await zrzut(d, 'pdf.png');
   await d.click('#pdf-anuluj');
@@ -1129,9 +1129,9 @@ if (require.main === module) (async () => {
   await t.tap('.zakladki-mobilne [data-panel="inspektor"]');
   await t.waitForTimeout(400);
   await t.click('#przycisk-wiecej');
-  await t.click('#menu-wiecej [data-akcja="pdf"]');
-  await t.waitForSelector('#dlg-pdf[open]');
-  await t.waitForFunction(() => !document.querySelector('#dlg-pdf').classList.contains('zaslonka-wjazd'));
+  await t.evaluate(async () => (await import('./js/app/eksport-okno.js')).otworzEksport('pdf'));
+  await t.waitForSelector('#dlg-eksport[open] #form-pdf');
+  await t.waitForFunction(() => !document.querySelector('#dlg-eksport').classList.contains('zaslonka-wjazd'));
   await zrzut(t, 'telefon-zaslonka.png');
   await t.keyboard.press('Escape');
   await t.waitForTimeout(400);

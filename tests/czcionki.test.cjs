@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt, otworzPdf } = require('./pomoc.cjs');
 
 const PLIK_CZCIONKI = fs.readFileSync(path.join(__dirname, '..', 'css', 'czcionki', 'caveat-prosta-400-700-latin.woff2'));
 
@@ -69,8 +69,8 @@ test('własna czcionka: wgranie z panelu tekstu, okno czcionek, zapis w projekci
   // Eksport PDF z plikami czcionek: archiwum z PDF i folderem „czcionki” (wgrany plik; wbudowane tylko, gdy są użyte).
   await strona.evaluate(() => { const e = window.seriodruk.edytor; e.odznacz(); const o = e.dodajTekst('Drugi tekst'); o.set({ top: 80, fontFamily: 'Lora' }); e.canvas.discardActiveObject(); e.zatwierdz(); });
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   await strona.selectOption('#form-pdf select[name=dpi]', '150');
   await strona.check('#form-pdf input[name=czcionki]');
   const [plik] = await Promise.all([strona.waitForEvent('download'), strona.click('#pdf-eksportuj')]);

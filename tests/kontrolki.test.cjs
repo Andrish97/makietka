@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt, otworzPdf } = require('./pomoc.cjs');
 
 test('własne kontrolki: lista rozwijana (mysz, klawiatura, grupy) i wybór koloru zamiast systemowych', async (t) => {
   const { strona, bledy } = await otworz(t);
@@ -85,10 +85,10 @@ test('własne kontrolki: lista rozwijana (mysz, klawiatura, grupy) i wybór kolo
 
   // Lista w oknie dialogowym (okno jest modalne – lista musi być w jego środku, żeby dało się ją kliknąć).
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   await strona.click('#form-pdf label:has-text("Jakość") .wybor-przycisk');
-  await strona.click('#dlg-pdf .wybor-lista .wybor-opcja:has-text("150 dpi")');
+  await strona.click('#dlg-eksport .wybor-lista .wybor-opcja:has-text("150 dpi")');
   assert.equal(await strona.inputValue('#form-pdf select[name=dpi]'), '150');
   assert.deepEqual(bledy, []);
 });
@@ -145,9 +145,15 @@ test('dymki z podpowiedzią zamiast systemowych: najechanie myszą, Tab, Esc, zm
   await strona.keyboard.press('Escape');
   // Okno dialogowe: dymek jest w oknie (inaczej leżałby pod nim).
   await strona.click('[data-akcja="wydruk"]');
-  await pokazDzial(strona, 'dzial:format'); // przycisk „Obróć” z podpowiedzią jest w dziale Format
-  // Pierwszy WIDOCZNY element z podpowiedzią; przewinięcie okna chowa dymek, więc najpierw przewijamy, potem najeżdżamy.
-  const zTytulem = strona.locator('dialog[open] button[title]:visible, dialog[open] label[title]:visible').first();
+  await pokazDzial(strona, 'dzial:format');
+  // Od kart formatu (PR 234) „Obróć” jest schowany, a Ustawienia sekcji nie mają już widocznego przycisku z podpowiedzią –
+  // test dokłada jeden do treści działu (sprawdzane jest miejsce dymka w oknie, nie konkretny przycisk).
+  await strona.evaluate(() => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', title: 'Podpowiedź w oknie', textContent: '?', id: 'test-dymek-okna' });
+    document.querySelector('dialog[open] [data-dzial="format"]:not([hidden])').append(b);
+  });
+  // Przewinięcie okna chowa dymek, więc najpierw przewijamy, potem najeżdżamy.
+  const zTytulem = strona.locator('#test-dymek-okna');
   await zTytulem.waitFor();
   await zTytulem.scrollIntoViewIfNeeded();
   await strona.waitForTimeout(250);

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, pokazDzial } = require('./pomoc.cjs');
 
 test('wiersze pomijane (obliczenia): rok 365 dni w bloku 8 stron zaczyna się i kończy w środku bloku; tabela dodatkowa, numeracja, układy serii', async (t) => {
   const { strona } = await otworz(t);
@@ -283,8 +283,10 @@ test('lewa i prawa strona w aplikacji: ustawienie w oknie serii, edytor otwiera 
   // Nowa seria w projekcie z rozkładówkami ma pilnowanie włączone i widoczne w oknie.
   await strona.selectOption('#wlasciwosci label:has-text("Seria") select', '+');
   await strona.waitForSelector('#dlg-seria[open]');
+  await pokazDzial(strona, 'dzial:rozkladowki'); // okno serii w działach
   assert.ok(await strona.isVisible('#seria-pole-strony'));
   assert.equal(await strona.isChecked('#dlg-seria input[name=pilnuj_stron]'), true);
+  await pokazDzial(strona, 'dzial:powielanie');
   await strona.click('#dlg-seria label:has(input[name=uklad][value=dlugi])');
   await strona.fill('#dlg-seria input[name=nazwa]', 'Dni');
   await strona.click('#zapisz-serie');
@@ -300,6 +302,7 @@ test('lewa i prawa strona w aplikacji: ustawienie w oknie serii, edytor otwiera 
   await strona.waitForSelector('#dlg-seria[open]');
   assert.equal(await strona.textContent('#seria-podsumowanie'), 'Blok 2 stron: w wydruku 3 strony. 1 wiersz tabeli jest pomijany ([pomiń]) – zajmuje miejsce w bloku, ale jego strona nie powstaje. Do tego 1 pusta strona (strona 2), żeby lewe strony zostały po lewej, a prawe po prawej.');
   // Wyłączenie pilnowania w oknie od razu pokazuje ostrzeżenie w podsumowaniu.
+  await pokazDzial(strona, 'dzial:rozkladowki');
   await strona.uncheck('#dlg-seria input[name=pilnuj_stron]');
   assert.match(await strona.textContent('#seria-podsumowanie'), /Uwaga: od strony 2 strony bloku wychodzą po przeciwnej stronie rozkładówki – zaznacz „Pilnuj lewej i prawej strony”\.$/);
   await strona.check('#dlg-seria input[name=pilnuj_stron]');

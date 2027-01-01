@@ -42,8 +42,8 @@ export async function otworzZastosowanieMarki() {
   const zestawy = listaZestawow();
   wybrany = idZestawuMarki();
   if (markaPusta(marka()) && !zestawy.some((z) => !z.pusty)) {
-    powiadom(tt('markaZastosuj.zestawMarkiJestPusty'), true);
-    (await import('../marka-okno.js')).otworzMarke();
+    // Bez czerwonego komunikatu: okno zestawu otwiera się od razu, a wskazówka stoi w nim, pod zestawem.
+    (await import('../marka-okno.js')).otworzMarke({ wskazowka: tt('markaZastosuj.zestawMarkiJestPusty') });
     return;
   }
   if (!zamontowane) { flushSync(() => zamontuj('markaZastosuj', dlg, { akcje })); dodajUchwyt(dlg); zamontowane = true; }

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, otworzPdf, pokazDzial } = require('./pomoc.cjs');
 
 test('pola (obliczenia): podstawianie z zachowaniem formatowania fragmentów, zapisy liczb', async (t) => {
   const { strona } = await otworz(t);
@@ -348,6 +348,7 @@ test('szablon danych i kontrola przed drukiem: brakujące kolumny, plik Excela z
   await strona.evaluate(() => window.seriodruk.dane.otworzSerie('se1'));
   await strona.waitForSelector('#dlg-seria[open]');
   assert.equal(await strona.textContent('#seria-pola-opis'), 'Pola na stronach serii: {dzien}, {tag}, {pogoda}, {ikona}. W tabeli brakuje kolumn: pogoda, ikona.');
+  await pokazDzial(strona, 'dzial:pola'); // okno serii w działach
   await strona.click('#seria-dodaj-kolumny');
   assert.equal(await strona.textContent('#seria-pola-opis'), 'Pola na stronach serii: {dzien}, {tag}, {pogoda}, {ikona}. Tabela ma wszystkie potrzebne kolumny.');
   assert.ok(await strona.isHidden('#seria-dodaj-kolumny'));
@@ -393,8 +394,8 @@ test('szablon danych i kontrola przed drukiem: brakujące kolumny, plik Excela z
 
   // Okno PDF pokazuje, co sprawdzić: powtórzenie i brak pliku obrazu.
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   // #413: także polskie zasady składu z ramek rosnących z tekstem (puste pola dają „ , ” na stronie 4).
   // #420: brak obrazu z kolumny to poważna uwaga.
   assert.equal(await strona.textContent('#pdf-uwagi summary'), 'Do sprawdzenia przed drukiem: 3 uwagi, w tym 1 poważna');
@@ -457,11 +458,13 @@ test('serie z dodatkowymi tabelami: wiersz co kilka stron, krótszy pierwszy okr
   assert.equal(await strona.textContent('#seria-podsumowanie'), 'Blok 3 stron × 4 = 10 stron w wydruku. Seria kończy się na ostatnim wierszu danych – ostatnie powielenie bloku jest niepełne. Tabela „Tygodnie”: nowy wiersz co 4 strony – potrzeba 3 wierszy, a jest tylko 2.');
   assert.ok(await strona.isVisible('#seria-braki'));
   // Dłuższy okres (co 5 stron, pierwszy przez 5): dwa wiersze wystarczą na 10 stron.
+  await pokazDzial(strona, 'dzial:dodatkowe');
   await strona.fill('.wiersz-dodatkowej [data-pole="co"]', '5');
   await strona.fill('.wiersz-dodatkowej [data-pole="pierwszy"]', '');
   assert.match(await strona.textContent('#seria-podsumowanie'), /nowy wiersz co 5 stron – potrzeba 2 wierszy, jest 2\.$/);
   assert.ok(await strona.isHidden('#seria-braki'));
   // „Dokończ ostatni blok”: 12 stron zamiast 10.
+  await pokazDzial(strona, 'dzial:powielanie');
   await strona.check('#dlg-seria input[name=dopelnij]');
   assert.match(await strona.textContent('#seria-podsumowanie'), /^Blok 3 stron × 4 = 12 stron w wydruku\. Tabela/);
   await strona.uncheck('#dlg-seria input[name=dopelnij]');
@@ -661,7 +664,7 @@ test('zwykłe klamry, obraz wypełniający ramkę, sprawdzenie tekstów na wszys
   assert.ok(await strona.locator('.wlasciwosci label:has-text("Klamry { } to zwykły tekst")').count());
   // Okno PDF dopisuje tę uwagę po chwili.
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
+  await otworzPdf(strona);
   await strona.waitForFunction(() => /1 uwaga/.test(document.querySelector('#pdf-uwagi summary')?.textContent));
   await strona.click('#pdf-anuluj');
 

@@ -30,16 +30,15 @@ async function zrobZrzutyDruku(kadr, { ciemny = false } = {}) {
     });
     // Okno eksportu z układem broszury i planem arkuszy.
     await d.click('#przycisk-wiecej');
-    await d.click('[data-akcja="pdf"]');
-    await d.waitForSelector('#dlg-pdf[open]');
+    await d.evaluate(async () => (await import('./js/app/eksport-okno.js')).otworzEksport('pdf'));
+    await d.waitForSelector('#dlg-eksport[open] #form-pdf');
     await d.selectOption('#form-pdf select[name=uklad]', 'broszura');
     await d.waitForTimeout(300);
     await kadr(d, 'k-pdf-arkusze.png', { obszar: ['#form-pdf label:has(select[name=uklad])', '#pdf-pole-arkusze'], zaznacz: '#pdf-plan-arkuszy', margines: 8 });
     await d.click('#pdf-anuluj');
     // Drukuj w domu (#145): broszura na A4, plan kartek i pomoc.
-    await d.click('#przycisk-wiecej');
-    await d.click('#menu-wiecej [data-akcja="drukuj"]');
-    await d.waitForSelector('#dlg-druk[open]');
+    await d.evaluate(async () => (await import('./js/app/eksport-okno.js')).otworzEksport('drukuj'));
+    await d.waitForSelector('#dlg-eksport[open] #form-druk');
     await d.evaluate(() => {
       const s = document.querySelector('#form-druk [name="uklad"]');
       s.value = 'broszura';
@@ -48,7 +47,7 @@ async function zrobZrzutyDruku(kadr, { ciemny = false } = {}) {
     });
     await d.waitForTimeout(300);
     await kadr(d, 'k-druk.png', { obszar: '#form-druk', margines: 0 });
-    await d.click('#dlg-druk [data-akcja="druk-zamknij"]');
+    await d.evaluate(() => document.querySelector('#dlg-eksport').close());
     // Podgląd separacji.
     await d.click('[data-akcja="podglad"]');
     await d.waitForSelector('.podglad-strona[data-id]');

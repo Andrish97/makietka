@@ -1549,7 +1549,6 @@ body.malarz-aktywny .upper-canvas { cursor: copy !important; }
 }
 
 /* ---------- Drukuj w domu (#145) ---------- */
-#dlg-druk { width: min(560px, calc(100vw - 24px)); }
 .druk-ustawienia { border: 1px solid var(--linia); border-radius: var(--r-m); padding: 8px 12px; font-size: 13px; line-height: 1.45; }
 .druk-ustawienia p { margin: 0; }
 .druk-ustawienia ul { margin: 6px 0; padding-left: 18px; }
@@ -2049,6 +2048,19 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .scenariusz-w-panelu .uklad-scenariusza { display: block; }
 .scenariusz-w-panelu .spis-stron { display: none; }
 .scenariusz-w-panelu .przycisk { max-width: 100%; box-sizing: border-box; }
+/* Kilka grup w jednym dziale okna (np. Seria → Powielanie): tytuł grupy zostaje, druga grupa z kreską nad sobą. */
+.dz-tresc > fieldset.grupa-pol.grupa-w-dziale[data-dzial] > legend { display: block; }
+.dz-tresc > fieldset.grupa-pol.grupa-w-dziale[data-dzial] + fieldset.grupa-pol.grupa-w-dziale[data-dzial] { border-top: 1px solid var(--linia); padding-top: 12px; }
+/* Podsumowanie pod każdym działem (np. „Blok 1 strony × 4 = 4 strony w wydruku”) – odsunięte kreską od treści działu. */
+.dz-tresc > .podsumowanie-dzialu { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--linia); }
+/* Dział złożony z kilku pól (np. Eksport do PDF → Plik i zakres): pola pod sobą z takim odstępem jak w treści działu. */
+.dz-tresc > .grupa-dzialu { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* Ustawienia formatu w oknie „Eksport” (PDF – js/okno-pdf.js): grupy pod sobą, jak w szczegółach innych okien. */
+.ustawienia-wbudowane > .ustawienia-formatu { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ustawienia-formatu .grupa-w-polu { display: flex; flex-direction: column; gap: 12px; }
+.ustawienia-formatu .grupa-w-polu[hidden] { display: none; }
+/* Zestaw marki: zwykła wskazówka (np. pusty zestaw przy „Zastosuj markę”) szarym tekstem, czerwień tylko przy błędzie. */
+#marka-komunikat:not(.blad) { color: var(--tusz-2); }
 
 /* Drukuj w domu (1.01.2027): miniatury kartek i opis w jednym polu z podpisem; ustawienia okna drukarki i pomoc
    zwinięte tak samo, jedno pod drugim. */

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, pokazDzial } = require('./pomoc.cjs');
 
 test('obraz z danych: kadr z kolumny osobno dla każdego wiersza – słowa, procenty, pusta wartość; panel, zmiana nazwy kolumny, nieznana kolumna', async (t) => {
   const { strona, bledy } = await otworz(t);
@@ -210,6 +210,7 @@ test('tabela dodatkowa zmienia wiersz, gdy zmieni się którakolwiek z kilku kol
   // Okno serii: po kolumnie „miesiac” jest lista „albo kolumna” z „rok” i pusta lista na następną.
   await strona.evaluate(() => window.seriodruk.dane.otworzSerie('se1'));
   await strona.waitForSelector('#dlg-seria[open]');
+  await pokazDzial(strona, 'dzial:dodatkowe'); // okno serii w działach
   const listy = () => strona.locator('.wiersz-dodatkowej [data-pole="kiedy-wiecej"]').evaluateAll((l) => l.map((x) => [x.value, [...x.options].map((o) => o.value)]));
   assert.equal(await strona.inputValue('.wiersz-dodatkowej [data-pole="kiedy"]'), 'k:miesiac');
   assert.deepEqual(await listy(), [['rok', ['', 'rok', 'dzien']], ['', ['', 'dzien']]]);
@@ -340,6 +341,7 @@ test('szablon danych: listy rozwijane w komórkach (kadr, pliki obrazów, warune
   // Plik szablonu: reguły list w arkuszu danych, arkusz pomocniczy ukryty, plik dalej czyta się jak zwykły arkusz.
   await strona.evaluate(() => window.seriodruk.dane.otworzSerie('se1'));
   await strona.waitForSelector('#dlg-seria[open]');
+  await pokazDzial(strona, 'dzial:pola');
   await Promise.all([strona.waitForEvent('download'), strona.click('#seria-szablon')]);
   const plik = await strona.evaluate(async () => {
     const bufor = await window.seriodruk.dane.ostatniSzablon.arrayBuffer();

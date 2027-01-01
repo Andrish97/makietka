@@ -296,10 +296,10 @@ const oknoKontroli = new OknoKontroli({
   },
 });
 
-// Okno eksportu PDF razem z całym zapisem PDF (pdf-lib, czcionki, profile barwne) wczytuje się przy pierwszym
-// otwarciu – edytor bez eksportu jest o kilkaset kilobajtów lżejszy.
+// Ustawienia PDF (w oknie „Eksport”) razem z całym zapisem PDF (pdf-lib, czcionki, profile barwne) wczytują się przy
+// pierwszym wyborze PDF – edytor bez eksportu jest o kilkaset kilobajtów lżejszy. kontener i okno daje okno „Eksport”.
 let oknoPdf = null;
-async function otworzOknoPdf() {
+export async function pdfWEksporcie({ kontener, okno }) {
   if (!oknoPdf) {
     const czekaj = setTimeout(() => powiadom(t('edytorStart.wczytujeEksportPdf')), 400);
     try {
@@ -312,22 +312,24 @@ async function otworzOknoPdf() {
         // skrót „Wersja komiksu” (#468, #470): sekcja slajdów i czy jest druk
         wersjeKomiksu: () => wersjeEksportu(stan.projekt),
         zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie, bez kroku cofania
+        kontener, okno,
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac', { message: e.message }), true);
-      return;
+      return null;
     } finally {
       clearTimeout(czekaj);
     }
   }
-  oknoPdf.otworz();
+  oknoPdf.przygotuj();
+  return oknoPdf;
 }
 
-// Druk w domu (#145): okno wczytuje się przy pierwszym otwarciu (razem z zapisem PDF). Ctrl+P w edytorze
-// i w podglądzie otwiera to okno zamiast drukowania strony aplikacji (#150); druk z menu przeglądarki
-// dostaje zamiast zrzutu aplikacji kartkę z podpowiedzią (css: @media print).
+// Druk w domu (#145): ustawienia w oknie „Eksport” (od 1.01.2027, bez osobnego okna) wczytują się przy pierwszym
+// wyborze (razem z zapisem PDF). Ctrl+P w edytorze i w podglądzie otwiera okno „Eksport” na „Drukuj w domu” zamiast
+// drukowania strony aplikacji (#150); druk z menu przeglądarki dostaje kartkę z podpowiedzią (css: @media print).
 let oknoDruku = null;
-async function otworzOknoDruku() {
+export async function drukWEksporcie({ kontener, okno }) {
   if (!oknoDruku) {
     try {
       const { OknoDruku } = await import('../okno-druku.js');
@@ -336,14 +338,17 @@ async function otworzOknoDruku() {
         biezacaStrona: () => (stan.tryb === 'strona' ? biezacyCel()?.id : null),
         przedDrukiem: zapiszBiezacyCel,
         zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie
+        kontener, okno,
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac2', { message: e.message }), true);
-      return;
+      return null;
     }
   }
-  oknoDruku.otworz();
+  oknoDruku.przygotuj();
+  return oknoDruku;
 }
+const otworzOknoDruku = async () => (await import('./eksport-okno.js')).otworzEksport('drukuj');
 window.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'p') return;
   if (!['edytor', 'podglad'].includes(document.body.dataset.ekran) || !stan.projekt || document.body.dataset.blokada) return;
@@ -424,7 +429,7 @@ export const akcje = {
       powiadom(t('obrazyStron.gotowe', { stron: w.stron }));
     } catch (er) { powiadom(er.message || String(er), true); } finally { pasek.koniec(); }
   },
-  pdf: () => { zamknijMenu(); otworzOknoPdf(); },
+  pdf: async () => { zamknijMenu(); (await import('./eksport-okno.js')).otworzEksport('pdf'); }, // jedno okno „Eksport”
   // Tekst dla innych programów (#216): Word i EPUB – treść stron w kolejności czytania, z nagłówkami.
   // Plik dla plotera (#218): linie wykrojnika bieżącej strony jako SVG w milimetrach.
   'ploter-svg': async () => {

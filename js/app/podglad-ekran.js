@@ -262,7 +262,7 @@ function odswiezOknoUdostepniania() {
       hasloZapisane: Boolean(L?.ochrona?.haslo),
       ochronaStan: L?.kod ? opisOchrony(L.ochrona) : t('podgladEkran.ustawieniaZadzialajaOdRazu'),
       znakStan: opisZnaku(L),
-      makietaStan: L ? opisMakietyLinku(p, L) : t('podgladEkran.ustawieniaZadzialajaOdRazu'),
+      makietaStan: L ? opisMakietyLinku(p, L) : '', // nowy link: „zadziałają od razu” raz, pod ochroną linku
     },
     komunikat: zKontem ? '' : t('podgladEkran.udostepnianieWymagaZalogowania'),
     sukces: false,
@@ -416,7 +416,7 @@ export function rysujPodgladZnaku(c, tekst, krycieTekst) {
 }
 
 function opisZnaku(L) {
-  if (!L) return t('podgladEkran.ustawieniaZadzialajaOdRazu');
+  if (!L) return ''; // nowy link: dopisek „zadziałają od razu” stoi raz, pod ochroną linku
   return L.znak_wodny
     ? t('podgladEkran.stronyLinkuMajaZnak', { tekst: L.znak_wodny.tekst, kryciaZnaku: kryciaZnaku(L.znak_wodny) })
     : t('podgladEkran.bezZnakuWodnego');

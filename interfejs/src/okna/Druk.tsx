@@ -1,12 +1,12 @@
-// Okno „Drukuj w domu” (#dlg-druk, plan przejścia na React – etap okien edytora): treść w React, okno <dialog>
-// zostaje w index.html. Opcje, plan kartek, składanie PDF i drukowanie są w js/okno-druku.js (stan i akcje).
+// Ustawienia „Drukuj w domu” w szczegółach okna „Eksport” (od 1.01.2027 – Andrzej: „jedno menu eksportu”; dawniej
+// osobne okno #dlg-druk). React rysuje je w pojemniku #eksport-druk; przyciski „Pobierz PDF do druku” i „Drukuj” są
+// w stopce okna Eksport (interfejs/src/okna/Eksport.tsx). Opcje, plan kartek, składanie PDF i drukowanie są
+// w js/okno-druku.js (stan i akcje).
 // Lista sekcji (js/zakres-eksportu.js) i plan kartek (pokazPlanArkuszy z js/okno-pdf.js) rysuje stary kod – React
 // zostawia te dwa pojemniki puste i nie dotyka ich zawartości (wspólne z oknem eksportu PDF).
 import { useSyncExternalStore, type FormEvent } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
-import { Ikona } from '../komponenty/Ikona';
 import { Lista, type OpcjaListy } from '../komponenty/Lista';
-import { Przycisk } from '../komponenty/Przycisk';
 import { useJezyk } from '../komponenty/jezyk';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
@@ -26,7 +26,7 @@ export interface AkcjeDruku {
   zamknij: () => void;
 }
 
-export function OknoDruku({ akcje }: { akcje: AkcjeDruku }) {
+export function UstawieniaDruku({ akcje }: { akcje: AkcjeDruku }) {
   useJezyk();
   const s = useSyncExternalStore(akcje.sluchaj, akcje.stan);
   const o = s.opcje;
@@ -35,12 +35,7 @@ export function OknoDruku({ akcje }: { akcje: AkcjeDruku }) {
   );
   const wyslij = (e: FormEvent) => { e.preventDefault(); akcje.drukuj(); };
   return (
-    <form className="formularz" id="form-druk" onSubmit={wyslij}>
-      <div className="naglowek-dialogu">
-        <h2 id="druk-tytul">{t('drukTytul.drukujWDomu')}</h2>
-        <button type="button" className="przycisk-ikona x-okna" data-ikona="zamknij" aria-label={t('formDruk.zamknij')} onClick={akcje.zamknij}><Ikona nazwa="zamknij" /></button>
-      </div>
-      <p className="ciche">{t('formDruk.naZwyklejDrukarceStrony')}</p>
+    <form className="ustawienia-formatu" id="form-druk" onSubmit={wyslij}>
       {lista('druk-pole-uklad', t('formDruk.coWydrukowac'), 'uklad', [
         { wartosc: 'jedna', tekst: t('formDruk.zwyklyWydrukStronaNa') },
         { wartosc: 'broszura', tekst: t('formDruk.broszuraDoZlozeniaZszywana') },
@@ -56,7 +51,7 @@ export function OknoDruku({ akcje }: { akcje: AkcjeDruku }) {
       </div>
       {lista('druk-pole-zakres', t('formDruk.strony'), 'zakres', [
         { wartosc: 'wszystko', tekst: t('formDruk.wszystkie') },
-        { wartosc: 'sekcje', tekst: 'Wybrane sekcje' },
+        { wartosc: 'sekcje', tekst: t('eksport.zakresSekcje') },
         { wartosc: 'strony', tekst: t('formDruk.wybraneStrony') },
         { wartosc: 'biezaca', tekst: t('formDruk.tylkoBiezacaStrona') },
       ])}
@@ -95,10 +90,8 @@ export function OknoDruku({ akcje }: { akcje: AkcjeDruku }) {
         <div id="druk-pomoc-tresc" dangerouslySetInnerHTML={{ __html: s.pomoc }} />
       </details>
       <p className="komunikat" role="status" id="druk-komunikat">{s.komunikat}</p>
-      <div className="przyciski-dialogu">
-        <Przycisk id="druk-pobierz" ikona="pobierz" disabled={s.trwa} onClick={akcje.pobierz}>{t('drukPobierz.pobierzPdfDoDruku')}</Przycisk>
-        <Przycisk type="submit" rodzaj="glowny" id="druk-drukuj" ikona="drukarka" disabled={s.trwa}>{t('drukDrukuj.drukuj')}</Przycisk>
-      </div>
+      {/* Enter w polu drukuje (stopka z „Drukuj” jest poza formularzem – w oknie Eksport). */}
+      <button type="submit" hidden tabIndex={-1} aria-hidden="true" />
     </form>
   );
 }

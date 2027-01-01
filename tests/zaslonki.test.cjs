@@ -4,7 +4,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, otworzPdf } = require('./pomoc.cjs');
 
 // Położenie i wygląd otwartego okna.
 const wyglad = (strona, sel) => strona.evaluate((s) => {
@@ -110,9 +110,9 @@ test('telefon: okno jest zasłonką – przy dolnej krawędzi, na całą szeroko
 test('tablet (dotyk): zasłonka szeroka, ale nie na całą szerokość; komputer: zwykłe okno z krzyżykiem', async (t) => {
   const tablet = await otworz(t, { urzadzenie: 'iPad Mini' });
   await nowyProjekt(tablet.strona, 'Tablet');
-  await otworzMenuWiecej(tablet.strona, 'pdf');
-  await poWjezdzie(tablet.strona, '#dlg-pdf');
-  const w = await wyglad(tablet.strona, '#dlg-pdf');
+  await otworzMenuWiecej(tablet.strona, 'eksport');
+  await poWjezdzie(tablet.strona, '#dlg-eksport');
+  const w = await wyglad(tablet.strona, '#dlg-eksport');
   assert.equal(w.dol, 0, 'przy dolnej krawędzi');
   assert.ok(w.szerokosc > 0.85 && w.szerokosc < 1, `szeroka, ale nie na całą szerokość (${Math.round(w.szerokosc * 100)}%)`);
   assert.ok(Math.abs(w.lewo - w.prawo) <= 1, 'na środku');
@@ -123,15 +123,14 @@ test('tablet (dotyk): zasłonka szeroka, ale nie na całą szerokość; komputer
   const komputer = await otworz(t);
   assert.equal(await komputer.strona.evaluate(() => document.documentElement.hasAttribute('data-zaslonka')), false);
   await nowyProjekt(komputer.strona, 'Komputer');
-  await komputer.strona.click('#przycisk-wiecej');
-  await komputer.strona.click('#menu-wiecej [data-akcja="pdf"]');
-  await komputer.strona.waitForSelector('#dlg-pdf[open]');
-  const k = await wyglad(komputer.strona, '#dlg-pdf');
+  await otworzPdf(komputer.strona);
+  await komputer.strona.waitForSelector('#dlg-eksport[open] #form-pdf');
+  const k = await wyglad(komputer.strona, '#dlg-eksport');
   assert.ok(k.gora > 0 && k.dol > 0, 'okno na środku, nie przy krawędzi');
   assert.ok(k.rogiDol > 0, 'zaokrąglone wszystkie rogi');
   assert.ok(k.x && !k.uchwyt, 'krzyżyk, bez uchwytu');
-  await komputer.strona.click('#dlg-pdf .x-okna');
-  await komputer.strona.waitForFunction(() => !document.querySelector('#dlg-pdf').open);
+  await komputer.strona.click('#dlg-eksport .x-okna');
+  await komputer.strona.waitForFunction(() => !document.querySelector('#dlg-eksport').open);
   assert.deepEqual(komputer.bledy, []);
 });
 

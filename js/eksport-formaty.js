@@ -8,7 +8,8 @@
 //
 // Format: { id (= data-akcja), grupa, ikona, nazwa, opis, zakres: 'projekt' | 'strona' | 'wybor', dalej?: true,
 // wyborZakresu?: true (zakres – cały projekt, sekcje, strony – wybiera się w oknie „Eksport”),
-// ustawienia?: 'obrazy' (rodzaj pliku, rozdzielczość, spad – też w oknie „Eksport”), rozszerzenie }
+// ustawienia?: 'obrazy' (rodzaj pliku, rozdzielczość, spad – też w oknie „Eksport”), wbudowane?: true (pełne ustawienia
+// formatu w szczegółach okna „Eksport”, np. PDF – js/okno-pdf.js), rozszerzenie }
 // nazwa i opis to klucze tłumaczeń (js/jezyki/klucze).
 
 export const GRUPY_EKSPORTU = [
@@ -19,8 +20,8 @@ export const GRUPY_EKSPORTU = [
 ];
 
 export const FORMATY_EKSPORTU = [
-  { id: 'pdf', grupa: 'druk', ikona: 'pdf', nazwa: 'eksport.pdf', opis: 'eksport.pdfOpis', zakres: 'wybor', dalej: true, rozszerzenie: 'PDF' },
-  { id: 'drukuj', grupa: 'druk', ikona: 'drukarka', nazwa: 'eksport.drukuj', opis: 'eksport.drukujOpis', zakres: 'wybor', dalej: true, rozszerzenie: '' },
+  { id: 'pdf', grupa: 'druk', ikona: 'pdf', nazwa: 'eksport.pdf', opis: 'eksport.pdfOpis', zakres: 'wybor', wbudowane: true, rozszerzenie: 'PDF' },
+  { id: 'drukuj', grupa: 'druk', ikona: 'drukarka', nazwa: 'eksport.drukuj', opis: 'eksport.drukujOpis', zakres: 'wybor', wbudowane: true, rozszerzenie: '' },
   { id: 'specyfikacja', grupa: 'druk', ikona: 'format', nazwa: 'eksport.specyfikacja', opis: 'eksport.specyfikacjaOpis', zakres: 'projekt', rozszerzenie: 'TXT + JSON' },
   { id: 'ploter-svg', grupa: 'druk', ikona: 'nozyczki', nazwa: 'eksport.ploter', opis: 'eksport.ploterOpis', zakres: 'strona', rozszerzenie: 'SVG' },
   { id: 'png', grupa: 'obrazy', ikona: 'obraz', nazwa: 'eksport.png', opis: 'eksport.pngOpis', zakres: 'strona', rozszerzenie: 'PNG' },

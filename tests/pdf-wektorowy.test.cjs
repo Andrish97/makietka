@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, otworzPdf } = require('./pomoc.cjs');
 
 // Czytnik PDF do sprawdzenia wyniku: plik jest rysowany niezależnym programem i porównywany z tym, co rysuje aplikacja.
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
@@ -242,8 +242,8 @@ test('PDF wektorowy: zdjęcia w oryginale z kadrem, grupy i ścieżki, własne c
 
   // Okno eksportu: rodzaj pliku i opcje; po eksporcie informacja, co poszło jako obraz.
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   assert.equal(await strona.inputValue('#form-pdf select[name=tryb]'), 'wektor');
   assert.ok(await strona.isVisible('#pdf-opcje-wektora'));
   assert.match(await strona.textContent('#pdf-opis-trybu'), /prawdziwym tekstem z osadzonymi czcionkami/);
@@ -259,7 +259,7 @@ test('PDF wektorowy: zdjęcia w oryginale z kadrem, grupy i ścieżki, własne c
   await strona.selectOption('#form-pdf select[name=dpi]', '150');
   const [plik] = await Promise.all([strona.waitForEvent('download'), eksportujMimoUwag(strona)]);
   assert.equal(plik.suggestedFilename(), 'Wektor 2.pdf');
-  await strona.waitForSelector('#dlg-pdf', { state: 'hidden' });
+  await strona.waitForSelector('#dlg-eksport', { state: 'hidden' });
   assert.match(await strona.textContent('#powiadomienie'), /Jako obraz zapisane zostały 3 elementy: znaku „漢” .*\(3\)\. Tekst jako krzywe \(nie da się go zaznaczyć\) w 6 elementach: .*plik WOFF2\) \(3\)/);
   assert.deepEqual(bledy, []);
 });
@@ -304,11 +304,11 @@ test('PDF wektorowy: rysunek SVG idzie jako wektor (kadr, obrót, gradient); rys
   assert.ok(w.rozne < 0.005, `odsetek wyraźnie różnych miejsc ${(w.rozne * 100).toFixed(2)}%`);
   // Okno eksportu mówi, co poszło jako obraz.
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   await strona.selectOption('#form-pdf select[name=dpi]', '150');
   await Promise.all([strona.waitForEvent('download'), eksportujMimoUwag(strona)]);
-  await strona.waitForSelector('#dlg-pdf', { state: 'hidden' });
+  await strona.waitForSelector('#dlg-eksport', { state: 'hidden' });
   assert.match(await strona.textContent('#powiadomienie'), /Jako obraz zapisany został 1 element: rysunek SVG z elementem „filter”\.$/);
   assert.deepEqual(bledy, []);
 });

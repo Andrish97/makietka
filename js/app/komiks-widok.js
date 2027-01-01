@@ -222,7 +222,7 @@ export const akcjeWidoku = {
     },
     ustawDymki: () => K.ustawDymkiZWyborem(),
     podglad: () => document.querySelector('[data-akcja="podglad"]')?.click(),
-    pdf: () => document.querySelector('[data-akcja="pdf"]')?.click(),
+    pdf: async () => (await import('./eksport-okno.js')).otworzEksport('pdf'), // jedno okno eksportu, PDF wybrany
     webtoon: () => K.eksportWebtoon(),
   },
   // „Narysuj brakujące”: wszystkie kadry bez obrazu – sceny raz, kadry jako wycinki (gdy rysowanie scen włączone).

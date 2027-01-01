@@ -214,7 +214,7 @@ A file for the print shop, for viewing on screen or for printing at home. The AI
 
 ## 21.1 Export window
 
-Choose [⋯] → [Export to PDF…].
+Choose [⋯] → [Export…] → [PDF] → [Next…].
 
 ![Export to PDF in the ⋯ menu](k-menu-pdf.png)
 
@@ -271,10 +271,10 @@ goes into the file as outlines. After export the app tells you if this has happe
 
 ## 21.5 Pages as images
 
-[⋯] → [Other formats…] → [The current page as an image] saves an image of the open page at 300 dpi, with bleed —
+[⋯] → [Export…] → [The current page as an image] saves an image of the open page at 300 dpi, with bleed —
 e.g. to show someone in a message.
 
-**Pages as images.** [⋯] → [Other formats…] → [Pages as images] downloads a ZIP archive with an image of every printed page (with series copies, in print order). In the **Export** window you choose:
+**Pages as images.** [⋯] → [Export…] → [Pages as images] downloads a ZIP archive with an image of every printed page (with series copies, in print order). In the **Export** window you choose:
 
 - **Format** — PNG (lossless, larger files) or JPG (smaller files, good for photos and screens),
 - **Resolution** — 96 dpi (preview, e-mail), 150 dpi (screen, web) or 300 dpi (print),
@@ -299,7 +299,7 @@ The files are named strona-01.png, strona-02.png… (with the section name when 
 ![Booklet: sheet plan in the export window](k-pdf-arkusze.png)
  With **For print** the sheets have crop marks, and a booklet — dashed fold marks. Pages on the sheets are trimmed to format, without bleed.
 
-> Tip: It's easier to print a booklet on a home printer with [Print at home…] (→ 21.8).
+> Tip: It's easier to print a booklet on a home printer with [Export…] → [Print at home] (→ 21.8).
 
 ## 21.7 PDF for on-screen reading
 
@@ -314,7 +314,7 @@ Links are in vector files; bookmarks — in both file types. There's no navigati
 
 ## 21.8 Print at home
 
-Printing on an ordinary printer: [⋯] → [Print at home…] or <kbd>Ctrl</kbd>+<kbd>P</kbd> in the editor and preview.
+Printing on an ordinary printer: [⋯] → [Export…] → [Print at home] or <kbd>Ctrl</kbd>+<kbd>P</kbd> in the editor and preview.
 The window lays out the pages on sheets by itself — don't print the project from the browser menu.
 
 ![Print at home window](k-druk.png)
@@ -408,7 +408,7 @@ line, closed pen shape, a whole group) stops being a drawing and becomes a line 
 | **Glue** | An area where glue goes (box or envelope flap). | green area | Glue |
 
 The lines are always visible on the page but don't print with ink — in a vector PDF they go onto separate plates (CutContour
-is recognized by most print & cut plotters). The **⋯** menu → [Other formats…] → [File for a cutting plotter] downloads just the
+is recognized by most print & cut plotters). The **⋯** menu → [Export…] → [File for a cutting plotter] downloads just the
 lines of the current page in millimeters — for Cricut, Silhouette or a print shop plotter (the line color says what to do).
 **Preflight check** makes sure it can be cut and folded: a cut from an open line, a crease or glue with no cut
 line, a crease or glue outside the cut-out piece. Ready-made die lines for envelopes, folders and boxes, with a 3D mockup, come from a section

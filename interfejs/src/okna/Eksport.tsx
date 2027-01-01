@@ -3,6 +3,9 @@
 // wybrany format, co obejmuje i jaki plik powstanie. „Eksportuj” wykonuje go od razu, „Dalej…” otwiera okno jego
 // ustawień (PDF, druk w domu, obrazy stron, seria). Formaty stron mają zakres (cały projekt, sekcje, strony),
 // zapamiętany w projekcie razem z formatem. Spis formatów: js/eksport-formaty.js, okno: js/app/eksport-okno.js.
+// Formaty „wbudowane” (PDF, Drukuj w domu) mają pełne ustawienia tu, w szczegółach – pojemnik #eksport-pdf wypełnia
+// js/okno-pdf.js (okna/Pdf.tsx), a #eksport-druk js/okno-druku.js (okna/Druk.tsx), każdy osobnym korzeniem Reacta;
+// React tego okna nie rysuje w nich nic, więc pojemniki zostają nietknięte.
 import { useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Ikona } from '../komponenty/Ikona';
@@ -12,7 +15,7 @@ import { useJezyk } from '../komponenty/jezyk';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
-export interface FormatEksportu { id: string; grupa: string; ikona: string; nazwa: string; opis: string; zakres: 'projekt' | 'strona' | 'wybor'; dalej?: boolean; wyborZakresu?: boolean; ustawienia?: 'obrazy'; rozszerzenie: string }
+export interface FormatEksportu { id: string; grupa: string; ikona: string; nazwa: string; opis: string; zakres: 'projekt' | 'strona' | 'wybor'; dalej?: boolean; wyborZakresu?: boolean; ustawienia?: 'obrazy'; wbudowane?: boolean; rozszerzenie: string }
 export interface UstawieniaObrazow { format: string; dpi: string; spad: boolean }
 // Zakres formatów stron (krok 2): tryb, sekcje w wydruku, zaznaczone, wpisane strony, kłopot i podsumowanie.
 export interface ZakresEksportu { tryb: string; sekcje: { id: string; nazwa: string; ile: number }[]; wybrane: string[]; strony: string; ileStron: number; ile: number }
@@ -23,6 +26,8 @@ export interface StanEksportu {
   szczegoly: boolean; // wąski ekran: widok szczegółów zamiast listy
   zakres: ZakresEksportu;
   obrazy: UstawieniaObrazow;
+  pdf: { gotowy: boolean; wylaczony: boolean; trwa: boolean }; // ustawienia PDF wczytane, eksport niemożliwy, plik w trakcie
+  druk: { gotowy: boolean; trwa: boolean }; // ustawienia druku w domu wczytane, plik do druku w trakcie
 }
 export interface AkcjeEksportu {
   sluchaj: (f: () => void) => () => void;
@@ -35,6 +40,7 @@ export interface AkcjeEksportu {
   ustawObrazy: (zmiany: Partial<UstawieniaObrazow>) => void;
   uwagaStron: (strony: string, ile: number) => string | null; // js/zakres-eksportu.js – poza paczką startową
   eksportuj: () => void;
+  pobierzDruk: () => void; // „Pobierz PDF do druku” przy „Drukuj w domu”
   zamknij: () => void;
 }
 
@@ -48,6 +54,8 @@ export function OknoEksportu({ akcje }: { akcje: AkcjeEksportu }) {
   // Jak w oknie PDF: uwaga (zły numer, brak sekcji) ostrzega, a eksport blokuje tylko pusty zakres.
   const uwaga = z.tryb === 'strony' ? akcje.uwagaStron(z.strony, z.ileStron) || '' : z.tryb === 'sekcje' && !z.wybrane.length ? t('eksport.zakresBezSekcji') : '';
   const zakresZly = Boolean(f.wyborZakresu && !z.ile);
+  const pdf = f.id === 'pdf';
+  const druk = f.id === 'drukuj';
   return (
     <div className="formularz">
       <div className="naglowek-dialogu">
@@ -78,6 +86,9 @@ export function OknoEksportu({ akcje }: { akcje: AkcjeEksportu }) {
             <h3 className="ls-tytul" id="eksport-format">{t(f.nazwa)}</h3>
           </div>
           <p className="opis-formatu-eksportu">{t(f.opis)}</p>
+          {/* Ustawienia PDF (js/okno-pdf.js) – pojemnik zawsze na tym samym miejscu, schowany przy innych formatach. */}
+          <div id="eksport-pdf" className="ustawienia-wbudowane" hidden={!pdf} />
+          <div id="eksport-druk" className="ustawienia-wbudowane" hidden={!druk} />
           {f.ustawienia === 'obrazy' && (
             <div className="zakres-eksportu" id="eksport-ustawienia-obrazow">
               <div className="pole" id="eksport-pole-rodzaj"><span>{t('obrazyStron.format')}</span>
@@ -118,18 +129,23 @@ export function OknoEksportu({ akcje }: { akcje: AkcjeEksportu }) {
               {uwaga && <p className="uwaga-zakresu" id="eksport-uwaga" role="alert">{uwaga}</p>}
             </div>
           )}
-          <dl className="fakty-eksportu">
+          {!f.wbudowane && <dl className="fakty-eksportu">
             <dt>{t('eksport.zakres')}</dt><dd id="eksport-obejmuje">{f.wyborZakresu ? (z.ile ? t('eksport.zakresStron', { n: z.ile }) : '–') : t(ZAKRES[f.zakres])}</dd>
             <dt>{t('eksport.plik')}</dt><dd>{f.rozszerzenie || t('eksport.plikBezPliku')}</dd>
-          </dl>
+          </dl>}
           {f.wyborZakresu && <p className="ciche">{t('eksport.zakresPamiec')}</p>}
         </div>
       </div>
       {/* Przyciski zawsze w stopce na samym dole okna (na wąskim ekranie tylko w widoku szczegółów – components.css). */}
       <div className="przyciski-dialogu">
         <span className="odstep" />
-        <Przycisk onClick={akcje.zamknij}>{t('eksport.anuluj')}</Przycisk>
-        <Przycisk rodzaj="glowny" id="eksport-wykonaj" ikona={f.dalej ? undefined : 'pobierz'} disabled={zakresZly} onClick={akcje.eksportuj}>{t(f.dalej ? 'eksport.dalej' : 'eksport.eksportuj')}</Przycisk>
+        <Przycisk id={pdf ? 'pdf-anuluj' : undefined} onClick={akcje.zamknij}>{pdf && s.pdf.trwa ? t('oknoPdf.przerwij') : t('eksport.anuluj')}</Przycisk>
+        {druk ? <>
+          <Przycisk id="druk-pobierz" ikona="pobierz" disabled={!s.druk.gotowy || s.druk.trwa} onClick={akcje.pobierzDruk}>{t('drukPobierz.pobierzPdfDoDruku')}</Przycisk>
+          <Przycisk rodzaj="glowny" id="druk-drukuj" ikona="drukarka" disabled={!s.druk.gotowy || s.druk.trwa} onClick={akcje.eksportuj}>{t('drukDrukuj.drukuj')}</Przycisk>
+        </> : (
+          <Przycisk rodzaj="glowny" id={pdf ? 'pdf-eksportuj' : 'eksport-wykonaj'} ikona={f.dalej ? undefined : 'pobierz'} disabled={pdf ? !s.pdf.gotowy || s.pdf.wylaczony : zakresZly} onClick={akcje.eksportuj}>{t(f.dalej ? 'eksport.dalej' : 'eksport.eksportuj')}</Przycisk>
+        )}
       </div>
     </div>
   );
