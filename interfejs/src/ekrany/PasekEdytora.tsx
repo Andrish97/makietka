@@ -19,7 +19,6 @@ interface StanPaskaEdytora {
   zapis: { rodzaj: string; ikona: string; tekst: string };
   wzorce: number;
   format: { opis: string; wylaczony: boolean };
-  wersja: { widoczna: boolean; slajdy: boolean };
 }
 
 function Pozycja({ akcja, ikona, napis, klasa, skrot, children }: { akcja: string; ikona: string; napis: string; klasa?: string; skrot?: string; children?: React.ReactNode }) {
@@ -65,10 +64,6 @@ export function PasekEdytora() {
       <button type="button" className="przycisk przezroczysty" data-akcja="podglad" title={t('ekranEdytora.podgladCalegoProjektuBez')} aria-label={t('ekranEdytora.podglad')}>
         <Ikona nazwa="oko" /><span className="etyk etyk-paska">{t('ekranEdytora.podglad')}</span>
       </button>
-      <div className="przelacznik-wersji" id="edytor-wersja" role="group" aria-label={t('ekranPodgladu.wersjaKomiksu')} title={t('ekranPodgladu.wersjaKomiksuOpis')} hidden={!s.wersja.widoczna}>
-        <button type="button" className="przycisk" data-akcja="edytor-druk" aria-pressed={!s.wersja.slajdy}><span>{t('ekranPodgladu.wersjaDruk')}</span></button>
-        <button type="button" className="przycisk" data-akcja="edytor-slajdy" aria-pressed={s.wersja.slajdy}><span>{t('ekranPodgladu.wersjaSlajdy')}</span></button>
-      </div>
       <button type="button" className="przycisk przezroczysty" id="przycisk-format" data-akcja="wydruk" title={t('przyciskFormat.ustawieniaSekcjiFormatSpad')} disabled={s.format.wylaczony}>
         <Ikona nazwa="format" /><span className="etyk" id="opis-formatu" data-bez-tlumaczenia="">{s.format.opis}</span>
       </button>

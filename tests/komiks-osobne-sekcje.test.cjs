@@ -117,6 +117,27 @@ test('nowa część historii: nowa sekcja komiksu z okna i nowy projekt z wybran
     return { komiksow: K.sekcjeKomiksu(p).length, ujec: K.listaUjec(p).length, scenariusz: K.scenariuszProjektu(p), biezaca: p.sekcje.find((s) => s.id === p.strony[window.seriodruk.stan.indeks].sekcja)?.nazwa };
   });
   assert.deepEqual(sek, { komiksow: przed.komiksow + 1, ujec: 0, scenariusz: null, biezaca: 'Część 2' });
+  // łącznik AI i czat: parametr komiks (nazwa albo id sekcji) wybiera komiks, w którym działają narzędzia
+  const wybor = await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const { wykonajLokalne, wybierzKomiks } = await import('./js/app/czat-narzedzia-lokalne.js');
+    const p = window.seriodruk.stan.projekt;
+    const biezaca = () => p.sekcje.find((s) => s.id === p.strony[window.seriodruk.stan.indeks].sekcja)?.nazwa;
+    const pierwszy = K.sekcjeKomiksu(p)[0];
+    const koszt = await wykonajLokalne('szacuj_koszt', { komiks: pierwszy.nazwa.toUpperCase(), strona: 1 }, {});
+    const poNazwie = { aktywny: K.aktywnyKomiks(p)?.id === pierwszy.id, biezaca: biezaca(), ujec: K.listaUjec(p).length, koszt };
+    await wybierzKomiks(K.sekcjeKomiksu(p)[1].id);
+    const poId = { aktywny: K.aktywnyKomiks(p)?.nazwa, biezaca: biezaca() };
+    let blad = '';
+    try { await wybierzKomiks('Nie ma takiego'); } catch (e) { blad = e.message; }
+    return { poNazwie, poId, blad, pierwszy: pierwszy.nazwa };
+  });
+  assert.equal(wybor.poNazwie.aktywny, true, 'komiks po nazwie (bez względu na wielkość liter)');
+  assert.equal(wybor.poNazwie.biezaca, wybor.pierwszy);
+  assert.ok(wybor.poNazwie.ujec > 0, 'ujęcia pierwszego komiksu');
+  assert.match(wybor.poNazwie.koszt, /^Strona 1: \d+ kadrów/);
+  assert.deepEqual(wybor.poId, { aktywny: 'Część 2', biezaca: 'Część 2' });
+  assert.match(wybor.blad, /Nie ma komiksu „Nie ma takiego”\. Komiksy w projekcie: .*Część 2/);
   // 2. nowy projekt bez pierwszego miejsca
   await strona.evaluate(async () => {
     const x = window.seriodruk.stan.projekt;

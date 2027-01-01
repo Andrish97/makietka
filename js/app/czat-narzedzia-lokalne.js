@@ -13,10 +13,13 @@ import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu, kosztZUzycia, zapiszWydatek, w
 import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu, listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, opisPostepuUjec, MAX_BLEDOW_Z_RZEDU, zlozStrony, ukladyStrony, ustawPodzial, ustawKolejnosc } from './komiks-narzedzia.js';
 import { postep as pasekPostepu } from '../postep.js';
 import { jakoscKomiksu } from '../komiks-ai.js';
+import { sekcjeKomiksu, aktywnyKomiks, ustawAktywnyKomiks } from './komiks-narzedzia.js';
 import { stan } from './kontekst.js';
 import { komorkaKarty as komorka } from '../postacie.js';
 import { biezacyJezyk, t } from '../jezyk.js';
 
+// Projekt z kilkoma komiksami (sekcja „Komiks” = osobny komiks, 31.12): który – id albo nazwa sekcji.
+const KOMIKS = { type: 'string', description: 'Komiks, gdy projekt ma kilka: id albo nazwa sekcji komiksu (domyślnie komiks otwarty w edytorze).' };
 const JAKOSC = { type: 'string', enum: ['szkic', 'dokladny', 'oszczedny', 'pro'], description: 'szkic – najtaniej, płaski rysunek (domyślnie dla zwykłych obrazów), dokladny – do druku (domyślnie dla kadrów komiksu), oszczedny – do druku tańszym modelem (ok. połowa ceny), pro – najlepszy; pro tylko, gdy użytkownik o nią prosi' };
 
 export const NARZEDZIA_LOKALNE = [
@@ -28,27 +31,27 @@ export const NARZEDZIA_LOKALNE = [
   {
     name: 'rysuj_kadry',
     description: 'Komiks: rysuje obrazy do kadrów strony komiksu ze scenariusza (opis sceny, kto mówi) i kart postaci/miejsc (wygląd, obrazy wzorcowe), w stylu projektu. strona – numer strony komiksu (1 = pierwsza strona sekcji Komiks). Domyślnie tylko kadry bez obrazu. Kosztuje – użytkownik widzi koszt w rozmowie.',
-    inputSchema: { type: 'object', properties: { strona: { type: 'integer', minimum: 1 }, kadry: { type: 'array', items: { type: 'integer' }, description: 'Numery kadrów (opcjonalnie; domyślnie puste kadry).' }, jakosc: JAKOSC, wzor_stylu: { type: 'string', description: 'Obraz projektu (nazwa albo id), którego styl mają mieć kadry – tylko w tym rysowaniu; "" – bez obrazu stylu.' } }, required: ['strona'] },
+    inputSchema: { type: 'object', properties: { komiks: KOMIKS, strona: { type: 'integer', minimum: 1 }, kadry: { type: 'array', items: { type: 'integer' }, description: 'Numery kadrów (opcjonalnie; domyślnie puste kadry).' }, jakosc: JAKOSC, wzor_stylu: { type: 'string', description: 'Obraz projektu (nazwa albo id), którego styl mają mieć kadry – tylko w tym rysowaniu; "" – bez obrazu stylu.' } }, required: ['strona'] },
   },
   {
     name: 'rysuj_ujecia',
     description: 'Komiks, najpierw ujęcia: rysuje obrazy kadrów wprost ze scenariusza, każdy w kształcie ujęcia (kolumna „kształt”, pusta – automatycznie), do obrazów projektu – bez stron; potem zloz_strony. Domyślnie ujęcia bez obrazu; strona i kadry zawężają (kadry – rysuje od nowa). Kosztuje.',
-    inputSchema: { type: 'object', properties: { strona: { type: 'integer', minimum: 1 }, kadry: { type: 'array', items: { type: 'integer' } }, jakosc: JAKOSC, wzor_stylu: { type: 'string' } } },
+    inputSchema: { type: 'object', properties: { komiks: KOMIKS, strona: { type: 'integer', minimum: 1 }, kadry: { type: 'array', items: { type: 'integer' } }, jakosc: JAKOSC, wzor_stylu: { type: 'string' } } },
   },
   {
     name: 'zloz_strony',
     description: 'Komiks: składa strony z ujęć – ujęcia to lista (kolejność scenariusza albo kolejnosc), strony to kolejne grupy ujęć; układ dobrany do kształtów obrazów, obrazy w kadrach, dymki idą za kadrami. podzial – ujęcia „strona/kadr”, od których zaczynają się strony; strony – numery stron komiksu (domyślnie wszystkie); uklad – wariant układu (1 – najlepszy). Nic nie kosztuje.',
-    inputSchema: { type: 'object', properties: { podzial: { type: 'array', items: { type: 'string' } }, kolejnosc: { type: 'array', items: { type: 'string' } }, strony: { type: 'array', items: { type: 'integer' } }, uklad: { type: 'integer', minimum: 1 } } },
+    inputSchema: { type: 'object', properties: { komiks: KOMIKS, podzial: { type: 'array', items: { type: 'string' } }, kolejnosc: { type: 'array', items: { type: 'string' } }, strony: { type: 'array', items: { type: 'integer' } }, uklad: { type: 'integer', minimum: 1 } } },
   },
   {
     name: 'ustaw_dymki',
     description: 'Komiks: stawia dymki z tabeli scenariusza na stronach komiksu (ponownie – zmienia tylko tekst, przesunięte dymki zostają). kolumna – kolumna tekstu dla innej wersji językowej (np. tekst_en).',
-    inputSchema: { type: 'object', properties: { kolumna: { type: 'string' } } },
+    inputSchema: { type: 'object', properties: { komiks: KOMIKS, kolumna: { type: 'string' } } },
   },
   {
     name: 'szacuj_koszt',
     description: 'Szacuje koszt w zł: obrazy (ile, jakosc) albo kadry strony komiksu (strona). Nic nie generuje i nic nie kosztuje.',
-    inputSchema: { type: 'object', properties: { obrazow: { type: 'integer', minimum: 1 }, strona: { type: 'integer', minimum: 1 }, jakosc: JAKOSC } },
+    inputSchema: { type: 'object', properties: { komiks: KOMIKS, obrazow: { type: 'integer', minimum: 1 }, strona: { type: 'integer', minimum: 1 }, jakosc: JAKOSC } },
   },
 ];
 export const nazwyLokalne = new Set(NARZEDZIA_LOKALNE.map((n) => n.name));
@@ -79,8 +82,24 @@ function wybraneKadry({ kadry }) {
 
 // informuj(tekst) – linijka w rozmowie: co AI rysuje i za ile (bez pytania o zgodę, E4). Ponad limit miesięczny – błąd.
 const limit = (zl, j) => { if (!wLimicie(zl)) throw new Error(`To przekroczyłoby miesięczny limit wydatków na AI (${opisKosztu(wydatki().limit, j)}) – użytkownik może go zmienić w Ustawieniach konta → Sztuczna inteligencja.`); };
+// Wybór komiksu (parametr komiks: id albo nazwa sekcji) – przejście do jego pierwszej strony, narzędzia działają w nim.
+const bezZnakow = (x) => String(x || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+export async function wybierzKomiks(komiks) {
+  const p = stan.projekt;
+  const lista = sekcjeKomiksu(p);
+  if (!lista.length) throw new Error('Projekt nie ma sekcji komiksu.');
+  const s = lista.find((x) => x.id === komiks) || lista.find((x) => bezZnakow(x.nazwa) === bezZnakow(komiks));
+  if (!s) throw new Error(`Nie ma komiksu „${komiks}”. Komiksy w projekcie: ${lista.map((x) => `${x.nazwa || x.id} (${x.id})`).join(', ')}.`);
+  ustawAktywnyKomiks(s.id, p);
+  const glowny = aktywnyKomiks(p);
+  const st = p.strony.find((x) => x.sekcja === s.id) || p.strony.find((x) => x.sekcja === glowny?.id);
+  if (st && p.strony[stan.indeks]?.sekcja !== st.sekcja) await window.seriodruk.przejdzDoStrony(p.strony.indexOf(st));
+  return glowny;
+}
+const KOMIKSOWE = new Set(['rysuj_kadry', 'rysuj_ujecia', 'zloz_strony', 'ustaw_dymki', 'szacuj_koszt']);
 export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pasek = null }) {
   const j = biezacyJezyk();
+  if (a?.komiks && KOMIKSOWE.has(nazwa)) await wybierzKomiks(a.komiks);
   if (nazwa === 'szacuj_koszt') {
     if (a.strona) { await naStronieKomiksu(a.strona); const p = wybraneKadry(a); return `Strona ${a.strona}: ${p.length} kadrów do narysowania, ok. ${opisKosztu(szacujPozycje(p, a.jakosc || jakoscKomiksu(stan.projekt)), j)}.`; }
     const q = JAKOSCI_OBRAZU[a.jakosc || 'szkic'];
