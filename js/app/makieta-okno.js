@@ -669,7 +669,9 @@ function zapiszOpcje() {
   try { localStorage.setItem(kluczOpcji(st.projekt), JSON.stringify(st.opcje)); } catch { /* bez pamięci */ }
 }
 
-export function otworzMakiete(projekt) {
+// sekcja – bieżąca sekcja edytora: gdy to wykrojnik, składanka, ulotka albo trójdzielny, makieta od razu pokazuje
+// jej model (wcześniej otwierała się pierwsza sekcja projektu, np. pusta kartka zamiast pudełka).
+export function otworzMakiete(projekt, { sekcja = null } = {}) {
   let opcje = DOMYSLNE_OPCJE;
   try { opcje = JSON.parse(localStorage.getItem(kluczOpcji(projekt)) || 'null') || DOMYSLNE_OPCJE; } catch { opcje = DOMYSLNE_OPCJE; }
   let zapamietany = null;
@@ -678,9 +680,11 @@ export function otworzMakiete(projekt) {
   try { ulozenie = localStorage.getItem(`makieta-ulozenie:${projekt.id}`) === 'stoi' ? 'stoi' : 'lezy'; } catch { ulozenie = 'lezy'; }
   const baza = bazaMakiety(projekt);
   const dm = domyslnyModel(projekt, baza.strony.length, baza.okladka);
-  uruchom({ projekt, ...baza, opcje: normalizujOpcje(opcje) }, {
-    model: baza.modele.includes(zapamietany) ? zapamietany : baza.modele.includes(dm) ? dm : baza.modele[0], ulozenie,
-  });
+  const zSekcji = sekcja ? Object.entries(baza.specjalne || {}).find(([, s]) => s?.id === sekcja.id)?.[0] : null;
+  const model = zSekcji && baza.modele.includes(zSekcji) ? zSekcji
+    : baza.modele.includes(zapamietany) ? zapamietany : baza.modele.includes(dm) ? dm : baza.modele[0];
+  dlg.scrollTop = 0;
+  uruchom({ projekt, ...baza, opcje: normalizujOpcje(opcje) }, { model, ulozenie });
 }
 
 // Podgląd z linku (#188): jeden wariant zapisany przy publikacji (rodzaj, ułożenie, ujęcie, światło), strony –
