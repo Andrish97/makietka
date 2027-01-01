@@ -293,12 +293,12 @@ test('formaty druku komiksu: przełącznik wersji, ze slajdów wprost na mangę,
   const nazwa = await strona.evaluate(async () => (await import('./js/app/panel-strony.js')).nazwaFormatu(window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk));
   assert.equal(nazwa, 'Manga (B6)');
   await strona.evaluate(async () => { const x = window.seriodruk.stan.projekt; (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(x.sekcje.find((s) => s.typ === 'komiks').id); });
-  await pokazDzial(strona, '#dlg-sekcja select[name="format"]');
-  const sel = strona.locator('#dlg-sekcja select[name="format"]');
-  await sel.waitFor();
-  assert.equal(await sel.inputValue(), 'komiks-manga');
-  assert.deepEqual(await sel.locator('optgroup option').allTextContents(), ['Zeszyt amerykański (168 × 260 mm)', 'Album europejski (216 × 285 mm)', 'Powieść graficzna (170 × 240 mm)', 'Manga (B6) (128 × 182 mm)']);
-  await sel.selectOption('komiks-album');
+  // format jako karty z kształtem strony (lista „format” zostaje ukryta – trzyma wartość dla js/app/sekcje.js)
+  await pokazDzial(strona, '#dlg-sekcja .karta-formatu[data-format="komiks-manga"]');
+  assert.equal(await strona.inputValue('#dlg-sekcja select[name="format"]'), 'komiks-manga');
+  assert.equal(await strona.locator('#dlg-sekcja .karta-formatu[data-format="komiks-manga"] input').isChecked(), true);
+  assert.deepEqual(await strona.locator('#dlg-sekcja select[name="format"] optgroup option').allTextContents(), ['Zeszyt amerykański (168 × 260 mm)', 'Album europejski (216 × 285 mm)', 'Powieść graficzna (170 × 240 mm)', 'Manga (B6) (128 × 182 mm)']);
+  await strona.locator('#dlg-sekcja .karta-formatu[data-format="komiks-album"]').click();
   assert.deepEqual([await strona.inputValue('#dlg-sekcja [name="szerokosc_mm"]'), await strona.inputValue('#dlg-sekcja [name="wysokosc_mm"]')], ['216', '285']);
   assert.deepEqual(bledy, []);
 });

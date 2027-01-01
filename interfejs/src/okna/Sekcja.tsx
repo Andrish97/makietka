@@ -9,8 +9,69 @@ import { Ikona } from '../komponenty/Ikona';
 import { WyborNiesterowany, KolorNiesterowany } from '../komponenty/PoleNiesterowane';
 import { useJezyk } from '../komponenty/jezyk';
 import { Dzialy } from '../komponenty/Dzialy';
+import { useEffect, useRef, useState } from 'react';
+import { FORMATY, FORMATY_KOMIKSU } from '../../../js/projekt.js';
+import { etykietaFormatu } from '../../../js/app/formaty-opcje.js';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
+
+// Format jako karty z kształtem strony i przełącznik orientacji (Andrzej 1.01.2027: „wybieranie zrób ładne w
+// ustawieniach sekcji”). Wartości trzyma dalej stary kod (lista „format”, szerokość i wysokość – js/app/sekcje.js):
+// karta ustawia listę i wysyła zmianę, orientacja klika „Zamień orientację”. Stan kart czyta z formularza po każdej
+// zmianie pól i po wypełnieniu okna (zdarzenie „sekcja-wypelniona”).
+const KARTY_FORMATU: [string, number[] | null][] = [...Object.entries(FORMATY), ...Object.entries(FORMATY_KOMIKSU), ['wlasny', null]] as [string, number[] | null][];
+function KartyFormatu() {
+  const miejsce = useRef<HTMLDivElement>(null);
+  const [st, ustaw] = useState({ format: 'A5', w: 148, h: 210 });
+  useEffect(() => {
+    const form = miejsce.current?.closest('form');
+    if (!form) return undefined;
+    const czytaj = () => {
+      const el = form.elements as unknown as Record<string, HTMLInputElement>;
+      ustaw({ format: el.format?.value || 'wlasny', w: Number(el.szerokosc_mm?.value) || 0, h: Number(el.wysokosc_mm?.value) || 0 });
+    };
+    czytaj();
+    for (const z of ['input', 'change', 'sekcja-wypelniona']) form.addEventListener(z, czytaj);
+    return () => { for (const z of ['input', 'change', 'sekcja-wypelniona']) form.removeEventListener(z, czytaj); };
+  }, []);
+  const form = () => miejsce.current?.closest('form') as HTMLFormElement | null;
+  const wybierz = (id: string) => {
+    const f = form();
+    const sel = f?.elements.namedItem('format') as HTMLSelectElement | null;
+    if (!f || !sel) return;
+    sel.value = id;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    if (id === 'wlasny') (f.elements.namedItem('szerokosc_mm') as HTMLInputElement | null)?.focus();
+  };
+  const poziom = st.w > st.h;
+  const kwadrat = st.w === st.h;
+  const orientacja = (naPoziom: boolean) => { if (!kwadrat && naPoziom !== poziom) form()?.querySelector<HTMLButtonElement>('[data-akcja="obroc-format"]')?.click(); };
+  const skala = 56 / 297;
+  return (
+    <div className="pole" ref={miejsce}>
+      <div className="karty-formatu karty-formatu-sekcji" role="radiogroup" aria-label={t('sekcjaFormat.format')}>
+        {KARTY_FORMATU.map(([id, wym]) => {
+          const [a, b] = wym || [st.w || 120, st.h || 120];
+          const [w, h] = poziom ? [Math.max(a, b), Math.min(a, b)] : [Math.min(a, b), Math.max(a, b)];
+          const k = wym ? skala : 56 / Math.max(a, b, 1);
+          return (
+            <label className="karta-formatu" key={id} data-format={id}>
+              <input type="radio" name="karta_formatu" value={id} checked={st.format === id} onChange={() => wybierz(id)} />
+              <span>
+                <em className="ramka-formatu"><i style={{ width: Math.round(w * k), height: Math.round(h * k), ...(wym ? {} : { borderStyle: 'dashed' }) }} /></em>
+                <b>{id === 'wlasny' ? t('formatKomiksu.wlasny') : etykietaFormatu(id)}</b>{wym ? `${w}×${h}` : ''}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      <div className="przelacznik-segmentowy orientacja-sekcji" role="radiogroup" aria-label={t('formNowy.orientacja')}>
+        <label><input type="radio" name="orientacja_sekcji" checked={!poziom && !kwadrat} disabled={kwadrat} onChange={() => orientacja(false)} /><span>{t('formNowy.pionowo')}</span></label>
+        <label><input type="radio" name="orientacja_sekcji" checked={poziom} disabled={kwadrat} onChange={() => orientacja(true)} /><span>{t('formNowy.poziomo')}</span></label>
+      </div>
+    </div>
+  );
+}
 
 // Działy okna (komponenty/Dzialy.tsx). „Okładka” i dział sekcji specjalnej są na liście tylko wtedy, gdy stary kod
 // pokazuje ich pola (typ sekcji); dział specjalnej bierze nazwę z legendy, którą ustawia js/app/sekcje.js.
@@ -301,10 +362,11 @@ export function OknoSekcji() {
         <p data-dzial="ogolne" className="podpowiedz" id="podpowiedz-rozkladowki" hidden>{t('podpowiedzRozkladowki.stronyTworzaParyLewa')}</p>
         <fieldset data-dzial="format" className="grupa-pol" id="sekcja-format">
           <legend>{t('sekcjaFormat.format')}</legend>
-          <label className="pole">
+          <label className="pole" hidden>
             <span>{t('sekcjaFormat.format')}</span>
             <WyborNiesterowany name="format" />
           </label>
+          <KartyFormatu />
           <div className="rzad">
             <label className="pole">
               <span>{t('sekcjaFormat.szerokoscMm')}</span>
@@ -314,7 +376,7 @@ export function OknoSekcji() {
               <span>{t('sekcjaFormat.wysokoscMm')}</span>
               <input name="wysokosc_mm" type="number" min="20" max="1000" step="any" required inputMode="decimal" />
             </label>
-            <button type="button" className="przycisk-ikona wyrownaj-dol" data-akcja="obroc-format" title={t('sekcjaFormat.zamienOrientacje')} aria-label={t('sekcjaFormat.zamienOrientacje')}><Ikona nazwa="obroc" /></button>
+            <button type="button" className="przycisk-ikona wyrownaj-dol" data-akcja="obroc-format" hidden title={t('sekcjaFormat.zamienOrientacje')} aria-label={t('sekcjaFormat.zamienOrientacje')}><Ikona nazwa="obroc" /></button>
           </div>
           <p className="podpowiedz" id="sekcja-format-skaluj-opis">{t('sekcjaFormatSkalujOpis.zmianaFormatuTutajNie')}</p>
           <button type="button" className="przycisk" data-akcja="format-sekcji"><Ikona nazwa="skaluj" />{t('sekcjaFormat.zmienFormatIDopasuj')}</button>

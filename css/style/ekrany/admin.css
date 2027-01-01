@@ -44,8 +44,8 @@ body[data-ekran="admin"] #ekran-admin { display: flex; }
 :root[data-dotyk] .adres button { width: 32px; height: 32px; }
 
 .skrzynka {
-  --szer-listy: minmax(320px, 420px);
-  display: grid; grid-template-columns: var(--szer-listy) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 480px;
+  --szer-folderow: 208px; --szer-listy: minmax(280px, 360px);
+  display: grid; grid-template-columns: var(--szer-folderow) var(--szer-listy) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 480px;
   border: 1px solid var(--linia); border-radius: var(--r-l); background: var(--powierzchnia); overflow: hidden;
 }
 .skrzynka [hidden] { display: none !important; }
@@ -58,27 +58,21 @@ body[data-ekran="admin"] #ekran-admin { display: flex; }
 .skrzynka .plakietka.robocza { color: var(--blad); border-color: var(--blad-linia); }
 
 /* Foldery */
-/* Foldery (1.01.2027, prośba Andrzeja): jedna lista wyboru w pasku listy – wspólna Lista Makietki – zamiast kolumny
-   folderów i drugiego nagłówka z nazwą folderu. Kolumna folderów zostaje w DOM tylko dla „Napisz” (pływające). */
-.lista-folderow, .skrzynka-tytul, .skrzynka-adres { display: none !important; }
-.skrzynka-wybor-folderu:not([hidden]) { display: block; flex: 1 1 auto; min-width: 0; max-width: 280px; }
-.skrzynka { position: relative; }
-.skrzynka-lista { grid-column: 1; grid-row: 1; }
-.skrzynka-podglad, .skrzynka-pisz { grid-column: 2; grid-row: 1; }
-.skrzynka > .skrzynka-foldery { display: contents; }
-/* „Napisz” w lewym dolnym rogu listy, nad stronicowaniem – nie zasłania podglądu ani pisania. */
-.skrzynka-napisz { position: absolute; left: 16px; bottom: 64px; z-index: 5; min-height: 48px; padding: 0 18px; border-radius: 16px; box-shadow: var(--cien-3); }
+/* Foldery (1.01.2027, wzór skrzynki Familijnej): kolumna „Napisz wiadomość” + foldery z ikoną, nazwą i licznikiem;
+   obok lista z szukaniem, potem rozmowa. Na telefonie trzy osobne ekrany: foldery → lista → rozmowa/pisanie. */
+.skrzynka-do-folderow, .skrzynka-napisz-pasek { display: none; }
+.skrzynka-wybor-folderu { display: none !important; }
 .skrzynka-foldery { display: flex; flex-direction: column; gap: 10px; padding: 12px 8px; border-right: 1px solid var(--linia); background: var(--powierzchnia-2); min-height: 0; overflow: auto; }
-.skrzynka-napisz { justify-content: flex-start; padding: 0 16px; min-height: 44px; border-radius: 14px; box-shadow: var(--cien-1); }
+.skrzynka-napisz { width: 100%; justify-content: flex-start; padding: 0 14px; min-height: 40px; }
 .lista-folderow { display: flex; flex-direction: column; gap: 1px; }
 .lista-folderow button {
-  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px 0 12px;
-  border-radius: 999px; color: var(--tusz-2); font-size: 14px; cursor: pointer;
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 0 10px;
+  border-radius: var(--r-s); color: var(--tusz-2); font-size: 14px; cursor: pointer;
 }
 .lista-folderow button:hover { background: var(--wypelnienie); }
 .lista-folderow button:focus-visible { outline: 2px solid var(--akcent); outline-offset: -2px; }
-.lista-folderow button[aria-pressed="true"] { background: var(--akcent-tlo); color: var(--na-akcencie-tle); font-weight: 600; }
-.lista-folderow .ikona { flex: none; width: 18px; height: 18px; }
+.lista-folderow button[aria-pressed="true"] { background: var(--akcent-tlo); color: var(--akcent); font-weight: 600; box-shadow: inset 3px 0 0 var(--akcent); }
+.lista-folderow .ikona { flex: none; width: 17px; height: 17px; }
 .lista-folderow .nazwa-folderu { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .licznik-folderu { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--cichy); }
 .lista-folderow .ma-nowe .licznik-folderu { color: inherit; font-weight: 700; }
@@ -102,7 +96,7 @@ body[data-ekran="admin"] #ekran-admin { display: flex; }
   background: var(--powierzchnia-2); color: var(--tusz); font: inherit; font-size: 14px;
 }
 .skrzynka-szukaj input[type="search"]:focus { outline: 2px solid var(--akcent); outline-offset: -1px; border-color: var(--akcent); background: var(--powierzchnia); }
-.lista-watkow { list-style: none; margin: 0; padding: 0 0 76px; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.lista-watkow { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .lista-watkow li { position: relative; display: grid; grid-template-columns: 34px 28px minmax(0, 1fr); align-items: stretch; border-bottom: 1px solid var(--linia); }
 .lista-watkow li:hover { background: var(--powierzchnia-2); }
 .lista-watkow li.nowy { background: var(--powierzchnia); }
@@ -255,20 +249,29 @@ button.zalacznik:hover { border-color: var(--akcent); color: var(--akcent); }
 .pisz-stopka label.przycisk { cursor: pointer; }
 
 /* Średni ekran: węższa lista. */
-@media (max-width: 1240px) and (min-width: 901px) { .skrzynka { --szer-listy: minmax(280px, 340px); } }
+@media (max-width: 1240px) and (min-width: 901px) { .skrzynka { --szer-folderow: 164px; --szer-listy: minmax(240px, 300px); } .napisz-dopisek { display: none; } }
+/* Wąski komputer: foldery jako wąski pasek samych ikon (nazwa w dymku), żeby rozmowa miała miejsce. */
+@media (max-width: 1100px) and (min-width: 901px) {
+  .skrzynka { --szer-folderow: 60px; }
+  .skrzynka-foldery { padding: 10px 6px; align-items: stretch; }
+  .skrzynka-napisz { justify-content: center; padding: 0; }
+  .skrzynka-napisz .napisz-tekst, .lista-folderow .nazwa-folderu, .skrzynka-adres { display: none; }
+  .lista-folderow button { justify-content: center; padding: 0; position: relative; }
+  .lista-folderow .licznik-folderu:not(:empty) { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--akcent); color: var(--akcent-tekst); font-size: 10.5px; line-height: 16px; text-align: center; }
+}
 
 /* Telefon i wąskie okno: osobne ekrany – foldery (pasek) i lista → rozmowa → pisanie; „Napisz” w rogu. */
 @media (max-width: 900px) {
   #ekran-admin[data-zakladka="skrzynka"] .admin-tresc .konto-uklad { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 0; gap: 0; }
   #ekran-admin[data-zakladka="skrzynka"] .admin-nawigacja { border-bottom: 1px solid var(--linia); }
   .skrzynka { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); border: 0; border-radius: 0; min-height: 0; }
-  /* Foldery w siatce (bez przewijania w bok – nic się nie chowa): 4 w rzędzie na telefonie, wszystkie w rzędzie szerzej. */
-    .skrzynka-napisz { position: fixed; left: auto; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 20; min-height: 52px; padding: 0 20px; border-radius: 18px; }
-  .lista-watkow { padding-bottom: 84px; }
-  .skrzynka-stopka { padding-right: calc(150px + env(safe-area-inset-right)); }
-  .skrzynka-lista, .skrzynka-podglad, .skrzynka-pisz { grid-row: 1; grid-column: 1; border-right: 0; }
-  .skrzynka:not([data-widok="lista"]) .skrzynka-napisz, .skrzynka:not([data-widok="lista"]) .skrzynka-lista { display: none; }
-  .skrzynka[data-widok="lista"] .skrzynka-podglad { display: none; }
+  .skrzynka-foldery, .skrzynka-lista, .skrzynka-podglad, .skrzynka-pisz { grid-row: 1; grid-column: 1; border-right: 0; }
+  .skrzynka:not([data-widok="foldery"]) .skrzynka-foldery,
+  .skrzynka:not([data-widok="lista"]) .skrzynka-lista,
+  .skrzynka[data-widok="lista"] .skrzynka-podglad, .skrzynka[data-widok="foldery"] .skrzynka-podglad { display: none; }
+  .skrzynka-foldery { padding: 14px 12px; background: var(--powierzchnia); }
+  .skrzynka-napisz { min-height: 48px; }
+  .skrzynka-do-folderow, .skrzynka-napisz-pasek { display: inline-flex; }
   /* Pasek stron listy nie chowa się pod przyciskiem „Napisz”; filtry zawijają się do następnego rzędu. */
   .watek-wstecz, .pisz-wstecz { display: inline-flex; }
   .pisz-zamknij { display: none; }
@@ -302,7 +305,7 @@ button.zalacznik:hover { border-color: var(--akcent); color: var(--akcent); }
 .stan-maila.blad { background: var(--blad-tlo); color: var(--blad); }
 
 /* Ustawienia */
-.admin-pola { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
+.admin-pola { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 16px; align-items: end; }
 .admin-pola .pole { margin: 0; }
 .admin-tabela-wrap { overflow-x: auto; margin-top: 8px; }
 .admin-tabela { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -445,3 +448,15 @@ button.zalacznik:hover { border-color: var(--akcent); color: var(--akcent); }
 .admin-przerwa-koniec { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
 .admin-szukaj-kont .skrzynka-szukaj { flex: 1 1 auto; min-width: 0; margin: 0; }
 .admin-szukaj-kont .skrzynka-szukaj input[type="search"] { height: 40px; }
+/* Przywitanie i podpis przy pisaniu (listy wyboru, „Edytuj listę…” otwiera okno). */
+.pisz-szablony { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 8px 0; border-bottom: 1px solid var(--linia); }
+.pisz-szablon { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; min-width: 0; }
+.pisz-szablon > .ciche { flex: none; font-size: 13px; }
+.pisz-szablon > .wybor { flex: 1 1 auto; min-width: 0; }
+.admin-szablony { display: flex; flex-direction: column; gap: 10px; }
+.admin-szablon { display: flex; align-items: flex-start; gap: 6px; }
+.admin-szablon textarea { flex: 1 1 auto; min-width: 0; resize: vertical; }
+/* Ustawienia poczty: rzadko zmieniane opcje schowane. */
+.admin-zaawansowane { border-bottom: 1px solid var(--linia); }
+.admin-zaawansowane > summary { padding: 14px 0; cursor: pointer; font-weight: 600; }
+.admin-zaawansowane > .wiersz-ustawien:last-child { border-bottom: 0; }

@@ -63,19 +63,13 @@ test('edytor: część Ujęcie przy zaznaczonym kadrze ujęcia, Kadry w trybie r
   await strona.waitForFunction((nr) => new RegExp(`Kadr ${nr}\\b`).test(document.querySelector('.panel-kadru .naglowek-kadru h3')?.textContent || ''), ref.split('/')[1]);
   await strona.evaluate(async () => (await import('./js/app/dok-warstw.js')).ustawZakladkePrawa('wlasciwosci'));
 
-  // Kadry w trybie rozkładanym: tylko wygląd i odstęp; „Zastosuj i złóż strony” – wygląd bez ramek na złożonych stronach
+  // [Układ] (komiks układany ręcznie, 1.01.2027): okno układów stron dla formatu sekcji zamiast dawnego okna „Kadry”
   await strona.click('[data-akcja="komiks-kadry"]');
-  const dlg = strona.locator('#dlg-kadry');
+  const dlg = strona.locator('#dlg-komiks-uklad[open]');
   await dlg.waitFor();
-  assert.equal(await dlg.locator('.uklad-kadrow').count(), 0, 'bez gotowych układów');
-  assert.equal(await dlg.locator('button[value="podziel"]').count(), 0, 'bez podziału kadru');
-  assert.equal(await dlg.locator('input[name="wyglad"][value="slajdy"]').count(), 0, 'slajdy to tryb, nie wygląd');
-  assert.equal(await dlg.locator('button[value="tak"]').textContent(), 'Zastosuj i złóż strony');
-  await dlg.locator('input[name="wyglad"][value="bez-ramek"]').check({ force: true });
-  await dlg.locator('button[value="tak"]').click();
-  await strona.waitForFunction(() => { const p = window.seriodruk.stan.projekt; return p.komiks_kadry.wyglad === 'bez-ramek' && /Złożono/.test(document.querySelector('#powiadomienie').textContent); }, null, { timeout: 15000 });
-  const obrys = await K(async () => { const M = await import('./js/app/komiks-narzedzia.js'); return M.stronyKomiksu(window.seriodruk.stan.projekt).flatMap((s) => s.obiekty || []).filter((o) => o.z_ujecia).every((o) => !o.stroke || !o.strokeWidth); });
-  assert.ok(obrys, 'kadry ujęć bez ramek');
+  assert.ok(await dlg.locator('.uklad-strony').count() > 5, 'układy stron');
+  await strona.keyboard.press('Escape');
+  await strona.waitForFunction(() => !document.querySelector('#dlg-komiks-uklad')?.open);
 
   // tryb Slajdy: [Kadry] znika z paska
   await K(async () => (await import('./js/app/komiks-narzedzia.js')).ustawTrybKomiksu('slajdy'));

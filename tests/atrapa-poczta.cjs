@@ -22,6 +22,12 @@ function atrapaPoczty(stan) {
       nadawca_email: 'no-reply@makietka.app', nadawca_nazwa: 'Makietka', skrzynka_email: 'kontakt@makietka.app', limit_przebiegu: 25, odstep_ms: 1000, maks_prob: 5,
       podpis: 'Pozdrawiamy\nZespół Makietki',
     },
+    // Przywitania i podpisy do wyboru przy pisaniu (migracja 20270101050000_szablony_poczty.sql).
+    szablony: [
+      { id: 's1', rodzaj: 'podpis', tresc: 'Pozdrawiamy\nZespół Makietki' },
+      { id: 's2', rodzaj: 'przywitanie', tresc: 'Dzień dobry,' },
+      { id: 's3', rodzaj: 'przywitanie', tresc: 'Cześć,' },
+    ],
     dostawcy: [{ id: 'brevo', nazwa: 'Brevo', typ: 'brevo', priorytet: 1, dzienny_limit: 300, aktywny: true, dzien: new Date().toISOString().slice(0, 10), wyslane_dzis: 0 }],
     odstepy: [
       { akcja: 'baza:adresat', opis: 'Każdy mail do tego samego adresu (wysyłka z kolejki)', sekundy: 60, na_dobe: 20, wlaczone: true },
@@ -337,6 +343,14 @@ function atrapaPoczty(stan) {
       if (p_akcja === 'anuluj' && ['czeka', 'blad'].includes(q.stan)) q.stan = 'anulowany';
       if (p_akcja === 'ponow' && ['blad', 'anulowany'].includes(q.stan)) Object.assign(q, { stan: 'czeka', proby: 0, blad: null });
       return null;
+    },
+    admin_poczta_szablony: (_p, k) => { admin(k); return P.szablony.map((x) => ({ ...x })); },
+    admin_poczta_szablony_zapisz: ({ p_rodzaj, p_lista }, k) => {
+      admin(k);
+      if (!['przywitanie', 'podpis'].includes(p_rodzaj) || !Array.isArray(p_lista)) throw blad('zla_lista');
+      P.szablony = [...P.szablony.filter((x) => x.rodzaj !== p_rodzaj),
+        ...p_lista.map((t) => String(t).trim()).filter(Boolean).map((tresc) => ({ id: crypto.randomUUID(), rodzaj: p_rodzaj, tresc }))];
+      return P.szablony.map((x) => ({ ...x }));
     },
     admin_poczta_ustawienia: (_p, k) => {
       admin(k);
