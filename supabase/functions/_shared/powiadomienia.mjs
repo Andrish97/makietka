@@ -3,6 +3,7 @@
 //  • { klucz: true } – klucz publiczny VAPID dla przeglądarki (tworzony przy pierwszym użyciu),
 //  • { kolejka: true } – przebieg kolejki powiadomienia_kolejka: aplikacja od razu po zmianie we współpracy,
 //    Cron Workera co minutę. Zlecić może każdy – kolejka sama pilnuje prób, a tędy nie da się do niej nic dopisać.
+//    Ten sam przebieg wysyła powiadomienia panelu administratora (admin_push_kolejka, migracja 20270101030000).
 //
 // Bez sekretów do ustawiania (decyzja #113a): para kluczy VAPID tworzy się sama przy pierwszym użyciu
 // i leży w tabeli push_klucze (tylko klucz serwisowy). Klucz serwisowy daje funkcjom sam Supabase
@@ -57,6 +58,31 @@ export function trescPowiadomienia(zdarzenie) {
   }
 }
 
+// Panel administratora (admin.makietka.app): treść dla zdarzenia z admin_push_kolejka i jednego urządzenia.
+// Bez „szczegółów” (domyślnie) nie ma nadawcy ani tematu – ekran blokady mogą widzieć inni. Adres względny
+// do zakresu service workera panelu (makietka/panel/sw-panelu.js w repo serwera).
+export function trescPowiadomieniaAdmina(zdarzenie, szczegoly = false) {
+  const d = zdarzenie?.dane || {};
+  switch (zdarzenie?.zdarzenie) {
+    case 'poczta': {
+      const co = d.zgloszenie ? 'Nowe zgłoszenie' : 'Nowa wiadomość';
+      const od = String(d.od || '').trim().slice(0, 60);
+      const temat = String(d.temat || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      return {
+        title: szczegoly && od ? `${co}: ${od}` : `${co} w skrzynce`,
+        body: szczegoly ? (temat || '(bez tematu)') : 'Otwórz panel, żeby przeczytać.',
+        url: './#/admin/skrzynka', tag: 'skrzynka',
+      };
+    }
+    case 'kopia_nieudana':
+      return { title: 'Nocna kopia nie wyszła', body: 'Kopia produkcji się nie udała. Sprawdź przebieg kopii i zrób ją ponownie.', url: './#/admin/zapisy', tag: 'kopia' };
+    case 'test':
+      return { title: 'Powiadomienia działają', body: 'Tak będą wyglądać powiadomienia panelu na tym urządzeniu.', url: './#/admin/powiadomienia', tag: 'test' };
+    default:
+      return null;
+  }
+}
+
 function kluczSerwisowy(env) {
   if (env.SUPABASE_SERVICE_ROLE_KEY) return env.SUPABASE_SERVICE_ROLE_KEY;
   try {
@@ -102,6 +128,46 @@ export async function kluczeVapid(env, wyslij) {
 }
 export function zapomnijKlucze() { kluczeWPamieci = null; }
 
+// Wysyłka jednego powiadomienia na urządzenie → { ok, zniklo, blad }.
+async function wyslijNaUrzadzenie(wyslij, u, tresc, utworzono, vapid) {
+  try {
+    const zad = await buildPushRequest(u, { ...tresc, timestamp: Date.parse(utworzono) || Date.now() }, vapid, { ttl: 86400, topic: tresc.tag });
+    const odp = await wyslij(zad.url, { ...zad.init, signal: AbortSignal.timeout(10000) });
+    await odp.body?.cancel?.().catch?.(() => {});
+    const ok = odp.status >= 200 && odp.status < 300;
+    return { ok, zniklo: odp.status === 404 || odp.status === 410, blad: ok ? null : `HTTP ${odp.status}` };
+  } catch (e) {
+    return { ok: false, zniklo: false, blad: String(e?.message || 'sieć').slice(0, 40) };
+  }
+}
+
+// Kolejka panelu administratora (admin_push_kolejka): treść zależy od urządzenia (szczegóły albo nie).
+// Baza bez tej migracji (albo błąd) nie zatrzymuje powiadomień kont.
+async function przetworzKolejkeAdmina(env, wyslij, naglowki, vapid, wynik) {
+  for (let runda = 0; runda < 2; runda += 1) {
+    let partia;
+    try { partia = await rpcBazy(env, wyslij, 'admin_push_kolejka_pobierz', { p_limit: 50 }, naglowki); } catch { return; }
+    if (!Array.isArray(partia) || !partia.length) return;
+    for (const z of partia) {
+      wynik.zdarzenia += 1;
+      const urzadzenia = [];
+      const bledy = new Set();
+      let znane = true;
+      for (const u of z.urzadzenia || []) {
+        const tresc = trescPowiadomieniaAdmina(z, Boolean(u.szczegoly));
+        if (!tresc) { znane = false; break; }
+        const w = await wyslijNaUrzadzenie(wyslij, u, tresc, z.utworzono, vapid);
+        if (w.ok) wynik.dostarczone += 1; else wynik.nieudane += 1;
+        if (w.blad) bledy.add(w.blad);
+        urzadzenia.push({ id: u.id, ok: w.ok, zniklo: w.zniklo });
+      }
+      await rpcBazy(env, wyslij, 'admin_push_kolejka_wynik', {
+        p_id: z.id, p_urzadzenia: urzadzenia, p_blad: znane ? (bledy.size ? [...bledy].join(', ').slice(0, 200) : null) : 'nieznane zdarzenie',
+      }, naglowki);
+    }
+  }
+}
+
 // Jeden przebieg kolejki → { zdarzenia, dostarczone, nieudane, powod }.
 export async function przetworzKolejke(env = {}, wyslij = fetch) {
   const klucz = kluczSerwisowy(env);
@@ -119,26 +185,17 @@ export async function przetworzKolejke(env = {}, wyslij = fetch) {
       const urzadzenia = [];
       const bledy = new Set();
       for (const u of tresc ? z.urzadzenia || [] : []) {
-        let ok = false;
-        let zniklo = false;
-        try {
-          const zad = await buildPushRequest(u, { ...tresc, timestamp: Date.parse(z.utworzono) || Date.now() }, vapid, { ttl: 86400, topic: tresc.tag });
-          const odp = await wyslij(zad.url, { ...zad.init, signal: AbortSignal.timeout(10000) });
-          await odp.body?.cancel?.().catch?.(() => {});
-          ok = odp.status >= 200 && odp.status < 300;
-          zniklo = odp.status === 404 || odp.status === 410;
-          if (!ok) bledy.add(`HTTP ${odp.status}`);
-        } catch (e) {
-          bledy.add(String(e?.message || 'sieć').slice(0, 40));
-        }
-        if (ok) wynik.dostarczone += 1; else wynik.nieudane += 1;
-        urzadzenia.push({ id: u.id, ok, zniklo });
+        const w = await wyslijNaUrzadzenie(wyslij, u, tresc, z.utworzono, vapid);
+        if (w.blad) bledy.add(w.blad);
+        if (w.ok) wynik.dostarczone += 1; else wynik.nieudane += 1;
+        urzadzenia.push({ id: u.id, ok: w.ok, zniklo: w.zniklo });
       }
       await rpcBazy(env, wyslij, 'push_kolejka_wynik', {
         p_id: z.id, p_urzadzenia: urzadzenia, p_blad: tresc ? (bledy.size ? [...bledy].join(', ').slice(0, 200) : null) : 'nieznane zdarzenie',
       }, naglowki);
     }
   }
+  await przetworzKolejkeAdmina(env, wyslij, naglowki, vapid, wynik);
   return wynik;
 }
 
