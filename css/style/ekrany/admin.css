@@ -68,7 +68,6 @@ body[data-ekran="admin"] #ekran-admin { display: flex; }
 .skrzynka > .skrzynka-foldery { display: contents; }
 /* „Napisz” w lewym dolnym rogu listy, nad stronicowaniem – nie zasłania podglądu ani pisania. */
 .skrzynka-napisz { position: absolute; left: 16px; bottom: 64px; z-index: 5; min-height: 48px; padding: 0 18px; border-radius: 16px; box-shadow: var(--cien-3); }
-.lista-watkow { padding-bottom: 76px; }
 .skrzynka-foldery { display: flex; flex-direction: column; gap: 10px; padding: 12px 8px; border-right: 1px solid var(--linia); background: var(--powierzchnia-2); min-height: 0; overflow: auto; }
 .skrzynka-napisz { justify-content: flex-start; padding: 0 16px; min-height: 44px; border-radius: 14px; box-shadow: var(--cien-1); }
 .lista-folderow { display: flex; flex-direction: column; gap: 1px; }
@@ -103,7 +102,7 @@ body[data-ekran="admin"] #ekran-admin { display: flex; }
   background: var(--powierzchnia-2); color: var(--tusz); font: inherit; font-size: 14px;
 }
 .skrzynka-szukaj input[type="search"]:focus { outline: 2px solid var(--akcent); outline-offset: -1px; border-color: var(--akcent); background: var(--powierzchnia); }
-.lista-watkow { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.lista-watkow { list-style: none; margin: 0; padding: 0 0 76px; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .lista-watkow li { position: relative; display: grid; grid-template-columns: 34px 28px minmax(0, 1fr); align-items: stretch; border-bottom: 1px solid var(--linia); }
 .lista-watkow li:hover { background: var(--powierzchnia-2); }
 .lista-watkow li.nowy { background: var(--powierzchnia); }
