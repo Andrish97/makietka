@@ -434,6 +434,7 @@ export function SwiatWPanelu({ akcje, rodzaj, poczatek = null, onWroc }: {
         : widok ? <Formularz s={s} akcje={akcje} widok={widok} ustawWidok={ustawWidok} />
         : (
           <div className="karty-komiksu karty-w-panelu" data-rodzaj={rodzaj}>
+            {!s.karty[rodzaj].length ? <p className="ciche opis-pustych-kart">{t(`komiksObsada.puste.${rodzaj}`)}</p> : null}
             {s.karty[rodzaj].map((k) => {
               const opis = rodzaj === 'postacie' ? (k.znak || k.wyglad) : rodzaj === 'rekwizyty' ? (k.czyj || k.opis) : (k.opis || k.pora);
               return (

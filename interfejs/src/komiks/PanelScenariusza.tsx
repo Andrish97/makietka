@@ -126,12 +126,14 @@ export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
       </div>
     );
   }
-  if (!s.jest) {
+  if (!s.jest || !s.strony.length) {
     return (
       <div className="panel-scenariusza pusty">
         <p className="ciche">{t('komiksWidok.brakScenariusza')}</p>
-        <Przycisk ikona="iskry" title={t('komiksWidok.podpNapiszZAi')} onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
         <Przycisk ikona="olowek" data-akcja-widoku="edytuj" title={t('komiksWidok.podpEdytuj')} onClick={() => akcje.edytuj(true)}>{t('komiksWidok.edytuj')}</Przycisk>
+        <Przycisk ikona="iskry" data-krok-akcja="scenariusz-ai" title={t('komiksWidok.podpNapiszZAi')} onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
+        {s.jest ? <button type="button" className="link nowa-czesc" data-akcja-widoku="nowa-czesc" onClick={() => ustawCzesc((n) => n + 1)}>{t('komiksCzesc.przycisk')}</button> : null}
+        {oknoCzesci}
       </div>
     );
   }

@@ -241,7 +241,7 @@ export function figuryDymka(o) {
   return figury;
 }
 
-// Mostek (#371, plan komiksu A11): dwa dymki jednej postaci połączone paskiem – `dymek.mostek` = id drugiego dymka.
+// Mostek (#371, plan komiksu A11): dwa dymki jednej postaci zrośnięte w jeden kształt – `dymek.mostek` = id drugiego dymka.
 // Wspólny kształt rysuje NIŻSZY z pary (oba dymki + pasek między środkami jednym obrysem), wyższy rysuje już tylko
 // swój tekst – dzięki temu obrys jest jeden, bez kreski w poprzek paska. Bez płótna (element poza stroną) – zwykły dymek.
 // Elementy rysowane poza płótnem (PDF wektorowy) – lista elementów strony do szukania pary mostka.
@@ -258,12 +258,39 @@ function figuryZMostkiem(o, partner) {
   const figury = figuryDymka(o);
   const m = fabric.util.multiplyTransformMatrices(fabric.util.invertTransform(o.calcTransformMatrix()), partner.calcTransformMatrix());
   for (const f of figuryDymka(partner)) figury.push((ctx) => { ctx.save(); ctx.transform(...m); f(ctx); ctx.restore(); });
-  // pasek między środkami (środek elementu = 0,0); szerokość z niższego z dymków
+  // Szyjka między środkami (Andrzej 1.01.2027: „mają się łączyć jak bliźnięta syjamskie”, „naturalne dla każdego
+  // rodzaju”): przy dymkach szeroka (schowana pod wypełnieniem), w połowie przewężona – obrys przechodzi gładko
+  // z jednego dymka w drugi. Krzyk ma kolce także na szyjce, myśl – bąble, szept – ten sam przerywany obrys.
   const g = geometria(o); const h = Math.min(g.h, geometria(partner).h * Math.abs(partner.scaleY ?? 1) / Math.abs(o.scaleY ?? 1));
   const [x2, y2] = [m[4], m[5]];
-  const dl = Math.hypot(x2, y2) || 1; const hw = h * 0.16;
-  const px = (-y2 / dl) * hw; const py = (x2 / dl) * hw;
-  figury.push((ctx) => { ctx.moveTo(px, py); ctx.lineTo(x2 + px, y2 + py); ctx.lineTo(x2 - px, y2 - py); ctx.lineTo(-px, -py); ctx.closePath(); });
+  const dl = Math.hypot(x2, y2) || 1;
+  const ux = x2 / dl; const uy = y2 / dl; const px = -uy; const py = ux;
+  const rodzaj = o.dymek?.rodzaj || 'mowa';
+  const pismo = o.fontSize || 4;
+  if (rodzaj === 'narracja') {
+    const hw = h * 0.22;
+    figury.push((ctx) => { ctx.moveTo(px * hw, py * hw); ctx.lineTo(x2 + px * hw, y2 + py * hw); ctx.lineTo(x2 - px * hw, y2 - py * hw); ctx.lineTo(-px * hw, -py * hw); ctx.closePath(); });
+    return figury;
+  }
+  const szer = h * 0.46; const waska = h * (rodzaj === 'krzyk' ? 0.3 : 0.24);
+  const polSzer = (t) => waska + (szer - waska) * (0.5 + 0.5 * Math.cos(2 * Math.PI * t));
+  // brzeg szyjki: gładki (mowa, szept), zęby (krzyk) albo kłęby (myśl) – tym samym krokiem co na obwodzie dymka
+  const krok = rodzaj === 'krzyk' ? pismo * 1.1 : pismo * 1.3;
+  const N = Math.max(12, Math.ceil(dl / (krok / (rodzaj === 'mysl' ? 6 : 2))));
+  const los = losowanie(ziarnoDymka(o) ^ 0x51ed);
+  const bok = (znak) => Array.from({ length: N + 1 }, (_, i) => {
+    const t = i / N; const d = dl * t;
+    let w = polSzer(t);
+    if (rodzaj === 'krzyk' && i % 2 === 1) w += pismo * (0.5 + los() * 0.5);
+    if (rodzaj === 'mysl') w += pismo * 0.45 * Math.abs(Math.sin((Math.PI * d) / krok));
+    return { x: ux * d + px * w * znak, y: uy * d + py * w * znak };
+  });
+  const lewa = bok(1); const prawa = bok(-1);
+  figury.push((ctx) => {
+    lewa.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+    for (let i = prawa.length - 1; i >= 0; i -= 1) ctx.lineTo(prawa[i].x, prawa[i].y);
+    ctx.closePath();
+  });
   return figury;
 }
 

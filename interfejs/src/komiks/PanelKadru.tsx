@@ -26,7 +26,15 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
 
   if (w.prawy === 'komiks') return <PanelKomiksu key={w.nrPanelu} tryb={w.tryb || ''} akcje={akcje.panel} otwarta={typeof w.kartaStart === 'string' ? w.kartaStart as CzescKomiksu : null} onWroc={akcje.wrocDoKadru} />;
   if (w.prawy) return <SwiatWPanelu key={w.nrPanelu} akcje={obsada} rodzaj={w.prawy} poczatek={typeof w.kartaStart === 'string' ? null : w.kartaStart} onWroc={akcje.wrocDoKadru} />;
-  if (!w.jest) return <p className="ciche pusty-kadr">{t('komiksWidok.brakScenariusza')}</p>;
+  if (!w.jest || !w.strony.length) {
+    return (
+      <div className="pusty-kadr pusta-historia">
+        <p className="ciche">{t('komiksWidok.brakScenariusza')}</p>
+        <Przycisk ikona="olowek" title={t('komiksWidok.podpEdytuj')} onClick={() => akcje.edytuj(true)}>{t('komiksWidok.edytuj')}</Przycisk>
+        <Przycisk ikona="iskry" title={t('komiksWidok.podpNapiszZAi')} onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
+      </div>
+    );
+  }
   if (!kadrScenariusza) return <p className="ciche pusty-kadr">{t('komiksKadr.zaznacz')}</p>;
 
   const zrodlo = k?.wycinek ? t('komiksSceny.zrodloWycinek') : k?.rysowanyOsobno ? t('komiksSceny.zrodloOsobno') : t('komiksSceny.zrodloBrak');

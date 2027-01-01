@@ -55,6 +55,7 @@ import { OknoUdostepniania } from './ekrany/Udostepnianie';
 import { ScenyKomiksu } from './komiks/Sceny';
 import { ObsadaKomiksu } from './komiks/Obsada';
 import { PanelKadru } from './komiks/PanelKadru';
+import { OknoUkladu } from './komiks/OknoUkladu';
 import { PanelScenariusza } from './komiks/PanelScenariusza';
 import { OknoKomentarzy } from './okna/Komentarze';
 import { OknoObrazow } from './okna/Obrazy';
@@ -140,6 +141,7 @@ const WYSPY: Record<string, ComponentType<any>> = {
   'komiks-obsada': ObsadaKomiksu,
   'komiks-scenariusz': PanelScenariusza,
   'komiks-kadr': PanelKadru,
+  komiksUklad: OknoUkladu,
 };
 
 const korzenie = new WeakMap<Element, Root>();
