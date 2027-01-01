@@ -129,9 +129,16 @@ function policz() {
   // koszt „Narysuj ujęcie” wybranego kadru (Makietka sama wybiera wycinek albo nowy rysunek)
   let kosztKadru = '';
   if (wybrany) { try { const [a, b] = wybrany.split('/').map(Number); kosztKadru = opisKosztu(K.szacujUjecia(K.pozycjeUjec([{ strona: a, kadr: b }]), undefined, { osobno: K.obrazUjecia(p, a, b) ? new Set([wybrany]) : new Set() }), j); } catch { kosztKadru = ''; } }
+  // „Dopasuj do miejsca” wybranego ujęcia na otwartej stronie (i ile jest kadrów z obrazem na tej stronie)
+  let dopasowanie = null;
+  if (wybrany && edytor.canvas) {
+    const kadry = K.kadryZObrazem(wybrany);
+    const wszystkie = K.kadryZObrazem().length;
+    if (kadry.length) dopasowanie = { przyciete: Math.round(Math.max(...kadry.map(K.przyciecieKadru)) * 100), wszystkie };
+  }
   const po = pusty && edytor.canvas?.getObjects().includes(pusty) ? pusty : null;
   const pusteMiejsce = pustyKadr(po) ? { id: String(po.kadr_nr), nr: po.kadr_nr, ksztalt: K.ksztaltKadru(po) } : null;
-  return { jest: true, strony, wybrany: pusteMiejsce ? null : wybrany, pusteMiejsce, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, wTle, rysuje, slownik, kosztKadru, ...panel };
+  return { jest: true, strony, wybrany: pusteMiejsce ? null : wybrany, pusteMiejsce, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, wTle, rysuje, slownik, kosztKadru, dopasowanie, ...panel };
 }
 
 export const akcjeWidoku = {
@@ -172,6 +179,7 @@ export const akcjeWidoku = {
     const o = c?.getObjects().find((x) => x.id === id);
     if (o) { c.setActiveObject(o); c.requestRenderAll(); }
   },
+  dopasuj: (wszystkie = false) => { const n = K.dopasujDoMiejsca(wszystkie ? null : wybrany); if (n) powiadom(); return n; },
   // Brakujące dymki kadrów z ujęciem (np. dymek usunięty albo kwestia dopisana) – w rogu kadru.
   wstawDymki: async () => { await K.dymkiUjecia(); powiadom(); },
   // Puste miejsce: wybrane ujęcie scenariusza do zaznaczonego kadru (z obrazem, gdy ujęcie go ma).

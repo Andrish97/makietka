@@ -2086,3 +2086,6 @@ body.w-komiksie #ekran-edytora .pasek-narzedzi button.tylko-komiks > span { disp
 .znaczek-miejsca.jest { background: var(--akcent-tlo); color: var(--akcent); }
 .tytul-kadru-historii .znaczek-miejsca { margin-left: auto; }
 .puste-miejsce > p, .puste-miejsce > .rzad-przyciskow { margin: 0; padding: 10px 14px; }
+.dopasuj-do-miejsca { display: flex; flex-direction: column; gap: 6px; }
+.dopasuj-do-miejsca .rzad-przyciskow { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.dopasuj-do-miejsca .link { background: none; border: 0; padding: 0; color: var(--akcent); text-decoration: underline; cursor: pointer; font: inherit; font-size: 12.5px; }

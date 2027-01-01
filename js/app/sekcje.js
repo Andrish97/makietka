@@ -12,7 +12,9 @@ import {
 import { RODZAJE_SEKCJI, domyslnaSpecjalna, normalizujSpecjalna, geometriaSpecjalna, opisSpecjalnej } from '../sekcje-specjalne.js';
 import { TYPY_SEKCJI, typSekcji, wBloku } from '../typ-sekcji.js';
 import { ikona } from '../ikony.js';
-import { $, $$, powiadom, potwierdz } from '../ui.js';
+import { $, $$, powiadom, potwierdz, zapytajOWybor } from '../ui.js';
+import { skutkiFormatuKomiksu, opisUciecia } from '../komiks-format.js';
+import { zmienFormat } from '../format-projektu.js';
 import { stan, biezacaSekcja, tenSamRozmiar, liczba, edytor, biezacaStrona } from './kontekst.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis, cofnijKrok } from './zapis.js';
 import { panel } from './skladniki.js';
@@ -583,6 +585,21 @@ async function zatwierdzSekcje() {
   }
   zapiszBiezacyCel();
   const { projekt } = stan;
+  // Komiks (Andrzej 1.01): nowy format bez dopasowania ucina kadry i dymki – pytanie, czy dopasować je do strony.
+  let dopasujKadry = false;
+  if (poprzednia && typSekcji(poprzednia) === 'komiks' && !tenSamRozmiar(poprzednia.wydruk, wydruk)) {
+    const nowy = { szerokosc_mm: sz, wysokosc_mm: wy };
+    const bez = skutkiFormatuKomiksu(projekt, [poprzednia.id], nowy);
+    if (bez.kadry || bez.dymki) {
+      const odp = await zapytajOWybor(tt('komiksFormat.tytul'), tt('komiksFormat.opis', { ile: opisUciecia(bez) }), tt('komiksFormat.dopasuj'), tt('komiksFormat.zostaw'));
+      if (!odp) { Object.assign(wydruk, { szerokosc_mm: poprzednia.wydruk.szerokosc_mm, wysokosc_mm: poprzednia.wydruk.wysokosc_mm, format: poprzednia.wydruk.format }); powiadom(tt('komiksFormat.bezZmiany')); }
+      dopasujKadry = odp === 'tak';
+    }
+  }
+  if (dopasujKadry) {
+    // elementy razem ze stroną (jak „Zmień format i dopasuj elementy”), marginesy i reszta – z okna
+    zmienFormat(projekt, [poprzednia.id], { szerokosc_mm: sz, wysokosc_mm: wy }, { sposob: 'skaluj', dopasowanie: 'zmiesc' });
+  }
   let sekcja = poprzednia;
   // Wkładka (#177): własny papier – jego grubość dochodzi do grzbietu okładki.
   if (ustawienia.typ === 'wkladka') ustawienia.papier = { gramatura: Math.max(30, Math.min(400, Number(f.elements.rola_gramatura.value) || 130)), rodzaj: f.elements.rola_papier.value };

@@ -2322,6 +2322,31 @@ export async function przypiszUjecie(kadr, ref) {
   zaplanujZapis();
   return true;
 }
+// „Dopasuj do miejsca” (Andrzej 1.01): obraz w kadrze od nowa na środku, bez zniekształcenia i pustych brzegów
+// (kształt zawsze jest zakryty, nadmiar przycięty). Kadry na otwartej stronie: ref ujęcia albo wszystkie z obrazem.
+export function kadryZObrazem(ref = null) {
+  const [s, k] = ref ? String(ref).split('/').map(Number) : [];
+  return edytor.canvas.getObjects().filter((o) => o.kadr_nr != null && !o.zWzorca && o.zasob && (!ref || (o.z_ujecia?.strona === s && o.z_ujecia?.kadr === k)));
+}
+// Ile obrazu kadru zostaje poza miejscem (0–1) przy dopasowaniu – duże przycięcie podpowiada rysunek w kształcie miejsca.
+export function przyciecieKadru(o) {
+  const el = o?._obrazEl;
+  const nw = el?.naturalWidth || el?.width; const nh = el?.naturalHeight || el?.height;
+  const r = o?.getBoundingRect?.();
+  if (!nw || !nh || !r?.width || !r?.height) return 0;
+  const a = nw / nh; const b = r.width / r.height;
+  return 1 - Math.min(a, b) / Math.max(a, b);
+}
+export function dopasujDoMiejsca(ref = null) {
+  const kadry = kadryZObrazem(ref);
+  for (const o of kadry) { o.set({ obraz_kadr: { x: 0, y: 0, skala: 1 } }); o.dirty = true; }
+  if (!kadry.length) return 0;
+  edytor.canvas.requestRenderAll();
+  edytor.zatwierdz();
+  zapiszBiezacyCel();
+  zaplanujZapis();
+  return kadry.length;
+}
 // Kształt ujęcia z kadru na stronie (najbliższa proporcja z listy kształtów) – rysowanie „w kształcie miejsca”.
 export function ksztaltKadru(kadr) {
   const r = kadr?.getBoundingRect?.();

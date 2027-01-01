@@ -53,6 +53,15 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
           {k?.jakosc && <span className={`znaczek-pikseli ${k.jakosc.ocena}`} title={t('komiksSceny.dpi', { dpi: k.jakosc.dpi })}>{t(OCENY[k.jakosc.ocena])}</span>}
         </div>
         {kadrScenariusza.starszy && <p className="uwaga-wyostrzenia" data-starszy="">{t('komiksWidok.starszyWygladOpis')}</p>}
+        {w.dopasowanie && (
+          <div className="dopasuj-do-miejsca">
+            <div className="rzad-przyciskow">
+              <Przycisk maly ikona="dopasuj" data-akcja-kadru="dopasuj" title={t('komiksKadr.podpDopasuj')} onClick={() => akcje.dopasuj(false)}>{t('komiksKadr.dopasuj')}</Przycisk>
+              {w.dopasowanie.wszystkie > 1 && <button type="button" className="link" data-akcja-kadru="dopasuj-wszystkie" title={t('komiksKadr.podpDopasujWszystkie')} onClick={() => akcje.dopasuj(true)}>{t('komiksKadr.dopasujWszystkie', { n: w.dopasowanie.wszystkie })}</button>}
+            </div>
+            {w.dopasowanie.przyciete >= 30 && <p className="uwaga-wyostrzenia" data-przyciete="">{t('komiksKadr.mocnoPrzyciete', { proc: w.dopasowanie.przyciete })}</p>}
+          </div>
+        )}
         <Przycisk rodzaj="glowny" ikona="iskry" className="narysuj-ujecie" disabled={rysuje} data-akcja-kadru="narysuj" title={t('komiksKadr.podpNarysuj')} onClick={() => akcje.narysujUjecie(kadrScenariusza.ref)}>
           {t(kadrScenariusza.obraz ? 'komiksKadr.narysujOdNowa' : 'komiksKadr.narysuj', { koszt: w.kosztKadru || '' })}
         </Przycisk>
