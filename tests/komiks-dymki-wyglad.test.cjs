@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const zlib = require('node:zlib');
-const { otworz } = require('./pomoc.cjs');
+const { otworz, krokKomiksu } = require('./pomoc.cjs');
 
 function png(w, h, [r, g, b]) {
   const crc = (buf) => { let c = ~0; for (const x of buf) { c ^= x; for (let k = 0; k < 8; k += 1) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
@@ -45,11 +45,9 @@ test('wygląd dymków: jedno miejsce w studiu, wszystkie dymki, wyjątki z edyto
   const K = (fn, arg) => strona.evaluate(fn, arg);
   await K(async () => {
     const M = await import('./js/app/komiks-narzedzia.js');
-    await M.ustawTrybKomiksu('ksiazka');
     await M.rysujUjecia(M.pozycjeUjec(M.listaUjec().map((u) => ({ strona: u.strona, kadr: u.kadr }))));
-    await M.zlozStrony({ zPlotna: false, sila: true });
-    await M.ustawDymki();
   });
+  await krokKomiksu(strona, 'dymki');
   const dymki = () => K(async () => (await import('./js/app/komiks-narzedzia.js')).stronyKomiksu(window.seriodruk.stan.projekt).flatMap((s) => s.obiekty || []).filter((o) => o.dymek).map((o) => ({ id: o.id, r: o.dymek.rodzaj, w: o.dymek.wypelnienie, o: o.dymek.obrys, g: o.dymek.grubosc, wl: Boolean(o.dymek.wlasny), f: o.fontSize })));
   const przed = await dymki();
   assert.ok(przed.length >= 3 && przed.some((d) => d.r === 'mowa'));

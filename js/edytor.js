@@ -3596,6 +3596,8 @@ export class Edytor extends EventTarget {
         else m = { lewy: -b, prawy: -b, gora: -b, dol: -b };
         for (const t of uwagiElementu(spec, { x1, y1, x2, y2 }, { tekst: o.type === 'textbox' })) lista.push({ id: o.id, typ: t, obiekt: opisObiektu(o) });
       }
+      // Dymek komiksu przez grzbiet rozkładówki: tekst zniknie w oprawie (przez grzbiet może iść kadr, nie dymek).
+      if (o.dymek && this.rozkladowka && x1 < this.strony[1].x && x2 > this.strony[1].x) lista.push({ id: o.id, typ: 'na_grzbiecie', obiekt: opisObiektu(o) });
       let typ = null;
       // Kadr komiksu (#364): obrys leży w połowie na zewnątrz kształtu – nie liczy się do marginesu ani spadu;
       // kadr na spad świadomie przechodzi przez margines.

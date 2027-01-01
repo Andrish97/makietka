@@ -54,11 +54,11 @@ test('wejścia dawnego studia prowadzą do widoku; panel „Komiks” i prosty �
   await projekt(strona);
   // pasek: „Komiks” otwiera panel po prawej, nie okno
   await strona.locator('[data-akcja="komiks-okno"]:visible').first().click();
-  await strona.locator('.panel-komiksu .wstawka-tryb *').first().waitFor();
+  await strona.locator('.panel-komiksu .wstawka-dymki *').first().waitFor();
   assert.equal(await strona.locator('#dlg-komiks').count(), 0, 'bez okna studia');
-  assert.ok(await strona.locator('.panel-komiksu [data-czesc="tryb"][open]').count(), 'tryb rozwinięty');
+  assert.ok(await strona.locator('.panel-komiksu [data-czesc="dymki"][open]').count(), 'dymki rozwinięte');
+  assert.equal(await strona.locator('.panel-komiksu [data-czesc="tryb"], .panel-komiksu [data-czesc="strony"]').count(), 0, 'bez trybów i składania stron');
   await zrzut(strona, 'jeden-widok-panel-komiksu.png');
-  // panel stron: „Zmień tryb” → ta sama część
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('dymki'));
   await strona.locator('.panel-komiksu [data-czesc="dymki"][open]').waitFor();
   // postacie → karty po prawej
@@ -143,8 +143,8 @@ test('telefon: panel „Komiks” i „Kadr” mieszczą się na ekranie', async
   await zrzut(strona, 'jeden-widok-tel-kadr-2.png');
   const szer = await strona.evaluate(() => { const p = document.querySelector('.panel-kadru'); return [p.scrollWidth, p.clientWidth, window.innerWidth]; });
   assert.ok(szer[0] <= szer[1] + 1, `bez przewijania w bok: ${szer}`);
-  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('przeglad'));
-  await strona.locator('.panel-komiksu .wstawka-tryb *').first().waitFor();
+  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('gotowe'));
+  await strona.locator('.panel-komiksu [data-czesc="gotowe"][open]').waitFor();
   await strona.waitForTimeout(400);
   await zrzut(strona, 'jeden-widok-tel-komiks.png');
   assert.deepEqual(bledy, []);

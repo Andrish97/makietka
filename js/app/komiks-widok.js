@@ -7,7 +7,7 @@
 import { stan, edytor } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { scenariuszZTabeli, scenariuszDoTabeli, UJECIA, EMOCJE, idUjecia } from '../komiks-scenariusz.js';
-import { wierszDymka, kolumnyDialogu } from '../dialogi.js';
+import { wierszDymka, kolumnyDialogu, bezOgonkow } from '../dialogi.js';
 import { zaplanujZapis } from './zapis.js';
 import * as K from './komiks-narzedzia.js';
 import { akcjeScen } from './komiks-sceny.js';
@@ -39,15 +39,7 @@ export function refZObiektu(o) {
   if (o.z_ujecia && o.kadr_nr != null) return `${o.z_ujecia.strona}/${o.z_ujecia.kadr}`;
   const k = String(o.z_dialogu?.klucz || '');
   if (k) { const [s, kd] = k.split('|').map((x) => parseInt(x, 10)); if (s > 0) return `${s}/${Math.max(1, kd || 1)}`; }
-  if (o.kadr_nr != null) { const st = stan.projekt?.strony?.[stan.indeks]; const nr = stronaScenariusza(st); if (nr) return `${nr}/${o.kadr_nr}`; }
-  return null;
-}
-// Numer strony scenariusza dla strony edytora (kadry ujęć mówią wprost; bez nich – kolejność stron komiksu).
-function stronaScenariusza(st, p = stan.projekt) {
-  const u = (st?.obiekty || []).find((o) => o.z_ujecia);
-  if (u) return u.z_ujecia.strona;
-  const i = K.stronyKomiksu(p).indexOf(st);
-  return i >= 0 ? i + 1 : null;
+  return null; // kadr bez ujęcia to puste miejsce układu (bez zgadywania po kolejności stron – Andrzej 1.01: „0 fallbacków”)
 }
 // Strona edytora z kadrem „strona/kadr” i sam kadr (obiekt strony).
 function gdzieKadr(ref, p = stan.projekt) {
@@ -56,10 +48,11 @@ function gdzieKadr(ref, p = stan.projekt) {
     const o = (st.obiekty || []).find((x) => x.kadr_nr != null && x.z_ujecia?.strona === s && x.z_ujecia.kadr === k);
     if (o) return { st, id: o.id };
   }
-  const st = K.stronaZeScenariusza(s, p);
-  const o = st && !(st.obiekty || []).some((x) => x.z_ujecia) ? (st.obiekty || []).find((x) => x.kadr_nr === k) : null;
-  return st ? { st, id: o?.id || null } : null;
+  return null;
 }
+// Puste miejsce układu zaznaczone na stronie: kadr bez ujęcia – panel „Kadr” pokazuje wybór ujęcia ze scenariusza.
+const pustyKadr = (o) => (o && o.kadr_nr != null && !o.z_ujecia && !o.zWzorca ? o : null);
+let pusty = null; // zaznaczony pusty kadr (obiekt płótna – kadry układu nie mają id)
 
 // Karty świata (powtarzalność – Andrzej 31.12: „ubrania, rekwizyty, postacie, miejsca… ma to być powtarzalne”): każda
 // karta to jeden obraz wzorcowy używany we wszystkich kadrach. Karta bez obrazu = AI zgaduje wygląd za każdym razem.
@@ -92,10 +85,14 @@ function kartyKadru(p, s, kd, sw) {
 function policz() {
   const p = stan.projekt;
   const tb = p ? K.scenariuszProjektu() : null;
-  const panel = { prawy, kartaStart, nrPanelu, edycja, wersjaEdytora, tryb: K.trybKomiksu() };
+  const panel = { prawy, kartaStart, nrPanelu, edycja, wersjaEdytora };
   if (!tb) return { jest: false, strony: [], wybrany, zakladka, swiat: null, brakujace: { n: 0, koszt: '' }, rysuje, ...panel };
   const naStronie = new Set();
-  for (const st of K.stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.kadr_nr != null && o.z_ujecia) naStronie.add(`${o.z_ujecia.strona}/${o.z_ujecia.kadr}`);
+  const gdzieNaStronie = new Map(); // ref → numer strony edytora (1…) z tym ujęciem
+  for (const st of K.stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.kadr_nr != null && o.z_ujecia) { const r = `${o.z_ujecia.strona}/${o.z_ujecia.kadr}`; naStronie.add(r); if (!gdzieNaStronie.has(r)) gdzieNaStronie.set(r, p.strony.indexOf(st) + 1); }
+  // dymki na stronach: klucz kwestii („strona|kadr|postać|która”) → numer strony edytora i id dymka
+  const dymki = new Map();
+  for (const st of K.stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.z_dialogu?.tabela === tb.id && !dymki.has(o.z_dialogu.klucz)) dymki.set(o.z_dialogu.klucz, { nrStrony: p.strony.indexOf(st) + 1, id: o.id });
   const sw = swiat(p);
   const brak = [];
   const strony = scenariuszZTabeli(tb).map((s) => ({
@@ -107,8 +104,14 @@ function policz() {
       return { ref, nr: kd.nr, ujecie: kd.ujecie, idUjecia: idUjecia(kd.ujecie) || '', opis: kd.opis, postacie: kd.wKadrze,
         gra: kd.wKadrze.map((imie) => { const g = (kd.gra || []).find((x) => x.imie.toLowerCase() === imie.toLowerCase()); return { imie, emocja: g?.emocja || '', robi: g?.robi || '', stroj: g?.stroj || '', stroje: strojePostaci(p, imie).map((x) => ({ nazwa: x.nazwa, wiek: String(x.wiek || '').trim() })) }; }),
         adres: idObr && p.zasoby[idObr] ? adresZasobu(p.zasoby[idObr]) : null,
-        kwestie: kd.kwestie.map((q) => ({ postac: q.postac, tekst: q.tekst, rodzaj: q.rodzaj })),
-        obraz: Boolean(idObr), starszy: Boolean(idObr && K.starszyWyglad(p, idObr)), naStronie: naStronie.has(ref), karty: kartyKadru(p, s, kd, sw) };
+        kwestie: (() => { const ile = new Map(); return kd.kwestie.map((q) => {
+          // ta sama numeracja co klucz dymka (dialogi.js): tylko kwestie z tekstem, osobno dla każdej postaci
+          let klucz = null;
+          if (String(q.tekst || '').trim()) { const kp = `${s.nr}|${kd.nr}|${bezOgonkow(String(q.postac || '').trim())}`; const n = ile.get(kp) || 0; ile.set(kp, n + 1); klucz = `${kp}|${n}`; }
+          const d = klucz ? dymki.get(klucz) : null;
+          return { postac: q.postac, tekst: q.tekst, rodzaj: q.rodzaj, klucz, dymek: d ? d.nrStrony : null };
+        }); })(),
+        obraz: Boolean(idObr), starszy: Boolean(idObr && K.starszyWyglad(p, idObr)), naStronie: naStronie.has(ref), nrStrony: gdzieNaStronie.get(ref) || null, karty: kartyKadru(p, s, kd, sw) };
     }),
   }));
   for (const st of strony) for (const kd of st.kadry) if (!kd.obraz) brak.push({ strona: st.nr, kadr: kd.nr });
@@ -126,7 +129,16 @@ function policz() {
   // koszt „Narysuj ujęcie” wybranego kadru (Makietka sama wybiera wycinek albo nowy rysunek)
   let kosztKadru = '';
   if (wybrany) { try { const [a, b] = wybrany.split('/').map(Number); kosztKadru = opisKosztu(K.szacujUjecia(K.pozycjeUjec([{ strona: a, kadr: b }]), undefined, { osobno: K.obrazUjecia(p, a, b) ? new Set([wybrany]) : new Set() }), j); } catch { kosztKadru = ''; } }
-  return { jest: true, strony, wybrany, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, wTle, rysuje, slownik, kosztKadru, ...panel };
+  // „Dopasuj do miejsca” wybranego ujęcia na otwartej stronie (i ile jest kadrów z obrazem na tej stronie)
+  let dopasowanie = null;
+  if (wybrany && edytor.canvas) {
+    const kadry = K.kadryZObrazem(wybrany);
+    const wszystkie = K.kadryZObrazem().length;
+    if (kadry.length) dopasowanie = { przyciete: Math.round(Math.max(...kadry.map(K.przyciecieKadru)) * 100), wszystkie };
+  }
+  const po = pusty && edytor.canvas?.getObjects().includes(pusty) ? pusty : null;
+  const pusteMiejsce = pustyKadr(po) ? { id: String(po.kadr_nr), nr: po.kadr_nr, ksztalt: K.ksztaltKadru(po) } : null;
+  return { jest: true, strony, wybrany: pusteMiejsce ? null : wybrany, pusteMiejsce, zakladka, swiat: sw, brakujace: { n: brak.length, koszt }, wTle, rysuje, slownik, kosztKadru, dopasowanie, ...panel };
 }
 
 export const akcjeWidoku = {
@@ -135,7 +147,7 @@ export const akcjeWidoku = {
   odswiez: powiadom,
   // Kadr wybrany w scenariuszu: przejście na jego stronę i zaznaczenie kadru na płótnie.
   wybierz: async (ref) => {
-    wybrany = ref; prawy = null; zaznaczPasek(); powiadom();
+    wybrany = ref; prawy = null; pusty = null; zaznaczPasek(); powiadom();
     const g = gdzieKadr(ref);
     if (!g) return;
     const i = stan.projekt.strony.indexOf(g.st);
@@ -154,6 +166,38 @@ export const akcjeWidoku = {
     if (co === 'polacz') K.zacznijLaczenie(o);
     else if (co === 'spad') K.przelaczSpadKadru(o);
     else if (co === 'podziel') K.zacznijPodzial();
+  },
+  // Kwestia z listy „Kadr”: dymek na stronie – przejście do niego i zaznaczenie (otwiera jego ustawienia).
+  pokazDymek: async (klucz) => {
+    const p = stan.projekt; const tb = K.scenariuszProjektu();
+    const st = tb && p.strony.find((x) => (x.obiekty || []).some((o) => o.z_dialogu?.tabela === tb.id && o.z_dialogu.klucz === klucz));
+    if (!st) return;
+    const id = st.obiekty.find((o) => o.z_dialogu?.tabela === tb.id && o.z_dialogu.klucz === klucz).id;
+    const i = p.strony.indexOf(st);
+    if (i !== stan.indeks) await window.seriodruk?.przejdzDoStrony(i);
+    const c = edytor.canvas;
+    const o = c?.getObjects().find((x) => x.id === id);
+    if (o) { c.setActiveObject(o); c.requestRenderAll(); }
+  },
+  dopasuj: (wszystkie = false) => { const n = K.dopasujDoMiejsca(wszystkie ? null : wybrany); if (n) powiadom(); return n; },
+  // Brakujące dymki kadrów z ujęciem (np. dymek usunięty albo kwestia dopisana) – w rogu kadru.
+  wstawDymki: async () => { await K.dymkiUjecia(); powiadom(); },
+  // Puste miejsce: wybrane ujęcie scenariusza do zaznaczonego kadru (z obrazem, gdy ujęcie go ma).
+  przypiszUjecie: async (ref) => {
+    const o = pusty && edytor.canvas?.getObjects().includes(pusty) ? pusty : null;
+    if (!o || !(await K.przypiszUjecie(o, ref))) return;
+    pusty = null; wybrany = ref;
+    await K.dymkiUjecia(); // kwestie ujęcia przychodzą jako dymki w rogu kadru (Andrzej 1.01: dymki ustawia się w edytorze)
+    powiadom(); akcjeScen.odswiez();
+  },
+  // Puste miejsce: własny obraz z urządzenia w kształcie kadru (bez ujęcia scenariusza).
+  wgrajDoMiejsca: async (plik) => {
+    const o = pusty && edytor.canvas?.getObjects().includes(pusty) ? pusty : null;
+    if (!o || !plik) return;
+    const { przyjmijPlik } = await import('../obrazy-projektu.js');
+    const { id } = await przyjmijPlik(stan.projekt, plik, plik.name);
+    await edytor.wstawObrazDoKsztaltu(o, id);
+    edytor.zatwierdz(); zaplanujZapis(); powiadom();
   },
   ustawZakladke: (z) => {
     zakladka = z;
@@ -188,7 +232,7 @@ export const akcjeWidoku = {
   // Karta kliknięta w kadrze: od razu jej formularz (nowa karta, gdy kadr wymienia nazwę bez karty).
   karta: ({ rodzaj, wiersz, nazwa, postac }) => akcjeWidoku.swiat(rodzaj === 'stroje' ? 'postacie' : rodzaj, { rodzaj, wiersz, nazwa, postac }),
   wrocDoKadru: () => { prawy = null; kartaStart = null; zaznaczPasek(); powiadom(); },
-  // Panel „Komiks” po prawej (zamiast studia): tryb i format, strony z ujęć, dymki, gotowe.
+  // Panel „Komiks” po prawej: wygląd dymków i gotowe (podgląd, PDF, webtoon).
   panelKomiksu: async (czesc = null) => {
     if (prawy === 'komiks' && !czesc) { akcjeWidoku.wrocDoKadru(); return; }
     prawy = 'komiks'; kartaStart = czesc; nrPanelu += 1;
@@ -199,28 +243,9 @@ export const akcjeWidoku = {
   panel: {
     buduj: (co, el) => {
       const odswiez = () => { powiadom(); akcjeScen.odswiez(); };
-      if (co === 'tryb') { import('./komiks-tryb.js').then(({ blokTrybu }) => el.replaceChildren(blokTrybu({ poZmianie: odswiez }))); return undefined; }
-      if (co === 'dymki') { import('./komiks-dymki-wyglad.js').then(({ blokWygladuDymkow }) => el.replaceChildren(blokWygladuDymkow({ poZmianie: odswiez }))); return undefined; }
-      import('./komiks-ujecia-okno.js').then(({ galeriaUjec }) => {
-        const galeria = document.createElement('div');
-        el.replaceChildren(galeria);
-        galeriaUjec(galeria, { poZmianie: odswiez, otworzKarte: (st, kadr) => akcjeWidoku.wybierz(`${st}/${kadr}`).then(() => akcjeWidoku.pokazKadr()) });
-        // tryb ręczny (swobodny): druga droga – najpierw układ kadrów, potem obrazy w ramkach albo wgrane strony
-        if (K.trybKomiksu() !== 'swobodny') return;
-        const rzad = document.createElement('div');
-        rzad.className = 'rzad-przyciskow reczne-strony';
-        for (const [akcja, klucz, fn] of [['kadry', 'komiksOkno.uklad', () => K.oknoKadrow()], ['rysuj', 'komiksOkno.rysuj', () => K.oknoRysujKadry()], ['wgraj', 'komiksOkno.wgraj', () => K.wybierzStrony()]]) {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'przycisk maly'; b.dataset.krokAkcja = akcja; b.textContent = t(klucz);
-          b.addEventListener('click', fn);
-          rzad.append(b);
-        }
-        const h = document.createElement('h4'); h.className = 'inna-droga'; h.textContent = t('komiksOkno.innaDroga');
-        el.append(h, rzad);
-      });
+      if (co === 'dymki') { import('./komiks-dymki-wyglad.js').then(({ blokWygladuDymkow }) => el.replaceChildren(blokWygladuDymkow({ poZmianie: odswiez }))); }
       return undefined;
     },
-    ustawDymki: () => K.ustawDymkiZWyborem(),
     podglad: () => document.querySelector('[data-akcja="podglad"]')?.click(),
     pdf: async () => (await import('./eksport-okno.js')).otworzEksport('pdf'), // jedno okno eksportu, PDF wybrany
     webtoon: () => K.eksportWebtoon(),
@@ -231,7 +256,10 @@ export const akcjeWidoku = {
     const brak = st.strony.flatMap((x) => x.kadry.filter((k) => !k.obraz).map((k) => ({ strona: x.nr, kadr: k.nr })));
     if (!brak.length || rysuje) return;
     rysuje = true; powiadom();
-    try { await K.rysujUjecia(K.pozycjeUjec(brak)); } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
+    try {
+      const w = await K.rysujUjecia(K.pozycjeUjec(brak));
+      if (w && !w.wsad?.kadry?.length) import('../ui.js').then(({ powiadom: p }) => p(K.podsumowanieUjec(w), Boolean(w.bledy?.length)));
+    } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
   },
   // „Narysuj ujęcie” w zakładce „Kadr”: ta sama droga co dla wszystkich brakujących (wycinek sceny albo nowy rysunek –
   // wybiera Makietka); kadr z obrazem – rysowany od nowa.
@@ -241,7 +269,12 @@ export const akcjeWidoku = {
     const jest = Boolean(K.obrazUjecia(stan.projekt, a, b));
     rysuje = true; powiadom();
     try {
-      const w = await K.rysujUjecia(K.pozycjeUjec([{ strona: a, kadr: b }]), { zPamieci: !jest, osobno: jest ? new Set([ref]) : new Set() });
+      // kształt z kadru na stronie (komiks układany ręcznie: rysunek w kształcie miejsca)
+      const o = K.kadrUjeciaNaPlotnie(ref);
+      const ks = o ? K.ksztaltKadru(o) : null;
+      const grzbiet = K.kadrPrzezGrzbiet(o);
+      const poz = K.pozycjeUjec([{ strona: a, kadr: b }]).map((x) => ({ ...x, ...(ks ? { ksztalt: ks } : {}), ...(grzbiet ? { grzbiet: true } : {}) }));
+      const w = await K.rysujUjecia(poz, { zPamieci: !jest, osobno: jest ? new Set([ref]) : new Set() });
       if (w.bledy?.length) import('../ui.js').then(({ powiadom: p }) => p(w.bledy.map((x) => x.blad || x).join('\n'), true));
     } catch (e) { import('../ui.js').then(({ powiadom: p }) => p(e?.message || String(e), true)); } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
   },
@@ -300,8 +333,9 @@ export function tekstDoScenariusza(o) {
   const klucz = o?.z_dialogu?.klucz;
   const tb = klucz ? (stan.projekt?.tabele || []).find((x) => x.id === o.z_dialogu.tabela) || K.scenariuszProjektu() : null;
   if (!tb) return false;
-  const nr = wierszDymka(tb, klucz);
-  const k = kolumnyDialogu(tb);
+  const kolumna = K.kolumnaDymkow(stan.projekt, tb);
+  const nr = wierszDymka(tb, klucz, kolumna);
+  const k = kolumnyDialogu(tb, kolumna);
   const tekst = String(o.text ?? '').trim();
   if (nr < 0 || !tekst || String(tb.wiersze[nr][k.tekst] ?? '').trim() === tekst) return false;
   tb.wiersze[nr][k.tekst] = tekst;
@@ -329,6 +363,9 @@ export function podlaczWidok() {
   pilnujWTle();
   sluchajWTle(() => { powiadom(); akcjeScen.odswiez(); });
   const zZaznaczenia = () => {
+    const pk = pustyKadr(c.getActiveObject());
+    if (pk) { pusty = pk; prawy = null; zaznaczPasek(); powiadom(); return; }
+    if (pusty) { pusty = null; powiadom(); }
     const ref = refZObiektu(c.getActiveObject());
     // kadr albo dymek zaznaczony na stronie – prawy panel wraca do kadru
     if (ref && (ref !== wybrany || prawy)) { wybrany = ref; prawy = null; zaznaczPasek(); powiadom(); }

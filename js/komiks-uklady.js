@@ -86,7 +86,6 @@ export const UKLADY_STRONY = {
     U('2-kolumny', '1/2 + 1/2', rzedy([[1, 1]])),
     U('23-13', '2/3 + 1/3', rzedy([[2, 1]])),
     U('13-23', '1/3 + 2/3', rzedy([[1, 2]])),
-    U('2-rzedy', 'jedno nad drugim', rzedy([[1], [1]])),
   ],
 };
 
@@ -171,10 +170,11 @@ export function prostokatyUkladu(uklad, obszary, rynna = 4) {
 export const punktyProstokata = (r) => [{ x: r.x, y: r.y }, { x: r.x + r.w, y: r.y }, { x: r.x + r.w, y: r.y + r.h }, { x: r.x, y: r.y + r.h }];
 
 // Podgląd układu jako SVG (miniatura w oknie „Układ”). proporcja – szerokość/wysokość jednej strony.
-export function podgladUkladuSvg(uklad, proporcja, { rozkladowka = false, szer = 64 } = {}) {
+export function podgladUkladuSvg(uklad, proporcja, { rozkladowka = false, szer = 64, naCalosc = false } = {}) {
   const stron = rozkladowka ? 2 : 1;
   const W = szer * stron; const H = szer / proporcja;
-  const m = 4; const r = 2.4;
+  // naCalosc – slajd bez marginesów: miejsca od krawędzi, z przerwami
+  const m = naCalosc ? 1 : 4; const r = 2.4;
   const L = { x: m, y: m, w: szer - 2 * m, h: H - 2 * m };
   const obszary = rozkladowka ? [L, { x: szer + m, y: m, w: szer - 2 * m, h: H - 2 * m }] : L;
   const prost = prostokatyUkladu(uklad, obszary, r);

@@ -43,28 +43,11 @@ test('postęp ujęć: krok i czas na pasku, błąd jednego ujęcia ze znaczkiem,
   const ile = await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec().length);
   assert.equal(ile, 5);
 
-  // Scenariusz (#471): [Narysuj brakujące] u góry – pasek mówi, które ujęcie, co się dzieje i ile trwa.
-  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
-  const dlg = strona.locator('body'); // scenariusz w lewym panelu, strony w panelu „Komiks” (dawne studio usunięte)
-  await dlg.locator('[data-scenariusz-akcja="rysuj-brakujace"]').click();
-  await strona.click('#potwierdz-tak');
-  const opis = strona.locator('.postep .postep-opis');
-  await strona.waitForFunction(() => /^Ujęcie 1\/1 \(1 z 5\): AI rysuje obraz.* · 0:0[1-9]$/.test(document.querySelector('.postep .postep-opis')?.textContent || ''), null, { timeout: 10000 });
-  assert.match(await dlg.locator('.stan-ujec').textContent(), /^Ujęcie 1\/1 \(1 z 5\)/, 'ten sam tekst w oknie');
-  // obraz pierwszego ujęcia widać od razu, zanim skończą się następne
-  await strona.waitForFunction(() => document.querySelectorAll('.obraz-ujecia-kadru img').length === 1 && document.querySelector('.postep'), null, { timeout: 10000 });
-  await strona.waitForFunction(() => !document.querySelector('.postep') && document.querySelectorAll('.obraz-ujecia-kadru img').length === 4, null, { timeout: 30000 });
-  assert.equal(await opis.count(), 0);
-  const blad = dlg.locator('[data-ujecie-kadru="1/2"] [data-blad-ujecia]');
-  assert.equal(await blad.textContent(), 'Błąd – narysuj jeszcze raz');
-  assert.match(await blad.getAttribute('title'), /Zły opis 2/);
+  // [Narysuj brakujące] w lewym panelu (cena na przycisku) – po rysowaniu komunikat z podsumowaniem i znaczek błędu
+  await strona.locator('[data-akcja-widoku="brakujace"]').click();
+  await strona.waitForFunction(() => /^Narysowano 4 z 5/.test(document.querySelector('#powiadomienie')?.textContent || ''), null, { timeout: 30000 });
   assert.match(await strona.locator('#powiadomienie').textContent(), /^Narysowano 4 z 5 \(ok\. .*\)\. Nie udało się: 1\/2 \(.*Zły opis 2.*\)\./);
-  // znaczek także w Stronach
-  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
-  await dlg.locator('.ujecie[data-ref="1/2"]').waitFor();
-  assert.equal(await dlg.locator('.ujecie[data-ref="1/2"] [data-blad-ujecia]').count(), 1);
-  assert.equal(await dlg.locator('[data-ujecie-kadru="1/1"] [data-blad-ujecia]').count(), 0);
-  await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
+  assert.match(await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).bledyUjec.get('1/2') || ''), /Zły opis 2/);
 
   // Udane rysowanie zdejmuje znaczek; 2 błędy z rzędu – reszta czeka (każde ujęcie kosztuje).
   atrapa.czekaj = 0;

@@ -26,7 +26,7 @@ function policz() {
   const { rodzaj, strony, rozkladowki } = ukladyDlaFormatu(w);
   const proporcja = w.szerokosc_mm / w.wysokosc_mm;
   const wRozkladowkach = sekcja.uklad === 'rozkladowki';
-  const mini = (u, rozk) => ({ id: u.id, nazwa: t(rozk ? `komiksUklady.rozkladowka.${rodzaj}.${u.id}` : `komiksUklady.${rodzaj}.${u.id}`), svg: podgladUkladuSvg(u, proporcja, { rozkladowka: rozk, szer: rodzaj === 'slajd' ? 92 : (rodzaj === 'poziom' ? 84 : 60) }) });
+  const mini = (u, rozk) => ({ id: u.id, nazwa: t(rozk ? `komiksUklady.rozkladowka.${rodzaj}.${u.id}` : `komiksUklady.${rodzaj}.${u.id}`), svg: podgladUkladuSvg(u, proporcja, { rozkladowka: rozk, szer: rodzaj === 'slajd' ? 92 : (rodzaj === 'poziom' ? 84 : 60), naCalosc: rodzaj === 'slajd' }) });
   return {
     rodzaj,
     strony: strony.map((u) => mini(u, false)),

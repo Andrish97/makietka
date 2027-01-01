@@ -26,7 +26,6 @@ import { edytujWzorzec } from './wzorce.js';
 import { wybierzZrodloObrazu } from './zrodlo-obrazu.js';
 import { t as tt } from '../jezyk.js';
 import { stanPliku } from '../zasoby.js';
-import { panelUjecia } from './komiks-panel-ujecia.js';
 import { wygladDymka, postacDymka } from '../dymki-wyglad.js';
 
 export { instrukcja } from './instrukcja-leniwa.js';
@@ -46,7 +45,6 @@ export const panel = new PanelWlasciwosci($('#wlasciwosci'), $('#tytul-wlasciwos
   budujPusty: (p) => (stan.tryb === 'wzorzec' ? panelWzorca(p) : panelStrony(p)),
   czesc: (p, obj) => panelCzesci(p, obj), // część składanki (#233)
   wygladDymka: (obj) => wygladDymka(stan.projekt, obj?.dymek?.rodzaj, postacDymka(obj)), // wspólny wygląd dymków (#473)
-  przedElementem: (p, obj) => { if (obj?.z_ujecia && obj.kadr_nr != null && !obj.slajd_tytulowy) panelUjecia(p, obj); }, // ujęcie komiksu (#472)
   // Dodatkowe ustawienia elementu zależne od tego, co edytujemy.
   dodatkiElementu: (p, obj, sekcja) => {
     if (stan.tryb !== 'wzorzec') return;

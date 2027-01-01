@@ -62,8 +62,8 @@ export function OknoUkladu({ akcje }: { akcje: AkcjeUkladu }) {
           {s.wRozkladowkach && <p className="ciche podpowiedz-grzbietu">{t('komiksUklad.grzbiet')}</p>}
         </>
       )}
-      {!slajdy && (
-        <div className="rzad ustawienia-ukladu">
+      <div className="rzad ustawienia-ukladu">
+        {!slajdy && (
           <fieldset className="pole">
             <legend>{t('komiks.wygladKadrow')}</legend>
             <div className="przelacznik-segmentowy" role="radiogroup">
@@ -72,13 +72,13 @@ export function OknoUkladu({ akcje }: { akcje: AkcjeUkladu }) {
               ))}
             </div>
           </fieldset>
+        )}
           <label className="pole waskie">
             <span>{t('komiks.rynna')}</span>
             <input type="number" name="rynna-ukladu" min={0} max={20} step={0.5} inputMode="decimal" value={s.rynna}
               onChange={(e) => akcje.ustaw({ rynna: Math.max(0, Math.min(20, Number(e.target.value.replace(',', '.')) || 0)) })} />
           </label>
-        </div>
-      )}
+      </div>
       <div className="przyciski-dialogu">
         <Przycisk ikona="linia" title={t('pasekNarzedzi.komiksPodzielOpis')} onClick={akcje.podziel}>{t('pasekNarzedzi.komiksPodziel')}</Przycisk>
         <span className="odstep" />

@@ -140,7 +140,7 @@ test('komiks AI: opisy kadrów ze scenariusza (moduł)', async () => {
   assert.doesNotMatch(rz.opis, /naszywką/);
 });
 
-test('komiks AI: scenariusz z pomysłu i z dokumentu – podgląd, zapis do tabeli i kart, kadry na stronach (#375)', async (t) => {
+test('komiks AI: scenariusz z pomysłu i z dokumentu – podgląd, zapis do tabeli i kart, strony bez zmian (#375; strony układa się ręcznie)', async (t) => {
   const { strona, bledy } = await otworz(t);
   const zapytania = [];
   const odpowiedz = { tytul: 'Kotek w paczce', postacie: [{ imie: 'Ala', wyglad: 'rude warkocze', znak: 'plecak', charakter: 'odważna' }, { imie: 'Kot Filemon', wyglad: 'rudy kotek', znak: 'biała łatka', charakter: '' }], miejsca: [{ nazwa: 'Podwórko', opis: 'trawa i płot', pora: 'ranek' }],
@@ -182,8 +182,7 @@ test('komiks AI: scenariusz z pomysłu i z dokumentu – podgląd, zapis do tabe
   assert.deepEqual(p.wiersze[2], ['2', '1', '', '', '', '', '', 'Kotek w paczce', 'Ala', 'Kotek!', 'mowa'], 'zły rodzaj dymka → mowa');
   assert.deepEqual(p.postacie, [['Ala', 'żółty plecak', 'rude warkocze'], ['Kot Filemon', 'biała łatka', 'rudy kotek']], 'istniejąca karta: puste pola uzupełnione, wypełnione zostają');
   assert.deepEqual(p.miejsca, ['Podwórko']);
-  assert.equal(p.stron, 2, 'strona 2 doszła');
-  assert.deepEqual(p.kadry, [2, 3], 'kadry według scenariusza');
+  assert.equal(p.stron, 1, 'scenariusz nie dokłada stron ani kadrów – strony układa się ręcznie (Andrzej 1.01)');
 
   // Z dokumentu: plik tekstowy, dialogi dosłownie.
   await krokKomiksu(strona, 'scenariusz-ai');

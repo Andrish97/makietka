@@ -54,9 +54,6 @@ test('pusty pas: polecenie bez „miejsca na dymki”, wykrycie pasa, znaczek i 
   assert.match(calaStrona, /never leave space for speech bubbles/);
   assert.doesNotMatch(calaStrona, /calm, uncluttered/);
   // rysowanie 3 ujęć strony 1 – pierwsze z pasem
-  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
-  const dlg = strona.locator('.panel-komiksu'); // strony z ujęć w panelu „Komiks” (dawne studio usunięte)
-  await dlg.locator('.galeria-ujec .ujecie').first().waitFor();
   await strona.evaluate(async () => {
     const K = await import('./js/app/komiks-narzedzia.js');
     const w = await K.rysujUjecia(K.pozycjeUjec(K.listaUjec().filter((u) => u.strona === 1)));
@@ -69,9 +66,5 @@ test('pusty pas: polecenie bez „miejsca na dymki”, wykrycie pasa, znaczek i 
   assert.doesNotMatch(tekst, /spokojne tło na dymki|plain picture/);
   const lista = await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec().filter((u) => u.strona === 1).map((u) => u.pustyPas));
   assert.deepEqual(lista, [true, false, false]);
-  // znaczek w galerii
-  await strona.evaluate(async () => { const m = await import('./js/app/komiks-okno.js'); await m.oknoKomiksu('przeglad'); await m.oknoKomiksu('obrazy'); });
-  await dlg.locator('.ujecie[data-ujecie="1"] [data-pusty-pas]').waitFor();
-  assert.equal(await dlg.locator('[data-pusty-pas]').count(), 1);
   assert.deepEqual(bledy, []);
 });

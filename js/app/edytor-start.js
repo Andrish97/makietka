@@ -24,7 +24,7 @@ import './ostrzezenia-danych.js';
 import { zasadyPl } from '../zasady-skladu.js'; // ostrzeżenia przy stronie po przeliczeniu danych (#418)
 import { otworzKomentarze, narzedzieKomentarz } from './komentarze.js'; // komentarze na stronach (#131D)
 import { obsluzAkcje, podlaczSkladanke } from './skladanka-narzedzia.js'; // narzędzia składanki (#233)
-import { obsluzAkcjeKomiksu, podlaczKomiks, wersjeEksportu } from './komiks-narzedzia.js'; // narzędzia komiksu (#364)
+import { obsluzAkcjeKomiksu, podlaczKomiks } from './komiks-narzedzia.js'; // narzędzia komiksu (#364)
 import { oknoGenerowania, menuAi, akcjaAi } from './generuj-obraz.js';
 import { menuPrzy } from './menu-przycisku.js'; // obraz z AI (#372), menu AI (#377)
 import { oknoKomiksu } from './komiks-okno.js'; // panel „Komiks” w prawej kolumnie (dawniej studio #377)
@@ -89,6 +89,7 @@ const OPIS_OSTRZEZEN = {
   poza_strona: 'Poza stroną – nie będzie widoczny w druku.',
   poza_spadem: 'Wychodzi poza spad – część zostanie ucięta.',
   szerszy_niz_grzbiet: 'Szerszy niż grzbiet – zachodzi na tył albo przód okładki.',
+  na_grzbiecie: 'Dymek leży na grzbiecie – tekst zniknie w oprawie. Przesuń go na jedną stronę.',
   na_zgieciu: 'Tekst leży na zgięciu albo perforacji – po złożeniu będzie przełamany. Przesuń go do jednego panelu.',
   poza_wykrojnikiem: 'Poza wykrojnikiem – ta część zostanie wycięta i nie trafi na gotową rzecz.',
   w_marginesie: 'Wchodzi w margines – może zostać przycięty.',
@@ -309,8 +310,6 @@ export async function pdfWEksporcie({ kontener, okno }) {
         sekcja: () => (stan.tryb === 'strona' ? biezacaSekcja() : stan.projekt.sekcje[0]),
         // komiks w dwóch wersjach (#467): dymki przesunięte w jednej – także w drugiej, zanim powstanie plik
         przedEksportem: () => { zapiszBiezacyCel(); },
-        // skrót „Wersja komiksu” (#468, #470): sekcja slajdów i czy jest druk
-        wersjeKomiksu: () => wersjeEksportu(stan.projekt),
         zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie, bez kroku cofania
         kontener, okno,
       });
@@ -605,7 +604,6 @@ export const akcje = {
   'komiks-efekt': () => obsluzAkcjeKomiksu('komiks-efekt'),
   'komiks-mostek': () => obsluzAkcjeKomiksu('komiks-mostek'),
   'komiks-kadry': () => obsluzAkcjeKomiksu('komiks-kadry'),
-  'komiks-ujecia': async () => (await import('./komiks-dymki-ujecia.js')).oknoPaneluUjec(), // panel ujęć obok strony (#455)
   'komiks-podziel': () => obsluzAkcjeKomiksu('komiks-podziel'),
   'komiks-scenariusz': () => obsluzAkcjeKomiksu('komiks-scenariusz'),
   'komiks-dymki': () => obsluzAkcjeKomiksu('komiks-dymki'),
@@ -707,14 +705,6 @@ kontener.addEventListener('dragover', (e) => e.preventDefault());
 kontener.addEventListener('drop', (e) => {
   e.preventDefault();
   // Element przeciągnięty z biblioteki: staje w miejscu upuszczenia (#131A).
-  // Ujęcie komiksu z panelu Ujęcia (#455): na kadr albo na wolne miejsce strony.
-  const ujecie = e.dataTransfer.getData('text/x-ujecie');
-  if (ujecie) {
-    const p = edytor.canvas.getScenePoint(e);
-    import('./komiks-narzedzia.js').then((k) => k.upuscUjecie(ujecie, { x: p.x, y: p.y }))
-      .then(() => import('./komiks-dymki-ujecia.js')).then((m) => m.odswiezPanelUjec()).catch((er) => powiadom(er.message, true));
-    return;
-  }
   const zBiblioteki = e.dataTransfer.getData(TYP_PRZECIAGANIA);
   if (zBiblioteki) {
     const [kat, el] = zBiblioteki.split('|');

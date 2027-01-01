@@ -13,12 +13,12 @@ import { useJezyk } from '../komponenty/jezyk';
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
 export interface OpcjePdf {
-  tryb: string; wersjaKomiksu: string; zakres: string; strony: string; druk: string; uklad: string; formatArkusza: string; skladka: string;
+  tryb: string; zakres: string; strony: string; druk: string; uklad: string; formatArkusza: string; skladka: string;
   pelzanie: string; dpi: string; krzywe: boolean; cmyk: boolean; uszlachetnienia: string; pdfx: string; zdjeciaCmyk: boolean; podzial: string;
   ile: string; czcionki: boolean; nawigacja: boolean;
 }
 export interface StanPdf {
-  opcje: OpcjePdf; jakosci: OpcjaWyboru[]; wersje: OpcjaWyboru[] | null;
+  opcje: OpcjePdf; jakosci: OpcjaWyboru[];
   etykietaDpi: string; opisTrybu: string; opisKolorow: string; pokazUszl: boolean; etykietaZdjecia: string; nazwaProfilu: string; opisPdfx: string;
   opisArkuszy: string; podsumowanie: string; nawigacjaWylaczona: boolean;
   uwagiTytul: string; uwagi: { opis: string; powazna: boolean }[]; uwagiPowazne: boolean;
@@ -50,7 +50,7 @@ export function UstawieniaPdf({ akcje }: { akcje: AkcjePdf }) {
   useJezyk();
   const s = useSyncExternalStore(akcje.sluchaj, akcje.stan);
   const o = s.opcje;
-  const wybor = (k: 'tryb' | 'zakres' | 'druk' | 'uklad' | 'formatArkusza' | 'skladka' | 'uszlachetnienia' | 'pdfx' | 'podzial' | 'dpi' | 'wersjaKomiksu', opcje: OpcjaWyboru[]) => (
+  const wybor = (k: 'tryb' | 'zakres' | 'druk' | 'uklad' | 'formatArkusza' | 'skladka' | 'uszlachetnienia' | 'pdfx' | 'podzial' | 'dpi', opcje: OpcjaWyboru[]) => (
     <PoleWyboru name={k} opcje={opcje} wartosc={o[k]} onZmiana={(w) => akcje.ustaw({ [k]: w })} />
   );
   const pole = (napis: string, k: Parameters<typeof wybor>[0], opcje = opcjeListy(k), id?: string, klasa = 'pole') => (
@@ -68,7 +68,6 @@ export function UstawieniaPdf({ akcje }: { akcje: AkcjePdf }) {
         <legend>{t('formPdf.dzialPlik')}</legend>
         {pole(t('formPdf.rodzajPliku'), 'tryb')}
         <p className="podpowiedz" id="pdf-opis-trybu">{s.opisTrybu}</p>
-        {s.wersje && pole(t('formPdf.wersjaKomiksu'), 'wersjaKomiksu', s.wersje, 'pdf-pole-wersja')}
         {pole(t('formPdf.zakres'), 'zakres')}
         <fieldset className="lista-sekcji-eksportu" id="pdf-pole-sekcje" hidden={o.zakres !== 'sekcje'}><legend>{t('oknaEksportu.sekcje')}</legend><div id="pdf-lista-sekcji" /></fieldset>
         {o.zakres === 'strony' && (

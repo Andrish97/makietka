@@ -69,7 +69,7 @@ export function wierszDymka(tabela, klucz, kolumnaTekstu = null) {
 // kolorPostaci(imię) → kolor wypełnienia dymka z karty postaci (#368) albo null.
 // uklad(klucz) (#455) – ułożenie dymka ustawione przy ujęciu: { x, y, w, ox, oy } – części kadru (lewy górny róg,
 // szerokość, czubek ogonka); nowy dymek staje wtedy w tym miejscu kadru.
-export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStrony, noweId, styl = null, kolorPostaci = () => null, uklad = () => null }) {
+export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStrony, noweId, styl = null, kolorPostaci = () => null, uklad = () => null, tylkoUjecia = false }) {
   const k = kolumnyDialogu(tabela, kolumnaTekstu);
   const wynik = { dodane: 0, zmienione: 0, usuniete: 0, pominiete: [] };
   if (k.strona < 0 || k.tekst < 0) throw new Error('W tabeli brakuje kolumny „strona” albo „tekst”.');
@@ -92,6 +92,7 @@ export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStr
   const ileKadrow = new Map();
   for (const w of wiersze) ileKadrow.set(w.strona, Math.max(ileKadrow.get(w.strona) || 0, w.kadr));
   const wKadrze = new Map();
+  const stos = new Map(); // ręcznie: górna krawędź następnego nowego dymka w kadrze
   const kwestie = new Map();
   for (const w of wiersze) {
     const kp = `${w.strona}|${w.kadr}|${bezOgonkow(w.postac)}`;
@@ -116,6 +117,12 @@ export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStr
   };
   for (const w of wiersze) {
     const cel = poUjeciu.get(`${w.strona}|${w.kadr}`);
+    // komiks układany ręcznie (tylkoUjecia): dymek tylko w kadrze z tym ujęciem – ujęcie bez miejsca czeka bez dymka,
+    // a dymek, który już jest, zostaje tam, gdzie go postawiono
+    if (tylkoUjecia && !cel) {
+      for (const s2 of strony) { const d = (s2.obiekty || []).find((o) => o.z_dialogu?.tabela === tabela.id && o.z_dialogu?.klucz === w.klucz); if (d) uzyte.add(d); }
+      continue;
+    }
     const strona = cel?.strona || strony[w.strona - 1];
     const kadrNaStronie = cel?.kadr ?? w.kadr;
     if (!strona) { wynik.pominiete.push(t('kod.dialogi.brakStrony', { nr: w.nr + 1, strona: w.strona })); continue; }
@@ -146,19 +153,29 @@ export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStr
     // ciąg dalszy kwestii tej samej postaci (mostek, #371): tuż pod poprzednim dymkiem, lekko w prawo, bez ogonka
     const dalszy = ciagDalszy(w) ? poprzedni.obiekt : null;
     const left = u ? obszar.x + u.x * obszar.w : dalszy ? Math.min(obszar.x + obszar.w - szer - 3, (dalszy.left || 0) + 6) : obszar.x + 3 + (nr % 2 ? obszar.w - szer - 6 : 0);
-    const top = u ? obszar.y + u.y * obszar.h : dalszy ? (dalszy.top || 0) + wysokoscDymka(dalszy) + 4 : obszar.y + 3 + nr * Math.min(14, obszar.h / 4);
+    let top = u ? obszar.y + u.y * obszar.h : dalszy ? (dalszy.top || 0) + wysokoscDymka(dalszy) + 4 : obszar.y + 3 + nr * Math.min(14, obszar.h / 4);
+    let leftR = left;
+    // ręcznie: nowe dymki kadru jeden pod drugim w lewym górnym rogu (kolejność czytania), dalej przesuwa się je samemu
+    let szerR = szer;
+    if (tylkoUjecia && !u) {
+      // szerokość z tekstu (krótka kwestia – mały dymek), odstęp od krawędzi kadru na obrys dymka
+      szerR = Math.min(szer, Math.max(12, String(w.tekst).length * 3.53 * 0.56 + 4));
+      leftR = dalszy ? left : obszar.x + 6;
+      top = dalszy ? top : (stos.get(klucz) ?? obszar.y + 5);
+    }
     const ogonekU = u && u.ox != null ? { x: obszar.x + u.ox * obszar.w - left, y: obszar.y + u.oy * obszar.h - top } : null;
     const d = {
-      type: 'textbox', id: noweId(), left, top, width: szer, text: w.tekst, styles: [],
+      type: 'textbox', id: noweId(), left: leftR, top, width: szerR, text: w.tekst, styles: [],
       fontFamily: 'Comic Neue', fontSize: Math.round((10 * 25.4 / 72) * 1000) / 1000, fontWeight: w.rodzaj === 'krzyk' ? 'bold' : 'normal',
       fill: '#1a1a1a', lineHeight: 1.1, textAlign: w.rodzaj === 'narracja' ? 'left' : 'center', strokeWidth: 0,
       wielkosc_liter: 'wielkie', spojniki: true, zasady_pl: true, nazwa,
       ...(styl ? { ...styl.wartosci, styl: styl.id, ...(w.rodzaj === 'krzyk' ? { fontWeight: 'bold' } : {}), textAlign: w.rodzaj === 'narracja' ? 'left' : 'center' } : {}),
-      dymek: domyslnyDymek({ rodzaj: w.rodzaj, wypelnienie: (w.postac && kolorPostaci(w.postac)) || undefined, ogonek: w.rodzaj === 'narracja' || (u ? u.ox == null : (dalszy && !nowe.has(dalszy))) ? null : (ogonekU || { x: szer * (nr % 2 ? 0.7 : 0.3), y: Math.min(28, obszar.h * 0.45) }) }),
+      dymek: domyslnyDymek({ rodzaj: w.rodzaj, wypelnienie: (w.postac && kolorPostaci(w.postac)) || undefined, ogonek: w.rodzaj === 'narracja' || (u ? u.ox == null : (dalszy && !nowe.has(dalszy))) ? null : (ogonekU || (tylkoUjecia ? { x: szerR * 0.35, y: Math.min(18, obszar.h * 0.3) } : { x: szer * (nr % 2 ? 0.7 : 0.3), y: Math.min(28, obszar.h * 0.45) })) }),
       z_dialogu: { tabela: tabela.id, klucz: w.klucz, wiersz: w.nr },
     };
     // ogonek ma ostatni dymek ciągu (para ustawiona teraz – wcześniej ustawionego ogonka nie ruszamy)
     if (dalszy && nowe.has(dalszy) && !uklad(dalszy.z_dialogu?.klucz)) dalszy.dymek.ogonek = null;
+    if (tylkoUjecia && !u) stos.set(klucz, top + wysokoscDymka(d) + 5);
     nowe.add(d);
     strona.obiekty.push(d);
     polacz(w, d);

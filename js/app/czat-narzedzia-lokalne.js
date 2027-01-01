@@ -10,7 +10,7 @@ import { generujObraz, PROPORCJE } from '../ai-obrazy.js';
 import { zadanie } from '../ai-dostawcy.js';
 import { otwartySejf } from './sejf-ai.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu, kosztZUzycia, zapiszWydatek, wLimicie, wydatki } from '../ai-koszty.js';
-import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu, listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, opisPostepuUjec, MAX_BLEDOW_Z_RZEDU, zlozStrony, ukladyStrony, ustawPodzial, ustawKolejnosc } from './komiks-narzedzia.js';
+import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu, listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, opisPostepuUjec, MAX_BLEDOW_Z_RZEDU } from './komiks-narzedzia.js';
 import { postep as pasekPostepu } from '../postep.js';
 import { jakoscKomiksu } from '../komiks-ai.js';
 import { sekcjeKomiksu, aktywnyKomiks, ustawAktywnyKomiks } from './komiks-narzedzia.js';
@@ -35,13 +35,8 @@ export const NARZEDZIA_LOKALNE = [
   },
   {
     name: 'rysuj_ujecia',
-    description: 'Komiks, najpierw ujęcia: rysuje obrazy kadrów wprost ze scenariusza, każdy w kształcie ujęcia (kolumna „kształt”, pusta – automatycznie), do obrazów projektu – bez stron; potem zloz_strony. Domyślnie ujęcia bez obrazu; strona i kadry zawężają (kadry – rysuje od nowa). Kosztuje.',
+    description: 'Komiks: rysuje obrazy kadrów scenariusza. Ujęcie przypisane do kadru na stronie trafia do niego w jego kształcie; inne – do obrazów projektu w kształcie z kolumny „kształt” (pusta – automatycznie). Strony układa użytkownik. Domyślnie ujęcia bez obrazu; strona i kadry zawężają (kadry – rysuje od nowa). Kosztuje.',
     inputSchema: { type: 'object', properties: { komiks: KOMIKS, strona: { type: 'integer', minimum: 1 }, kadry: { type: 'array', items: { type: 'integer' } }, jakosc: JAKOSC, wzor_stylu: { type: 'string' } } },
-  },
-  {
-    name: 'zloz_strony',
-    description: 'Komiks: składa strony z ujęć – ujęcia to lista (kolejność scenariusza albo kolejnosc), strony to kolejne grupy ujęć; układ dobrany do kształtów obrazów, obrazy w kadrach, dymki idą za kadrami. podzial – ujęcia „strona/kadr”, od których zaczynają się strony; strony – numery stron komiksu (domyślnie wszystkie); uklad – wariant układu (1 – najlepszy). Nic nie kosztuje.',
-    inputSchema: { type: 'object', properties: { komiks: KOMIKS, podzial: { type: 'array', items: { type: 'string' } }, kolejnosc: { type: 'array', items: { type: 'string' } }, strony: { type: 'array', items: { type: 'integer' } }, uklad: { type: 'integer', minimum: 1 } } },
   },
   {
     name: 'ustaw_dymki',
@@ -96,7 +91,7 @@ export async function wybierzKomiks(komiks) {
   if (st && p.strony[stan.indeks]?.sekcja !== st.sekcja) await window.seriodruk.przejdzDoStrony(p.strony.indexOf(st));
   return glowny;
 }
-const KOMIKSOWE = new Set(['rysuj_kadry', 'rysuj_ujecia', 'zloz_strony', 'ustaw_dymki', 'szacuj_koszt']);
+const KOMIKSOWE = new Set(['rysuj_kadry', 'rysuj_ujecia', 'ustaw_dymki', 'szacuj_koszt']);
 export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pasek = null }) {
   const j = biezacyJezyk();
   if (a?.komiks && KOMIKSOWE.has(nazwa)) await wybierzKomiks(a.komiks);
@@ -167,7 +162,7 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pas
   if (nazwa === 'rysuj_ujecia') {
     // Najpierw ujęcia (#451): ze scenariusza, bez stron.
     const wybrane = listaUjec().filter((u) => (!a.strona || u.strona === a.strona) && (a.kadry?.length ? a.strona && a.kadry.includes(u.kadr) : !u.obraz));
-    if (!wybrane.length) return a.strona ? `Na stronie ${a.strona} scenariusza nie ma ujęć do narysowania.` : 'Wszystkie ujęcia scenariusza mają już obraz (albo nie ma scenariusza). Złóż strony: zloz_strony.';
+    if (!wybrane.length) return a.strona ? `Na stronie ${a.strona} scenariusza nie ma ujęć do narysowania.` : 'Wszystkie ujęcia scenariusza mają już obraz (albo nie ma scenariusza).';
     const poz = pozycjeUjec(wybrane);
     const zl = szacujUjecia(poz, a.jakosc || jakoscKomiksu(stan.projekt));
     limit(zl, j);
@@ -186,28 +181,7 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pas
     } finally { clearInterval(zegar); wlasny?.koniec(); }
     const nieudane = [...w.bledy.map((b) => `${b.ref} (${b.blad})`), ...w.pominiete.map((r) => `${r} (nie rysowano – przerwano po ${MAX_BLEDOW_Z_RZEDU} błędach z rzędu)`)];
     const gotoweRef = poz.map((x) => `${x.strona}/${x.kadr}`).filter((r) => !w.bledy.some((b) => b.ref === r) && !w.pominiete.includes(r));
-    return `Narysowano ${w.gotowe} z ${poz.length} ujęć (${wybrane.filter((u) => gotoweRef.includes(`${u.strona}/${u.kadr}`)).map((u) => `${u.strona}/${u.kadr} ${u.ksztalt}`).join(', ')}), koszt ok. ${opisKosztu(w.zl, j)}.${w.zPamieci ? ` ${w.zPamieci} z pamięci wyników (to samo zapytanie było już narysowane – bez kosztu).` : ''}${w.wyciete ? ` ${w.wyciete} wyciętych z rysunku sceny (bez kosztu).` : ''}${nieudane.length ? ` Nie udało się: ${nieudane.join('; ')} – narysuj je jeszcze raz (strona i kadry).` : ''}${w.pasy.length ? ` Uwaga: ujęcia ${w.pasy.join(', ')} mają pusty jednolity pas (miejsce zostawione na tekst) – narysuj je jeszcze raz (strona i kadry).` : ''} Teraz zloz_strony.`;
-  }
-  if (nazwa === 'zloz_strony') {
-    const czysty = (l) => l.map((r) => String(r).replace(/\s/g, ''));
-    if (a.kolejnosc?.length) {
-      const znane = new Set(listaUjec().map((u) => u.ref));
-      const zle = czysty(a.kolejnosc).filter((r) => !znane.has(r));
-      if (zle.length) throw new Error(`Nie ma ujęć ${zle.join(', ')} – ujęcia to „strona/kadr” scenariusza: ${[...znane].join(', ')}.`);
-      ustawKolejnosc(czysty(a.kolejnosc));
-    }
-    if (a.podzial?.length) {
-      const znane = new Set(listaUjec().map((u) => u.ref));
-      const zle = a.podzial.filter((r) => !znane.has(String(r).replace(/\s/g, '')));
-      if (zle.length) throw new Error(`Nie ma ujęć ${zle.join(', ')} – ujęcia to „strona/kadr” scenariusza: ${[...znane].join(', ')}.`);
-      ustawPodzial(a.podzial.map((r) => String(r).replace(/\s/g, '')));
-    }
-    const strony = a.strony?.length ? a.strony : null;
-    const warianty = a.uklad ? Object.fromEntries((strony || [...new Set(listaUjec().map((u) => u.naStronie))]).map((n) => [n, a.uklad - 1])) : {};
-    const w = await zlozStrony({ strony, warianty });
-    const plan = listaUjec();
-    const nr = [...new Set(plan.map((u) => u.naStronie))].filter((n) => !strony || strony.includes(n));
-    return `Złożono ${w.stron} stron(y): ${w.kadrow} kadrów, w tym ${w.obrazow} z obrazem. Strony: ${nr.map((n) => `${n} – ujęcia ${plan.filter((u) => u.naStronie === n).map((u) => u.ref).join(', ')} (wariantów układu: ${ukladyStrony(n).length})`).join('; ')}. Dymki z kwestii: ustaw_dymki.`;
+    return `Narysowano ${w.gotowe} z ${poz.length} ujęć (${wybrane.filter((u) => gotoweRef.includes(`${u.strona}/${u.kadr}`)).map((u) => `${u.strona}/${u.kadr} ${u.ksztalt}`).join(', ')}), koszt ok. ${opisKosztu(w.zl, j)}.${w.zPamieci ? ` ${w.zPamieci} z pamięci wyników (to samo zapytanie było już narysowane – bez kosztu).` : ''}${w.wyciete ? ` ${w.wyciete} wyciętych z rysunku sceny (bez kosztu).` : ''}${nieudane.length ? ` Nie udało się: ${nieudane.join('; ')} – narysuj je jeszcze raz (strona i kadry).` : ''}${w.pasy.length ? ` Uwaga: ujęcia ${w.pasy.join(', ')} mają pusty jednolity pas (miejsce zostawione na tekst) – narysuj je jeszcze raz (strona i kadry).` : ''} Obrazy ujęć przypisanych do kadrów są już na stronach; pozostałe czekają w obrazach projektu.`;
   }
   throw new Error(`Nieznane narzędzie ${nazwa}.`);
 }

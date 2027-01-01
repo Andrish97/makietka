@@ -17,7 +17,7 @@ import { t as tt } from './jezyk.js';
 import { zamontuj, flushSync } from './react/wyspy.js';
 
 const POCZATEK = {
-  tryb: 'wektor', wersjaKomiksu: 'obie', zakres: 'wszystko', strony: '', druk: 'drukarnia', uklad: 'zwykly', formatArkusza: 'auto', skladka: '16',
+  tryb: 'wektor', zakres: 'wszystko', strony: '', druk: 'drukarnia', uklad: 'zwykly', formatArkusza: 'auto', skladka: '16',
   pelzanie: '0', dpi: '300', krzywe: false, cmyk: false, uszlachetnienia: 'plyty', pdfx: '', zdjeciaCmyk: false, podzial: 'jeden', ile: '50',
   czcionki: false, nawigacja: true,
 };
@@ -25,18 +25,17 @@ const POCZATEK = {
 export class OknoPdf {
   // projekt() → bieżący projekt, sekcja() → bieżąca sekcja, przedEksportem() –
   // zapisuje to, co jest na płótnie, do projektu.
-  // wersjeKomiksu() → { slajdy: id sekcji slajdów, druk: czy jest wersja druku } albo null (#468, #470).
   // Treść okna rysuje React (interfejs/src/okna/Pdf.tsx); tu stan, opisy i eksport.
   // kontener – miejsce na ustawienia w oknie „Eksport”, okno – samo okno „Eksport” (zamykane po eksporcie).
-  constructor({ projekt, sekcja, przedEksportem, wersjeKomiksu = () => null, zapiszProjekt = () => {}, kontener, okno }) {
-    this.zrodlo = { projekt, sekcja, przedEksportem, wersjeKomiksu, zapiszProjekt };
+  constructor({ projekt, sekcja, przedEksportem, zapiszProjekt = () => {}, kontener, okno }) {
+    this.zrodlo = { projekt, sekcja, przedEksportem, zapiszProjekt };
     this.okno = okno;
     this.kontener = kontener;
     this.trwa = false;
     this.przerwane = false;
     this.profilWlasny = null; // profil od drukarni: plik .icc z dysku (zostaje w pamięci okna, nie w projekcie)
     this.widok = {
-      opcje: { ...POCZATEK }, jakosci: JAKOSCI_PDF.map((j) => ({ wartosc: String(j.dpi), tekst: j.opis })), wersje: null,
+      opcje: { ...POCZATEK }, jakosci: JAKOSCI_PDF.map((j) => ({ wartosc: String(j.dpi), tekst: j.opis })),
       etykietaDpi: '', opisTrybu: '', opisKolorow: '', pokazUszl: false, etykietaZdjecia: '', nazwaProfilu: '', opisPdfx: '',
       opisArkuszy: '', podsumowanie: '', nawigacjaWylaczona: false,
       uwagiTytul: '', uwagi: [], uwagiPowazne: false, komunikat: '', trwa: false, eksportujWylaczony: false,
@@ -53,7 +52,7 @@ export class OknoPdf {
       },
     }));
     this.sekcje = $('#pdf-lista-sekcji'); // pola sekcji rysuje js/zakres-eksportu.js – poza Reactem
-    this.sekcje.addEventListener('change', () => { this.dopasujWersjeKomiksu(); this.odswiez(); });
+    this.sekcje.addEventListener('change', () => this.odswiez());
     this.plikProfilu = Object.assign(document.createElement('input'), { type: 'file', accept: '.icc,.icm', hidden: true, id: 'pdf-plik-profilu' });
     document.body.append(this.plikProfilu);
     this.plikProfilu.addEventListener('change', async (e) => {
@@ -80,8 +79,6 @@ export class OknoPdf {
     if ('nawigacja' in z) this.nawigacjaRecznie = true;
     else if (!this.czcionkiRecznie && ('tryb' in z || 'krzywe' in z)) o.czcionki = o.tryb === 'obraz' || o.krzywe;
     flushSync(() => this.ustaw({ opcje: o }));
-    if ('wersjaKomiksu' in z) this.ustawWersjeKomiksu(z.wersjaKomiksu);
-    else if ('zakres' in z) this.dopasujWersjeKomiksu();
     this.odswiez();
   }
 
@@ -101,10 +98,6 @@ export class OknoPdf {
     const skl = this.zrodlo.projekt().sekcje.map((s) => Number(s.skladka)).find((k) => [4, 8, 16, 32].includes(k));
     if (skl) opcje.skladka = String(skl);
     flushSync(() => this.ustaw({ opcje, komunikat: '' }));
-    // Komiks w dwóch wersjach (#468): skrót „Wersja komiksu” – na start wersja bieżącej sekcji.
-    const slajdy = this.sekcjaSlajdow();
-    if (slajdy && zap.zapisany) this.dopasujWersjeKomiksu(); // także zapisany „cały projekt” (obie wersje)
-    else if (slajdy) this.ustawWersjeKomiksu(this.zrodlo.sekcja()?.id === slajdy.id || !this.zrodlo.wersjeKomiksu()?.druk ? 'slajdy' : 'druk');
     // Rzeczy do sprawdzenia przed drukiem – nie blokują eksportu.
     const pokazUwagi = (wszystkie) => {
       const uwagi = najpierwPowazne(wszystkie);
@@ -127,46 +120,6 @@ export class OknoPdf {
     });
   }
 
-  // Sekcja slajdów komiksu, gdy skrót ma sens: slajdy już złożone i obok nich inne sekcje (druk, okładka…); inaczej null.
-  sekcjaSlajdow() {
-    const w = this.zrodlo.wersjeKomiksu();
-    const lista = [...this.sekcje.querySelectorAll('input[name="sekcje_eksportu"]')].map((i) => i.value);
-    const sl = w && lista.includes(w.slajdy) && lista.length > 1 ? this.zrodlo.projekt().sekcje.find((s) => s.id === w.slajdy) : null;
-    // tryb Slajdy: bez „Druk”, a „cały projekt” to slajdy z okładką
-    const wersje = sl ? [
-      { wartosc: 'druk', tekst: tt('formPdf.wersjaDruk'), ukryta: !w.druk },
-      { wartosc: 'slajdy', tekst: tt('formPdf.wersjaSlajdy') },
-      { wartosc: 'obie', tekst: tt(w.druk ? 'formPdf.wersjaObie' : 'formPdf.wersjaZOkladka') },
-      { wartosc: 'wlasne', tekst: tt('formPdf.wersjaWlasne'), ukryta: true },
-    ] : null;
-    if (JSON.stringify(wersje) !== JSON.stringify(this.widok.wersje)) flushSync(() => this.ustaw({ wersje }));
-    return sl;
-  }
-  // druk – wszystkie sekcje bez slajdów; slajdy – sama sekcja slajdów, do oglądania; obie – cały projekt.
-  ustawWersjeKomiksu(wersja) {
-    const sl = this.sekcjaSlajdow();
-    if (!sl || !['druk', 'slajdy', 'obie'].includes(wersja)) return;
-    for (const i of this.sekcje.querySelectorAll('input[name="sekcje_eksportu"]')) i.checked = wersja === 'slajdy' ? i.value === sl.id : i.value !== sl.id;
-    const z = { wersjaKomiksu: wersja, zakres: wersja === 'obie' ? 'wszystko' : 'sekcje' };
-    if (wersja === 'slajdy') z.druk = 'podglad';
-    flushSync(() => this.ustaw({ opcje: { ...this.widok.opcje, ...z } }));
-    this.odswiez();
-  }
-  // Zakres zmieniony ręcznie – skrót pokazuje pasującą wersję albo „Własny wybór sekcji”.
-  dopasujWersjeKomiksu() {
-    const sl = this.sekcjaSlajdow();
-    if (!sl) return;
-    const o = this.widok.opcje;
-    const wybrane = new Set(wybraneSekcje(this.sekcje));
-    const wszystkie = [...this.sekcje.querySelectorAll('input[name="sekcje_eksportu"]')].map((i) => i.value);
-    const druk = wszystkie.filter((id) => id !== sl.id);
-    const drukDostepny = this.zrodlo.wersjeKomiksu()?.druk;
-    const wersjaKomiksu = o.zakres === 'wszystko' ? 'obie'
-      : o.zakres !== 'sekcje' ? 'wlasne'
-        : wybrane.size === 1 && wybrane.has(sl.id) ? 'slajdy'
-          : !wybrane.has(sl.id) && druk.every((id) => wybrane.has(id)) && drukDostepny ? 'druk' : 'wlasne';
-    flushSync(() => this.ustaw({ opcje: { ...o, wersjaKomiksu } }));
-  }
 
   zamknij() {
     if (this.trwa) { this.przerwane = true; return; }

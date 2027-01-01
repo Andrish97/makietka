@@ -78,7 +78,6 @@ async function wEdytorzeBez(z, pasek) {
   const u = z.ustawienia || {};
   if (z.rodzaj === 'biblioteka') return wstawElement(u);
   // złożenie stron z ujęć (#451) jedzie zleceniem „dymki” z trybem – nic nie kosztuje, robi edytor
-  if (z.rodzaj === 'dymki' && u.tryb === 'zloz') return { opis: await wykonajLokalne('zloz_strony', u, {}) };
   if (z.rodzaj === 'dymki') return { opis: await wykonajLokalne('ustaw_dymki', { kolumna: u.kolumna, komiks: u.komiks }, {}) };
   await kluczGemini();
   const informuj = (tekst) => pasek.opis(tekst);

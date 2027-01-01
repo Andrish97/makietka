@@ -6,6 +6,7 @@ import { wymiaryFormatu } from '../projekt.js';
 import { listaFormatow, etykietaFormatu } from './formaty-opcje.js';
 import { zmienFormat, elementyPozaStrona, nazwaFormatu } from '../format-projektu.js';
 import { przeliczOkladki } from '../okladka.js';
+import { skutkiFormatuKomiksu, opisUciecia } from '../komiks-format.js';
 import { $, powiadom } from '../ui.js';
 import { przedDlugaCzynnoscia } from '../postep.js';
 import { stan, biezacaStrona, edytor } from './kontekst.js';
@@ -73,6 +74,11 @@ function podgladFormatu() {
   if (poza) uwagi.push(tt('zmianaFormatu.naTejStroniePoza', { poza, x: poza === 1 ? tt('zmianaFormatu.elementWyjdzie') : tt('zmianaFormatu.elementyWyjda') }));
   const okl = stan.projekt.sekcje.filter((s) => zakres.includes(s.id) && s.okladka);
   if (okl.length) uwagi.push('Okładka zmieni się sama – liczy się z formatu środka.');
+  // komiks: ucięte kadry i dymki oraz kadry z obrazem o innym kształcie (całe sekcje komiksu, nie tylko ta strona)
+  const k = skutkiFormatuKomiksu(stan.projekt, zakres, o, o);
+  if (k.kadry || k.dymki) uwagi.push(tt('komiksFormat.uwagaPoza', { ile: opisUciecia(k) }));
+  if (k.przyciete) uwagi.push(tt('komiksFormat.uwagaPrzyciete', { n: k.przyciete }));
+  if (k.kadry || k.dymki || k.przyciete) uwagi.push(tt('komiksFormat.uwagaCofnij'));
   return { przed: schemat(sekcja, strona), po: schemat(kopia.sekcje[0], kopia.strony[0]), uwagi: uwagi.join(' ') };
 }
 

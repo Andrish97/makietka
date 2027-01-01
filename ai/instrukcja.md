@@ -1292,7 +1292,7 @@ Na arkuszu zakładki są jasnoszare z numerem pary, a ten sam numer stoi przy kr
 
 ### 10.13 Komiks
 
-Komiks zrobisz jako zeszyt, książkę, luźne kartki albo plik do oglądania na ekranie. Wszystko działa bez AI; AI (z gwiazdką ✦) może pomóc napisać scenariusz i narysować kadry.
+Komiks zrobisz jako zeszyt, książkę, luźne kartki albo plik do oglądania na ekranie. Strony układasz sam – z gotowych układów kadrów – a Makietka pilnuje scenariusza, postaci i dymków. Wszystko działa bez AI; AI (z gwiazdką ✦) może pomóc napisać scenariusz i narysować ujęcia.
 
 **Jak zacząć**
 
@@ -1307,31 +1307,33 @@ W szablonie wybierasz **Formę** komiksu:
 | **Zeszyt (broszura) z okładką – do druku** | Okładka zeszytowa (z miejscem na tytuł i rysunek) i strony komiksu, zszywane. |
 | **Książka w miękkiej oprawie – do druku** | Okładka z grzbietem i strony komiksu. |
 | **Luźne kartki – bez okładki** | Same strony komiksu, np. do wydruku w domu. |
-| **Na ekran – PDF albo prezentacja (poziomo)** | Strony poziome jak slajdy, bez spadu – do oglądania w podglądzie albo jako PDF na ekran. |
+| **Na ekran – PDF albo prezentacja (poziomo)** | Slajdy 16:9 bez spadu – do oglądania w podglądzie albo jako PDF na ekran. |
 
-![Strona komiksu z kadrami i dymkami; na pasku Kadry, Dymek i Komiks](https://makietka.app/img/instrukcja/k-komiks.png)
+**Format najpierw.** Format stron komiksu ustawiasz w ustawieniach sekcji (rozdział „10.4 Ustawienia sekcji”): karty z kształtem strony – A4, A5, B5, **Zeszyt amerykański** (168 × 260 mm), **Album europejski** (216 × 285 mm), **Powieść graficzna** (170 × 240 mm), **Manga (B6)** (128 × 182 mm), **Ekran 16:9** (320 × 180 mm), **Ekran 4:3** (240 × 180 mm) albo **Własny** – i obok **Pionowo / Poziomo**. Format ekranu to slajdy: bez spadu, a kadry w ich układach idą bez marginesów – zostają tylko przerwy (tak samo w każdej sekcji bez spadu w proporcji 16:9 albo 4:3). Od formatu zależą propozycje układów stron.
+
+![Strona komiksu z kadrami i dymkami; na pasku Układ, Dymek i Komiks](https://makietka.app/img/instrukcja/k-komiks.png)
 
 **Pasek komiksu.** Na stronie komiksu pasek wstawiania ma dodatkowe przyciski:
 
 | Przycisk | Co robi |
 |---|---|
-| **Kadry** | Gotowy układ kadrów na tej stronie, odstęp między kadrami, spad; w tym samym oknie **Podziel kadr**. |
+| **Układ** | Okno **Układ strony**: gotowe układy kadrów dla formatu sekcji – dodajesz stronę albo rozkładówkę z pustymi miejscami na ujęcia albo zmieniasz układ bieżącej strony. |
 | **Dymek ▾** | Menu: dymek **Mowa**, **Myśl**, **Krzyk**, **Szept**, **Narracja** (rozdział „4.14 Dymek”), **Efekt dźwiękowy** („BUM!” dużymi literami z obrysem) i **Mostek** (łączy dwa zaznaczone dymki jednej postaci). |
-| **Komiks** | Panel **Komiks** po prawej: tryb i format, strony z ujęć, dymki i gotowy komiks (opis niżej). |
+| **Komiks** | Panel **Komiks** po prawej: wygląd wszystkich dymków i gotowy komiks (opis niżej). |
 
 Narzędzia AI komiksu – **Scenariusz z AI**, **Obrazy wzorcowe postaci i miejsc**, **Rysuj kadry** – są w menu **AI ▾** (rozdział „7.11 Obraz AI”), a rozmowa z AI – pod **Asystent AI** na górnym pasku (rozdział „25.6 Asystent AI w Makietce (własny klucz)”). Gdy nie masz klucza Google Gemini, pozycje rysowania i pisania są wyszarzone, a na górze menu jest **Nie masz klucza do generowania obrazów i tekstów – dodaj klucz…** (rozdział „7.11 Obraz AI”).
 
-**Komiks w Bibliotece.** **Biblioteka** (rozdział „4.8 Biblioteka”) ma kategorię **Komiks**: dymki każdego rodzaju i efekt dźwiękowy, gotowe układy kadrów (kliknięcie zastępuje kadry na tej stronie; obrazy i dymki zostają), raster i linie ruchu, a na stronie komiksu także **Okna komiksu**: **Panel komiksu**, **Scenariusz**, **Postacie, miejsca i rekwizyty**, **Wgraj gotowe strony** i **Webtoon**. To dobra droga na telefonie, gdzie pasek jest krótszy.
+**Komiks w Bibliotece.** **Biblioteka** (rozdział „4.8 Biblioteka”) ma kategorię **Komiks**: dymki każdego rodzaju i efekt dźwiękowy, raster i linie ruchu, a na stronie komiksu także **Okna komiksu**: **Panel komiksu**, **Scenariusz**, **Postacie, miejsca i rekwizyty**, **Wgraj gotowe strony** i **Webtoon**. To dobra droga na telefonie, gdzie pasek jest krótszy.
 
 #### Jeden widok komiksu
 
 Na stronie komiksu edytor sam staje się widokiem komiksu – bez osobnych okien:
 
 - **Z lewej – Scenariusz**: strony i kadry historii. Kropka przy kadrze mówi, czy ma już obraz. U góry **Narysuj brakujące kadry** (z kosztem) i **W tle za pół ceny**. Na dole **Edytuj scenariusz** – w tym samym panelu dopisujesz strony, kadry, kto jest w kadrze i kwestie (opis niżej, „Krok 1”); **Gotowe** wraca do listy.
-- **Z prawej – Kadr**: wszystko o zaznaczonym kadrze. Na górze obraz ujęcia i jeden przycisk **Narysuj ujęcie** z kosztem (Makietka sama wybiera, czy wyciąć kadr z rysunku sceny, czy narysować go osobno). Pod nim trzy rzeczy: **Kto i gdzie** – miniatury kart w kadrze; klik w postać pokazuje jej **emocję**, **strój** i **co robi**, klik w miejsce albo rekwizyt otwiera kartę; **Przybliżenie i kąt** – kafelki z rysunkiem (widok ogólny, plan pełny, średni, zbliżenie, detal, z góry, z dołu, zza pleców albo „Dobierz samo”); **Co się dzieje** – jedno pole. Niżej krótko **Dymki** kadru. Reszta – rysunek sceny z ramką wycinka, sposób (wycinek albo nowy rysunek), **Wyostrz do druku**, **Narysuj osobno** i układ na stronie – jest zwinięta w **Więcej**.
-- **Na pasku**: **Postacie**, **Miejsca**, **Rekwizyty** i **Styl** otwierają karty w prawym panelu (na górze obraz i to, co najważniejsze; reszta – znak rozpoznawczy, twarz, kolor dymka – w **Więcej**). **Komiks** otwiera panel **Komiks**: **Tryb i format**, **Strony z ujęć** (układanie ujęć na stronach; w trybie ręcznym także **Układ kadrów…**, **Rysuj kadry tej strony…** i **Wgraj gotowe strony…**), **Dymki** (**Ustaw dymki** i wygląd wszystkich dymków) oraz **Gotowy komiks** (**Podgląd**, **PDF…**, **Webtoon**).
+- **Z prawej – Kadr**: wszystko o zaznaczonym kadrze. Na górze obraz ujęcia, **Dopasuj do miejsca** i jeden przycisk **Narysuj ujęcie** z kosztem (Makietka sama wybiera, czy wyciąć kadr z rysunku sceny, czy narysować go osobno). Niżej **Dymki** – kwestie tego kadru – i trzy rzeczy: **Kto i gdzie** – miniatury kart w kadrze; klik w postać pokazuje jej **emocję**, **strój** i **co robi**, klik w miejsce albo rekwizyt otwiera kartę; **Przybliżenie i kąt** – kafelki z rysunkiem (widok ogólny, plan pełny, średni, zbliżenie, detal, z góry, z dołu, zza pleców albo „Dobierz samo”); **Co się dzieje** – jedno pole. Reszta – rysunek sceny z ramką wycinka, sposób (wycinek albo nowy rysunek), **Wyostrz do druku** i **Układ na stronie** – jest zwinięta w **Więcej**.
+- **Na pasku**: **Postacie**, **Miejsca**, **Rekwizyty** i **Styl** otwierają karty w prawym panelu (na górze obraz i to, co najważniejsze; reszta – znak rozpoznawczy, twarz, kolor dymka – w **Więcej**). **Komiks** otwiera panel **Komiks**: **Dymki** (wygląd wszystkich dymków) i **Gotowy komiks** (**Podgląd**, **PDF…**, **Webtoon**).
 
-Narysowane ujęcie od razu staje w swoim kadrze na stronie. Kadr, do którego wstawisz własny obraz, jest chroniony: nowe ujęcia, **Narysuj brakujące kadry** ani **Złóż strony** go nie podmienią.
+Kadr, do którego wstawisz własny obraz, jest chroniony: nowe ujęcia ani **Narysuj brakujące kadry** go nie podmienią.
 
 Na telefonie scenariusz jest w arkuszu **Strony**, a kadr, karty i panel **Komiks** – w arkuszu **Kadr** dolnego menu.
 
@@ -1339,19 +1341,11 @@ Na telefonie scenariusz jest w arkuszu **Strony**, a kadr, karty i panel **Komik
 
 #### Krok 1. Scenariusz
 
-**Edytuj scenariusz** w lewym panelu pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie (panel na czas edycji robi się szerszy). Nie trzeba wpisywać numerów ani pamiętać nazw kolumn. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią z karty postaci (postać w kadrze rozwija emocję, strój i to, co robi), rekwizyty i kwestie jak w rozmowie – buzia mówiącego, rodzaj dymka i tekst. Ujęcie kadru stoi pod polami kadru; nic się nie nakłada. Na telefonie edycja jest w arkuszu **Strony** i przewija się cała.
+**Edytuj scenariusz** w lewym panelu pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie (panel na czas edycji robi się szerszy). Nie trzeba wpisywać numerów ani pamiętać nazw kolumn. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią z karty postaci (postać w kadrze rozwija emocję, strój i to, co robi), rekwizyty i kwestie jak w rozmowie – buzia mówiącego, rodzaj dymka i tekst. Na telefonie edycja jest w arkuszu **Strony** i przewija się cała.
 
-**Ujęcie obok kadru.** Z prawej, przy każdym kadrze, jest jego **ujęcie** – obraz (albo ramka w jego kształcie), pod nim **Miejsce na stronie** i przyciski **Narysuj** / **Jeszcze raz** (AI) oraz **Wgraj…**. Piszesz kadr i od razu widzisz ujęcie.
+Strony scenariusza to strony historii – nie muszą się pokrywać ze stronami komiksu. Które ujęcie stoi na której stronie, decydujesz przy układaniu stron (krok 3).
 
-- **Miejsce na stronie**: cała strona, 1/2, 1/3, 2/3 (pas na całą szerokość albo kolumna), 1/4 (ćwiartka albo pas), 1/6 (pole albo kolumna); w slajdach – cały slajd albo pół slajdu. **Auto** bierze miejsce z ujęcia: widok ogólny – 1/2, plan pełny – 1/4, zbliżenie i detal – 1/6, reszta – 1/3. Kształt obrazu wynika z miejsca i formatu strony (np. 1/3 strony A4 jako pas – szeroki obraz, mniej więcej 2:1).
-- **Podpowiedź**: przy stronie widać, ile miejsca zajmują jej ujęcia (**Zajęte: 5/6 strony**, pełna strona na zielono, za dużo – na pomarańczowo). Przy kadrze Makietka podpowiada miejsce, które dopełni stronę (np. **Podpowiedź: 1/6 strony – pole – dopełni stronę**) – klik je ustawia.
-- **Narysuj ujęcia tej strony** przy stronie rysuje jej ujęcia bez obrazu (po pytaniu o koszt).
-- W trybie **ręcznym** zamiast miejsca jest **Kształt obrazu** i **Wymiar (mm)**, np. 120×80.
-- **Dymki…** (gdy kadr ma kwestie) – okno **Dymki ujęcia**: podgląd ujęcia z dymkami z kwestii. Dymek przesuwasz myszą albo palcem (z klawiatury – strzałkami), uchwyt z prawej zmienia szerokość, kropka to czubek ogonka. Tekst zmieniasz w scenariuszu. Ułożenie zapisuje się w częściach kadru, więc pasuje do każdego układu strony i każdej wersji: dymki, które są już na stronach, przechodzą w to miejsce, a nowe z **Ustaw dymki** stają tam od razu. **Ustaw od nowa** wraca do ułożenia domyślnego. **Dymki należą do ujęcia – jedno ułożenie.** **Złóż strony** stawia dymki z kwestii samo, razem z obrazem ujęcia. Dymek możesz też przesunąć ręcznie w zwykłym edytorze – to zmienia to samo ułożenie, więc dymek stoi tak samo na stronie do druku, na slajdzie i w oknie **Dymki ujęcia**. Osobne ułożenie jest tylko wtedy, gdy slajd ma własny obraz (**Narysuj dla slajdów**) – na start takie jak w druku. W trybie **Rozkładany + slajdy** u góry edytora (i w podglądzie) jest przełącznik **Druk / Slajdy**. Położenie i wielkość pisma liczą się względem samego obrazu ujęcia: na slajdzie (obraz większy) dymek jest proporcjonalnie większy i stoi w tym samym miejscu obrazu co w druku, a gdy kadr przycina obraz, dymek zostaje w kadrze. Okno **Dymki ujęcia** pokazuje prawdziwe dymki – kształt (mowa, krzyk, myśl, szept, narracja), styl „Dialog”, kolor postaci i wielkość pisma jak na stronie. Po przełączeniu Druk / Slajdy edytor zostaje na tej samej stronie (gdy jej w drugiej wersji nie ma – na pierwszej stronie komiksu). Na slajdzie z dwoma ujęciami między nimi jest lekka czarna linia (zablokowana; w druku jej nie ma).
-
-![Okno Dymki ujęcia: dymki z kwestii na obrazie ujęcia, uchwyt szerokości i czubek ogonka](https://makietka.app/img/instrukcja/k-komiks-dymki-ujecia.png)
-
-![Okno Scenariusz: strona, kadry, ujęcie, miejsce, kto jest w kadrze i kwestie](https://makietka.app/img/instrukcja/k-komiks-scenariusz.png)
+![Scenariusz w lewym panelu: strona, kadry, ujęcie, miejsce, kto jest w kadrze i kwestie](https://makietka.app/img/instrukcja/k-komiks-scenariusz.png)
 
 W każdym kadrze:
 
@@ -1361,137 +1355,83 @@ W każdym kadrze:
 | **Miejsce** | Miejsce z kart (krok 2) – jego opis i obraz będą tłem kadru. |
 | **Postacie w kadrze** | Zaznacz postacie widoczne w kadrze, także te, które nic nie mówią. Postać, która dostaje kwestię, zaznacza się sama – odznacz ją, gdy jej nie widać (głos zza drzwi, z telefonu): wtedy to **głos spoza kadru** i AI jej nie narysuje. Kadr bez zaznaczonych postaci AI rysuje bez ludzi i twarzy. Przy każdej postaci w kadrze wybierz **emocję** (radość, smutek, złość, strach, zaskoczenie, ciekawość, spokój, zmęczenie) i wpisz, **co robi**, np. „biegnie, macha ręką”. AI rysuje wtedy postać z tą miną i w tym ruchu. |
 | **Rekwizyty w kadrze** | Przedmioty z kart rekwizytów widoczne w kadrze (np. **Paczka**). Ich opis i obraz wzorcowy idą do AI. |
-| **Strój** | Przy postaci, która ma stroje (krok 2): w jakim stroju jest w tym kadrze. **jak na stronie** – strój ustawiony dla całej strony. |
+| **Strój** | Przy postaci, która ma stroje (krok 2): w jakim stroju jest w tym kadrze. Bez wyboru – domyślny, czyli pierwszy z karty. |
 | **Co widać w kadrze** | Krótko, np. „Ala biegnie uliczką, w tle kamienice”. Nie trafia na stronę – to opis dla rysownika albo AI. |
 | **Kwestie** | **+ Kwestia**: **Kto mówi** (postać z kart albo **Narracja**), **Rodzaj dymka** (mowa, myśl, krzyk, szept) i **Tekst dymka**. Ikona kosza usuwa kwestię. |
 
-**Strój** wybierasz przy postaci w kadrze (gdy postać ma stroje). Postać zawsze ma strój: bez wyboru – domyślny, czyli pierwszy z karty. Dawne „Stroje na tej stronie” przy otwarciu scenariusza przechodzą do kadrów tej strony, więc obrazy się nie zmieniają.
+**+ Kadr** dodaje kadr na stronie, **+ Strona** – nową stronę scenariusza; ikona kosza przy kadrze usuwa kadr. Scenariusz **zapisuje się sam** chwilę po każdej zmianie – nie ma przycisku Zapisz. Zmiany cofniesz przez Ctrl+Z (Cmd+Z). Postacie i miejsca dodasz w kroku 2 – potem wybierzesz je tu z listy.
 
-**+ Kadr** dodaje kadr na stronie, **+ Strona** – nową stronę scenariusza; ikona kosza przy kadrze usuwa kadr. Scenariusz **zapisuje się sam** chwilę po każdej zmianie (u góry: „Zapisano.”) – nie ma przycisku Zapisz. Zmiany cofniesz po zamknięciu studia przez Ctrl+Z (Cmd+Z). Postacie i miejsca dodasz w kroku 2 – potem wybierzesz je tu z listy.
+**Dla zaawansowanych.** Scenariusz to zwykła tabela danych **Scenariusz** (jeden wiersz na kwestię, kolumny **strona**, **kadr**, **ujęcie**, **miejsce**, **w kadrze**, **opis sceny**, **postać**, **tekst**, **rodzaj**). **Tabela** otwiera ją w oknie **Dane** (rozdział „14 Tabele danych”) – tam wkleisz scenariusz z arkusza (rozdział „14.3 Poprawianie danych w aplikacji”) albo dodasz kolumny z innymi językami.
 
-**Dla zaawansowanych.** Scenariusz to zwykła tabela danych **Scenariusz** (jeden wiersz na kwestię, kolumny **strona**, **kadr**, **ujęcie**, **miejsce**, **w kadrze**, **opis sceny**, **postać**, **tekst**, **rodzaj**). **Tabela** w oknie Scenariusz otwiera ją w oknie **Dane** (rozdział „14 Tabele danych”) – tam wkleisz scenariusz z arkusza (rozdział „14.3 Poprawianie danych w aplikacji”) albo dodasz kolumny z innymi językami. Strona 1 to pierwsza strona komiksu (okładka się nie liczy).
-
-**Scenariusz z AI.** **Napisz z AI…** w kroku 1 (albo **AI ▾** → **Scenariusz z AI**) rozpisuje komiks za Ciebie – razem z emocjami i działaniami postaci:
+**Scenariusz z AI.** **Napisz z AI…** (albo **AI ▾** → **Scenariusz z AI**) rozpisuje komiks za Ciebie – razem z emocjami i działaniami postaci:
 
 1. Wybierz **Z pomysłu** i opisz historię w 3–5 zdaniach, np. „Dwie przyjaciółki, Ala i Ola, znajdują pod drzwiami paczkę. W środku jest kotek…”, i ustaw **Ile stron**. Albo wybierz **Z dokumentu** i plik ze scenariuszem lub opowiadaniem: Word (.docx), LibreOffice (.odt), Markdown (.md) albo tekst (.txt). Z Google Docs: **Plik → Pobierz → Microsoft Word**. Dialogi z dokumentu zostają dosłownie.
 2. Kliknij **Rozpisz**. Po kilku sekundach widzisz podgląd: strony, kadry, kto mówi, tekst, co widać w kadrze.
-3. **Zapisz scenariusz** – scenariusz trafia do okna **Scenariusz** (z ujęciami, miejscami i postaciami w kadrach), powstają karty postaci i miejsc (istniejące karty są tylko uzupełniane), a strony bez kadrów dostają kadry. **Wstecz** wraca do opisu bez zapisu.
+3. **Zapisz scenariusz** – scenariusz trafia do lewego panelu (z ujęciami, miejscami i postaciami w kadrach), a powstają karty postaci i miejsc (istniejące karty są tylko uzupełniane). Stron komiksu AI nie układa – robisz to w kroku 3. **Wstecz** wraca do opisu bez zapisu.
 
 Koszt – ok. jeden grosz; widać go przed rozpisaniem.
 
 #### Krok 2. Postacie, miejsca i rekwizyty
 
-**Postacie, miejsca i rekwizyty…** otwiera sekcję **Postacie i świat**: z lewej styl rysunków i karty, z prawej formularz wybranej karty (na wąskim ekranie – pod listą). Opisz postać raz – opis i obraz wzorcowy pilnują, żeby wyglądała tak samo w każdym kadrze (dla Ciebie, rysownika albo AI).
+**Postacie**, **Miejsca** i **Rekwizyty** na pasku otwierają karty w prawym panelu, **Styl** – styl rysunków. Opisz postać raz – opis i obraz wzorcowy pilnują, żeby wyglądała tak samo w każdym kadrze (dla Ciebie, rysownika albo AI).
 
 ![Karty postaci i miejsc](https://makietka.app/img/instrukcja/k-komiks-postacie.png)
 
-- **Postać:** **Imię**, **Wygląd** (np. „8 lat, rude warkocze, zielona sukienka”), **Znak rozpoznawczy** (np. „żółty plecak”), **Charakter**, **Obraz wzorcowy** i **Kolor dymka** (dymki tej postaci dostaną ten kolor tła; biały – zwykły dymek).
+- **Postać:** **Imię**, **Wygląd** (np. „8 lat, rude warkocze, zielona sukienka”), **Znak rozpoznawczy** (np. „żółty plecak”), **Charakter**, **Obraz wzorcowy** i **Kolor dymka** (dymki kwestii tej postaci dostaną ten kolor tła; biały – zwykły dymek).
 - **Miejsce:** **Miejsce** (nazwa), **Opis**, **Pora dnia**, **Światło** i **Obraz wzorcowy** – widok samego miejsca, bez postaci. W kadrach z tym miejscem (wybranym w scenariuszu) obraz miejsca jest tłem, a postacie stają na nim.
-- **Obraz wzorcowy:** **Wybierz obraz…** – rysunek albo zdjęcie z urządzenia; albo **Narysuj z opisu (AI)** – AI rysuje go z pól karty w stylu komiksu (koszt widać przed rysowaniem, ok. 0,14 zł). Postać – cała sylwetka na białym tle; miejsce – szeroki widok bez ludzi.
+- **Obraz wzorcowy:** **Wybierz obraz…** – rysunek albo zdjęcie z urządzenia; albo **Narysuj z opisu (AI)** – AI rysuje go z pól karty w stylu komiksu (koszt widać przed rysowaniem). Postać – cała sylwetka na białym tle; miejsce – szeroki widok bez ludzi.
 - **Rekwizyt:** przedmiot, który wraca w wielu kadrach (plecak, latawiec, mapa) – **Rekwizyt** (nazwa), **Opis**, **Czyj (postać)** i **Obraz wzorcowy** (sam przedmiot na białym tle). W scenariuszu zaznaczasz go w kadrze (**Rekwizyty w kadrze**); rekwizyt wymieniony w opisie sceny AI weźmie i bez zaznaczania. Szablon **Komiks** ma przykładową **Paczkę**.
 - **Twarz i cała postać:** karta postaci ma dwa obrazy. **Twarz** (zbliżenie) pilnuje, kim jest postać; **Cała postać** – strój domyślny. Do AI idą oba. **Narysuj arkusz postaci** rysuje na jednym obrazie tę samą postać z przodu, z boku i w całości – to najlepszy obraz wzorcowy.
 - **Stroje:** w karcie postaci (po zapisaniu) **+ Dodaj strój** – **Strój** (nazwa, np. „piżama”), **Opis stroju** i własny obraz wzorcowy (**Narysuj arkusz postaci** w tym stroju albo **Narysuj z opisu**). Jedna postać i jej twarz, kilka ubrań; pierwszy strój jest domyślny. W scenariuszu wybierasz strój przy postaci w kadrze (bez wyboru – domyślny).
 - **Opis dla AI przy rysowaniu kadru:** składa się sam z kart i scenariusza – ujęcie (ono decyduje o przybliżeniu), „Co widać w kadrze”, postacie w kadrze (strój, emocja, co robi), miejsce i obrazy wzorcowe. Gdy postać ma obraz (twarz, cała postać, strój z obrazem), jej wygląd bierze się z obrazu – opis wyglądu z karty nie idzie. Gdy miejsce ma obraz, idzie tylko jego nazwa i polecenie: obraz miejsca to prawdziwe tło, zachowaj je i wstaw w nie postacie, a kamerę ustaw według ujęcia – bez opisu otoczenia. Rekwizyt z obrazem idzie samą nazwą (wygląd z obrazu), bez obrazu – z opisem i tym, do kogo należy. Wystarczy więc krótko napisać, co się dzieje; otoczenia i wyglądu nie trzeba opisywać, jeśli karty mają obrazy.
 - **Przybliżenie i tło:** gdy miejsce ma obraz, AI dostaje polecenie, żeby najpierw wyobraziło sobie postacie wstawione w ten obraz dokładnie takim, jaki jest, a potem pokazało scenę tak, jakby kamera przybliżyła się albo oddaliła według ujęcia – przy zbliżeniu tło to powiększony fragment tego samego obrazu miejsca.
-- **Ujęcie bazowe sceny** (Przegląd studia → **Rysuj kadry z ujęcia bazowego sceny**): dla każdej sceny – kadry jednej strony scenariusza w jednym miejscu – AI najpierw rysuje szeroki obraz wszystkich postaci na tle z obrazu miejsca, a potem każdy kadr z tego obrazu jako pierwszego wzorca (ta sama scena, to samo tło, ustawienie postaci i światło, kamera według ujęcia). Nowe ujęcie bazowe powstaje, gdy rysujesz naraz co najmniej 2 kadry sceny; pojedynczy kadr korzysta z istniejącego. Kosztuje jeden obraz więcej na scenę (pytanie o koszt to uwzględnia). Ujęcia bazowe są w obrazach projektu – usuń jedno, a narysuje się od nowa.
 - **Obraz referencyjny (jednorazowo):** pod przyciskami rysowania każdej karty (postać, strój, miejsce, rekwizyt) rozwiń **Obraz referencyjny (jednorazowo)**, **Wybierz obraz…** (zdjęcie albo rysunek z urządzenia) i wpisz **Co wziąć z tego obrazu**, np. „fryzura i kolor włosów”, „krój i wzór sukienki”, „kształt plecaka”. Przy najbliższym **Narysuj…** AI dostaje ten obraz i polecenie, żeby wziąć z niego tylko to, a resztę narysować według opisu karty i w stylu projektu. To jednorazowe: po udanym rysunku pole się czyści, a obraz referencyjny nie zapisuje się w karcie ani w obrazach projektu.
-- **Styl rysunków** (u góry okna; każdy kafelek pokazuje tę samą przykładową scenę w danym stylu): **Kolorowa bajka**, **Akwarela**, **Prosty cartoon**, **Manga (czarno-biała)**, **Komiks retro**, **Szkic ołówkiem**, **Komiks europejski (czysta kreska)**, **Komiks o superbohaterach**, **Anime (kolorowe)** albo **Wycinanka z papieru** – obowiązuje we wszystkich obrazach z AI w tym komiksie.
+- **Styl rysunków** (**Styl**; każdy kafelek pokazuje tę samą przykładową scenę w danym stylu): **Kolorowa bajka**, **Akwarela**, **Prosty cartoon**, **Manga (czarno-biała)**, **Komiks retro**, **Szkic ołówkiem**, **Komiks europejski (czysta kreska)**, **Komiks o superbohaterach**, **Anime (kolorowe)** albo **Wycinanka z papieru** – obowiązuje we wszystkich obrazach z AI w tym komiksie.
 - **Style realistyczne:** **Filmowy półrealizm** (realistyczne proporcje, faktury tkanin, filmowe światło, bez konturów) i **Fotorealizm** (prawie zdjęcia).
 - **Własny styl:** kafelek **Własny styl** i pole z opisem stylu – najlepiej po angielsku, jak dla rysownika (technika, kreska, kolory, światło).
 - **Obraz wzorcowy stylu:** jeden przykładowy kadr (**Wybierz obraz…** albo **Z zaznaczonego kadru**). Idzie do AI jako pierwszy przy każdym rysunku komiksu, z prośbą o tę samą technikę, światło i szczegółowość – najlepszy sposób, żeby kontynuować istniejący komiks. **Bez obrazu stylu** go usuwa.
-- Styl stoi na początku każdego opisu dla AI – modele mocniej trzymają się tego, co jest na początku.
 
 ![Karta postaci](https://makietka.app/img/instrukcja/k-komiks-postac.png)
 
 Kliknięcie karty otwiera ją do poprawki, **Zapisz** zapisuje, **Usuń** usuwa kartę (dymki i obrazy na stronach zostają). Karty to zwykłe tabele **Postacie** i **Miejsca** – zobaczysz je też w oknie **Dane**.
 
-#### Krok 3. Kadry i obrazy
+#### Krok 3. Strony i ujęcia
 
-**Strony z ujęć.** Sekcja **Strony** pokazuje ujęcia na stronach komiksu: wszystkie kadry scenariusza jako jedna lista (**Ujęcie 1, 2, 3…**). Obrazy nie zależą od układu stron, więc ten sam zestaw posłuży do druku i do slajdów.
+Strony komiksu układasz sam. Makietka niczego nie składa automatycznie: Ty wybierasz układ strony i to, które ujęcie stoi w którym miejscu.
 
-![Strony: tryb i wersja komiksu, ujęcia na stronach, gotowe układy, Złóż strony](https://makietka.app/img/instrukcja/k-komiks-ujecia.png)
+**1. Dodaj stronę z układu.** **Układ** na pasku otwiera okno **Układ strony** z propozycjami dla formatu sekcji – podziały na ułamki strony (cała, połówki, trzecie, ćwiartki, pasy i kolumny), osobno dla strony pionowej, poziomej i kwadratowej. Pod układami pojedynczej strony są układy całej **Rozkładówki** (także z kadrami przez grzbiet); gdy sekcja ma strony pojedyncze, **Włącz rozkładówki** to zmienia. Dla slajdów są układy: 1 kadr, 2 kadry, 2/3 + 1/3 i 1/3 + 2/3. W tym samym oknie ustawiasz **Wygląd kadrów** (**Ramki** albo **Bez marginesów – tylko przerwy**) (poza slajdami) i **Odstęp między kadrami**, a **Podziel kadr** dzieli kadr linią.
 
-**Tryb komiksu** wybierasz w jednym miejscu: **Przegląd** studia (blok **Tryb komiksu**), razem z formatem – **Format druku** (A4, B5, zeszyt amerykański…) i/lub **Format slajdów** (16:9 albo 4:3), zależnie od trybu. Nagłówek studia zawsze pokazuje tryb i format, np. „Tryb: Rozkładany + slajdy · A4 · 16:9” – klik prowadzi do Przeglądu. W sekcji **Strony** jest już tylko nazwa trybu. Tryby:
+- **Dodaj stronę** (albo **Dodaj rozkładówkę**) dodaje za bieżącą stroną nową stronę z pustymi miejscami na ujęcia. Rozkładówka zaczyna się zawsze od lewej strony – gdy trzeba, przed nią dochodzi pusta strona.
+- **Na tej stronie** (**Na tej rozkładówce**) zastępuje kadry bieżącej strony wybranym układem; obrazy zostają w kadrach o tych samych numerach.
+- Miejsca przechodzące przez grzbiet są niebieskie – twarzy i dymków nie stawiaj przy zgięciu.
 
-| Tryb | Miejsca ujęć | Składanie stron | Wersje |
-|---|---|---|---|
-| **Rozkładany (druk)** | cała, 1/2, 1/3, 2/3, 1/4, 1/6 | samo albo z gotowych układów | druk w formatach |
-| **Slajdy** | cały slajd, pół slajdu | samo albo z gotowych układów | ekran 16:9, rzutnik 4:3 |
-| **Rozkładany + slajdy** | tylko 1/3 i 1/6 – w slajdach 1/3 to cały slajd, 1/6 pół; strona druku = 3 slajdy | samo albo z gotowych układów | obie naraz: sekcja druku i sekcja **Komiks – slajdy** |
-| **Ręczny** | kształt albo wymiar ujęcia | sam: **Wstaw na stronę** albo gotowe siatki kadrów (Kadry) | – (wersję na slajdy zrobisz w kopii projektu) |
+![Okno Układ strony: propozycje układów dla formatu sekcji](https://makietka.app/img/instrukcja/k-komiks-kadry.png)
 
-W trybie **Rozkładany + slajdy** projekt ma dwie wersje naraz: sekcję druku i obok niej sekcję **Komiks – slajdy** (16:9 albo 4:3). **Złóż strony** składa obie z tych samych ujęć, lista stron i podgląd pokazują obie, a w eksporcie PDF pole **Wersja komiksu** wybiera jednym ruchem: **Druk** (wszystkie sekcje bez slajdów), **Slajdy** (sama sekcja slajdów, bez okładki, „Do oglądania”) albo **Obie wersje w jednym pliku**; ręczna zmiana zakresu ustawia „Własny wybór sekcji”. Przełącznik **Druk / Slajdy** w edytorze przechodzi do strony drugiej wersji z tym samym ujęciem (zaznaczonym albo pierwszym na stronie); w podglądzie przewija do drugiej wersji. Ręczne zmiany kadrów zostają w swojej wersji, a dymki są wspólne – przesunięty w jednej wersji przesuwa się i w drugiej. Wyjście z trybu usuwa sekcję slajdów (składa się ją od nowa z ujęć). Nowy obraz ujęcia (także **Narysuj dla slajdów**) od razu trafia do kadrów złożonych stron.
+**2. Wybierz ujęcie dla pustego miejsca.** Kliknij puste miejsce na stronie – panel **Kadr** pokazuje listę ujęć ze scenariusza (z obrazem, jeśli już jest, i numerem strony, na której ujęcie już stoi). Klik w ujęcie wstawia je w to miejsce: obraz (jeśli jest) wypełnia kadr, a kwestie tego ujęcia przychodzą jako dymki w górnym rogu kadru. **Własny obraz…** wstawia w miejsce obraz z urządzenia.
 
-**Okładka i slajd tytułowy.** Tryb dotyczy tylko sekcji komiksu – okładka, wstęp i inne sekcje zostają bez zmian (panel strony w sekcji komiksu pokazuje „Komiks – tryb: …” i przycisk **Zmień tryb w studiu**). W trybach **Slajdy** i **Rozkładany + slajdy** okładka zostaje w formacie druku – przejście na slajdy nie zmienia jej rozmiaru ani układu – i nie trafia do slajdów. Zamiast niej slajdy zaczynają się od **slajdu tytułowego**: obraz i tytuł z przodu okładki (największy napis na przodzie, tym samym krojem), a bez okładki – obraz pierwszego ujęcia i nazwa projektu. Napis i ciemny pas pod nim możesz poprawić w edytorze – zostają przy kolejnym składaniu; tytuł zmieniony na okładce przechodzi na slajd, chyba że wpisano na nim własny. Wyłączysz go w Przeglądzie studia (**Slajd tytułowy na początku slajdów**). W eksporcie PDF w trybie **Slajdy** pole **Wersja komiksu** ma **Slajdy** (bez okładki) i **Cały projekt (slajdy z okładką)**.
+![Puste miejsce na stronie i lista ujęć ze scenariusza w panelu Kadr](https://makietka.app/img/instrukcja/k-komiks-miejsce.png)
 
-Miejsca automatyczne (bez wyboru w scenariuszu) dobierane są razem dla całej strony: ujęcia mogą się zmniejszyć albo powiększyć, żeby strona była pełna – bez pustego pola obok mniejszego ujęcia. Miejsca wybrane ręcznie zostają, a automatyczne dopasowują się do nich.
+**3. Narysuj ujęcie.** Zaznacz kadr i kliknij **Narysuj ujęcie** w panelu **Kadr** (koszt widać na przycisku). Ujęcie rysuje się w kształcie swojego miejsca na stronie i od razu staje w kadrze. **Narysuj brakujące kadry** w lewym panelu rysuje naraz wszystkie ujęcia bez obrazu, a **W tle za pół ceny** – taniej, gdy możesz poczekać. Gdy model zostawi na obrazie pusty, jednolity pas, ujęcie dostaje znaczek **Pusty pas – narysuj jeszcze raz**. Błąd jednego ujęcia nie przerywa reszty; po 2 błędach z rzędu reszta czeka (każde ujęcie kosztuje).
 
-W trybie **Slajdy** (i w slajdach trybu **Rozkładany + slajdy**) połówki idą parami: ujęcie, które samo zostałoby na pół slajdu, automatycznie dostaje cały slajd, a ręcznie wybrane „pół slajdu” dobiera sąsiednie ujęcie jako drugą połowę. Scenariusz pokazuje przy stronie, ile zajmie slajdów. Po **Złóż strony** zbędne puste strony z szablonu znikają, a miniatury stron rysują się od nowa. W trybie **Rozkładany + slajdy** w **Podglądzie** jest przełącznik **Druk / Slajdy** – te same ujęcia od razu jako strony do druku albo slajdy (slajdy wracają w ostatnim formacie, 16:9 albo 4:3).
+![Panel Kadr: obraz ujęcia, Dopasuj do miejsca, Narysuj ujęcie, dymki, kto i gdzie](https://makietka.app/img/instrukcja/k-komiks-kadr.png)
 
-**Gdzie co jest.** Scenariusz to „co się dzieje”, **karta ujęcia** przy każdym kadrze scenariusza to „jak to wygląda” (obraz i dymki), a sekcja **Strony** to „gdzie to stoi” (miejsca, kolejność, układ stron). Rysowanie, wgrywanie, obraz dla slajdów i **Dymki ujęcia** są tylko w karcie ujęcia; u góry scenariusza są przyciski dla wszystkich ujęć naraz: **Narysuj brakujące ujęcia** (z wyborem jakości) i **Ustaw dymki we wszystkich ujęciach**. W **Stronach** klik w obraz ujęcia otwiera jego kartę w scenariuszu (przewiniętą i wyróżnioną). Droga „najpierw kadry, potem obrazy w ramkach” (**Układ kadrów…**, **Rysuj w kadrach…**, **Wgraj gotowe obrazy…**) jest w trybie **Ręcznym**; w trybach rozkładanych krok 3 prowadzi do ujęć w scenariuszu i do Stron.
+**4. Popraw układ na stronie.** W panelu **Kadr** → **Więcej** → **Układ na stronie**:
 
-1. **Narysuj brakujące ujęcia** (u góry scenariusza) – AI rysuje ujęcia bez obrazu (po pytaniu o koszt). W karcie każdego ujęcia jest też **Narysuj** albo **Jeszcze raz** (AI) oraz **Wgraj…** (własny obraz z urządzenia). W trybie **Rozkładany + slajdy** – także **Narysuj dla slajdów**: osobny obraz w kształcie slajdu (bez niego obraz z książki trafia na slajd przycięty; takie ujęcie ma znaczek **W slajdach przycięte**). Gdy model zostawi na obrazie pusty, jednolity pas (jakby miejsce na tekst), Makietka to wykryje: ujęcie dostaje znaczek **Pusty pas – narysuj jeszcze raz**. Polecenie dla AI każe rysować scenę do samych krawędzi – dymki nakłada się później na gotowy obraz. Zlecenie, które trwa za długo (np. AI nie odpowiada), zostaje przerwane z komunikatem – nie wisi bez końca „w trakcie”. W trakcie rysowania pasek pokazuje, które ujęcie powstaje, co się z nim dzieje i ile to trwa (np. „Ujęcie 2/3 (3 z 8): AI rysuje obraz… · 0:42”); gotowe obrazy widać od razu. Błąd jednego ujęcia nie przerywa reszty – ujęcie dostaje znaczek **Błąd – narysuj jeszcze raz** (po najechaniu widać powód), a na końcu jest podsumowanie. Po 2 błędach z rzędu reszta czeka (każde ujęcie kosztuje).
-2. **Złóż strony** – Makietka układa ujęcia na stronach według ich miejsc (rzędy w kolejności czytania; co się nie mieści, przechodzi na następną stronę) i wstawia obrazy w kadry. Brakujące strony dochodzą; dymki i inne elementy zostają. **Złóż tę stronę** składa jedną stronę, **Inny układ** – odbicie układu w poziomie. Obok widać miniaturę. **Gotowe układy** przy stronie (np. 1/2 + 1/4 + 1/4, 3 × 1/3, 6 × 1/6) – klik ustawia miejsca ujęć tej strony po kolei i składa ją od nowa. **Ujęcia przypisujesz do stron**: na początek strony komiksu odpowiadają stronom scenariusza. **Od tego ujęcia nowa strona** zaczyna od niego nową stronę, a **Dołącz do poprzedniej strony** przenosi je (z kolejnymi ujęciami tej strony) na poprzednią. Złożone strony składają się wtedy od nowa, a dymki idą za swoimi kadrami. Każda wersja (druk, slajdy) pamięta swój podział. **Przeciąganie:** ujęcie przeciągnięte na inne ujęcie staje przed nim (także na innej stronie), upuszczone na stronę – trafia na jej koniec, a na pole **Upuść tutaj ujęcie – nowa strona** pod ostatnią stroną – na nową stronę. Bez myszy (np. na telefonie) przesuwają je strzałki **‹ ›** przy ujęciu: o jedno miejsce wcześniej albo później, na granicy strony – na sąsiednią stronę. Kolejność ujęć jest wspólna dla druku i slajdów.
-3. Tryb **ręczny**: przy ujęciu **Wstaw na stronę** – kadr z obrazem ujęcia trafia na środek bieżącej strony (w wymiarze ujęcia albo 100 mm szerokości); potem przesuwasz go i zmieniasz rozmiar.
-4. Na końcu **dymki z kwestii**: **Dymki ujęcia** w karcie ujęcia albo **Ustaw dymki we wszystkich ujęciach** u góry scenariusza (też krok 4).
+- Przeciągnij odstęp między kadrami na stronie – sąsiednie kadry zmieniają rozmiar, a obraz i dymki idą za kadrem.
+- **Połącz z sąsiednim** – kliknij sąsiedni kadr: powstaje jeden większy (treść i obraz zostają z zaznaczonego).
+- **Podziel linią** – przeciągnij linię na stronie (może być ukośna); `Esc` kończy.
+- **Na spad / do ramki** – kadr przy brzegu sięga do krawędzi kartki albo wraca do marginesów.
 
-**W edytorze** robisz ostatnie poprawki na gotowej stronie. Zaznaczony kadr ujęcia ma w panelu część **Ujęcie** (strona i kadr scenariusza) z przyciskami **Karta ujęcia w scenariuszu** (studio na tej karcie), **Jeszcze raz** / **Narysuj** (AI), **Wgraj…** i **Dymki ujęcia** – to samo co w karcie ujęcia, nie osobna kopia. W trybach rozkładanych **Kadry** na pasku ustawia tylko **wygląd kadrów** (ramki albo przerwy) i odstęp – **Zastosuj i złóż strony** składa strony od nowa; gotowe układy kadrów i podział kadru są w trybie **Ręcznym**, a na slajdach (tryb Slajdy i slajdy trybu Rozkładany + slajdy) przycisku **Kadry** nie ma – wygląd slajdów wynika z trybu.
+Kadr to kształt z białym tłem i czarnym obrysem, z numerem w kolejności czytania (rzędami od góry, w rzędzie od lewej – w warstwach „Kadr 1”, „Kadr 2”…). Przesuwasz go i zmieniasz jak każdy kształt; przesunięty albo przeskalowany kadr zabiera ze sobą swoje dymki. Postać może wychodzić poza kadr – połóż wtedy obraz nad kadrem.
 
-**Kadrowanie ujęcia.** Ten sam obraz trafia do kadrów o różnych proporcjach (druk, slajd, miejsca dobierane do strony), więc jest docinany. Dlatego:
+**Dopasuj do miejsca.** Gdy miejsce ma inny kształt niż obraz (np. po zmianie układu albo formatu), obraz przycina się w kadrze. **Dopasuj do miejsca** ustawia obraz od nowa na środku kadru – bez zniekształcenia i pustych brzegów; **Wszystkie (n)** robi to naraz dla wszystkich kadrów z obrazem na tej stronie. Gdy poza kadrem zostaje dużo obrazu, panel to mówi – możesz wtedy narysować ujęcie od nowa w kształcie miejsca (zawsze z podanym kosztem, nigdy samo). Kadrowanie poprawisz też podwójnym kliknięciem w kadr (rozdział „7 Obrazy”).
 
-- AI rysuje **z zapasem**: postacie i najważniejsza akcja w środkowych trzech czwartych obrazu, przy brzegach samo tło. W trybie **Rozkładany + slajdy** obraz główny ma proporcję pośrednią między kadrem druku a slajdem – oba docinają niewiele.
-- Na obrazie w karcie ujęcia widać ramki **druk** i **slajd** – to, co zostanie w kadrze. **Przeciągnij** obraz (albo użyj strzałek), żeby przesunąć ramki: w lewo, w prawo, w górę, w dół. Wybór zapisuje się przy obrazie i działa w druku, na slajdach i po każdym składaniu stron; dymki idą za obrazem. **Dwuklik** – z powrotem środek.
-- Kadrowanie w edytorze (podwójne kliknięcie w kadr) zapisuje się w tym samym miejscu – inne miejsca z tym obrazem dostają to samo kadrowanie.
-
-**Obraz i dymki razem.** Na stronie kadr ujęcia z dymkami to jedna całość: przesuwasz albo skalujesz kadr – dymki idą za nim (to samo miejsce w kadrze). Dymek możesz też przesunąć sam.
-
-**Ręczne układanie.** **Ujęcia** na pasku (w trybie komiksu) otwiera obok strony panel z miniaturami ujęć (przy każdym – na której stronie już jest). Ujęcie przeciągnięte na kadr wypełnia go swoim obrazem; upuszczone na wolne miejsce strony – tworzy nowy kadr w kształcie ujęcia (w trybie ręcznym – w wymiarze ujęcia). Klik – ujęcie na środek strony. **Strona ułożona ręcznie**: gdy zmienisz kadr ujęcia na stronie (przesuniesz, zmienisz rozmiar) albo dodasz ujęcie z panelu, strona dostaje w sekcji Strony znaczek **ułożona ręcznie**. **Złóż strony** jej nie nadpisze – zapyta, czy złożyć ją mimo to; **Złóż tę stronę** przy niej składa ją od nowa.
-
-**Wersja komiksu** (u góry galerii): **druk** w jednym z popularnych formatów – **Zeszyt amerykański** (168 × 260 mm), **Album europejski** (216 × 285 mm), **Powieść graficzna** (170 × 240 mm), **Manga (B6)** (128 × 182 mm), A4, A5, B5 – albo slajdy: **Ekran 16:9 (1920 × 1080)** lub **Rzutnik 4:3 (1440 × 1080)**. Kształt obrazów ujęć i format strony to dwie różne rzeczy: obrazy zostają, a Makietka układa je na stronie nowego formatu (elementy stron skaluje). Te same formaty komiksu są w ustawieniach sekcji i w zmianie formatu (grupa **Komiks** na liście formatów). Jeden komiks możesz przełączać między wersjami: strony składają się od nowa z tych samych obrazów, a dymki ze scenariusza idą za swoimi kadrami (w to samo miejsce kadru). W slajdach ujęcie zajmuje cały slajd albo pół slajdu. Format druku wraca przy powrocie do **Druk**. Zmianę cofniesz przez Ctrl+Z.
-
-Druga droga – najpierw układ kadrów, potem obrazy w ramkach – jest w trybie **Ręcznym** niżej w tej samej sekcji. Zmiana układu kadrów na stronie zostawia obrazy w kadrach o tych samych numerach.
-
-**Układ kadrów.** **Kadry** na pasku (albo **Układ kadrów…** w kroku 3) pokazuje 9 gotowych układów (1–9 kadrów). Kliknij podgląd, ustaw **Odstęp między kadrami** (mm) i ewentualnie **Na spad** – kadry przy krawędzi wychodzą wtedy poza stronę, aż do linii cięcia. **Ułóż kadry** zastępuje kadry na tej stronie; obrazy i dymki zostają. **Podziel kadr** w tym oknie: kliknij na stronie dwa punkty – linia między nimi dzieli kadr na dwa (może być ukośna). `Esc` kończy.
-
-![Okno Kadry – 9 gotowych układów](https://makietka.app/img/instrukcja/k-komiks-kadry.png)
-
-**Wygląd kadrów.** U góry okna Kadry wybierasz:
-
-| Wygląd | Jak wygląda |
-|---|---|
-| **Ramki** | Kadry z czarnym obrysem w marginesach strony – jak dotąd (z opcją **Na spad**). |
-| **Bez marginesów – tylko przerwy** | Bez obrysów i marginesów: kadry sięgają krawędzi strony (aż do spadu), między nimi tylko przerwy o wybranej szerokości. Puste kadry są jasnoszare, żeby było je widać. |
-| **Slajdy** | Każda strona to slajd: najwyżej 2 ujęcia (jedno, dwa obok siebie albo jedno nad drugim), bez przerw i marginesów, na całą stronę. **Format slajdu**: ekran 16:9 (1920 × 1080), rzutnik 4:3 (1440 × 1080) albo bez zmiany formatu stron. Scenariusz z AI pisze wtedy najwyżej 2 kadry na stronę; stronę scenariusza z większą liczbą kadrów **Złóż strony** dzieli na kilka slajdów. |
-
-Makietka pamięta wybór w projekcie. **Na wszystkich stronach komiksu** układa ten sam układ na każdej stronie komiksu bez obrazów (np. po przejściu na slajdy).
-
-**Rozkładówka jako całość.** W widoku rozkładówki zaznacz **Przez całą rozkładówkę** – układ obejmuje obie strony, a kadry mogą przechodzić przez grzbiet (np. jeden szeroki kadr u góry przez obie strony). Obraz w takim kadrze ciągnie się przez całą rozkładówkę. Kadr przez grzbiet należy do lewej strony – jest pierwszy w kolejności czytania; prawa strona numeruje swoje kadry od 1.
-
-Kadr to kształt z białym tłem i czarnym obrysem, z numerem w kolejności czytania (rzędami od góry, w rzędzie od lewej – w warstwach „Kadr 1”, „Kadr 2”…). Przesuwasz go i zmieniasz jak każdy kształt; obraz wstawisz do kadru jak do każdego kształtu (rozdział „7.7 Obraz w kształcie”), np. przeciągając plik na kadr. Postać może wychodzić poza kadr – połóż wtedy obraz nad kadrem.
-
-**Rysuj kadry (AI).** Otwórz stronę komiksu i kliknij **Rysuj kadry tej strony…** w kroku 3 (albo **AI ▾** → **Rysuj kadry**). Nie piszesz poleceń dla AI – Makietka składa je ze scenariusza i kart:
-
-1. Okno pokazuje każdy kadr strony: miniaturę, pole z opisem i znacznik. Opis jest po polsku, np. „Kadr 2. Ujęcie: plan pełny. Scena: Ala biegnie ulicą. W kadrze: Ala – 8 lat, rude warkocze…, zawsze: żółty plecak, emocja: radość, robi: biegnie. Miejsce (tło): Miasteczko…”.
-2. Popraw opis, jeśli chcesz. Kadry z obrazem są odznaczone – zaznacz je, żeby narysować jeszcze raz.
-3. Wybierz **Jakość** i sprawdź koszt pod listą.
-4. **Rysuj** – kadry wypełniają się po kolei („Rysuję 2 z 3…”). Obrazy wzorcowe postaci i miejsca idą do AI razem z opisem, więc postacie i tło wyglądają tak samo w każdym kadrze. Napisów w obrazach nie ma – tekst jest w dymkach.
-
-**Cała strona jednym obrazem.** W oknie rysowania zaznacz **Cała strona jednym obrazem – taniej i spójniej; AI rysuje też ramki kadrów (kadry strony zastąpi obraz, dymki zostają)**. AI dostaje opisy wszystkich kadrów naraz, układ kadrów strony i obrazy wzorcowe postaci, i rysuje całą stronę – z ramkami kadrów, jednym światłem i jedną kreską. Kosztuje tyle co jeden obraz (np. ok. 0,14 zł w szkicu zamiast ok. 0,42 zł za trzy kadry). Obraz kładzie się na całą stronę ze spadem, a kadry strony znikają (są już na obrazie). Gdy chcesz poprawiać kadry osobno, rysuj kadr po kadrze.
-
-![Cała strona komiksu narysowana jednym obrazem (Szkic) – przed dodaniem dymków](https://makietka.app/img/instrukcja/k-komiks-cala-strona.jpg)
-
-**Model rysunków.** Nowy komiks rysuje modelem **Oszczędny**: te same twarze, stroje i miejsca z kart co model **Dokładny**, a kadr kosztuje ok. 0,28–0,34 zł (zależnie od liczby kart w kadrze; w tle za pół ceny – ok. 0,15 zł). **Dokładny** (ok. 0,41 zł za kadr) wybierzesz w **Styl** → **Model rysunków**. Komiksy zaczęte przed 1 stycznia 2027 zostają przy modelu **Dokładny**, dopóki go nie zmienisz.
-
-**Jakość.** W starszych komiksach domyślna jest jakość **Dokładny** – światło, faktury i szczegóły. **Szkic** rysuje płasko i prosto, ale jest ok. 3 razy tańszy (ok. 0,14 zł zamiast ok. 0,41 zł za kadr) – dobry do próby.
-
-**Rysuj jeszcze raz.** Obraz się nie podoba? Otwórz znów **Rysuj kadry tej strony…** i zaznacz ten kadr. Pole opisu pokazuje opis, **z którego powstał obecny obraz** – popraw jedno słowo albo narysuj jeszcze raz bez zmian. **Opis ze scenariusza** wraca do opisu złożonego od nowa (np. po zmianie scenariusza albo karty). Poprzednie obrazy zostają w **Obrazach projektu** (rozdział „7.5 Okno Obrazy projektu”). Drobną zmianę w jednym kadrze (np. „Ala ma mieć zamknięte oczy”) zrobisz bez rysowania od nowa: zaznacz kadr → **AI ▾** → **Popraw obraz w ramce…** (rozdział „7.11 Obraz AI”).
-
-Kadr, z którego AI oddało pustą (białą) kartkę, nie liczy się jako narysowany – okno i łącznik zgłaszają błąd „Kadr N wyszedł pusty”.
+**Zmiana formatu.** Gdy w ustawieniach sekcji zmienisz format komiksu, a kadry albo dymki wyszłyby poza nową stronę, Makietka pyta **Zmienić format komiksu?** i mówi, ile kadrów i dymków zostałoby uciętych. **Dopasuj kadry** zmienia ich wielkość razem ze stroną, bez zniekształcania obrazów; **Zostaw, jak są** zostawia stary format. Obrazy nie są usuwane, a zmianę cofniesz jednym krokiem. Okno zmiany formatu ze skalowaniem (rozdział „10.9 Zmiana formatu ze skalowaniem”) pokazuje te same uwagi.
 
 **Obrazy zrobione gdzie indziej.** Nie musisz rysować w Makietce. Obrazy z darmowego Gemini, z Flow, z innego generatora albo Twoje rysunki i skany wstawisz tak:
 
 1. Otwórz stronę komiksu, od której mają zacząć się obrazy.
-2. **Przeciągnij kilka plików naraz na stronę** (albo plik ZIP) – albo kliknij **Wgraj gotowe obrazy…** w kroku 3 i wybierz pliki.
+2. **Przeciągnij kilka plików naraz na stronę** (albo plik ZIP) – albo **Biblioteka** → **Komiks** → **Wgraj gotowe strony** i wybierz pliki.
 3. Obrazy trafiają po kolei do pustych kadrów: od tej strony dalej, w kolejności czytania, pliki w kolejności nazw. Kadry z obrazem są pomijane. Jeśli kadrów zabraknie, Makietka powie, których plików nie wstawiła.
 
 Jeden obraz upuszczony na kadr trafia do tego kadru (rozdział „7.7 Obraz w kształcie”). Numer w nazwie pliku stawia obraz na konkretnym miejscu:
@@ -1504,26 +1444,35 @@ Jeden obraz upuszczony na kadr trafia do tego kadru (rozdział „7.7 Obraz w ks
 
 Strony liczą się od pierwszej strony komiksu; brakujące strony dochodzą na końcu sekcji.
 
-**Opisy kadrów do darmowego AI.** W oknie **Rysuj kadry** kliknij **Kopiuj opisy kadrów**. Makietka kopiuje do schowka opisy wszystkich kadrów tej strony – ze stylem rysunków i prośbą „bez napisów i dymków”. Wklej je w darmowym Gemini albo Flow, pobierz obrazy i przeciągnij je na stronę (wyżej). Bez klucza Google Gemini okno jest dostępne właśnie po to: **Rysuj** jest wyszarzony, a kopiowanie opisów działa.
+**Rysuj kadry (AI) i opisy do darmowego AI.** **AI ▾** → **Rysuj kadry** pokazuje każdy kadr bieżącej strony z opisem złożonym ze scenariusza i kart; opis możesz poprawić przed rysowaniem. Pole opisu pokazuje opis, **z którego powstał obecny obraz** – popraw jedno słowo albo narysuj jeszcze raz bez zmian. **Kopiuj opisy kadrów** kopiuje opisy do schowka – ze stylem rysunków i prośbą „bez napisów i dymków”; wklej je w darmowym Gemini albo Flow, pobierz obrazy i przeciągnij je na stronę. Bez klucza Google Gemini okno jest dostępne właśnie po to. Drobną zmianę w jednym kadrze (np. „Ala ma mieć zamknięte oczy”) zrobisz bez rysowania od nowa: zaznacz kadr → **AI ▾** → **Popraw obraz w ramce…** (rozdział „7.11 Obraz AI”).
+
+**Model rysunków.** Nowy komiks rysuje modelem **Oszczędny**: te same twarze, stroje i miejsca z kart co model **Dokładny**, a kadr kosztuje ok. 0,28–0,34 zł (zależnie od liczby kart w kadrze; w tle za pół ceny – ok. 0,15 zł). **Dokładny** (ok. 0,41 zł za kadr) wybierzesz w **Styl** → **Model rysunków**. Komiksy zaczęte przed 1 stycznia 2027 zostają przy modelu **Dokładny**, dopóki go nie zmienisz.
 
 #### Krok 4. Dymki
 
-**Wygląd dymków – jedno miejsce.** Sekcja **Dymki** w studiu ma blok **Wygląd dymków** z podglądem prawdziwych dymków. Ustawiasz tu:
+Dymki ustawiasz sam, w edytorze. Kwestie ze scenariusza przychodzą razem z ujęciem: gdy wybierzesz ujęcie dla miejsca na stronie, jego kwestie stają jako dymki w górnym rogu kadru – w kolejności mówienia, w kolorze postaci.
+
+- **Dymek należy do kadru.** Przesuwasz go i zmieniasz jego szerokość jak każdy element; uchwyt na końcu ogonka ustawia, w kogo celuje. Dymek pamięta swoje miejsce względem obrazu ujęcia – gdy przesuniesz albo przeskalujesz kadr, idzie za nim.
+- **Przyciąganie.** Przesuwany dymek przyciąga się do wewnętrznego marginesu kadru, żeby nie dotykał ramki. Z wciśniętym `Alt` przyciąganie się wyłącza.
+- **Grzbiet.** Dymek leżący na grzbiecie rozkładówki dostaje ostrzeżenie – w druku zniknąłby w zgięciu.
+- **Tekst w obie strony.** Poprawka tekstu w dymku zmienia kwestię w scenariuszu, a poprawka w scenariuszu – tekst dymka; miejsce dymka zostaje. Kwestia usunięta ze scenariusza usuwa swój dymek.
+- **Lista kwestii w panelu Kadr.** Sekcja **Dymki** pokazuje kwestie zaznaczonego kadru: przy każdej **na str. N** albo **bez dymka**. Klik w kwestię zaznacza jej dymek na stronie. Usunięty dymek wstawisz z powrotem przyciskiem **Wstaw brakujące dymki**.
+
+![Kwestie kadru w panelu Kadr: na stronie albo bez dymka, Wstaw brakujące dymki](k-komiks-kwestie.png)
+
+- **Ustawienia dymka.** Zaznaczony dymek ma w panelu właściwości swoje ustawienia – rodzaj, ogonek, kolory (rozdział „4.14 Dymek”).
+- Gdy postać mówi dwa razy z rzędu w tym samym kadrze, drugi dymek łączy się z pierwszym **mostkiem**. Ręcznie: zaznacz dwa dymki (z `Shift`) → **Dymek ▾** → **Mostek**; zaznacz połączony dymek i wybierz **Mostek** jeszcze raz – rozłączysz.
+- Dymek wstawisz też ręcznie: **Dymek ▾** → rodzaj dymka (rozdział „4.14 Dymek”). **Efekt dźwiękowy** to napis „BUM!” dużymi literami z obrysem – zmień tekst, powiększ, obróć.
+
+**Wygląd dymków – jedno miejsce.** **Komiks** → **Dymki** to blok **Wygląd dymków** z podglądem prawdziwych dymków. Ustawiasz tu:
 
 - **Tekst w dymkach** – styl „Dialog” (krój, wielkość w pt, kolor, wersaliki) i **Efekty dźwiękowe** – styl „Efekt dźwiękowy” (krój, wielkość, kolor, obrys). To te same style co w ustawieniach stylów (rozdział „5.4 Style”), nie kopie – zmiana tu i tam to jedno.
 - **Dymki według rodzaju** (mowa, myśl, krzyk, szept, narracja) – wypełnienie, obrys i grubość obrysu, oraz **Tło dymka w kolorze postaci** (kolor z karty postaci).
 
-Zmiana od razu zmienia wszystkie dymki projektu – w druku i na slajdach. Dymek, któremu w edytorze zmienisz wypełnienie, obrys albo grubość, staje się **wyjątkiem**: wspólny wygląd go nie zmienia, a w jego panelu jest przycisk **Przywróć wygląd z Dymków**. Blok pokazuje, ile jest wyjątków, i ma **Przywróć wspólny wygląd także w wyjątkach**. Położenie dymków to nie wygląd – ustawiasz je w **Dymkach ujęcia** albo w edytorze.
+Zmiana od razu zmienia wszystkie dymki projektu. Dymek, któremu w edytorze zmienisz wypełnienie, obrys albo grubość, staje się **wyjątkiem**: wspólny wygląd go nie zmienia, a w jego panelu jest przycisk **Przywróć wygląd z Dymków**. Blok pokazuje, ile jest wyjątków, i ma **Przywróć wspólny wygląd także w wyjątkach**.
 
-**Ustaw dymki** stawia dymki z tekstami ze scenariusza w odpowiednich kadrach – na zmianę z lewej i prawej, z ogonkiem w dół. Gdzie dokładnie mają stać, decydujesz Ty (AI myliło się przy szukaniu mówiącego na obrazie). Potem:
-
-1. Przesuń dymki i końce ogonków tam, gdzie pasują do rysunku.
-2. Poprawiasz scenariusz? Kliknij znów **Ustaw dymki** – zmieni się tylko tekst; przesunięte dymki zostają na miejscu. Kwestia usunięta ze scenariusza usuwa swój dymek.
-
-- Gdy postać mówi dwa razy z rzędu w tym samym kadrze, drugi dymek staje pod pierwszym i łączy się z nim **mostkiem**. Ręcznie: zaznacz dwa dymki (z `Shift`) → **Dymek ▾** → **Mostek**; zaznacz połączony dymek i wybierz **Mostek** jeszcze raz – rozłączysz.
-- Dymek wstawisz też ręcznie: **Dymek ▾** → rodzaj dymka (rozdział „4.14 Dymek”). **Efekt dźwiękowy** to napis „BUM!” dużymi literami z obrysem – zmień tekst, powiększ, obróć.
-- **Style komiksu.** Dymki mają styl **Dialog** (Comic Neue, wersaliki), efekty – styl **Efekt dźwiękowy** (Bangers, żółty z czarnym obrysem). Zmiana stylu (rozdział „5.4 Style”) zmienia naraz wszystkie dymki albo efekty. W projekcie po ukraińsku oba style mają czcionkę Pangolin (z cyrylicą).
-- **Wersje językowe.** Dodaj w tabeli scenariusza (okno **Dane**) kolumny `tekst_en`, `tekst_uk`… **Ustaw dymki** zapyta wtedy, z której kolumny wziąć teksty – ten sam komiks dostaje teksty w innym języku. Kolumnę przetłumaczy też AI: przycisk **✦** przy nazwie kolumny (rozdział „14.6 Wypełnij kolumnę z AI”), np. „przetłumacz kolumnę tekst na angielski”.
+- **Style komiksu.** Dymki mają styl **Dialog** (Comic Neue, wersaliki), efekty – styl **Efekt dźwiękowy** (Bangers, żółty z czarnym obrysem). W projekcie po ukraińsku oba style mają czcionkę Pangolin (z cyrylicą).
+- **Wersje językowe.** Dodaj w tabeli scenariusza (okno **Dane**) kolumny `tekst_en`, `tekst_uk`… i przetłumacz je – także z AI: przycisk **✦** przy nazwie kolumny (rozdział „14.6 Wypełnij kolumnę z AI”), np. „przetłumacz kolumnę tekst na angielski”.
 
 #### Krok 5. Gotowy komiks
 
@@ -1531,23 +1480,23 @@ Zmiana od razu zmienia wszystkie dymki projektu – w druku i na slajdach. Dymek
 - **PDF…** – plik do drukarni albo na ekran (rozdział „21 Eksport do PDF i PNG”). Komiks w formie **Na ekran** zapisz jako PDF na ekran – otworzysz go na komputerze i telefonie jak prezentację.
 - **Webtoon** – strony komiksu jedna pod drugą jako obrazy w pliku ZIP, gotowe do wgrania na platformę z komiksami do czytania na telefonie.
 
-**Sprawdź przed drukiem** (rozdział „20 Sprawdź przed drukiem”) pilnuje komiksu: tekst w dymku mniejszy niż 7 pt, dymek wychodzący poza stronę albo leżący na dwóch kadrach, ogonek celujący poza kadry i puste kadry (bez obrazu). Przy uwadze o dymku **Otwórz wzór** zaznacza go na stronie.
+**Sprawdź przed drukiem** (rozdział „20 Sprawdź przed drukiem”) pilnuje komiksu: tekst w dymku mniejszy niż 7 pt, dymek wychodzący poza stronę, leżący na dwóch kadrach albo na grzbiecie, ogonek celujący poza kadry i puste kadry (bez obrazu). Przy uwadze o dymku **Otwórz wzór** zaznacza go na stronie.
 
 **Raster i linie ruchu.** W **Biblioteka** (rozdział „4.8 Biblioteka”), w **Tłach i wzorach**, są wzory komiksowe: **Raster komiksowy**, **Linie ruchu (promieniste)** – do wybuchu, zaskoczenia – i **Linie ruchu (poziome)** – do pędu. Ten sam wzór nałożysz na zaznaczony kształt, np. kadr (rozdział „6.5 Wypełnienie”).
 
 #### Przykład: komiks z AI od pomysłu do PDF
 
-1. **Nowy projekt** → **Zacznij od: Gotowego szablonu** → **Komiks**, forma **Zeszyt (broszura) z okładką – do druku**, 8 stron.
-2. **Komiks** → krok 1 **Napisz z AI…** → **Z pomysłu**: „Ala i Ola znajdują pod drzwiami paczkę z kotkiem i szukają jego właściciela”, **Ile stron**: 3 → **Rozpisz** → **Zapisz scenariusz**.
-3. Krok 1 **Otwórz scenariusz** – przejrzyj kadry; np. w kadrze 1 strony 1 ustaw ujęcie **widok ogólny** i miejsce **Miasteczko**. **Zapisz**.
-4. Krok 2 **Postacie, miejsca i rekwizyty…** – wybierz **Styl rysunków**, w każdej karcie **Narysuj z opisu (AI)** → **Zapisz**.
-5. Przejdź na pierwszą stronę komiksu. Krok 3 **Rysuj kadry tej strony…** → **Rysuj**. Powtórz na kolejnych stronach.
-6. Krok 4 **Ustaw dymki** i przesuń dymki tam, gdzie pasują.
-7. Krok 5 **PDF…**.
+1. **Nowy projekt** → **Zacznij od: Gotowego szablonu** → **Komiks**, forma **Zeszyt (broszura) z okładką – do druku**.
+2. W lewym panelu **Napisz z AI…** → **Z pomysłu**: „Ala i Ola znajdują pod drzwiami paczkę z kotkiem i szukają jego właściciela”, **Ile stron**: 3 → **Rozpisz** → **Zapisz scenariusz**.
+3. **Postacie** i **Miejsca** – w każdej karcie **Narysuj z opisu (AI)**; **Styl** – styl rysunków.
+4. Przejdź na pierwszą stronę komiksu. **Układ** → wybierz układ → **Na tej stronie**. Kolejne strony: **Dodaj stronę**.
+5. Klikaj puste miejsca i wybieraj ujęcia ze scenariusza; potem **Narysuj brakujące kadry** w lewym panelu.
+6. Przesuń dymki i końce ogonków tam, gdzie pasują do rysunku.
+7. **Komiks** → **PDF…**.
 
-**Ile to kosztuje.** 3 strony po 3 kadry i dwie postacie w jakości **Szkic**: 2 obrazy wzorcowe + 9 kadrów = 11 obrazów, **ok. 1,50 zł** i kilka minut. Scenariusz – ok. jeden grosz. Na 24 strony (ok. 85 obrazów) wyjdzie ok. 12 zł w szkicu; w jakości **Dokładny** – mniej więcej trzy razy tyle. Makietka pokazuje koszt przed każdym rysowaniem.
+**Ile to kosztuje.** 3 strony po 3 kadry i dwie postacie: 3 obrazy wzorcowe + 9 kadrów = 12 obrazów, ok. 3–4 zł (w tle za pół ceny – mniej więcej połowa) i kilka minut. Scenariusz – ok. jeden grosz. Makietka pokazuje koszt przed każdym rysowaniem.
 
-![Strona 1 przykładowego komiksu narysowana przez AI (Szkic), z dymkami ze scenariusza](https://makietka.app/img/instrukcja/k-komiks-ai-przyklad.png)
+![Strona przykładowego komiksu narysowana przez AI, z dymkami ze scenariusza](https://makietka.app/img/instrukcja/k-komiks-ai-przyklad.png)
 
 > **Wskazówka:** Obrazy do kadrów możesz zrobić w dowolnym programie – tekst zawsze jest w dymkach Makietki, nie w obrazie, więc łatwo go poprawić i przetłumaczyć.
 

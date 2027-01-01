@@ -906,10 +906,50 @@ async function krokKomiksu(strona, akcja) {
     await strona.evaluate(async () => (await import('./js/app/komiks-widok.js')).akcjeWidoku.napiszZAi());
     return;
   }
+  if (akcja === 'dymki') {
+    // dymki przychodzą z ujęciem (bez przycisku „Ustaw dymki”): kadry dostają ujęcia, brakujące dymki wstawia „Kadr”
+    await przypiszUjecia(strona);
+    await strona.evaluate(async () => (await import('./js/app/komiks-widok.js')).akcjeWidoku.wstawDymki());
+    return;
+  }
   await strona.evaluate(async (c) => (await import('./js/app/komiks-okno.js')).oknoKomiksu(c === 'dymki' ? 'dymki' : c === 'gotowe' ? 'gotowe' : 'obrazy'), CZESC_KROKU[akcja]);
   const b = strona.locator(`.panel-komiksu [data-krok-akcja="${akcja}"]`);
   await b.waitFor({ state: 'attached' });
   await b.evaluate((x) => x.click());
+}
+// Komiks układany ręcznie: dymek trafia tylko do kadru z przypisanym ujęciem. Testy dymków przypisują ujęcia kadrom
+// bez ujęcia tak, jak zrobiłby to użytkownik (strona komiksu N, kadr K → ujęcie N/K).
+async function przypiszUjecia(strona) {
+  await strona.evaluate(async () => {
+    const s = window.seriodruk;
+    (await import('./js/app/zapis.js')).zapiszBiezacyCel();
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const { elementKadru } = await import('./js/kadry.js');
+    const p = s.stan.projekt;
+    const tb = K.scenariuszProjektu();
+    const sc = tb ? (await import('./js/komiks-scenariusz.js')).scenariuszZTabeli(tb) : [];
+    // brakujące strony komiksu (tyle, ile stron scenariusza) – jak użytkownik dodający strony z układu
+    const { nowaStrona, uporzadkujStrony } = await import('./js/projekt.js');
+    const sek = K.stronyKomiksu(p)[0]?.sekcja || K.sekcjeKomiksu(p)[0]?.id;
+    for (let n = K.stronyKomiksu(p).length; n < sc.length; n += 1) p.strony.push(nowaStrona(`Strona ${n + 1}`, sek));
+    uporzadkujStrony(p);
+    K.stronyKomiksu(p).forEach((st, i) => {
+      st.obiekty = st.obiekty || [];
+      // strona bez kadrów: kadry jeden pod drugim, tyle, ile ujęć ma strona scenariusza
+      if (!st.obiekty.some((o) => o.kadr_nr != null)) {
+        const w = (p.sekcje.find((x) => x.id === st.sekcja) || p.sekcje[0]).wydruk;
+        const n = Math.max(1, sc.find((x) => x.nr === i + 1)?.kadry.length || 0);
+        const h = (w.wysokosc_mm - 20) / n;
+        for (let k = n; k >= 1; k -= 1) {
+          const y0 = 10 + (k - 1) * h; const y1 = y0 + h - 4;
+          st.obiekty.unshift(elementKadru([{ x: 10, y: y0 }, { x: w.szerokosc_mm - 10, y: y0 }, { x: w.szerokosc_mm - 10, y: y1 }, { x: 10, y: y1 }], k, { id: `kadr-testu-${i}-${k}` }));
+        }
+      }
+      for (const o of st.obiekty) if (o.kadr_nr != null && !o.z_ujecia) o.z_ujecia = { strona: i + 1, kadr: Number(o.kadr_nr) };
+    });
+    await s.przeladuj();
+    await K.poWycieciu(); // narysowane obrazy ujęć od razu w kadrach
+  });
 }
 // Pozycja menu [AI ▾] / [Dymek ▾]: na komputerze te narzędzia są rozwinięte na pasku (uwaga E1) – klik w przycisk;
 // na wąskim ekranie – przez menu.
@@ -973,4 +1013,4 @@ async function pokazDzial(strona, cel) {
 
 module.exports = {
   pokazDzial, otworzPdf, zPlikow,
-  krotkieLinkiGoscia, oknoAi, zamknijAi, otworz, drugieUrzadzenie, nowyProjekt, ekran, wAplikacji, PNG_2X2, podlaczAtrape, zaloguj, zamknijOkno, krokKomiksu, zMenu };
+  krotkieLinkiGoscia, oknoAi, zamknijAi, otworz, drugieUrzadzenie, nowyProjekt, ekran, wAplikacji, PNG_2X2, podlaczAtrape, zaloguj, zamknijOkno, krokKomiksu, przypiszUjecia, zMenu };

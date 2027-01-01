@@ -145,7 +145,7 @@ function pustaSekcja(projekt, typ, nazwa, wzor) {
 const U = (id) => UJECIA[id][biezacyJezyk()] || UJECIA[id].pl; // nazwa ujęcia w języku interfejsu (#378)
 
 // Komiks (#364): sekcja typu „Komiks” z kadrami na każdej stronie (pierwsza – duży kadr u góry, dalej siatka 2 × 2)
-// i scenariuszem z przykładem – od razu widać, jak działa „Ustaw dymki”.
+// i scenariuszem z przykładem – od razu widać, jak działają dymki ze scenariusza.
 export function komiksWBloku(p, blok, { przyklad = true } = {}) {
   blok.typ = 'komiks';
   blok.nazwa = 'Komiks';
@@ -157,7 +157,9 @@ export function komiksWBloku(p, blok, { przyklad = true } = {}) {
   const obszar = { x: m, y: m, w: w.szerokosc_mm - 2 * m, h: w.wysokosc_mm - 2 * m };
   const uklad = (id) => UKLADY_KADROW.find((u) => u.id === id).wiersze;
   p.strony.filter((s) => s.sekcja === blok.id).forEach((s, i) => {
-    s.obiekty = siatkaKadrow(obszar, uklad(i ? '4-siatka' : '3-duzy-gora'), 4).map((k, j) => elementKadru(k, j + 1, { id: uid('o') }));
+    // przykład: kadry z ujęciami scenariusza niżej (strona 1 – trzy, strona 2 – dwa; reszta to puste miejsca)
+    const ujecia = przyklad ? [3, 2][i] || 0 : 0;
+    s.obiekty = siatkaKadrow(obszar, uklad(i ? '4-siatka' : '3-duzy-gora'), 4).map((k, j) => ({ ...elementKadru(k, j + 1, { id: uid('o') }), ...(j < ujecia ? { z_ujecia: { strona: i + 1, kadr: j + 1 } } : {}) }));
   });
   p.tabele = [...(p.tabele || []), {
     id: uid('t'), nazwa: 'Scenariusz', kolumny: [...KOLUMNY_SCENARIUSZA],

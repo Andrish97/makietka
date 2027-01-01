@@ -10,13 +10,13 @@ const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => st
 const RODZAJE = ['mysl', 'krzyk', 'szept', 'narracja', 'dzwiek'];
 export const rodzaj = (r: string) => (RODZAJE.includes(r) ? t(`komiksWidok.rodzaj_${r}`) : r);
 
-export interface Kwestia { postac: string; tekst: string; rodzaj: string }
+export interface Kwestia { postac: string; tekst: string; rodzaj: string; klucz?: string | null; dymek?: number | null }
 export interface KartaSwiata { rodzaj: 'postacie' | 'miejsca' | 'stroje' | 'rekwizyty'; wiersz: number | null; nazwa: string; adres: string | null; postac?: string }
 export interface GraPostaci { imie: string; emocja: string; robi: string; stroj?: string; stroje?: { nazwa: string; wiek: string }[] }
-export interface KadrScenariusza { ref: string; nr: number; ujecie: string; idUjecia: string; gra: GraPostaci[]; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; adres?: string | null; starszy?: boolean; naStronie: boolean; karty: KartaSwiata[] }
+export interface KadrScenariusza { ref: string; nr: number; ujecie: string; idUjecia: string; gra: GraPostaci[]; opis: string; postacie: string[]; kwestie: Kwestia[]; obraz: boolean; adres?: string | null; starszy?: boolean; naStronie: boolean; nrStrony?: number | null; karty: KartaSwiata[] }
 interface Swiat { postacie: KartaSwiata[]; miejsca: KartaSwiata[]; stroje: KartaSwiata[]; rekwizyty: KartaSwiata[]; bezObrazu: number }
 export interface StronaScenariusza { nr: number; miejsce: string; kadry: KadrScenariusza[] }
-export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean; kosztKadru?: string; edycja?: boolean; wersjaEdytora?: number; tryb?: string;
+export interface StanWidoku { jest: boolean; strony: StronaScenariusza[]; wybrany: string | null; pusteMiejsce?: { id: string; nr: number; ksztalt: string | null } | null; zakladka: string; swiat: Swiat | null; brakujace: { n: number; koszt: string }; rysuje: boolean; kosztKadru?: string; dopasowanie?: { przyciete: number; wszystkie: number } | null; edycja?: boolean; wersjaEdytora?: number;
   wTle?: { mozna: boolean; koszt: string; czeka: number; od: string };
   slownik?: { ujecia: { id: string; nazwa: string }[]; emocje: string[] };
   prawy: 'postacie' | 'miejsca' | 'rekwizyty' | 'styl' | 'komiks' | null; kartaStart: { rodzaj: 'postacie' | 'miejsca' | 'rekwizyty' | 'stroje'; wiersz: number | null; nazwa?: string; postac?: string } | string | null; nrPanelu: number }
@@ -38,6 +38,11 @@ export interface AkcjeWidoku {
   utworzCzesc: (o: OpcjeCzesci) => Promise<void>;
   odbierzWTle?: () => void;
   narysujUjecie: (ref: string) => void;
+  przypiszUjecie: (ref: string) => void;
+  pokazDymek: (klucz: string) => void;
+  wstawDymki: () => void;
+  dopasuj: (wszystkie?: boolean) => number;
+  wgrajDoMiejsca: (plik: File) => void;
   panel: import('./PanelKomiksu').AkcjePaneluKomiksu;
   pokazKadr: () => void;
   zmienKadr: (ref: string, zmiany: { ujecie?: string; gra?: GraPostaci[]; opis?: string }) => void;
@@ -53,6 +58,7 @@ function KadrNaLiscie({ k, wybrany, onWybierz }: { k: KadrScenariusza; wybrany: 
           <span className={`kropka-obrazu${k.obraz ? ' jest' : ''}`} title={t(k.obraz ? 'komiksWidok.maObraz' : 'komiksWidok.bezObrazu')} aria-label={t(k.obraz ? 'komiksWidok.maObraz' : 'komiksWidok.bezObrazu')} />
           <strong>{t('komiksWidok.kadr', { nr: k.nr })}</strong>{k.ujecie && <span className="ciche"> · {k.ujecie}</span>}
           {k.starszy && <span className="znaczek-starszy" title={t('komiksWidok.starszyWygladOpis')}>{t('komiksWidok.starszyWyglad')}</span>}
+          <span className={`znaczek-miejsca${k.nrStrony ? ' jest' : ''}`}>{k.nrStrony ? t('komiksMiejsce.naStronie', { nr: k.nrStrony }) : t('komiksMiejsce.bezMiejsca')}</span>
         </span>
         {k.opis && <span className="opis-kadru-historii ciche">{k.opis}</span>}
         {k.kwestie.map((q, i) => (
@@ -122,7 +128,7 @@ export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
           <button type="button" className="link" data-akcja-widoku="tabela" onClick={akcje.otworzTabele}>{t('komiksWidok.tabela')}</button>
           <Przycisk maly rodzaj="glowny" data-akcja-widoku="koniec-edycji" onClick={() => akcje.edytuj(false)}>{t('komiksWidok.edycjaGotowe')}</Przycisk>
         </header>
-        <EdytorWPanelu key={`${s.tryb || ''}|${s.wersjaEdytora || 0}`} akcje={akcje} />
+        <EdytorWPanelu key={String(s.wersjaEdytora || 0)} akcje={akcje} />
       </div>
     );
   }

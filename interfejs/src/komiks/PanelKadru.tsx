@@ -2,7 +2,7 @@
 // miejscu – ujęcie, kto jest w kadrze, rysunek sceny z ramką wycinka (do przesuwania), stan pikseli, Wyostrz, Narysuj
 // osobno i kwestie kadru. Zaznaczenie wspólne ze scenariuszem i płótnem. Dane: js/app/komiks-widok.js (akcjeWidoku)
 // i js/app/komiks-sceny.js (akcjeScen) – React tylko rysuje.
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Przycisk } from '../komponenty/Przycisk';
 import { useJezyk } from '../komponenty/jezyk';
@@ -24,7 +24,7 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
   const k = scena?.kadry.find((x) => x.ref === ref) || null;
   const zajety = Boolean(s.rysuje);
 
-  if (w.prawy === 'komiks') return <PanelKomiksu key={w.nrPanelu} tryb={w.tryb || ''} akcje={akcje.panel} otwarta={typeof w.kartaStart === 'string' ? w.kartaStart as CzescKomiksu : null} onWroc={akcje.wrocDoKadru} />;
+  if (w.prawy === 'komiks') return <PanelKomiksu key={w.nrPanelu} akcje={akcje.panel} otwarta={typeof w.kartaStart === 'string' ? w.kartaStart as CzescKomiksu : null} onWroc={akcje.wrocDoKadru} />;
   if (w.prawy) return <SwiatWPanelu key={w.nrPanelu} akcje={obsada} rodzaj={w.prawy} poczatek={typeof w.kartaStart === 'string' ? null : w.kartaStart} onWroc={akcje.wrocDoKadru} />;
   if (!w.jest || !w.strony.length) {
     return (
@@ -35,6 +35,7 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
       </div>
     );
   }
+  if (w.pusteMiejsce) return <PusteMiejsce w={w} akcje={akcje} />;
   if (!kadrScenariusza) return <p className="ciche pusty-kadr">{t('komiksKadr.zaznacz')}</p>;
 
   const zrodlo = k?.wycinek ? t('komiksSceny.zrodloWycinek') : k?.rysowanyOsobno ? t('komiksSceny.zrodloOsobno') : t('komiksSceny.zrodloBrak');
@@ -52,6 +53,15 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
           {k?.jakosc && <span className={`znaczek-pikseli ${k.jakosc.ocena}`} title={t('komiksSceny.dpi', { dpi: k.jakosc.dpi })}>{t(OCENY[k.jakosc.ocena])}</span>}
         </div>
         {kadrScenariusza.starszy && <p className="uwaga-wyostrzenia" data-starszy="">{t('komiksWidok.starszyWygladOpis')}</p>}
+        {w.dopasowanie && (
+          <div className="dopasuj-do-miejsca">
+            <div className="rzad-przyciskow">
+              <Przycisk maly ikona="dopasuj" data-akcja-kadru="dopasuj" title={t('komiksKadr.podpDopasuj')} onClick={() => akcje.dopasuj(false)}>{t('komiksKadr.dopasuj')}</Przycisk>
+              {w.dopasowanie.wszystkie > 1 && <button type="button" className="link" data-akcja-kadru="dopasuj-wszystkie" title={t('komiksKadr.podpDopasujWszystkie')} onClick={() => akcje.dopasuj(true)}>{t('komiksKadr.dopasujWszystkie', { n: w.dopasowanie.wszystkie })}</button>}
+            </div>
+            {w.dopasowanie.przyciete >= 30 && <p className="uwaga-wyostrzenia" data-przyciete="">{t('komiksKadr.mocnoPrzyciete', { proc: w.dopasowanie.przyciete })}</p>}
+          </div>
+        )}
         <Przycisk rodzaj="glowny" ikona="iskry" className="narysuj-ujecie" disabled={rysuje} data-akcja-kadru="narysuj" title={t('komiksKadr.podpNarysuj')} onClick={() => akcje.narysujUjecie(kadrScenariusza.ref)}>
           {t(kadrScenariusza.obraz ? 'komiksKadr.narysujOdNowa' : 'komiksKadr.narysuj', { koszt: w.kosztKadru || '' })}
         </Przycisk>
@@ -67,11 +77,30 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
         <h4>{t('komiksKadr.dymki')}</h4>
         {kadrScenariusza.kwestie.length ? (
           <ul className="kwestie-kadru">
-            {kadrScenariusza.kwestie.map((q, i) => (
-              <li key={i}><strong>{q.postac || t('komiksWidok.narracja')}{q.rodzaj && q.rodzaj !== 'mowa' && q.postac ? ` (${rodzaj(q.rodzaj)})` : ''}:</strong> {q.tekst}</li>
-            ))}
+            {kadrScenariusza.kwestie.map((q, i) => {
+              const tresc = <><strong>{q.postac || t('komiksWidok.narracja')}{q.rodzaj && q.rodzaj !== 'mowa' && q.postac ? ` (${rodzaj(q.rodzaj)})` : ''}:</strong> {q.tekst}</>;
+              return (
+                <li key={i} data-dymek={q.dymek ? 'jest' : 'brak'}>
+                  {q.dymek && q.klucz ? (
+                    <button type="button" className="kwestia-kadru" title={t('komiksKadr.pokazDymek')} onClick={() => akcje.pokazDymek(q.klucz as string)}>
+                      <span className="tekst-kwestii">{tresc}</span>
+                      <span className="znaczek-miejsca jest">{t('komiksMiejsce.naStronie', { nr: q.dymek })}</span>
+                    </button>
+                  ) : (
+                    <span className="kwestia-kadru">
+                      <span className="tekst-kwestii">{tresc}</span>
+                      {q.klucz && <span className="znaczek-miejsca">{t('komiksKadr.bezDymka')}</span>}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         ) : <p className="ciche">{t('komiksWidok.bezTekstu')}</p>}
+        {kadrScenariusza.naStronie && kadrScenariusza.kwestie.some((q) => q.klucz && !q.dymek) && (
+          <Przycisk maly ikona="dymek" data-akcja-kadru="wstaw-dymki" onClick={akcje.wstawDymki}>{t('komiksKadr.wstawDymki')}</Przycisk>
+        )}
+        {!kadrScenariusza.naStronie && kadrScenariusza.kwestie.some((q) => q.klucz) && <p className="ciche">{t('komiksKadr.dymkiPoUjeciu')}</p>}
         <button type="button" className="link" onClick={akcje.otworzTabele}>{t('komiksKadr.edytujWTabeli')}</button>
       </section>
 
@@ -226,5 +255,44 @@ function OpisUjecia({ k, slownik, akcje }: { k: KadrScenariusza; slownik: StanWi
         <textarea rows={3} value={opis} aria-label={t('komiksKadr.coSieDzieje')} placeholder={t('komiksKadr.coSieDziejePodpowiedz')} onChange={(e) => ustawOpis(e.target.value)} onBlur={() => { if (opis.trim() !== k.opis) akcje.zmienKadr(k.ref, { opis }); }} />
       </section>
     </>
+  );
+}
+
+// Puste miejsce układu zaznaczone na stronie (komiks układany ręcznie, 1.01.2027): wybór ujęcia ze scenariusza – trafia
+// do tego kadru (z obrazem, gdy go ma; rysunek potem w kształcie miejsca) – albo własny obraz z urządzenia.
+function PusteMiejsce({ w, akcje }: { w: StanWidoku; akcje: AkcjeWidoku }) {
+  const plik = useRef<HTMLInputElement>(null);
+  const m = w.pusteMiejsce!;
+  const wolne = (k: KadrScenariusza) => !k.nrStrony;
+  return (
+    <div className="panel-kadru puste-miejsce" data-puste-miejsce={m.id}>
+      <header className="naglowek-kadru">
+        <h3>{t('komiksMiejsce.tytul', { nr: m.nr })}{m.ksztalt && <span className="ciche"> · {m.ksztalt}</span>}</h3>
+      </header>
+      <p className="ciche">{t('komiksMiejsce.opis')}</p>
+      {w.strony.map((st) => (
+        <section key={st.nr} className="sekcja-kadru">
+          <h4>{t('komiksWidok.strona', { nr: st.nr })}{st.miejsce ? ` · ${st.miejsce}` : ''}</h4>
+          <ul className="ujecia-do-miejsca">
+            {st.kadry.map((k) => (
+              <li key={k.ref}>
+                <button type="button" className={`ujecie-do-miejsca${wolne(k) ? '' : ' zajete'}`} data-ref={k.ref} onClick={() => akcje.przypiszUjecie(k.ref)}>
+                  {k.adres ? <img src={k.adres} alt="" /> : <span className="bez-obrazu" aria-hidden="true" />}
+                  <span className="opis-ujecia-do-miejsca">
+                    <strong>{t('komiksWidok.kadr', { nr: k.nr })}</strong>{k.ujecie && <span className="ciche"> · {k.ujecie}</span>}
+                    {k.opis && <span className="ciche">{k.opis}</span>}
+                  </span>
+                  <span className={`znaczek-miejsca${k.nrStrony ? ' jest' : ''}`}>{k.nrStrony ? t('komiksMiejsce.naStronie', { nr: k.nrStrony }) : t('komiksMiejsce.bezMiejsca')}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <div className="rzad-przyciskow">
+        <Przycisk ikona="obraz" onClick={() => plik.current?.click()}>{t('komiksMiejsce.wgraj')}</Przycisk>
+        <input ref={plik} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) akcje.wgrajDoMiejsca(f); e.target.value = ''; }} />
+      </div>
+    </div>
   );
 }

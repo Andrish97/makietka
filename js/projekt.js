@@ -34,7 +34,14 @@ export const FORMATY_KOMIKSU = {
   'komiks-gn': [170, 240],
   'komiks-manga': [128, 182],
 };
-export const wymiaryFormatu = (id) => FORMATY[id] || FORMATY_KOMIKSU[id] || null;
+// Formaty ekranu (Andrzej 1.01.2027: slajdy bez marginesów) – zawsze poziomo, bez spadu; komiks w takiej sekcji
+// dostaje układy slajdów na całą stronę (js/komiks-uklady.js rodzajFormatu).
+export const FORMATY_EKRANU = {
+  'ekran-16-9': [320, 180],
+  'ekran-4-3': [240, 180],
+};
+export const jestFormatemEkranu = (id) => Boolean(FORMATY_EKRANU[id]);
+export const wymiaryFormatu = (id) => FORMATY[id] || FORMATY_KOMIKSU[id] || FORMATY_EKRANU[id] || null;
 
 export const MM_NA_PT = 25.4 / 72;
 export const ptNaMm = (pt) => pt * MM_NA_PT;
