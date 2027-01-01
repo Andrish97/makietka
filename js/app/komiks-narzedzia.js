@@ -1604,7 +1604,9 @@ export async function rysujUjecia(pozycje, { jakosc = jakoscKomiksu(stan.projekt
       krok('rysuje');
       const poprzedni = obrazUjecia(stan.projekt, x.strona, x.kadr, Boolean(x.slajd));
       const zWersji = poprzedni && (stan.projekt.zasoby[poprzedni]?.ujecie?.wersja === 'slajdy') === Boolean(x.slajd) ? poprzedni : null;
-      const w = await generujIWstaw({ opis: baza ? `${x.opis} ${tekstZBazowego(biezacyJezyk())}` : x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true,
+      // kadr przez grzbiet rozkładówki: środek rysunku znika w oprawie – twarze i ważne rzeczy poza środkiem
+      const opisGrzbietu = x.grzbiet ? ' This panel spans both pages of a book spread: keep faces, hands, key action and important details away from the vertical centre line, which disappears into the binding.' : '';
+      const w = await generujIWstaw({ opis: `${baza ? `${x.opis} ${tekstZBazowego(biezacyJezyk())}` : x.opis}${opisGrzbietu}`, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true,
         pamiec: zPamieci && !zWersji ? { pomin: uzyte } : null, doWsadu });
       if (w.wsad) { wynik.wsad.kadry.push({ prz: w.wsad, strona: x.strona, kadr: x.kadr, slajd: Boolean(x.slajd), wzorceKart: idyKart(x.obrazy) }); wynik.zl += w.wsad.szac; continue; }
       wynik.zl += w.zl;
@@ -2322,6 +2324,13 @@ export async function przypiszUjecie(kadr, ref) {
   zaplanujZapis();
   return true;
 }
+// Kadr ujęcia (ref „strona/kadr”) na otwartej stronie – kadry z szablonu układu nie mają id.
+export const kadrUjeciaNaPlotnie = (ref) => {
+  const [s, k] = String(ref).split('/').map(Number);
+  return edytor.canvas?.getObjects().find((o) => o.kadr_nr != null && !o.zWzorca && o.z_ujecia?.strona === s && o.z_ujecia?.kadr === k) || null;
+};
+// Czy kadr przechodzi przez grzbiet rozkładówki (rysunek ma trzymać ważne rzeczy poza środkiem).
+export const kadrPrzezGrzbiet = (o) => { if (!o || !edytor.rozkladowka) return false; const r = o.getBoundingRect(); return edytor._przezGrzbiet(r.left, r.left + r.width); };
 // „Dopasuj do miejsca” (Andrzej 1.01): obraz w kadrze od nowa na środku, bez zniekształcenia i pustych brzegów
 // (kształt zawsze jest zakryty, nadmiar przycięty). Kadry na otwartej stronie: ref ujęcia albo wszystkie z obrazem.
 export function kadryZObrazem(ref = null) {

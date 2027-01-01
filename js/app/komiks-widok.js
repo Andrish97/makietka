@@ -285,9 +285,10 @@ export const akcjeWidoku = {
     rysuje = true; powiadom();
     try {
       // kształt z kadru na stronie (komiks układany ręcznie: rysunek w kształcie miejsca)
-      const g = gdzieKadr(ref);
-      const ks = g?.id ? K.ksztaltKadru(edytor.canvas?.getObjects().find((x) => x.id === g.id)) : null;
-      const poz = K.pozycjeUjec([{ strona: a, kadr: b }]).map((x) => (ks ? { ...x, ksztalt: ks } : x));
+      const o = K.kadrUjeciaNaPlotnie(ref);
+      const ks = o ? K.ksztaltKadru(o) : null;
+      const grzbiet = K.kadrPrzezGrzbiet(o);
+      const poz = K.pozycjeUjec([{ strona: a, kadr: b }]).map((x) => ({ ...x, ...(ks ? { ksztalt: ks } : {}), ...(grzbiet ? { grzbiet: true } : {}) }));
       const w = await K.rysujUjecia(poz, { zPamieci: !jest, osobno: jest ? new Set([ref]) : new Set() });
       if (w.bledy?.length) import('../ui.js').then(({ powiadom: p }) => p(w.bledy.map((x) => x.blad || x).join('\n'), true));
     } catch (e) { import('../ui.js').then(({ powiadom: p }) => p(e?.message || String(e), true)); } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }

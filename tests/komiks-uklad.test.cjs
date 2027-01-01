@@ -156,10 +156,14 @@ test('dymek na grzbiecie rozkładówki dostaje ostrzeżenie', async (t) => {
     e.przeliczOstrzezenia();
     const przez = e.ostrzezenia.filter((o) => o.id === 'dymek-grzbiet').map((o) => o.typ);
     d.set({ left: w.szerokosc_mm + 20 }); d.setCoords(); e.przeliczOstrzezenia();
-    return { przez, obok: e.ostrzezenia.filter((o) => o.id === 'dymek-grzbiet').map((o) => o.typ) };
+    // kadr przez grzbiet – rysunek dostaje prośbę o ważne rzeczy poza środkiem
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const kadr = new fabric.Rect({ left: 20, top: 20, width: w.szerokosc_mm * 2 - 40, height: 50 });
+    return { przez, obok: e.ostrzezenia.filter((o) => o.id === 'dymek-grzbiet').map((o) => o.typ), kadr: K.kadrPrzezGrzbiet(kadr), kadrObok: K.kadrPrzezGrzbiet(new fabric.Rect({ left: 20, top: 20, width: 50, height: 50 })) };
   });
   assert.ok(typy.przez.includes('na_grzbiecie'), JSON.stringify(typy));
   assert.ok(!typy.obok.includes('na_grzbiecie'), JSON.stringify(typy));
+  assert.deepEqual([typy.kadr, typy.kadrObok], [true, false]);
   assert.deepEqual(bledy, []);
 });
 
