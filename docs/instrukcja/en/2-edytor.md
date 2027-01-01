@@ -1723,7 +1723,12 @@ disappear (they are already in the picture). If you want to fix panels separatel
 
 ![A whole comic page drawn as one picture (Draft) – before adding bubbles](k-komiks-cala-strona.jpg)
 
-**Quality.** In a comic the default quality is **Detailed** – light, textures and detail. **Draft** draws flat and simple but is about 3 times cheaper (about 0.14 PLN instead of about 0.41 PLN per panel) – good for trying out.
+**Drawing model.** A new comic draws with the **Economy** model: the same faces, outfits and places from the cards as
+the **Fine** model, and a panel costs about 0.28–0.34 PLN (depending on the number of cards in the panel; in the
+background at half price – about 0.15 PLN). You choose **Fine** (about 0.41 PLN per panel) in [Style] → **Drawing
+model**. Comics started before 1 January 2027 stay with **Fine** until you change it.
+
+**Quality.** In older comics the default quality is **Detailed** – light, textures and detail. **Draft** draws flat and simple but is about 3 times cheaper (about 0.14 PLN instead of about 0.41 PLN per panel) – good for trying out.
 
 **Draw again.** Don't like an image? Open [Draw this page's panels…] again and tick that panel. The description field
 shows the description **the current image was made from** – change one word or draw again unchanged. [Description

@@ -21,7 +21,7 @@ import { zmienFormat } from '../format-projektu.js';
 import { wygladDymka, maWygladDymkow, zastosujWygladDymkow } from '../dymki-wyglad.js';
 import { przeliczOkladki, jestOkladka, geometriaOkladki, przypiecie } from '../okladka.js';
 import { biblioteka } from '../biblioteki.js';
-import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, jakoscKomiksu, opisUjeciaBazowego, tekstZBazowego } from '../komiks-ai.js';
+import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, jakoscKomiksu, jakoscNowegoKomiksu, opisUjeciaBazowego, tekstZBazowego } from '../komiks-ai.js';
 import { zapytanieScenariusza, scenariuszZOdpowiedzi, zapiszScenariusz } from '../komiks-scenariusz-ai.js';
 import { tekstZOdpowiedzi } from '../ai-tekst.js';
 import { zadanie } from '../ai-dostawcy.js';
@@ -478,6 +478,8 @@ export async function otworzScenariusz({ bezOkna = false } = {}) {
     tb = { id: `t_scenariusz_${Date.now().toString(36)}`, nazwa: drugi ? `${t('komiks.scenariusz')} – ${sek.nazwa}` : t('komiks.scenariusz'), kolumny: [...KOLUMNY_SCENARIUSZA], wiersze: [['1', '1', '', '', '', '', '', '', t('komiks.przykladPostac'), t('komiks.przykladTekst'), 'mowa']] };
     p.tabele = [...(p.tabele || []), tb];
     if (sek) sek.komiks_scenariusz = tb.id;
+    // pierwszy komiks projektu (bez żadnego ujęcia) – tańszy model jak w nowym komiksie
+    if (!Object.values(p.zasoby || {}).some((z) => z?.ujecie)) jakoscNowegoKomiksu(p);
     zaplanujZapis();
   }
   const dane = window.seriodruk?.dane;

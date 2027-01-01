@@ -1,14 +1,19 @@
 // Rysowanie ujęć komiksu w tle za pół ceny (Batch API Gemini; docs/PLAN-KOMIKS-AI-2.md, etap 5; Andrzej 31.12: „jak
-// najmniejszym kosztem”). Zlecenie idzie od razu, wynik przychodzi zwykle po kilku minutach, najpóźniej w 24 h. Klucz
-// Gemini jest tylko w przeglądarce, więc wyniki odbiera otwarty projekt: przy otwarciu i co minutę, dopóki coś czeka.
-// Zlecenia czekające są w projekcie (komiks_ai.w_tle), więc odbiór działa też po zamknięciu i ponownym otwarciu.
+// najmniejszym kosztem”). Zlecenie idzie od razu, wynik przychodzi zwykle po kilku minutach (Google: cel 24 h, zlecenie
+// bez wyniku wygasa po 48 h). Klucz Gemini jest tylko w przeglądarce, więc wyniki odbiera otwarty projekt: przy otwarciu
+// i co minutę, dopóki coś czeka. Zlecenia czekające są w projekcie (komiks_ai.w_tle) i – na wypadek „Cofnij” albo
+// konfliktu zapisu – w pamięci przeglądarki, więc odbiór działa też po zamknięciu i ponownym otwarciu.
 // Odebrany obraz zapisuje się jak zwykły rysunek (zapiszWynik), dostaje ujęcie albo rysunek sceny; kadry wycinane ze
 // sceny z tła wycinają się po jej odebraniu (bez kosztu).
+// Zabezpieczenia (Andrzej 1.01: „obrazek się nie straci?”): pozycja znika ze zlecenia dopiero po zapisaniu obrazu, a
+// nieudany zapis zostaje do ponowienia; każda paczka zapisuje się trwale zaraz po zleceniu; obraz ze zlecenia ma znacznik
+// (zasob.z_wsadu), więc nie zapisze się drugi raz (druga karta, ponowny odbiór); druga karta tej samej przeglądarki czeka
+// (blokada odbioru); kadr, którego Google nie narysował, dostaje znaczek błędu i wraca do „Narysuj brakujące”.
 
 import { stan } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { powiadom } from '../ui.js';
-import { zaplanujZapis } from './zapis.js';
+import { zaplanujZapis, zapiszTeraz } from './zapis.js';
 import { otwartySejf } from './sejf-ai.js';
 import { zadanie } from '../ai-dostawcy.js';
 import { podzielNaWsady, zlecWsad, sprawdzWsad, obrazZOdpowiedzi } from '../ai-obrazy.js';
@@ -22,7 +27,37 @@ export const sluchajWTle = (f) => { sluchacze.add(f); return () => sluchacze.del
 
 // Czekające zlecenia projektu: [{ nazwa, model, zlecono, pozycje: [{ klucz, rodzaj: 'scena' | 'kadr', … }], doWyciecia }]
 export const czekajace = (p = stan.projekt) => (Array.isArray(p?.komiks_ai?.w_tle) ? p.komiks_ai.w_tle : []);
-const ustaw = (lista, p = stan.projekt) => { p.komiks_ai = { ...(p.komiks_ai || {}), w_tle: lista }; zaplanujZapis(); powiadomSluchaczy(); };
+// Kopia czekających zleceń w pamięci przeglądarki (projekt → lista): „Cofnij” albo konflikt zapisu nie gubi zlecenia.
+const PAMIEC = 'makietka-komiks-w-tle';
+const pamiec = () => { try { return JSON.parse(globalThis.localStorage?.getItem(PAMIEC) || '{}') || {}; } catch { return {}; } };
+function zapamietaj(p, lista) {
+  if (!p?.id) return;
+  const m = pamiec();
+  if (lista.length) m[p.id] = lista; else delete m[p.id];
+  try { globalThis.localStorage?.setItem(PAMIEC, JSON.stringify(m)); } catch { /* bez pamięci – zostaje projekt */ }
+}
+const ustaw = (lista, p = stan.projekt) => { p.komiks_ai = { ...(p.komiks_ai || {}), w_tle: lista }; zapamietaj(p, lista); zaplanujZapis(); powiadomSluchaczy(); };
+// Zlecenia z kopii, których projekt nie ma (cofnięte, nadpisane), i których obrazów jeszcze nie ma – wracają.
+function przywroc(p = stan.projekt) {
+  const kopia = pamiec()[p?.id] || [];
+  const sa = new Set(czekajace(p).map((z) => z.nazwa));
+  const odebrane = new Set(Object.values(p?.zasoby || {}).map((z) => z?.z_wsadu).filter(Boolean));
+  const brak = kopia.filter((z) => !sa.has(z.nazwa)).map((z) => ({ ...z, pozycje: z.pozycje.filter((x) => !odebrane.has(`${z.nazwa}|${x.klucz}`)) })).filter((z) => z.pozycje.length || z.doWyciecia?.length);
+  if (brak.length) ustaw([...czekajace(p), ...brak], p);
+}
+// Blokada odbioru między kartami tej samej przeglądarki (2 minuty – odbiór trwa krócej).
+const BLOKADA = 'makietka-komiks-w-tle-odbior';
+function zablokuj(p) {
+  try {
+    const b = JSON.parse(globalThis.localStorage?.getItem(BLOKADA) || 'null');
+    if (b && b.projekt === p.id && b.karta !== KARTA && Date.now() - b.od < 120_000) return false;
+    globalThis.localStorage?.setItem(BLOKADA, JSON.stringify({ projekt: p.id, karta: KARTA, od: Date.now() }));
+  } catch { /* bez pamięci – bez blokady */ }
+  return true;
+}
+function odblokuj() { try { const b = JSON.parse(globalThis.localStorage?.getItem(BLOKADA) || 'null'); if (b?.karta === KARTA) globalThis.localStorage.removeItem(BLOKADA); } catch { /* */ } }
+const KARTA = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const MAX_PROB = 20; // nieudany zapis obrazu (sieć, miejsce) – tyle prób odbioru, potem głośny błąd (zlecenie zostaje)
 // Ile kadrów czeka i od kiedy (do paska nad scenariuszem).
 export function stanWTle(p = stan.projekt) {
   const l = czekajace(p);
@@ -46,69 +81,102 @@ export async function zlecWTle(pozycje, opcje = {}) {
   if (!zadania.length) { if (w.gotowe) await K.poWycieciu(); return { zlecone: 0, wyciete: w.wyciete || 0, zl: 0 }; }
   const model = zadania[0].x.prz.model;
   const nowe = [];
-  for (const czesc of podzielNaWsady(zadania.map((z) => ({ klucz: z.klucz, opis: z.x.prz.pelny, proporcja: z.x.prz.proporcja, rozdzielczosc: z.x.prz.rozdzielczosc, wzorce: z.x.prz.wzorce })))) {
-    const klucze = new Set(czesc.map((c) => c.klucz));
-    const nazwa = await zlecWsad({ klucz, model, zadania: czesc, nazwa: `makietka-${p.id || 'projekt'}`, fetchJson: zadanie });
-    nowe.push({
-      nazwa, model, zlecono: new Date().toISOString(), sekcja: K.aktywnyKomiks(p)?.id || null,
-      pozycje: zadania.filter((z) => klucze.has(z.klucz)).map((z) => ({ klucz: z.klucz, rodzaj: z.rodzaj, ...z.x, prz: bezWzorcow(z.x.prz) })),
-      doWyciecia: [],
-    });
+  // każda paczka od razu do projektu i trwały zapis – opłacone zlecenie nie zginie, gdy następna paczka albo karta padnie
+  const dopisz = async () => { if (nowe.length) { nowe.at(-1).doWyciecia = doWyciecia; ustaw([...czekajace(p).filter((z) => !nowe.some((n) => n.nazwa === z.nazwa)), ...nowe]); await zapiszTeraz(); } };
+  try {
+    for (const czesc of podzielNaWsady(zadania.map((z) => ({ klucz: z.klucz, opis: z.x.prz.pelny, proporcja: z.x.prz.proporcja, rozdzielczosc: z.x.prz.rozdzielczosc, wzorce: z.x.prz.wzorce })))) {
+      const klucze = new Set(czesc.map((c) => c.klucz));
+      const nazwa = await zlecWsad({ klucz, model, zadania: czesc, nazwa: `makietka-${p.id || 'projekt'}`, fetchJson: zadanie });
+      nowe.push({
+        nazwa, model, zlecono: new Date().toISOString(), sekcja: K.aktywnyKomiks(p)?.id || null,
+        pozycje: zadania.filter((z) => klucze.has(z.klucz)).map((z) => ({ klucz: z.klucz, rodzaj: z.rodzaj, ...z.x, prz: bezWzorcow(z.x.prz) })),
+        doWyciecia: [],
+      });
+      await dopisz();
+    }
+  } catch (e) {
+    // część zleceń poszła – zostają i się odbiorą; błąd mówi, że nie wszystko
+    if (nowe.length) { const n = nowe.reduce((a2, z) => a2 + z.pozycje.length, 0); throw new Error(t('komiksWTle.czesciowo', { n, blad: e?.message || String(e) })); }
+    throw e;
   }
-  nowe.at(-1).doWyciecia = doWyciecia; // wycinki po odebraniu ostatniego zlecenia (sceny mogą być w każdym)
-  ustaw([...czekajace(p), ...nowe]);
   return { zlecone: zadania.length, wyciete: w.wyciete || 0, zl: w.zl };
 }
 
-// Odbiór: każde czekające zlecenie raz; gotowe – obrazy do projektu, potem wycinki ze scen z tła.
+// Odbiór: każde czekające zlecenie raz; gotowe – obrazy do projektu, potem wycinki ze scen z tła. Pozycja znika ze
+// zlecenia dopiero po zapisaniu obrazu (i trwałym zapisie projektu); zlecenie znika, gdy nic w nim nie zostało.
 let trwa = false;
+const opisPozycji = (poz) => (poz.rodzaj === 'scena' ? String(poz.strona) : `${poz.strona}/${poz.kadr}`);
 export async function odbierzWTle({ cicho = false } = {}) {
   const p = stan.projekt;
-  if (trwa || !p || !czekajace(p).length) return null;
+  if (trwa || !p) return null;
+  przywroc(p);
+  if (!czekajace(p).length) return null;
   const klucz = (await otwartySejf())?.klucz('gemini');
   if (!klucz) return null;
+  if (!zablokuj(p)) return null; // odbiera inna karta
   trwa = true;
-  const wynik = { kadrow: 0, scen: 0, bledy: [], zl: 0 };
+  const wynik = { kadrow: 0, scen: 0, bledy: [], nieudane: [], zl: 0 };
+  const znacznik = (z, poz) => `${z.nazwa}|${poz.klucz}`;
   try {
-    for (const z of [...czekajace(p)]) {
+    for (const z0 of [...czekajace(p)]) {
       // zlecenie innego komiksu projektu odbierze się, gdy będziemy w nim (ujęcia należą do komiksu)
-      if (z.sekcja && z.sekcja !== K.aktywnyKomiks(p)?.id) continue;
+      if (z0.sekcja && z0.sekcja !== K.aktywnyKomiks(p)?.id) continue;
       let s;
-      try { s = await sprawdzWsad({ klucz, nazwa: z.nazwa, fetchJson: zadanie }); } catch (e) { wynik.bledy.push(e?.message || String(e)); continue; }
+      try { s = await sprawdzWsad({ klucz, nazwa: z0.nazwa, fetchJson: zadanie }); } catch (e) { wynik.bledy.push(e?.message || String(e)); continue; }
       if (!s.gotowe) continue;
-      for (const r of s.wyniki) {
-        const poz = z.pozycje.find((x) => x.klucz === r.klucz);
-        if (!poz) continue;
-        if (r.blad) { wynik.bledy.push(`${poz.rodzaj === 'scena' ? poz.strona : `${poz.strona}/${poz.kadr}`}: ${r.blad}`); continue; }
+      const z = { ...z0, pozycje: [...z0.pozycje] };
+      const odebrane = new Set(Object.values(stan.projekt.zasoby || {}).map((x) => x?.z_wsadu).filter(Boolean));
+      const zostaja = [];
+      for (const poz of z.pozycje) {
+        if (odebrane.has(znacznik(z, poz))) continue; // już zapisany (druga karta, wcześniejszy odbiór)
+        const r = s.wyniki.find((x) => x.klucz === poz.klucz);
+        // bez wyniku w gotowym zleceniu albo błąd modelu – Google tego nie narysował: znaczek i „Narysuj brakujące”
+        if (!r || r.blad) {
+          wynik.nieudane.push(`${opisPozycji(poz)}${r?.blad ? ` (${r.blad})` : ''}`);
+          if (poz.rodzaj === 'kadr') K.bledyUjec.set(`${poz.strona}/${poz.kadr}`, r?.blad || t('komiksWTle.nieudane', { stan: s.stan }));
+          continue;
+        }
         try {
           const obraz = obrazZOdpowiedzi(r.odp);
           const { id, zl } = await zapiszWynik(poz.prz, obraz, { wTle: true });
           wynik.zl += zl;
           const zas = stan.projekt.zasoby[id];
           zas.wzorceKart = poz.wzorceKart || [];
+          zas.z_wsadu = znacznik(z, poz);
           if (poz.rodzaj === 'scena') { zas.bazowe = { klucz: poz.klucz.replace(/^scena\|/, ''), strona: poz.strona, miejsce: poz.miejsce }; wynik.scen += 1; }
           else {
             const poprzedni = K.obrazUjecia(stan.projekt, poz.strona, poz.kadr, poz.slajd);
             if (poprzedni && stan.projekt.zasoby[poprzedni]?.ai) stan.projekt.zasoby[poprzedni].ai.odrzucony = true;
             zas.ujecie = K.ujecieZasobu(poz.strona, poz.kadr, poz.slajd);
+            K.bledyUjec.delete(`${poz.strona}/${poz.kadr}`);
             wynik.kadrow += 1;
           }
-        } catch (e) { wynik.bledy.push(e?.message || String(e)); }
+        } catch (e) {
+          // nieudany zapis (sieć, miejsce): pozycja zostaje w zleceniu – następny odbiór spróbuje znowu
+          zostaja.push({ ...poz, proby: (poz.proby || 0) + 1 });
+          wynik.bledy.push(`${opisPozycji(poz)}: ${e?.message || String(e)}`);
+        }
       }
-      if (!s.udane && !s.wyniki.length) wynik.bledy.push(t('komiksWTle.nieudane', { stan: s.stan }));
-      // wycinki ze scen odebranych w tym zleceniu
-      if (z.doWyciecia?.length) {
-        try { const w = await K.rysujUjecia(K.pozycjeUjec(z.doWyciecia.map(({ strona, kadr }) => ({ strona, kadr }))), { wTle: true }); wynik.kadrow += w.wyciete || 0; } catch (e) { wynik.bledy.push(e?.message || String(e)); }
+      const scenCzeka = zostaja.some((x) => x.rodzaj === 'scena');
+      // wycinki ze scen odebranych w tym zleceniu – gdy żadna scena tego zlecenia już nie czeka
+      let doWyciecia = z.doWyciecia || [];
+      if (doWyciecia.length && !scenCzeka) {
+        try { const w = await K.rysujUjecia(K.pozycjeUjec(doWyciecia.map(({ strona, kadr }) => ({ strona, kadr }))), { wTle: true }); wynik.kadrow += w.wyciete || 0; doWyciecia = []; } catch (e) { wynik.bledy.push(e?.message || String(e)); }
       }
-      ustaw(czekajace(stan.projekt).filter((x) => x.nazwa !== z.nazwa));
+      const reszta = czekajace(stan.projekt).filter((x) => x.nazwa !== z.nazwa);
+      ustaw(zostaja.length || doWyciecia.length ? [...reszta, { ...z, pozycje: zostaja, doWyciecia }] : reszta);
+      await zapiszTeraz();
     }
     if (wynik.kadrow || wynik.scen) {
       await K.poWycieciu();
       powiadom(t('komiksWTle.odebrane', { n: wynik.kadrow, zl: opisKosztu(wynik.zl, biezacyJezyk()) }));
     }
-    if (wynik.bledy.length && !cicho) powiadom(wynik.bledy.join('\n'), true);
+    // kadry, których Google nie narysował – zawsze głośno (raz: zlecenie już ich nie ma)
+    const uparte = czekajace(stan.projekt).some((z) => z.pozycje.some((x) => (x.proby || 0) >= MAX_PROB));
+    const zle = [...(wynik.nieudane.length ? [t('komiksWTle.nieNarysowane', { lista: wynik.nieudane.join(', ') })] : []), ...(wynik.bledy.length && (!cicho || uparte) ? wynik.bledy : [])];
+    if (zle.length) powiadom(zle.join('\n'), true);
     return wynik;
-  } finally { trwa = false; powiadomSluchaczy(); }
+  } finally { trwa = false; odblokuj(); powiadomSluchaczy(); }
 }
 
 // Odbiór przy otwarciu projektu i co minutę, dopóki coś czeka.

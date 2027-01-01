@@ -88,7 +88,7 @@ function GoraHistorii({ s, akcje }: { s: StanWidoku; akcje: AkcjeWidoku }) {
       {bez > 0 && <p className="uwaga-swiata">{t('komiksWidok.kartyBezObrazu', { n: bez })}</p>}
       {s.brakujace.n > 0 && <p className="ciche najpierw-karty">{t('komiksWidok.najpierwKarty')}</p>}
       {s.brakujace.n > 0 && (
-        <Przycisk rodzaj="glowny" ikona="iskry" maly disabled={s.rysuje} data-akcja-widoku="brakujace" onClick={akcje.narysujBrakujace}>
+        <Przycisk rodzaj="glowny" ikona="iskry" maly disabled={s.rysuje} data-akcja-widoku="brakujace" title={t('komiksWidok.podpBrakujace')} onClick={akcje.narysujBrakujace}>
           {s.rysuje ? t('komiksSceny.trwa') : t('komiksWidok.narysujBrakujace', { n: s.brakujace.n, koszt: s.brakujace.koszt })}
         </Przycisk>
       )}
@@ -130,8 +130,8 @@ export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
     return (
       <div className="panel-scenariusza pusty">
         <p className="ciche">{t('komiksWidok.brakScenariusza')}</p>
-        <Przycisk ikona="iskry" onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
-        <Przycisk ikona="olowek" data-akcja-widoku="edytuj" onClick={() => akcje.edytuj(true)}>{t('komiksWidok.edytuj')}</Przycisk>
+        <Przycisk ikona="iskry" title={t('komiksWidok.podpNapiszZAi')} onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
+        <Przycisk ikona="olowek" data-akcja-widoku="edytuj" title={t('komiksWidok.podpEdytuj')} onClick={() => akcje.edytuj(true)}>{t('komiksWidok.edytuj')}</Przycisk>
       </div>
     );
   }
@@ -149,8 +149,8 @@ export function PanelScenariusza({ akcje }: { akcje: AkcjeWidoku }) {
       </div>
       {oknoCzesci}
       <div className="stopka-panelu stopka-scenariusza">
-        <Przycisk ikona="olowek" data-akcja-widoku="edytuj" onClick={() => akcje.edytuj(true)}>{t('komiksWidok.edytuj')}</Przycisk>
-        <Przycisk ikona="iskry" data-krok-akcja="scenariusz-ai" onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
+        <Przycisk ikona="olowek" data-akcja-widoku="edytuj" title={t('komiksWidok.podpEdytuj')} onClick={() => akcje.edytuj(true)}>{t('komiksWidok.edytuj')}</Przycisk>
+        <Przycisk ikona="iskry" data-krok-akcja="scenariusz-ai" title={t('komiksWidok.podpNapiszZAi')} onClick={akcje.napiszZAi}>{t('komiksWidok.napiszZAi')}</Przycisk>
       </div>
     </div>
   );

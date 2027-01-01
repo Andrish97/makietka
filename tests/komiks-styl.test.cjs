@@ -1,5 +1,5 @@
 // Style komiksu (#444): realistyczne style, własny opis stylu, obraz wzorcowy stylu wysyłany jako pierwszy, styl na
-// początku opisu, w komiksie domyślnie jakość dokładna. Atrapa Gemini – bez kosztów.
+// początku opisu, w nowym komiksie domyślnie tańszy model (1.01.2027). Atrapa Gemini – bez kosztów.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -16,7 +16,7 @@ test('styl: własny opis, realistyczne style (moduł)', async () => {
   assert.equal(m.JAKOSC_KOMIKSU, 'dokladny');
 });
 
-test('styl: własny styl i obraz wzorcowy stylu – pierwszy obraz i styl na początku opisu, jakość dokładna', async (t) => {
+test('styl: własny styl i obraz wzorcowy stylu – pierwszy obraz i styl na początku opisu, tańszy model w nowym komiksie', async (t) => {
   const { strona, bledy } = await otworz(t);
   const zapytania = [];
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
@@ -57,7 +57,7 @@ test('styl: własny styl i obraz wzorcowy stylu – pierwszy obraz i styl na poc
   });
   assert.match(wynik, /Narysowano 1 kadr/);
   const z = zapytania.at(-1);
-  assert.match(z.url, /gemini-3\.1-flash-image(?!-lite)/, 'jakość dokładna');
+  assert.match(z.url, /gemini-nano-banana-3/, 'nowy komiks – tańszy model');
   const czesci = z.tresc.contents[0].parts;
   assert.equal(czesci.filter((x) => x.inline_data).length, 1, 'obraz stylu (karty szablonu nie mają obrazów)');
   assert.ok(czesci[0].inline_data, 'obraz stylu pierwszy');
