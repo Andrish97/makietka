@@ -3243,7 +3243,9 @@ function pudelko(quady, kar, u) {
   const jez = Math.min(15, Wd * 0.6);
   const df = Math.min(Wd * 0.8, L * 0.45);
   const sc = gladko(ogr((u - 0.25) / 0.5, 0, 1)) * (Math.PI / 2);
-  const kp = gladko(ogr((u - 0.6) / 0.25, 0, 1)) * (Math.PI / 2);
+  // Klapki przeciwkurzowe schodzą trochę poniżej poziomu (π/2 + 0,12) – pod wieczkiem, a nie w jego płaszczyźnie
+  // (złożone pudełko miało na wieczku „zygzak” z prześwitujących klapek).
+  const kp = gladko(ogr((u - 0.6) / 0.25, 0, 1)) * (Math.PI / 2 + 0.12);
   const wk = gladko(ogr((u - 0.7) / 0.3, 0, 1)) * (Math.PI / 2);
   const panele = [
     { poly: rog(wd) }, // 0 dno

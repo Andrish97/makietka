@@ -625,9 +625,9 @@ export function panelCzesci(panel, g0) {
     ['prostokat', 'Klej – miejsce klejenia', () => ustawNarzedzie('klej')],
     ['ozdobnik', 'Linia klejenia – w dowolnym miejscu ściany', () => ustawNarzedzie('linia')],
     ['minus', 'Szczelina – na wypustkę (z szerokością)', () => ustawNarzedzie('szczelina')],
-    ['separator', 'Nacięcie – linia cięcia w środku części, pod dowolnym kątem', () => ustawNarzedzie('naciecie')],
-    ['separator', 'Rozetnij na dwie części – dwa kliknięcia na krawędziach', () => ustawNarzedzie('rozetnij')],
-    ['link', 'Scal z częścią do pary – kliknij krawędź z numerem', () => ustawNarzedzie('scal')],
+    ['nozyczki', 'Nacięcie – linia cięcia w środku części, pod dowolnym kątem', () => ustawNarzedzie('naciecie')],
+    ['nozyczki', 'Rozetnij na dwie części – dwa kliknięcia na krawędziach', () => ustawNarzedzie('rozetnij')],
+    ['grupuj', 'Scal z częścią do pary – kliknij krawędź z numerem', () => ustawNarzedzie('scal')],
   ]));
   // Pop-up (#301): część doklejona do kartki z grzbietem – kąt przy otwarciu 90°, zasięg, wystawanie po zamknięciu.
   const pp = podpowiedzPopupu(g);
