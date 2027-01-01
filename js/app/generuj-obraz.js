@@ -113,9 +113,10 @@ export async function generujIWstaw({ opis, jakosc = 'szkic', rozdzielczosc: roz
   return { id, nazwa, zl };
 }
 // Obraz z modelu (od razu albo z tła) → obraz projektu z opisem, modelem i kosztem; wydatek zapisany.
-export async function zapiszWynik(prz, w, { wTle = false } = {}) {
+// bezWydatku: koszt już zapisany (ponowny zapis tego samego obrazu z tła po nieudanej próbie).
+export async function zapiszWynik(prz, w, { wTle = false, bezWydatku = false } = {}) {
   const zl = kosztZUzycia(prz.model, w.uzycie, { wTle }) ?? prz.szac;
-  zapiszWydatek(zl, { projekt: stan.projekt, model: prz.model, rodzaj: 'obraz' });
+  if (!bezWydatku) zapiszWydatek(zl, { projekt: stan.projekt, model: prz.model, rodzaj: 'obraz' });
   const roz = w.typ.includes('jpeg') ? 'jpg' : (w.typ.split('/')[1] || 'png');
   const slowa = prz.opis.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'obraz';
   const { id, nazwa } = await przyjmijPlik(stan.projekt, blobZBase64(w.dane, w.typ), `ai-${slowa}.${roz}`);

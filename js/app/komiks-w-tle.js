@@ -158,10 +158,12 @@ export async function odbierzWTle({ cicho = false } = {}) {
           if (poz.rodzaj === 'kadr') K.bledyUjec.set(`${poz.strona}/${poz.kadr}`, r?.blad || t('komiksWTle.nieudane', { stan: s.stan }));
           continue;
         }
+        let oplacone = Boolean(poz.oplacone);
         try {
           const obraz = obrazZOdpowiedzi(r.odp);
-          const { id, zl } = await zapiszWynik(poz.prz, obraz, { wTle: true });
-          wynik.zl += zl;
+          oplacone = true; // zapiszWynik liczy koszt przed zapisem pliku – ponowna próba go nie dolicza
+          const { id, zl } = await zapiszWynik(poz.prz, obraz, { wTle: true, bezWydatku: Boolean(poz.oplacone) });
+          if (!poz.oplacone) wynik.zl += zl;
           const zas = stan.projekt.zasoby[id];
           zas.wzorceKart = poz.wzorceKart || [];
           zas.z_wsadu = znacznik(z, poz);
@@ -175,7 +177,7 @@ export async function odbierzWTle({ cicho = false } = {}) {
           }
         } catch (e) {
           // nieudany zapis (sieć, miejsce): pozycja zostaje w zleceniu – następny odbiór spróbuje znowu
-          zostaja.push({ ...poz, proby: (poz.proby || 0) + 1 });
+          zostaja.push({ ...poz, proby: (poz.proby || 0) + 1, ...(oplacone ? { oplacone: true } : {}) });
           wynik.bledy.push(`${opisPozycji(poz)}: ${e?.message || String(e)}`);
         }
       }
