@@ -5,6 +5,7 @@ import { useSyncExternalStore, type FormEvent } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Ikona } from '../komponenty/Ikona';
 import { useJezyk } from '../komponenty/jezyk';
+import { DopisekKawy } from '../komponenty/PostawKawe';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
@@ -56,6 +57,7 @@ export function OknoKontaktu({ akcje }: { akcje: AkcjeKontaktu }) {
       {/* Turnstile rysuje się w tym elemencie sam (js/app/kontakt.js) – React nie wstawia tu nic. */}
       <div className="kontakt-turnstile" id="kontakt-turnstile" hidden={!stan.turnstile} />
       <p className={`komunikat${stan.blad ? ' blad' : ''}`} role="status" id="kontakt-komunikat">{stan.komunikat}</p>
+      <DopisekKawy />
       <div className="przyciski-dialogu">
         <button type="button" className="przycisk" data-akcja="kontakt-zamknij">{t('formKontakt.anuluj')}</button>
         <button type="submit" className="przycisk glowny" id="kontakt-wyslij" disabled={stan.zajety}>{t('kontaktWyslij.wyslij')}</button>

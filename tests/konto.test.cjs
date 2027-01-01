@@ -382,7 +382,10 @@ test('ustawienia konta na telefonie: lista, sekcja z powrotem, Wstecz wraca do l
   assert.ok(await strona.isVisible('.konto-lista'), 'najpierw sama lista');
   assert.ok(await strona.isHidden('#ust-profil'));
   const wiersze = await strona.locator('.konto-lista a .tytul').allTextContents();
-  assert.deepEqual(wiersze, ['Nazwa użytkownika', 'E-mail', 'Hasło', 'Wygląd i język', 'Powiadomienia', 'Sztuczna inteligencja', 'Zestaw marki', 'Miejsce', 'Usuwanie konta']);
+  assert.deepEqual(wiersze, ['Nazwa użytkownika', 'E-mail', 'Hasło', 'Wygląd i język', 'Powiadomienia', 'Sztuczna inteligencja', 'Zestaw marki', 'Miejsce', 'Postaw kawę', 'Usuwanie konta']);
+  const kawa = strona.locator('.konto-lista a[data-kawa]');
+  assert.equal(await kawa.getAttribute('href'), 'https://buycoffee.to/makietka');
+  assert.equal(await kawa.getAttribute('target'), '_blank');
   await strona.waitForFunction(() => /@/.test(document.querySelector('.konto-lista [data-podsumowanie="email"]').textContent));
   await strona.waitForFunction(() => /GB/.test(document.querySelector('.konto-lista [data-podsumowanie="miejsce"]').textContent));
   await strona.waitForFunction(() => /kluczy|klucz/.test(document.querySelector('.konto-lista [data-podsumowanie="ai"]').textContent));

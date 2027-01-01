@@ -620,7 +620,10 @@ dialog:focus { outline: none; }
   /* Motyw zostaje w pasku także na telefonie (#205) – przycisk na górze, jak w Familiadzie. */
   #ekran-projektow > .pasek-aplikacji > .pelny-ekran, #ekran-konta > .pasek-aplikacji > .pelny-ekran { display: none !important; }
   #menu-uzytkownika .tylko-waski-pasek:not([hidden]) { display: flex; }
+  /* „Postaw kawę” z paska listy projektów przechodzi do menu konta. */
+  #ekran-projektow > .pasek-aplikacji > .przycisk-kawy { display: none; }
 }
+#ekran-projektow > .pasek-aplikacji > .przycisk-kawy { text-decoration: none; }
 /* Wybór daty (js/kontrolki.js): przycisk z datą po polsku i kalendarz miesiąca. */
 .wybor-przycisk.pusty .wybor-tekst { color: var(--cichy); }
 .kalendarz-okienko { padding: 10px; width: 272px; }
