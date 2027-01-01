@@ -186,8 +186,8 @@
             <div id="dodaj-klucz-ai" class="formularz nowy-klucz-ai" data-tryb="czat" data-bez-tlumaczenia hidden></div>
             <!-- Koszty AI (#372): limit wydatków w miesiącu (to urządzenie) i suma z tego miesiąca. -->
             <!-- Uwaga E4: koszt orientacyjny w jednym miejscu – czat i okna nie pytają o zgodę na każdy grosz. -->
-            <div class="koszty-ai">
-              <h3 data-i18n="ustAi.ileKosztuje">Ile mniej więcej kosztuje AI</h3>
+            <details class="koszty-ai">
+              <summary data-i18n="ustAi.ileKosztuje">Ile mniej więcej kosztuje AI</summary>
               <p class="ciche" data-i18n="ustAi.ileKosztujeOpis">Płacisz dostawcy AI (np. Google) Twoim kluczem – Makietka nic nie dolicza. Przybliżone ceny z Google Gemini:</p>
               <table class="tabela-kosztow-ai">
                 <tr><td data-i18n="ustAi.kosztTekst">Poprawa, tłumaczenie tekstu, rozmowa z asystentem</td><td data-i18n="ustAi.kosztTekstZl">ułamek grosza</td></tr>
@@ -197,9 +197,14 @@
                 <tr><td data-i18n="ustAi.kosztKomiks">Komiks: 3 strony po 3 kadry, 2 postacie (szkic)</td><td>ok. 1,50 zł</td></tr>
               </table>
               <p class="ciche" data-i18n="ustAi.kosztyBezPytania">Okna i asystent nie pytają o zgodę na każdy obraz – koszt widać przy przycisku i w rozmowie. Bezpiecznikiem jest miesięczny limit poniżej.</p>
+            </details>
+            <div class="wiersz-ustawien limit-ai">
+              <div class="wiersz-glowny">
+                <label class="wiersz-opis" for="ust-ai-limit"><strong data-i18n="ustAi.limitTytul">Miesięczny limit wydatków</strong><span data-i18n="ustAi.limitOpis">Na obrazy i teksty AI, w złotych; 0 – bez limitu</span></label>
+                <div class="wiersz-akcje"><input type="number" id="ust-ai-limit" min="0" step="1" inputmode="decimal"></div>
+              </div>
+              <p class="ciche" id="ust-ai-wydatki"></p>
             </div>
-            <div class="formularz limit-ai"><label class="pole waskie"><span data-i18n="ustAi.limitMiesieczny">Miesięczny limit wydatków na obrazy i teksty AI (zł, 0 – bez limitu)</span><input type="number" id="ust-ai-limit" min="0" step="1" inputmode="decimal"></label>
-            <p class="ciche" id="ust-ai-wydatki"></p></div>
           </section>
 
           <div class="wyspa-ustawien" id="ustawienia-marka" data-bez-tlumaczenia></div>

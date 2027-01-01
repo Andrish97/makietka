@@ -109,6 +109,7 @@ test('okno „Kolory projektu”: tryb druku dla sekcji, „Jak w projekcie”, 
   // Zakres: sekcja „Środek” → skala szarości tylko dla niej.
   await strona.click('#kolory-zakres-pole .wybor-przycisk');
   await strona.click('.wybor-lista .wybor-opcja:has-text("Środek")');
+  await strona.click('#dlg-kolory-druku [data-dzial-przycisk="druk"]');
   assert.equal(await strona.isVisible('#kolory-tryb-dziedzicz'), true, 'w sekcji jest „Jak w projekcie”');
   await strona.click('#kolory-tryb label:has-text("Skala szarości")');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje[1].tryb_kolorow === 'szarosc');

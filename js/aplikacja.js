@@ -149,6 +149,11 @@ function otworzUstawienia(sekcja = null) {
   przejdzDoTrasy();
 }
 function wrocZUstawien() {
+  // Wąski ekran: z działu najpierw do listy działów – to jedyny przycisk powrotu w Ustawieniach (bez drugiego w treści).
+  if (stan.uzytkownik && matchMedia('(max-width: 760px)').matches && document.getElementById('ekran-konta')?.dataset.sekcja) {
+    konto.doListy();
+    return;
+  }
   const p = powrotUstawien;
   powrotUstawien = null;
   if (!stan.uzytkownik) { pokazEkran(p?.ekran && p.ekran !== 'konto' ? p.ekran : 'logowanie'); return; }

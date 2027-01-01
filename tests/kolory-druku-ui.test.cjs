@@ -12,6 +12,8 @@ test('interfejs: okno „Kolory do druku”, kolor dodatkowy w wyborze koloru (d
   await strona.click('#przycisk-wiecej');
   await strona.click('[data-akcja="kolory-druku"]');
   await strona.waitForSelector('#dlg-kolory-druku[open]');
+  // Okno w działach (1.01.2027): kolory dodatkowe i tryb druku mają swoje działy.
+  await strona.click('#dlg-kolory-druku [data-dzial-przycisk="dodatkowe"]');
   await strona.click('#kolory-dodaj');
   await strona.waitForSelector('#kolory-lista .spot');
   await strona.fill('#kolory-spot-nazwa', 'PANTONE 032 C');
@@ -61,6 +63,7 @@ test('interfejs: okno „Kolory do druku”, kolor dodatkowy w wyborze koloru (d
   await strona.evaluate(() => { const r = window.seriodruk.edytor.canvas.getObjects().find((o) => o.type === 'rect'); r.set('fill', '#2266ee'); window.seriodruk.edytor.canvas.fire('object:modified', { target: r }); });
   await strona.click('#przycisk-wiecej');
   await strona.click('[data-akcja="kolory-druku"]');
+  await strona.click('#dlg-kolory-druku [data-dzial-przycisk="druk"]');
   await strona.click('#kolory-tryb label:has-text("Skala szarości")');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.tryb_kolorow === 'szarosc');
   assert.equal(await strona.isVisible('#kolory-tryb-zle'), true, 'okno mówi o kolorach spoza trybu');
