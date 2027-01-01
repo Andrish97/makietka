@@ -181,7 +181,7 @@ test('ustawienia konta: nazwa, e-mail, hasło, usunięcie konta', async (t) => {
   // Lista jak w telefonie (#109): wiersz z podsumowaniem, sekcja otwiera się po kliknięciu.
   assert.equal(await strona.textContent('.konto-lista [data-podsumowanie="nazwa"]'), 'Anna.Nowak');
   assert.ok(await strona.isHidden('#ust-logowanie'), 'na szerokim ekranie widać tylko wybraną sekcję (Profil)');
-  await strona.click('.konto-lista a:has-text("E-mail")');
+  await strona.click('.konto-lista [data-sekcja="logowanie"]');
   assert.equal(new URL(strona.url()).hash, '#/konto/logowanie');
   assert.ok(await strona.isHidden('#ust-profil'));
   assert.ok(await strona.isVisible('#wyloguj-wszedzie'), '„Wyloguj wszędzie” w sekcji Logowanie');
@@ -375,28 +375,32 @@ test('zapis na koncie: wysyłane są tylko zmienione strony; drugie urządzenie 
   assert.deepEqual(bledy, []);
 });
 
-test('ustawienia konta na telefonie: lista, sekcja z powrotem, Wstecz wraca do listy (#109)', async (t) => {
+test('ustawienia konta na telefonie: lista, sekcja z powrotem, Wstecz i „Wróć” wracają do listy (#109)', async (t) => {
   const { strona, bledy } = await otworz(t, { telefon: true });
   await strona.evaluate(() => { location.hash = '#/konto'; });
   await strona.waitForFunction(() => document.body.dataset.ekran === 'konto');
   assert.ok(await strona.isVisible('.konto-lista'), 'najpierw sama lista');
   assert.ok(await strona.isHidden('#ust-profil'));
   const wiersze = await strona.locator('.konto-lista a .tytul').allTextContents();
-  assert.deepEqual(wiersze, ['Nazwa użytkownika', 'E-mail', 'Hasło', 'Wygląd i język', 'Powiadomienia', 'Sztuczna inteligencja', 'Zestaw marki', 'Miejsce', 'Postaw kawę', 'Usuwanie konta']);
+  assert.deepEqual(wiersze, ['Profil', 'Logowanie', 'Wygląd i język', 'Powiadomienia', 'Sztuczna inteligencja', 'Zestaw marki', 'Miejsce', 'Postaw kawę', 'Usuwanie konta']);
   const kawa = strona.locator('.konto-lista a[data-kawa]');
   assert.equal(await kawa.getAttribute('href'), 'https://buycoffee.to/makietka');
   assert.equal(await kawa.getAttribute('target'), '_blank');
   await strona.waitForFunction(() => /@/.test(document.querySelector('.konto-lista [data-podsumowanie="email"]').textContent));
   await strona.waitForFunction(() => /GB/.test(document.querySelector('.konto-lista [data-podsumowanie="miejsce"]').textContent));
   await strona.waitForFunction(() => /kluczy|klucz/.test(document.querySelector('.konto-lista [data-podsumowanie="ai"]').textContent));
-  await strona.click('.konto-lista a:has-text("Hasło")');
+  await strona.click('.konto-lista [data-sekcja="logowanie"]');
   assert.ok(await strona.isHidden('.konto-lista'), 'sekcja zamiast listy');
   assert.ok(await strona.isVisible('#ust-logowanie [data-rozwin="form-haslo"]'));
   await strona.goBack();
   await strona.waitForFunction(() => getComputedStyle(document.querySelector('.konto-lista')).display !== 'none');
   await strona.click('.konto-lista [data-sekcja="miejsce"]');
-  await strona.click('#ust-miejsce .do-listy-ustawien');
+  // Jeden przycisk powrotu (1.01.2027): „Wróć” na pasku prowadzi z działu do listy, w treści drugiego nie ma.
+  assert.ok(await strona.isHidden('#ust-miejsce .do-listy-ustawien'));
+  await strona.click('#ekran-konta [data-akcja="ustawienia-wroc"]');
   await strona.waitForFunction(() => location.hash === '#/konto');
   assert.ok(await strona.isVisible('.konto-lista'));
+  await strona.click('#ekran-konta [data-akcja="ustawienia-wroc"]');
+  await strona.waitForFunction(() => document.body.dataset.ekran === 'projekty');
   assert.deepEqual(bledy, []);
 });

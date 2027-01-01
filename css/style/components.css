@@ -255,7 +255,7 @@ dialog h2 { font-size: 19px; }
 .uwaga-zakresu { margin: 0; font-size: 13px; color: var(--blad); }
 /* Wąski ekran (telefon, wąski tablet): lista i szczegóły to dwa widoki jednego okna. Najpierw lista; wybór pozycji
    albo „Nowy …” otwiera szczegóły (.ls-widok-szczegoly) z przyciskiem powrotu do listy (.ls-wstecz). */
-.ls-wstecz { display: none; align-self: flex-start; margin: 0 0 8px -4px; }
+.ls-wstecz { display: none; align-self: flex-start; margin: 0 0 8px; } /* bez ujemnego marginesu: przycisk ma ramkę, więc wystawał za lewą krawędź */
 @media (max-width: 819.98px) {
   .lista-szczegoly.z-lista:not(.ls-widok-szczegoly) > .ls-szczegoly { display: none; }
   .lista-szczegoly.z-lista.ls-widok-szczegoly > .ls-kolumna-listy { display: none; }

@@ -226,3 +226,69 @@
 .dopisek-kawy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0 0; }
 .dopisek-kawy a.przycisk[href] { gap: 6px; color: var(--tusz); text-decoration: none; }
 .wyspa-ustawien { display: contents; }
+
+/* ---------- Ustawienia jak okna w układzie „działy” (2027-01-01) ----------
+   Szeroki ekran: jedna karta o stałej wysokości – działy po lewej (jak .dz-lista w Czcionkach i Wzorcach), treść
+   wybranego działu po prawej z własnym przewijaniem. Wąski ekran (≤760 px, urzadzenia.css): lista, potem dział;
+   „Wróć” na pasku prowadzi z działu do listy (js/aplikacja.js), więc drugiego przycisku powrotu w treści nie ma. */
+@media (min-width: 761px) {
+  #ekran-konta .konto-tresc { display: flex; overflow: hidden; padding: 24px clamp(16px, 3vw, 32px); }
+  #ekran-konta .konto-uklad {
+    flex: 1 1 auto; width: 100%; max-width: 1080px; max-height: 820px; min-height: 0; margin: 0 auto; padding: 0; gap: 0;
+    grid-template-columns: 260px minmax(0, 1fr); align-items: stretch;
+    border: 1px solid var(--linia); border-radius: var(--r-l); background: var(--powierzchnia); box-shadow: var(--cien-1); overflow: hidden;
+  }
+  #ekran-konta .konto-lista {
+    position: static; gap: 2px; padding: 12px 10px; overflow-y: auto; overscroll-behavior: contain;
+    border: 0; border-right: 1px solid var(--linia); border-radius: 0; background: var(--powierzchnia-2);
+  }
+  #ekran-konta .konto-lista a {
+    grid-template-columns: auto auto minmax(0, 1fr) auto; min-height: 40px; padding: 8px 10px;
+    border-bottom: 0; border-radius: var(--r-m); color: var(--tusz-2);
+  }
+  @media (hover: hover) { #ekran-konta .konto-lista a:not(.aktywna):hover { background: var(--powierzchnia); color: var(--tusz); } }
+  #ekran-konta .konto-lista a .strzalka { visibility: hidden; }
+  #ekran-konta .konto-lista a[data-kawa] .strzalka { visibility: visible; }
+  #ekran-konta .konto-lista a.aktywna { background: var(--akcent-tlo); color: var(--akcent); font-weight: 600; box-shadow: inset 3px 0 0 var(--akcent); }
+  #ekran-konta .konto-lista a.aktywna .wartosc { color: var(--akcent); opacity: .8; }
+  /* „Postaw kawę” i „Usuwanie konta” oddzielone od działów kreską. */
+  #ekran-konta .konto-lista a[data-kawa] { margin-top: 8px; position: relative; }
+  #ekran-konta .konto-lista a[data-kawa]::before { content: ""; position: absolute; left: 10px; right: 10px; top: -5px; border-top: 1px solid var(--linia); }
+  #ekran-konta .konto-sekcje { overflow-y: auto; overscroll-behavior: contain; padding: 24px 32px 32px; gap: 0; }
+  #ekran-konta[data-gosc] .konto-uklad { max-width: 820px; max-height: 420px; }
+}
+#ekran-konta .konto-lista a.niebezpieczny.aktywna { background: var(--blad-tlo); color: var(--blad); box-shadow: inset 3px 0 0 var(--blad); }
+#ekran-konta .konto-lista a.niebezpieczny.aktywna .ikona-wiersza { color: var(--blad); }
+#ekran-konta .do-listy-ustawien { display: none !important; }
+/* Nagłówek każdego działu tak samo: tytuł, jedno zdanie opisu, wiersze. */
+#ekran-konta .grupa-ustawien > h2 { font-size: 20px; margin: 0 0 4px; }
+#ekran-konta .grupa-ustawien > .ciche:first-of-type { margin-bottom: 16px; }
+/* Opis wiersza nie łamie krótkiego tytułu (np. „Język / Language / Мова”). */
+#ekran-konta .wiersz-opis strong { text-wrap: balance; }
+/* Zestaw marki: próbki i podsumowanie w wierszu z przyciskiem po prawej, jak w innych działach. */
+.podsumowanie-marki .probki-marki { margin: 6px 0 4px; }
+/* Powiadomienia: uwaga (blokada, instalacja na iPhonie) pod opisem wiersza jako cicha ramka. */
+#ekran-konta .powiadomienia-uwaga { padding: 10px 12px; border-radius: var(--r-m); background: var(--wypelnienie); }
+#ekran-konta .powiadomienia-uwaga .ciche { margin: 0; }
+/* Sztuczna inteligencja: ceny zwinięte, limit jako zwykły wiersz z polem po prawej. */
+#ekran-konta .koszty-ai { margin-top: 20px; padding: 0; border-top: 1px solid var(--linia); }
+#ekran-konta .koszty-ai > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; font-weight: 600; }
+#ekran-konta .koszty-ai > :not(summary) { margin-bottom: 10px; }
+#ekran-konta .koszty-ai .tabela-kosztow-ai { max-width: none; }
+#ekran-konta .limit-ai.wiersz-ustawien { margin: 0; max-width: none; border-top: 1px solid var(--linia); }
+#ekran-konta .limit-ai #ust-ai-limit { width: 110px; }
+#ekran-konta .limit-ai #ust-ai-wydatki { margin: 6px 0 0; }
+#ekran-konta .limit-ai #ust-ai-wydatki:empty { display: none; }
+/* Liczby (Profil, Miejsce) na telefonie w równej siatce zamiast łamanego rzędu. */
+@media (max-width: 760px) {
+  #ekran-konta .liczby-konta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+}
+/* W bocznej liście działów bez podsumowań (jak w Czcionkach i Wzorcach) – szczegóły są w treści działu.
+   Na telefonie lista zostaje z podsumowaniami, bo tam jest osobnym ekranem. */
+@media (min-width: 761px) { #ekran-konta .konto-lista a .wartosc { display: none; } }
+#ekran-konta .grupa-ustawien > .ciche { max-width: 72ch; }
+/* Zestaw marki: stan zestawu zwykłym pismem (bez powtórzonego tytułu działu). */
+#ekran-konta .podsumowanie-marki > span { color: var(--tusz-2); font-size: 14px; }
+/* Sztuczna inteligencja: w szczegółach wyjaśnienie bez drugiej ramki (ramka w ramce), „Pokaż klucz” na swoją szerokość. */
+.sekcja-kluczy-ai .ls-szczegoly .wyjasnienie-ai { padding: 0; background: none; border: 0; }
+.sekcja-kluczy-ai .klucz-pokazany > .przycisk { align-self: flex-start; }

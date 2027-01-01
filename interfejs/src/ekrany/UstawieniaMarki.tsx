@@ -34,20 +34,26 @@ export function SekcjaMarki({ akcje }: { akcje: AkcjeUstawien }) {
       </button>
       <h2>{t('ustMarka.zestawMarki')}</h2>
       <p className="ciche">{t('ustMarka.koloryCzcionkiILogo')}</p>
-      <div className="podsumowanie-marki" id="podsumowanie-marki">
-        {m?.wUzyciu !== null && m?.wUzyciu !== undefined && (
-          <p className="ciche">{t('W użyciu')}: <b>{m.wUzyciu}</b>. {t('Zestawy')}: {m.zestawy.join(', ')}.</p>
-        )}
-        {m?.pusta && <p className="ciche">{t('kod.marka.pusty')}</p>}
-        {m && !m.pusta && <>
-          <div className="probki-marki">
-            {m.kolory.map((k, i) => <span key={i} className="probka" style={{ background: k.kolor }} title={k.nazwa} />)}
+      <div className="wiersze-ustawien">
+        <div className="wiersz-ustawien">
+          <div className="wiersz-glowny">
+            <div className="wiersz-opis podsumowanie-marki" id="podsumowanie-marki">
+              {m?.wUzyciu !== null && m?.wUzyciu !== undefined && (
+                <span>{t('W użyciu')}: <b>{m.wUzyciu}</b>. {t('Zestawy')}: {m.zestawy.join(', ')}.</span>
+              )}
+              {m?.pusta && <span>{t('kod.marka.pusty')}</span>}
+              {m && !m.pusta && <>
+                <div className="probki-marki">
+                  {m.kolory.map((k, i) => <span key={i} className="probka" style={{ background: k.kolor }} title={k.nazwa} />)}
+                </div>
+                <span>{opis}</span>
+              </>}
+            </div>
+            <div className="wiersz-akcje">
+              <button type="button" className="przycisk" data-akcja="marka-edytuj" data-ikona="marka"><Ikona nazwa="marka" />{t('ustMarka.edytujZestawMarki')}</button>
+            </div>
           </div>
-          <p className="ciche">{opis}</p>
-        </>}
-      </div>
-      <div className="rzad-przyciskow">
-        <button type="button" className="przycisk glowny" data-akcja="marka-edytuj" data-ikona="marka"><Ikona nazwa="marka" />{t('ustMarka.edytujZestawMarki')}</button>
+        </div>
       </div>
     </section>
   );

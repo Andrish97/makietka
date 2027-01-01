@@ -20,9 +20,10 @@ export interface AkcjeUstawien {
 }
 
 const WIERSZE: { sekcja: string; ikona: string; tytul: string; podsumowanie?: string; cel?: string; niebezpieczny?: boolean }[] = [
-  { sekcja: 'profil', ikona: 'uzytkownik', tytul: 'ekranKonta.nazwaUzytkownika', podsumowanie: 'nazwa' },
-  { sekcja: 'logowanie', ikona: 'koperta', tytul: 'ekranKonta.eMail', podsumowanie: 'email' },
-  { sekcja: 'logowanie', ikona: 'klodka', tytul: 'ekranKonta.haslo', cel: 'haslo' },
+  // Wiersz = dział o tej samej nazwie co jego nagłówek (dawniej „Nazwa użytkownika” otwierała „Profil”, a „E-mail”
+  // i „Hasło” – jeden dział „Logowanie”).
+  { sekcja: 'profil', ikona: 'uzytkownik', tytul: 'ustProfil.profil', podsumowanie: 'nazwa' },
+  { sekcja: 'logowanie', ikona: 'klodka', tytul: 'ustLogowanie.logowanie', podsumowanie: 'email' },
   { sekcja: 'wyglad', ikona: 'motyw', tytul: 'ekranKonta.wygladIJezyk', podsumowanie: 'motyw' },
   { sekcja: 'powiadomienia', ikona: 'dzwonek', tytul: 'ekranKonta.powiadomienia', podsumowanie: 'powiadomienia' },
   { sekcja: 'ai', ikona: 'klucz', tytul: 'ekranKonta.sztucznaInteligencja', podsumowanie: 'ai' },
