@@ -289,3 +289,6 @@
 #ekran-konta .grupa-ustawien > .ciche { max-width: 72ch; }
 /* Zestaw marki: stan zestawu zwykłym pismem (bez powtórzonego tytułu działu). */
 #ekran-konta .podsumowanie-marki > span { color: var(--tusz-2); font-size: 14px; }
+/* Osobne okno Ustawień w desktopie (html[data-okno]) nie ma „Wróć” na pasku (urzadzenia.css) – tam w wąskim oknie
+   dział zostaje z „‹ Ustawienia” w treści, żeby dało się wrócić do listy. */
+@media (max-width: 760px) { html[data-okno] #ekran-konta:not([data-gosc]) .do-listy-ustawien { display: inline-flex !important; } }
