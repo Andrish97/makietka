@@ -160,6 +160,11 @@ const zTytulem = (el) => el?.closest?.('[title], [data-dymek]');
 // Paski, na których przytrzymanie palcem pokazuje dymek (tu nie ma własnych menu przytrzymania).
 const PASKI_DOTYKU = '.pasek-narzedzi, .pasek-edytora, .pasek-podgladu, .kontrolki-widoku, [role="toolbar"], [role="tablist"]';
 const PRZYTRZYMANIE = 500;
+// Przycisk paska, na którym przytrzymanie pokazuje dymek – menu przytrzymania (menu-kontekstowe.js) go pomija.
+export function przytrzymaniePokazujeDymek(cel) {
+  const el = zTytulem(cel);
+  return Boolean(el && el.matches(INTERAKTYWNY) && el.closest(PASKI_DOTYKU) && tekstCelu(el));
+}
 
 function wlaczPrzytrzymanie() {
   let czekaj = null;
@@ -170,8 +175,8 @@ function wlaczPrzytrzymanie() {
     przerwij();
     zjedzKlik = false;
     if (e.pointerType !== 'touch') return;
+    if (!przytrzymaniePokazujeDymek(e.target)) return;
     const el = zTytulem(e.target);
-    if (!el || !el.matches(INTERAKTYWNY) || !el.closest(PASKI_DOTYKU) || !tekstCelu(el)) return;
     start = { x: e.clientX, y: e.clientY };
     czekaj = setTimeout(() => {
       czekaj = null;

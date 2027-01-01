@@ -38,6 +38,7 @@ test('telefon: przytrzymanie przycisku paska pokazuje podpowiedź i nie klika', 
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: punkt });
   await strona.waitForTimeout(800);
   assert.match(await strona.evaluate(() => document.querySelector('#dymek')?.textContent || ''), /Miejsca/);
+  assert.equal(await strona.evaluate(() => [...document.querySelectorAll('.menu-kontekstowe')].some((m) => !m.hidden && m.getClientRects().length)), false, 'bez menu przytrzymania');
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await strona.waitForTimeout(400);
   assert.equal(await przycisk.getAttribute('aria-pressed'), 'false', 'przytrzymanie nie otworzyło miejsc');

@@ -89,7 +89,7 @@ test('menu pola tekstowego, menu elementu listy w miejscu wskaźnika i przytrzym
   await strona.keyboard.press('Escape');
   // Pole w oknie modalnym: menu jest w tym oknie, więc działa (poza nim okno robi stronę nieczynną).
   await strona.click('[data-akcja="wydruk"]');
-  const poleOkna = 'dialog[open] input[type="text"]:visible, dialog[open] input[type="number"]:visible';
+  const poleOkna = 'dialog[open] input:not([type]):visible, dialog[open] input[type="text"]:visible, dialog[open] input[type="number"]:visible';
   await strona.click(poleOkna, { button: 'right' });
   await strona.waitForSelector('dialog[open] .menu-kontekstowe');
   await strona.click('.menu-kontekstowe button:has-text("Zaznacz wszystko")');
