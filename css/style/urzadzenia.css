@@ -205,7 +205,7 @@
 :root[data-dotyk] .przycisk-ikona.maly, :root[data-dotyk] .karta-projektu .menu-karty, :root[data-dotyk] .z-przyciskiem .przycisk-ikona { --dotyk: 40px; }
 :root[data-dotyk] .przycisk.maly, :root[data-dotyk] .przelacznik, :root[data-dotyk] .prezentacja-zamknij,
 :root[data-dotyk] .link { min-height: 40px; }
-:root[data-dotyk] .menu button { min-height: 44px; }
+:root[data-dotyk] .menu button, :root[data-dotyk] .menu a[role="menuitem"] { min-height: 44px; }
 :root[data-dotyk] .awatar { width: 40px; height: 40px; }
 :root[data-dotyk] .wartosc-zoom { height: 40px; }
 :root[data-dotyk] .kolor-przycisk { width: 40px; height: 40px; }
