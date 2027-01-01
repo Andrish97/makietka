@@ -76,11 +76,11 @@ test('slajd tytułowy: w trybie Slajdy, z okładki, wyłączany, PDF bez okładk
   assert.ok(w1.okladkaBezZmian, 'okładka zostaje w formacie druku, elementy na miejscach');
 
   // PDF w trybie Slajdy: skrót bez „Druk”, na start same slajdy (bez okładki), „Cały projekt (slajdy z okładką)”
-  await K(() => document.querySelector('[data-akcja="pdf"]').click());
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await K(() => import('./js/app/eksport-okno.js').then((m) => m.otworzEksport('pdf')));
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   const pdf = await K(() => { const f = document.querySelector('#form-pdf').elements; const sek = window.seriodruk.stan.projekt.sekcje; const zazn = [...document.querySelectorAll('#pdf-lista-sekcji input:checked')].map((i) => sek.find((s) => s.id === i.value).typ); return { widac: !document.querySelector('#pdf-pole-wersja').hidden, wersja: f.wersjaKomiksu.value, druk: f.wersjaKomiksu.querySelector('option[value="druk"]').hidden, obie: f.wersjaKomiksu.querySelector('option[value="obie"]').textContent, zazn, przezn: f.druk.value }; });
   assert.deepEqual(pdf, { widac: true, wersja: 'slajdy', druk: true, obie: 'Cały projekt (slajdy z okładką)', zazn: ['komiks'], przezn: 'podglad' });
-  await K(() => document.querySelector('#dlg-pdf').close());
+  await K(() => document.querySelector('#dlg-eksport').close());
 
   // wyłączenie w Przeglądzie – slajd znika; włączenie – wraca
   await K(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('przeglad'));

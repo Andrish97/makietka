@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt, otworzPdf } = require('./pomoc.cjs');
 
 test('własne kontrolki: lista rozwijana (mysz, klawiatura, grupy) i wybór koloru zamiast systemowych', async (t) => {
   const { strona, bledy } = await otworz(t);
@@ -85,10 +85,10 @@ test('własne kontrolki: lista rozwijana (mysz, klawiatura, grupy) i wybór kolo
 
   // Lista w oknie dialogowym (okno jest modalne – lista musi być w jego środku, żeby dało się ją kliknąć).
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   await strona.click('#form-pdf label:has-text("Jakość") .wybor-przycisk');
-  await strona.click('#dlg-pdf .wybor-lista .wybor-opcja:has-text("150 dpi")');
+  await strona.click('#dlg-eksport .wybor-lista .wybor-opcja:has-text("150 dpi")');
   assert.equal(await strona.inputValue('#form-pdf select[name=dpi]'), '150');
   assert.deepEqual(bledy, []);
 });

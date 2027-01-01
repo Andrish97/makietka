@@ -52,10 +52,10 @@ test('eksport: zakres sekcji i stron, zapamiętany w projekcie, w oknach PDF i d
   await strona.keyboard.press('Escape');
   await strona.evaluate(() => document.querySelector('#dlg-eksport').close());
   await strona.evaluate(() => { const b = document.createElement('button'); b.dataset.akcja = 'pdf'; document.body.append(b); b.click(); b.remove(); });
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   assert.equal(await strona.inputValue('#pdf-pole-strony input'), '1, 3');
   // Druk w domu też zaczyna od zakresu projektu.
-  await strona.evaluate(() => document.querySelector('#dlg-pdf').close());
+  await strona.evaluate(() => document.querySelector('#dlg-eksport').close());
   await strona.evaluate(() => { const b = document.createElement('button'); b.dataset.akcja = 'drukuj'; document.body.append(b); b.click(); b.remove(); });
   await strona.waitForSelector('#dlg-druk[open]');
   assert.equal(await strona.inputValue('#druk-pole-strony input'), '1, 3');

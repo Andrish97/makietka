@@ -148,8 +148,8 @@ test('kod na stronie: wstawianie z palety poleceń, panel (rodzaj, treść, rozm
   assert.match(uwagiKontroli, /80%/, 'kontrola przed drukiem: za wąski EAN');
 
   // PDF: kod jako wektor (prostokąty ścieżki), bez osadzonego obrazu.
-  await strona.evaluate(() => document.querySelector('[data-akcja="pdf"]').click());
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await strona.evaluate(() => import('./js/app/eksport-okno.js').then((m) => m.otworzEksport('pdf')));
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   await Promise.all([strona.waitForEvent('download'), strona.click('#pdf-eksportuj')]);
   const pdf = await strona.evaluate(async () => {
     const bajty = new Uint8Array(await window.seriodruk.oknoPdf.ostatni.blob.arrayBuffer());

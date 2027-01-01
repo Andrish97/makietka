@@ -89,9 +89,9 @@ export function PasekEdytora() {
           </Grupa>
           <Grupa napis={t('menuWiecej.grupaDrukIPliki')}>
             <Pozycja akcja="kontrola" ikona="uwaga" napis={t('menuWiecej.sprawdzPrzedDrukiem')} />
-            <Pozycja akcja="pdf" ikona="pdf" napis={t('menuWiecej.eksportujDoPdf')} />
-            <Pozycja akcja="drukuj" ikona="drukarka" napis={t('dawne.drukujWDomu')} skrot={t('menuWiecej.ctrlP')} />
-            {/* Silnik eksportów: obrazy, InDesign, Scribus, Word, EPUB… w jednym oknie „Eksport” (zamiast podmenu). */}
+            {/* Jedno wejście do eksportu (Andrzej 1.01.2027: „jedno menu eksportu”): PDF, druk w domu, obrazy, InDesign,
+                Scribus, Word, EPUB… wybiera się w oknie „Eksport”. Czynności pdf i drukuj zostają w rejestrze akcji
+                (Ctrl+P, okno „Eksport” → „Dalej…”), ale bez własnych pozycji w menu. */}
             <Pozycja akcja="eksport" ikona="pobierz" napis={t('eksport.menu')} />
             <Pozycja akcja="wstaw-tekst-z-pliku" ikona="tekst" napis={t('menuWiecej.wstawTekstZPliku')} />
           </Grupa>

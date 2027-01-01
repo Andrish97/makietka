@@ -2,7 +2,7 @@
 // 1-5, 8”): parser zakresu, okno eksportu PDF (kilka sekcji, pole stron z podpowiedzią), okno druku, łącznik AI.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, otworzPdf } = require('./pomoc.cjs');
 
 test('zakres jak w Wordzie: parser, wybrane sekcje i strony w oknach PDF i druku, łącznik AI', async (t) => {
   const { strona, bledy } = await otworz(t, { widok: { width: 1400, height: 900 } });
@@ -35,8 +35,8 @@ test('zakres jak w Wordzie: parser, wybrane sekcje i strony w oknach PDF i druku
   });
   await strona.waitForFunction(() => window.seriodruk.edytor?.wydruk);
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   // Wybrane sekcje: na start bieżąca; dochodzi druga – 4 strony.
   await strona.selectOption('#form-pdf select[name=zakres]', 'sekcje');
   assert.deepEqual(await strona.$$eval('#pdf-lista-sekcji label', (l) => l.map((x) => [x.textContent, x.querySelector('input').checked])), [['Wstęp (2 str.)', true], ['Rozdział 1 (2 str.)', false], ['Rozdział 2 (2 str.)', false]]);
@@ -57,7 +57,7 @@ test('zakres jak w Wordzie: parser, wybrane sekcje i strony w oknach PDF i druku
     return wybierzEgzemplarze(window.seriodruk.oknoPdf.ciag, o).map((e) => e.strona.nazwa);
   });
   assert.deepEqual(egz, ['S2', 'Rozdział 1 b', 'Rozdział 2 a', 'Rozdział 2 b']);
-  await strona.evaluate(() => document.querySelector('#dlg-pdf').close());
+  await strona.evaluate(() => document.querySelector('#dlg-eksport').close());
 
   // Łącznik AI: sekcje po nazwach i strony tekstem.
   const ai = await strona.evaluate(async () => {
@@ -77,7 +77,7 @@ test('zakres jak w Wordzie: parser, wybrane sekcje i strony w oknach PDF i druku
   assert.match(ai.blad, /Projekt nie ma sekcji „Nie ma”/);
 
   // Okno druku: te same możliwości.
-  await strona.evaluate(() => document.querySelector('[data-akcja="drukuj"]')?.click());
+  await strona.evaluate(async () => (await import('./js/app/edytor-start.js')).akcje.drukuj());
   await strona.waitForSelector('#dlg-druk[open], dialog[open] #druk-lista-sekcji');
   await strona.click('#druk-pole-zakres .wybor-przycisk');
   await strona.click('.wybor-lista .wybor-opcja:has-text("Wybrane strony")');

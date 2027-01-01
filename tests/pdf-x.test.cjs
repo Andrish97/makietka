@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, otworzPdf } = require('./pomoc.cjs');
 
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 const PDFJS_WATEK = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -426,8 +426,8 @@ test('okno eksportu: standard dla drukarni, zdjęcia w CMYK, profil z pliku', as
   await nowyProjekt(strona, 'Okno PDFX');
   await strona.evaluate(() => { const e = window.seriodruk.edytor; e.dodajTekst('Próba'); e.zatwierdz(); });
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   // Domyślnie: zwykły PDF, bez opisu standardu i bez opcji zdjęć.
   assert.equal(await strona.inputValue('#form-pdf select[name=pdfx]'), '');
   assert.ok(await strona.isHidden('#pdf-opis-pdfx'));
@@ -461,7 +461,7 @@ test('okno eksportu: standard dla drukarni, zdjęcia w CMYK, profil z pliku', as
   await strona.selectOption('#form-pdf select[name=dpi]', '150');
   const [plik] = await Promise.all([strona.waitForEvent('download'), strona.click('#pdf-eksportuj')]);
   assert.equal(plik.suggestedFilename(), 'Okno PDFX.pdf');
-  await strona.waitForSelector('#dlg-pdf', { state: 'hidden' });
+  await strona.waitForSelector('#dlg-eksport', { state: 'hidden' });
   const zapisany = await strona.evaluate(async () => {
     const { PDFDocument, PDFName, PDFArray, PDFDict } = window.PDFLib;
     const bajty = new Uint8Array(await window.seriodruk.oknoPdf.ostatni.blob.arrayBuffer());

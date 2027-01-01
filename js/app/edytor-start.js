@@ -296,10 +296,10 @@ const oknoKontroli = new OknoKontroli({
   },
 });
 
-// Okno eksportu PDF razem z całym zapisem PDF (pdf-lib, czcionki, profile barwne) wczytuje się przy pierwszym
-// otwarciu – edytor bez eksportu jest o kilkaset kilobajtów lżejszy.
+// Ustawienia PDF (w oknie „Eksport”) razem z całym zapisem PDF (pdf-lib, czcionki, profile barwne) wczytują się przy
+// pierwszym wyborze PDF – edytor bez eksportu jest o kilkaset kilobajtów lżejszy. kontener i okno daje okno „Eksport”.
 let oknoPdf = null;
-async function otworzOknoPdf() {
+export async function pdfWEksporcie({ kontener, okno }) {
   if (!oknoPdf) {
     const czekaj = setTimeout(() => powiadom(t('edytorStart.wczytujeEksportPdf')), 400);
     try {
@@ -312,15 +312,17 @@ async function otworzOknoPdf() {
         // skrót „Wersja komiksu” (#468, #470): sekcja slajdów i czy jest druk
         wersjeKomiksu: () => wersjeEksportu(stan.projekt),
         zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie, bez kroku cofania
+        kontener, okno,
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac', { message: e.message }), true);
-      return;
+      return null;
     } finally {
       clearTimeout(czekaj);
     }
   }
-  oknoPdf.otworz();
+  oknoPdf.przygotuj();
+  return oknoPdf;
 }
 
 // Druk w domu (#145): okno wczytuje się przy pierwszym otwarciu (razem z zapisem PDF). Ctrl+P w edytorze
@@ -424,7 +426,7 @@ export const akcje = {
       powiadom(t('obrazyStron.gotowe', { stron: w.stron }));
     } catch (er) { powiadom(er.message || String(er), true); } finally { pasek.koniec(); }
   },
-  pdf: () => { zamknijMenu(); otworzOknoPdf(); },
+  pdf: async () => { zamknijMenu(); (await import('./eksport-okno.js')).otworzEksport('pdf'); }, // jedno okno „Eksport”
   // Tekst dla innych programów (#216): Word i EPUB – treść stron w kolejności czytania, z nagłówkami.
   // Plik dla plotera (#218): linie wykrojnika bieżącej strony jako SVG w milimetrach.
   'ploter-svg': async () => {

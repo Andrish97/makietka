@@ -16,7 +16,7 @@ import { OknoSeparacji } from './okna/Separacje';
 import { OknoKolorowDruku } from './okna/KoloryDruku';
 import { OknoCzcionek } from './okna/Czcionki';
 import { OknoDruku } from './okna/Druk';
-import { OknoPdf } from './okna/Pdf';
+import { UstawieniaPdf } from './okna/Pdf';
 import { OknoZnajdz } from './okna/Znajdz';
 import { OknoWzorcow } from './okna/Wzorce';
 import { OknoMarkiZastosuj } from './okna/MarkaZastosuj';
@@ -64,7 +64,7 @@ import { PasekLogowania, BokLogowania, StopkaLogowania, PasekProjektow, ZachetaI
 
 const WYSPY: Record<string, ComponentType<any>> = {
   znajdz: OknoZnajdz,
-  pdf: OknoPdf,
+  pdf: UstawieniaPdf,
   druk: OknoDruku,
   czcionki: OknoCzcionek,
   'kolory-druku': OknoKolorowDruku,

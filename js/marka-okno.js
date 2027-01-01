@@ -154,11 +154,12 @@ function okno() {
   return dlg;
 }
 
-export async function otworzMarke() {
+// wskazowka: spokojna uwaga pod zestawem (nie błąd), np. gdy „Zastosuj markę” trafia tu z pustym zestawem.
+export async function otworzMarke({ wskazowka = '' } = {}) {
   await wczytajMarke();
   const d = okno();
   // na wąskim ekranie od razu szczegóły bieżącego zestawu, gdy jest jeden; przy kilku – lista
-  flushSync(() => zaladujRobocza({ komunikat: '', blad: false, szczegoly: listaZestawow().length <= 1 }));
+  flushSync(() => zaladujRobocza({ komunikat: wskazowka, blad: false, szczegoly: listaZestawow().length <= 1 }));
   if (!d.open) d.showModal();
 }
 

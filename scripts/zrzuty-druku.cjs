@@ -30,8 +30,8 @@ async function zrobZrzutyDruku(kadr, { ciemny = false } = {}) {
     });
     // Okno eksportu z układem broszury i planem arkuszy.
     await d.click('#przycisk-wiecej');
-    await d.click('[data-akcja="pdf"]');
-    await d.waitForSelector('#dlg-pdf[open]');
+    await d.evaluate(async () => (await import('./js/app/eksport-okno.js')).otworzEksport('pdf'));
+    await d.waitForSelector('#dlg-eksport[open] #form-pdf');
     await d.selectOption('#form-pdf select[name=uklad]', 'broszura');
     await d.waitForTimeout(300);
     await kadr(d, 'k-pdf-arkusze.png', { obszar: ['#form-pdf label:has(select[name=uklad])', '#pdf-pole-arkusze'], zaznacz: '#pdf-plan-arkuszy', margines: 8 });

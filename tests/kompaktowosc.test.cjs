@@ -11,13 +11,13 @@ test('paleta poleceń: Ctrl+K, szukanie po kilku literach (bez polskich znaków)
   await strona.waitForSelector('#paleta-polecen[open]');
   const lista = await strona.locator('.paleta-lista li').allTextContents();
   assert.ok(lista.length >= 5, `lista poleceń: ${lista.length}`);
-  await strona.fill('.paleta-pole', 'pdf');
-  assert.match(await strona.textContent('.paleta-lista li[aria-selected="true"]'), /PDF/);
+  await strona.fill('.paleta-pole', 'ekspo');
+  assert.match(await strona.textContent('.paleta-lista li[aria-selected="true"]'), /Eksport/);
   await strona.keyboard.press('Enter');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await strona.waitForSelector('#dlg-eksport[open]');
   assert.equal(await strona.locator('#paleta-polecen[open]').count(), 0);
   await strona.keyboard.press('Escape');
-  await strona.waitForFunction(() => !document.querySelector('#dlg-pdf[open]'));
+  await strona.waitForFunction(() => !document.querySelector('#dlg-eksport[open]'));
   // Bez ogonków: „czcionki” znajdzie się po „czcion”, „wzorce” po „wzor”.
   await strona.keyboard.press('Control+k');
   await strona.fill('.paleta-pole', 'czcion');
@@ -36,11 +36,13 @@ test('ikony zamiast napisów i zwijane ustawienia: Dane, PDF (komputer rozwinię
   for (const b of ikony) assert.deepEqual([b.tekst, Boolean(b.etykieta), b.tytul, b.ikona], ['', true, true, true]);
   const imp = await strona.evaluate(() => { const b = document.querySelector('.przyciski-naglowka [data-akcja="importuj-projekt"]'); return b ? b.getAttribute('aria-label') : null; });
   assert.ok(imp === null || /Importuj/.test(imp));
-  // PDF: na komputerze „Zaawansowane” rozwinięte, z podsumowaniem do zwinięcia.
-  await strona.evaluate(() => document.querySelector('[data-akcja="pdf"]').click());
-  await strona.waitForSelector('#dlg-pdf[open]');
-  assert.equal(await strona.evaluate(() => document.querySelector('#pdf-zaawansowane').open), true);
-  assert.match(await strona.textContent('#pdf-zaawansowane-opis'), /dpi.*RGB|RGB/);
+  // PDF w jednym oknie „Eksport” (1.01.2027): ustawienia w szczegółach, w grupach, przyciski w stopce okna.
+  await strona.evaluate(() => import('./js/app/eksport-okno.js').then((m) => m.otworzEksport('pdf')));
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
+  assert.equal(await strona.getAttribute('#dlg-eksport .format-wybor[aria-current="true"]', 'data-format'), 'pdf');
+  assert.equal(await strona.locator('#form-pdf > fieldset.grupa-pol').count(), 5);
+  assert.equal(await strona.isVisible('#pdf-eksportuj'), true, 'Eksportuj w stopce okna „Eksport”');
+  assert.equal(await strona.locator('#dlg-pdf').count(), 0, 'bez osobnego okna PDF');
   await strona.keyboard.press('Escape');
   // Podgląd: projekt z jedną sekcją – bez nagłówka sekcji.
   await strona.evaluate(async () => { const { pokazPodglad } = await import('./js/app/podglad-ekran.js'); await pokazPodglad(); });
@@ -48,15 +50,14 @@ test('ikony zamiast napisów i zwijane ustawienia: Dane, PDF (komputer rozwinię
   assert.equal(await strona.evaluate(() => document.querySelector('.podglad-sekcja h2').hidden), true);
 });
 
-test('telefon: „Zaawansowane” w eksporcie PDF zwinięte z podsumowaniem; czcionki zestawu z ikoną pobierania', async (t) => {
+test('telefon: ustawienia PDF w oknie „Eksport” (od razu szczegóły PDF); czcionki zestawu z ikoną pobierania', async (t) => {
   const { strona } = await otworz(t, { telefon: true });
   await nowyProjekt(strona, 'Telefon');
-  await strona.evaluate(() => document.querySelector('[data-akcja="pdf"]').click());
-  await strona.waitForSelector('#dlg-pdf[open]');
-  const pdf = await strona.evaluate(() => ({ open: document.querySelector('#pdf-zaawansowane').open, opis: document.querySelector('#pdf-zaawansowane-opis').textContent }));
-  assert.equal(pdf.open, false);
-  assert.ok(pdf.opis.length > 3, `podsumowanie: ${pdf.opis}`);
-  await strona.evaluate(() => document.querySelector('#dlg-pdf').close());
+  await strona.evaluate(() => import('./js/app/eksport-okno.js').then((m) => m.otworzEksport('pdf')));
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
+  assert.equal(await strona.isVisible('#form-pdf select[name="tryb"] >> xpath=..'), true, 'szczegóły PDF zamiast listy formatów');
+  assert.equal(await strona.isVisible('#pdf-eksportuj'), true);
+  await strona.evaluate(() => document.querySelector('#dlg-eksport').close());
   await strona.evaluate(() => document.querySelector('[data-akcja="czcionki"]').click());
   await pokazDzial(strona, '#czcionki-zestaw li button');
   await strona.waitForSelector('#czcionki-zestaw li button');

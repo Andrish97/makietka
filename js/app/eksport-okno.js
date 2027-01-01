@@ -3,7 +3,8 @@
 // z dawnego podmenu „Inne formaty i import”. Krok 2: formaty stron (wyborZakresu) dostają zakres – cały projekt,
 // wybrane sekcje albo strony jak w Wordzie; format i zakres zapamiętane w projekcie (projekt.eksport, wspólne
 // z oknem PDF), a bez projektu na urządzeniu. „Wszystkie strony jako obrazy” ma tu też rodzaj pliku, rozdzielczość
-// i spad (dawniej osobne okno).
+// i spad (dawniej osobne okno). Od 1.01.2027 (Andrzej: „jedno menu eksportu”) także ustawienia PDF są tu, w szczegółach
+// (pojemnik #eksport-pdf, js/okno-pdf.js) – bez osobnego okna; „Eksportuj” w stopce robi plik PDF.
 import { $ } from '../ui.js';
 import { zamontuj, flushSync } from '../react/wyspy.js';
 import { dodajUchwyt } from '../zaslonki.js';
@@ -21,7 +22,8 @@ const pamietany = () => { try { return localStorage.getItem(PAMIEC); } catch { r
 const sluchacze = new Set();
 const ZAKRES_PUSTY = { tryb: 'wszystko', sekcje: [], wybrane: [], strony: '', ileStron: 0, ile: 0 };
 const OBRAZY = { format: 'png', dpi: '150', spad: false }; // „Wszystkie strony jako obrazy” (#483)
-let widok = { grupy: GRUPY_EKSPORTU, formaty: FORMATY_EKSPORTU, wybrany: formatEksportu(pamietany())?.id || 'pdf', szczegoly: false, zakres: ZAKRES_PUSTY, obrazy: OBRAZY };
+const PDF_PUSTY = { gotowy: false, wylaczony: true, trwa: false };
+let widok = { grupy: GRUPY_EKSPORTU, formaty: FORMATY_EKSPORTU, wybrany: formatEksportu(pamietany())?.id || 'pdf', szczegoly: false, zakres: ZAKRES_PUSTY, obrazy: OBRAZY, pdf: PDF_PUSTY };
 let ciag = null; // strony projektu po rozwinięciu serii – liczone przy otwarciu okna
 const ustaw = (zmiany) => { widok = { ...widok, ...zmiany }; for (const f of sluchacze) f(); };
 
@@ -53,6 +55,20 @@ function przygotujZakres() {
   });
 }
 
+// Ustawienia PDF w szczegółach okna: wczytanie zapisu PDF przy pierwszym wyborze, potem przygotowanie przy każdym.
+let oknoPdf = null;
+async function pokazPdf() {
+  if (widok.wybrany !== 'pdf' || !dlg.open || !stan.projekt) return;
+  const o = await (await import('./edytor-start.js')).pdfWEksporcie({ kontener: $('#eksport-pdf'), okno: dlg });
+  if (!o) return;
+  if (!oknoPdf) {
+    oknoPdf = o;
+    const stanPdf = () => ustaw({ pdf: { gotowy: true, wylaczony: o.widok.eksportujWylaczony, trwa: o.widok.trwa } });
+    o.sluchacze.add(stanPdf);
+    stanPdf();
+  }
+}
+
 // Czynność formatu przez rejestr akcji – jak kliknięcie przycisku z data-akcja.
 function wykonaj(akcja) {
   const b = Object.assign(document.createElement('button'), { hidden: true });
@@ -65,6 +81,7 @@ function wykonaj(akcja) {
 async function eksportuj() {
   const f = formatEksportu(widok.wybrany);
   if (!f) return;
+  if (f.id === 'pdf') { oknoPdf?.eksportuj(); return; } // okno zamyka się samo po zrobieniu pliku
   const z = widok.zakres;
   if (f.wyborZakresu && !z.ile) return; // pusty zakres – przycisk i tak wyłączony
   const opcje = f.wyborZakresu ? { zakres: z.tryb, sekcje: z.wybrane, strony: z.strony } : {};
@@ -79,7 +96,11 @@ flushSync(() => zamontuj('eksport', dlg, {
   akcje: {
     sluchaj: (f) => { sluchacze.add(f); return () => sluchacze.delete(f); },
     stan: () => widok,
-    wybierz: (id) => { ustaw({ wybrany: id, szczegoly: true }); try { localStorage.setItem(PAMIEC, id); } catch { /* tryb prywatny */ } },
+    wybierz: (id) => {
+      if (widok.pdf.trwa) return; // w trakcie robienia PDF format się nie zmienia
+      ustaw({ wybrany: id, szczegoly: true }); try { localStorage.setItem(PAMIEC, id); } catch { /* tryb prywatny */ }
+      pokazPdf();
+    },
     doListy: () => ustaw({ szczegoly: false }),
     ustawZakres: (tryb) => przeliczZakres({ tryb }),
     przelaczSekcje: (id, wl) => przeliczZakres({ wybrane: widok.zakres.sekcje.map((s) => s.id).filter((x) => (x === id ? wl : widok.zakres.wybrane.includes(x))) }),
@@ -87,7 +108,7 @@ flushSync(() => zamontuj('eksport', dlg, {
     ustawObrazy: (z) => ustaw({ obrazy: { ...widok.obrazy, ...z } }),
     uwagaStron: uwagaZakresu,
     eksportuj,
-    zamknij: () => dlg.close(),
+    zamknij: () => { if (widok.pdf.trwa) oknoPdf?.zamknij(); else dlg.close(); }, // w trakcie PDF – przerywa
   },
 }));
 dodajUchwyt(dlg); // React wyczyścił okno przy pierwszym rysowaniu
@@ -99,4 +120,5 @@ export function otworzEksport(format = null) {
   ustaw({ wybrany, szczegoly: Boolean(formatEksportu(format)) });
   if (!dlg.open) dlg.showModal();
   dlg.querySelector('[aria-current="true"]')?.focus();
+  pokazPdf();
 }

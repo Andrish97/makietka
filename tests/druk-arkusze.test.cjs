@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const PDFLib = require('../js/zewnetrzne/pdf-lib-1.17.1.min.js');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, otworzPdf } = require('./pomoc.cjs');
 
 const modul = (p) => import(pathToFileURL(path.join(__dirname, '..', p)).href);
 const mm = (pt) => Math.round((pt * 25.4 / 72) * 10) / 10;
@@ -96,12 +96,12 @@ test('PDF do czytania: zakładki z sekcji i nagłówków, link elementu, klikaln
     await przeladuj();
   });
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   await strona.selectOption('#form-pdf select[name=dpi]', '150');
   assert.equal(await strona.isChecked('#form-pdf [name=nawigacja]'), true, 'zwykły PDF – domyślnie do czytania na ekranie');
   await Promise.all([strona.waitForEvent('download'), strona.click('#pdf-eksportuj')]);
-  await strona.waitForSelector('#dlg-pdf', { state: 'hidden' });
+  await strona.waitForSelector('#dlg-eksport', { state: 'hidden' });
   const nawigacja = await strona.evaluate(async () => {
     const P = window.PDFLib;
     const dok = await P.PDFDocument.load(await window.seriodruk.oknoPdf.ostatni.blob.arrayBuffer());
@@ -132,15 +132,15 @@ test('PDF do czytania: zakładki z sekcji i nagłówków, link elementu, klikaln
 
   // Broszura: układ w oknie, plan arkuszy, plik z arkuszami i bez linków.
   await strona.click('#przycisk-wiecej');
-  await strona.click('[data-akcja="pdf"]');
-  await strona.waitForSelector('#dlg-pdf[open]');
+  await otworzPdf(strona);
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf');
   await strona.selectOption('#form-pdf select[name=uklad]', 'broszura');
   assert.equal(await strona.isVisible('#pdf-plan-arkuszy'), true);
   assert.equal(await strona.locator('#pdf-plan-arkuszy .arkusz-planu').count(), 2, '4 strony → 1 arkusz, przód i tył');
   assert.match(await strona.textContent('#pdf-opis-arkuszy'), /1 arkusz do druku dwustronnego/);
   assert.equal(await strona.isDisabled('#form-pdf [name=nawigacja]'), true, 'arkusze – bez linków');
   await Promise.all([strona.waitForEvent('download'), strona.click('#pdf-eksportuj')]);
-  await strona.waitForSelector('#dlg-pdf', { state: 'hidden' });
+  await strona.waitForSelector('#dlg-eksport', { state: 'hidden' });
   const arkusze = await strona.evaluate(async () => {
     const dok = await window.PDFLib.PDFDocument.load(await window.seriodruk.oknoPdf.ostatni.blob.arrayBuffer());
     const b = dok.getPage(0).getMediaBox();

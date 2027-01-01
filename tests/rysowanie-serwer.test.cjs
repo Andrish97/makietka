@@ -147,7 +147,7 @@ test('PDF dużego projektu: okno eksportu zleca plik serwerowi i pobiera gotowy'
   });
   const pobranie = strona.waitForEvent('download');
   await strona.evaluate(async () => { (await import('./js/app/edytor-start.js')).akcje.pdf(); });
-  await strona.waitForSelector('#dlg-pdf[open]', { timeout: 15000 });
+  await strona.waitForSelector('#dlg-eksport[open] #form-pdf', { timeout: 15000 });
   await strona.click('#pdf-eksportuj');
   const plik = await pobranie;
   assert.equal(plik.suggestedFilename(), 'Gruby PDF.pdf');
