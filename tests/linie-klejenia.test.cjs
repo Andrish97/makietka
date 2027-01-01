@@ -38,8 +38,8 @@ test('linie klejenia: długość, prosta/krzywa, kontrola par, instrukcja, Rozet
   assert.match(uwagi([grupa(baza, 'a'), grupa(krotki, 'b'), grupa(pasek, 'c')]).join(), /Para 1: krawędź ma 30 mm, a linia klejenia 40 mm – kawałek linii zostanie bez kleju/);
   // Instrukcja montażu: prosta – stanie pod kątem, krzywa – wygnie się.
   const ins = K.instrukcjaMontazu([{ id: 's1', obiekty: [grupa(baza, 'a'), grupa(klapka, 'b'), grupa(pasek, 'c')] }]).kroki.join('\n');
-  assert.match(ins, /1\. Posmaruj klejem zakładkę 1 \(część B\) i przyklej wzdłuż linii 1 na części A – doklejona część stanie pod kątem/);
-  assert.match(ins, /2\. Posmaruj klejem zakładkę 2 \(część C\) i przyklej wzdłuż krzywej linii 2 na części A.*wygnie się/);
+  assert.match(ins, /Posmaruj klejem zakładkę 1 \(część B\) i przyklej wzdłuż linii 1 na części A – doklejona część stanie pod kątem/);
+  assert.match(ins, /Posmaruj klejem zakładkę 2 \(część C\) i przyklej wzdłuż krzywej linii 2 na części A.*wygnie się/);
   // Pary w sekcji i kształty do podświetlenia.
   assert.deepEqual(K.paryWSekcji([{ id: 's1', obiekty: [grupa(baza, 'a')] }]).get('2').map((w) => w.opis), ['krzywa linia klejenia']);
   assert.equal(K.ksztaltyPar(baza).filter((k) => !k.zamkniety).length, 2);

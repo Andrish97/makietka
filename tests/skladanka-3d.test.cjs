@@ -78,7 +78,7 @@ test('składanka w 3D: wymiary złożonych brył z szablonów, płaski arkusz, m
   assert.match(kroki[0], /^Wydrukuj arkusz na kartonie 300 g\/m²\.$/);
   assert.match(kroki[1], /Wytnij części po ciągłej linii: A \(Pudełko\), B \(Wieczko\)/);
   assert.ok(kroki.some((k) => /^Część A \(Pudełko\): 4 zgięcia od siebie, 4 zakładki\.$/.test(k)), kroki.join(' | '));
-  assert.equal(kroki.filter((k) => /^\d+\. Posmaruj klejem zakładkę \d+ \(część [AB]\) i przyklej pod krawędź \d+ części [AB] z numerem \d+\.$/.test(k)).length, 8, 'osiem par klejenia');
+  assert.equal(kroki.filter((k) => /^Posmaruj klejem zakładkę \d+ \(część [AB]\) i przyklej pod krawędź \d+ części [AB] z numerem \d+\.$/.test(k)).length, 8, 'osiem par klejenia');
   await strona.click('#dlg-instrukcja-montazu button[value="strona"]');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.some((s) => s.nazwa === 'Instrukcja montażu'));
   const ins = await strona.evaluate(() => { const p = window.seriodruk.stan.projekt; const s = p.sekcje.find((x) => x.nazwa === 'Instrukcja montażu'); return [p.sekcje.indexOf(s), p.strony.find((x) => x.sekcja === s.id).obiekty[1].text.split('\n').length]; });

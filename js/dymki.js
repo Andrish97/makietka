@@ -197,8 +197,12 @@ function wlaczPrzytrzymanie() {
 }
 
 export function wlaczDymki() {
+  // Po dotknięciu przeglądarka potrafi wysłać „myszowe” pointerover w miejscu palca – na tym, co właśnie się tam
+  // otworzyło (np. stopka okna makiety) – i dymek zostawał na ekranie. Przez chwilę po dotyku takie zdarzenia pomijamy.
+  let czasDotyku = -Infinity;
   document.addEventListener('pointerover', (e) => {
     if ((e.pointerType !== 'mouse' && e.pointerType !== 'pen') || zDotyku) return;
+    if (performance.now() - czasDotyku < 1500) return;
     const el = zTytulem(e.target);
     if (el && tekstCelu(el)) zacznij(el, false);
     else if (cel && !cel.contains(e.target)) schowajDymek();
@@ -207,8 +211,13 @@ export function wlaczDymki() {
     if (e.pointerType === 'touch' || zDotyku) return;
     if (cel && (!e.relatedTarget || !cel.contains(e.relatedTarget))) schowajDymek();
   }, true);
-  document.addEventListener('pointerdown', schowajDymek, true);
+  // Po dotknięciu (telefon, tablet) fokus, który okno przenosi samo (np. na główny przycisk po otwarciu), bywa
+  // :focus-visible – dymek wisiał wtedy nad stopką okna makiety. Dymek z fokusu tylko po klawiaturze.
+  let poDotyku = false;
+  document.addEventListener('pointerdown', (e) => { poDotyku = e.pointerType === 'touch'; if (poDotyku) czasDotyku = performance.now(); schowajDymek(); }, true);
+  document.addEventListener('keydown', () => { poDotyku = false; }, true);
   document.addEventListener('focusin', (e) => {
+    if (poDotyku) return;
     const el = zTytulem(e.target);
     // Tylko przy przejściu klawiaturą – po kliknięciu myszą fokus też przychodzi, ale dymek nie jest wtedy potrzebny.
     if (el === e.target && tekstCelu(el) && el.matches(':focus-visible')) zacznij(el, true);

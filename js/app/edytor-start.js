@@ -402,7 +402,7 @@ export const akcje = {
   },
   'separacje-zamknij': () => $('#dlg-separacje').close(),
   // Makieta 3D (#131D) – obok „Separacji” w podglądzie.
-  'podglad-makieta': async () => (await import('./makieta-okno.js')).otworzMakiete(stan.projekt),
+  'podglad-makieta': async () => (await import('./makieta-okno.js')).otworzMakiete(stan.projekt, { sekcja: (() => { try { return biezacaSekcja(); } catch { return null; } })() }),
   'makieta-zamknij': () => $('#dlg-makieta').close(),
   'makieta-pelny-ekran': async () => (await import('./makieta-okno.js')).przelaczPelnyEkranMakiety(),
   'makieta-plus': async () => (await import('./makieta-okno.js')).powiekszMakiete(1.25),

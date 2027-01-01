@@ -70,6 +70,7 @@ Aplikacja na komputer – uwagi ze zrzutów z 27.12, przy nowym silniku (Tauri i
 
 | # | Uwaga |
 |---|---|
+| 487 | Przegląd makiety 3D, wykrojników i składanek po przejściu okien na React (1.01.2027): makieta otwiera model bieżącej sekcji (pudełko, koperta, składanka zamiast pierwszej sekcji projektu), sterowanie widać bez przewijania (komputer i telefon), klapki złożonego pudełka pod wieczkiem, mniejszy schemat w dziale „Wykrojnik” (pola kształtu i wymiarów od razu widoczne), instrukcja montażu bez podwójnych numerów, różne ikony narzędzi składanki, lista połączeń na całą szerokość panelu, dymek przycisku nie zostaje po dotknięciu na telefonie |
 | 486 | Komiks bez osobnego okna „Komiks krok po kroku”: panel „Komiks” po prawej (tryb, strony z ujęć, dymki, gotowy komiks), edycja scenariusza w lewym panelu, prostsza zakładka „Kadr” (obraz + „Narysuj ujęcie”, kto i gdzie, przybliżenie i kąt kafelkami, co się dzieje; reszta w „Więcej”), karty z „Więcej”, na telefonie arkusz „Kadr” (31.12) |
 | 485 | Uchwyt ogonka dymka dokładnie na czubku, przeciąganie bez przeskoku (wdrożone 31.12) |
 | 484 | Ładniejsze dymki komiksu (krzyk i chmurka w małym rozmiarze, lekka asymetria; wdrożone 31.12) |
