@@ -245,3 +245,32 @@ test('zmiana formatu komiksu w ustawieniach sekcji: ostrzeżenie o uciętych kad
   assert.deepEqual(wynik, { w: [210, 148], poza: 0 });
   assert.deepEqual(bledy, []);
 });
+
+test('format ekranu w ustawieniach sekcji: slajdy bez spadu, układ na cały ekran bez marginesów i przerw', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyKomiks(strona);
+  await strona.locator('[data-akcja="wydruk"]').first().evaluate((b) => b.click());
+  await strona.waitForSelector('#dlg-sekcja[open]');
+  await strona.locator('#dlg-sekcja [data-dzial-przycisk="format"], #dlg-sekcja button:has-text("Format")').first().click();
+  await strona.locator('#dlg-sekcja .karta-formatu[data-format="ekran-16-9"]').click();
+  assert.deepEqual(await strona.evaluate(() => { const f = document.querySelector('#dlg-sekcja form'); return [f.szerokosc_mm.value, f.wysokosc_mm.value, f.spad_mm.value]; }), ['320', '180', '0']);
+  if (process.env.ZRZUT8) await strona.screenshot({ path: process.env.ZRZUT8 });
+  await strona.locator('#zapisz-sekcje').click();
+  const pytanie = strona.locator('#dlg-potwierdz[open]');
+  if (await pytanie.waitFor({ timeout: 1500 }).then(() => true, () => false)) await strona.click('#dlg-potwierdz[open] #potwierdz-tak');
+  await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.some((s) => s.wydruk.szerokosc_mm === 320));
+  await strona.locator('.pasek-narzedzi [data-akcja="komiks-kadry"]').click();
+  const dlg = strona.locator('#dlg-komiks-uklad[open]');
+  await dlg.waitFor();
+  assert.equal(await dlg.locator('.ustawienia-ukladu').count(), 0, 'bez wyboru ramek i przerwy');
+  if (process.env.ZRZUT9) await strona.screenshot({ path: process.env.ZRZUT9 });
+  await dlg.locator('.uklad-strony[data-uklad="23-13"]:not([data-rozkladowka])').click();
+  await dlg.locator('[data-rola="na-tej-stronie"]').click();
+  await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr != null).length === 2);
+  const k = await strona.evaluate(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr != null)
+    .map((o) => { const r = o.getBoundingRect(); const z = window.seriodruk.edytor.canvas.getZoom?.() || 1; return o.aCoords ? [o.aCoords.tl.x, o.aCoords.tl.y, o.aCoords.br.x, o.aCoords.br.y].map((v) => Math.round(v)) : [r.left / z, r.top / z]; })
+    .sort((a, b) => a[0] - b[0]));
+  const x0 = k[0][0];
+  assert.deepEqual(k.map((q) => q.map((v, i) => (i % 2 === 0 ? v - x0 : v))), [[0, 0, 213, 180], [213, 0, 320, 180]]);
+  assert.deepEqual(bledy, []);
+});

@@ -1430,8 +1430,10 @@ In the template you choose the comic's **Form**:
 
 **Format first.** You set the format of the comic pages in the section settings (→ 10.4): cards with the page shape –
 A4, A5, B5, **US comic book** (168 × 260 mm), **European album** (216 × 285 mm), **Graphic novel** (170 × 240 mm),
-**Manga (B6)** (128 × 182 mm) or **Custom** – and next to them **Portrait / Landscape**. A section without bleed in
-a 16:9 or 4:3 proportion is slides. The suggested page layouts depend on the format.
+**Manga (B6)** (128 × 182 mm), **Screen 16:9** (320 × 180 mm), **Screen 4:3** (240 × 180 mm) or **Custom** – and next
+to them **Portrait / Landscape**. A screen format means slides: no bleed, and their layouts fill the whole screen, with
+no margins or gaps (the same for any section without bleed in a 16:9 or 4:3 proportion). The suggested page layouts
+depend on the format.
 
 ![A comic page with panels and bubbles; Layout, Speech bubble and Comic on the bar](k-komiks.png)
 
@@ -1577,7 +1579,7 @@ which shot stands in which space.
 format – divisions into fractions of a page (full, halves, thirds, quarters, strips and columns), separately for portrait,
 landscape and square pages. Below the single-page layouts there are layouts for a whole **Spread** (also with panels
 across the spine); when the section has single pages, [Turn on spreads] changes that. For slides there are layouts:
-1 panel, 2 panels, 2/3 + 1/3 and 1/3 + 2/3. In the same window you set **Panel look** (**Frames** or **No margins – only
+1 panel, 2 panels, 2/3 + 1/3 and 1/3 + 2/3. For other formats, in the same window you set **Panel look** (**Frames** or **No margins – only
 gaps**) and **Gap between panels**, and [Split panel] divides a panel with a line.
 
 - [Add page] (or [Add spread]) adds a new page with empty spaces for shots after the current page. A spread always

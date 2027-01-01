@@ -2,7 +2,7 @@
 // kolejność i usuwanie.
 
 import { MATERIALY, FOLIE_OKLADKI, ROGI } from '../materialy.js';
-import { FORMATY, FORMATY_KOMIKSU, wymiaryFormatu, nowaSekcja, nowaStrona, uporzadkujStrony } from '../projekt.js';
+import { FORMATY, FORMATY_KOMIKSU, FORMATY_EKRANU, jestFormatemEkranu, wymiaryFormatu, nowaSekcja, nowaStrona, uporzadkujStrony } from '../projekt.js';
 import { opcjeFormatow } from './formaty-opcje.js';
 import { rozwin } from '../serie.js';
 import {
@@ -242,7 +242,7 @@ $('#dlg-sekcja form').addEventListener('input', (e) => {
 });
 
 function wykryjFormat(sz, wy) {
-  for (const [nazwa, [a, b]] of [...Object.entries(FORMATY), ...Object.entries(FORMATY_KOMIKSU)]) {
+  for (const [nazwa, [a, b]] of [...Object.entries(FORMATY), ...Object.entries(FORMATY_KOMIKSU), ...Object.entries(FORMATY_EKRANU)]) {
     if ((a === sz && b === wy) || (a === wy && b === sz)) return nazwa;
   }
   return 'wlasny';
@@ -638,9 +638,10 @@ $('#dlg-sekcja select[name="format"]').addEventListener('change', () => {
   const f = $('#dlg-sekcja form');
   const wym = wymiaryFormatu(f.elements.format.value);
   if (!wym) return;
-  const poziomo = Number(f.elements.szerokosc_mm.value) > Number(f.elements.wysokosc_mm.value);
+  const poziomo = jestFormatemEkranu(f.elements.format.value) || Number(f.elements.szerokosc_mm.value) > Number(f.elements.wysokosc_mm.value);
   f.elements.szerokosc_mm.value = poziomo ? Math.max(...wym) : wym[0];
   f.elements.wysokosc_mm.value = poziomo ? Math.min(...wym) : wym[1];
+  if (jestFormatemEkranu(f.elements.format.value)) f.elements.spad_mm.value = 0; // ekran nie ma spadu
   rysujSchemat();
 });
 for (const n of ['szerokosc_mm', 'wysokosc_mm']) {

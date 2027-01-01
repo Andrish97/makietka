@@ -10,7 +10,7 @@ import { WyborNiesterowany, KolorNiesterowany } from '../komponenty/PoleNiestero
 import { useJezyk } from '../komponenty/jezyk';
 import { Dzialy } from '../komponenty/Dzialy';
 import { useEffect, useRef, useState } from 'react';
-import { FORMATY, FORMATY_KOMIKSU } from '../../../js/projekt.js';
+import { FORMATY, FORMATY_KOMIKSU, FORMATY_EKRANU } from '../../../js/projekt.js';
 import { etykietaFormatu } from '../../../js/app/formaty-opcje.js';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
@@ -19,7 +19,7 @@ const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => st
 // ustawieniach sekcji”). Wartości trzyma dalej stary kod (lista „format”, szerokość i wysokość – js/app/sekcje.js):
 // karta ustawia listę i wysyła zmianę, orientacja klika „Zamień orientację”. Stan kart czyta z formularza po każdej
 // zmianie pól i po wypełnieniu okna (zdarzenie „sekcja-wypelniona”).
-const KARTY_FORMATU: [string, number[] | null][] = [...Object.entries(FORMATY), ...Object.entries(FORMATY_KOMIKSU), ['wlasny', null]] as [string, number[] | null][];
+const KARTY_FORMATU: [string, number[] | null][] = [...Object.entries(FORMATY), ...Object.entries(FORMATY_KOMIKSU), ...Object.entries(FORMATY_EKRANU), ['wlasny', null]] as [string, number[] | null][];
 function KartyFormatu() {
   const miejsce = useRef<HTMLDivElement>(null);
   const [st, ustaw] = useState({ format: 'A5', w: 148, h: 210 });
@@ -52,7 +52,7 @@ function KartyFormatu() {
       <div className="karty-formatu karty-formatu-sekcji" role="radiogroup" aria-label={t('sekcjaFormat.format')}>
         {KARTY_FORMATU.map(([id, wym]) => {
           const [a, b] = wym || [st.w || 120, st.h || 120];
-          const [w, h] = poziom ? [Math.max(a, b), Math.min(a, b)] : [Math.min(a, b), Math.max(a, b)];
+          const [w, h] = poziom || id.startsWith('ekran-') ? [Math.max(a, b), Math.min(a, b)] : [Math.min(a, b), Math.max(a, b)];
           const k = wym ? skala : 56 / Math.max(a, b, 1);
           return (
             <label className="karta-formatu" key={id} data-format={id}>
