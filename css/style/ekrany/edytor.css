@@ -2058,8 +2058,8 @@ body.w-komiksie #ekran-edytora .pasek-narzedzi button.tylko-komiks > span { disp
 .uklad-strony .nazwa-ukladu { font-size: 11px; line-height: 1.2; min-height: 2.4em; text-align: center; }
 .okno-ukladu [data-rola="bez-rozkladowek"] { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .podglad-ukladu svg { display: block; }
-.podglad-ukladu .kartka-ukladu { fill: var(--powierzchnia, #fff); stroke: var(--linia-mocna); stroke-width: 1.2; }
+.podglad-ukladu .kartka-ukladu { fill: var(--powierzchnia); stroke: var(--linia-mocna); stroke-width: 1.2; }
 .podglad-ukladu .miejsce { fill: var(--wypelnienie); stroke: var(--tusz-2); stroke-width: 1; }
 .podglad-ukladu .miejsce.grzbiet { fill: var(--akcent-tlo); stroke: var(--akcent); }
-.podglad-ukladu .linia-grzbietu { stroke: #e0338a; stroke-dasharray: 3 2; stroke-width: 1; }
+.podglad-ukladu .linia-grzbietu { stroke: var(--akcent); stroke-dasharray: 3 2; stroke-width: 1; }
 .okno-ukladu .ustawienia-ukladu { margin-top: 12px; align-items: end; }

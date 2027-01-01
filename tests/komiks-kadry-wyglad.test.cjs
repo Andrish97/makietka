@@ -30,48 +30,36 @@ test('wygląd kadrów (moduł): obszar, przerwa, styl; scenariusz z AI dla slajd
   assert.match(z.systemInstruction.parts[0].text, /exactly 3 pages, 2 panels per page.*Never put more than 2 panels on one page/s);
 });
 
-test('wygląd kadrów: bez marginesów – tylko przerwy; slajdy bez przerw z 1–2 ujęciami', async (t) => {
+test('wygląd kadrów w oknie „Układ”: bez marginesów – tylko przerwy; slajdy bez przerw', async (t) => {
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Komiks wygląd');
   await strona.evaluate(async () => { window.seriodruk.stan.projekt.sekcje[0].typ = 'komiks'; await window.seriodruk.przeladuj(); });
-  const dlg = strona.locator('#dlg-kadry');
-  const [W, H, S] = await strona.evaluate(() => { const w = window.seriodruk.edytor.wydruk; return [w.szerokosc_mm, w.wysokosc_mm, w.spad_mm || 0]; });
+  const dlg = strona.locator('#dlg-komiks-uklad');
+  const [W, S] = await strona.evaluate(() => { const w = window.seriodruk.edytor.wydruk; return [w.szerokosc_mm, w.spad_mm || 0]; });
+  await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
 
   await strona.click('[data-akcja="komiks-kadry"]');
-  await dlg.locator('input[name="wyglad"][value="bez-ramek"]').check({ force: true });
-  assert.equal(await dlg.locator('[data-rola="spad"]').isVisible(), false, 'bez marginesów – zawsze do spadu');
-  await dlg.locator('.uklad-kadrow').nth(5).click();
-  await dlg.locator('button[value="tak"]').click();
+  await dlg.locator('.uklad-strony').first().waitFor();
+  await dlg.locator('label:has(input[name="wyglad-ukladu"][value="bez-ramek"])').click();
+  await dlg.locator('.uklad-strony[data-uklad="4"]:not([data-rozkladowka])').click();
+  await dlg.locator('[data-rola="na-tej-stronie"]').click();
   await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr).length === 4);
   let k = await kadry(strona);
   assert.ok(Math.abs(k[0].x + S) < 0.6 && Math.abs(k[0].y + S) < 0.6, 'pierwszy kadr od krawędzi spadu');
   assert.ok(Math.abs(k[0].w - (W + 2 * S - 4) / 2) < 0.6, 'szerokość: pół strony ze spadem minus przerwa');
   assert.ok(k.every((x) => x.obrys === 0), 'bez obrysu');
-  assert.equal(await strona.evaluate(() => window.seriodruk.stan.projekt.komiks_kadry.wyglad), 'bez-ramek');
 
+  // format slajdu (16:9 bez spadu) – układy slajdów, bez przerw między ujęciami
+  await strona.evaluate(async () => { const w = window.seriodruk.stan.projekt.sekcje[0].wydruk; Object.assign(w, { szerokosc_mm: 320, wysokosc_mm: 180, spad_mm: 0 }); await window.seriodruk.przeladuj(); });
   await strona.click('[data-akcja="komiks-kadry"]');
-  assert.equal(await dlg.locator('input[name="wyglad"][value="bez-ramek"]').isChecked(), true, 'okno pamięta wygląd');
-  await dlg.locator('input[name="wyglad"][value="slajdy"]').check({ force: true });
-  assert.equal(await dlg.locator('.uklad-kadrow:visible').count(), 3, 'slajdy: 1 albo 2 ujęcia');
-  assert.equal(await dlg.locator('[data-rola="rynna"]').isVisible(), false);
-  assert.equal(await dlg.locator('select[name="format_slajdu"]').inputValue(), '16:9', 'slajdy: domyślnie ekran 16:9 (#451)');
-  await dlg.locator('select[name="format_slajdu"]').selectOption(''); // tu – w formacie strony
-  await dlg.locator('.uklad-kadrow[data-uklad="2-poziom"]').click();
-  await dlg.locator('button[value="tak"]').click();
+  await dlg.locator('.uklad-strony').first().waitFor();
+  assert.equal(await dlg.locator('.uklad-strony:not([data-rozkladowka])').count(), 5, 'slajdy: 1, 2, 2/3+1/3, 1/3+2/3, 2 rzędy');
+  assert.equal(await dlg.locator('input[name="rynna-ukladu"]').count(), 0);
+  await dlg.locator('.uklad-strony[data-uklad="2-kolumny"]').click();
+  await dlg.locator('[data-rola="na-tej-stronie"]').click();
   await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr).length === 2);
   k = await kadry(strona);
   assert.ok(Math.abs(k[1].x - (k[0].x + k[0].w)) < 0.6, 'bez przerwy między ujęciami');
-  assert.ok(Math.abs(k[0].h - (H + 2 * S)) < 0.6, 'na całą wysokość ze spadem');
-  // format slajdu (#451): rzutnik 4:3 – strona 254 × 190,5 mm bez spadu, jedno ujęcie na cały slajd
-  await strona.click('[data-akcja="komiks-kadry"]');
-  await dlg.locator('select[name="format_slajdu"]').selectOption('4:3');
-  await dlg.locator('.uklad-kadrow[data-uklad="1"]').click();
-  await dlg.locator('button[value="tak"]').click();
-  await strona.waitForFunction(() => window.seriodruk.edytor.wydruk.szerokosc_mm === 254 && window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr).length === 1);
-  const w = await strona.evaluate(() => window.seriodruk.edytor.wydruk);
-  assert.deepEqual([w.szerokosc_mm, w.wysokosc_mm, w.spad_mm], [254, 190.5, 0]);
-  k = await kadry(strona);
-  assert.ok(Math.abs(k[0].w - 254) < 0.6 && Math.abs(k[0].h - 190.5) < 0.6, 'ujęcie na cały slajd');
   assert.deepEqual(bledy, []);
 });
 
@@ -92,20 +80,18 @@ test('wygląd kadrów: układ przez całą rozkładówkę – kadr przez grzbiet
   });
   await strona.waitForFunction(() => window.seriodruk.edytor.rozkladowka === true);
   await strona.click('[data-akcja="komiks-kadry"]');
-  const dlg = strona.locator('#dlg-kadry');
-  await dlg.locator('input[name="wyglad"][value="bez-ramek"]').check({ force: true });
-  assert.equal(await dlg.locator('[data-rola="rozkladowka"]').isVisible(), true);
-  await dlg.locator('input[name="rozkladowka"]').check({ force: true });
-  await dlg.locator('.uklad-kadrow[data-uklad="3-duzy-gora"]').click();
-  await dlg.locator('button[value="tak"]').click();
-  await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr).length === 3);
+  const dlg = strona.locator('#dlg-komiks-uklad');
+  await dlg.locator('label:has(input[name="wyglad-ukladu"][value="bez-ramek"])').click();
+  await dlg.locator('.uklad-strony[data-uklad="przez-gora"][data-rozkladowka]').click();
+  await dlg.locator('[data-rola="na-tej-stronie"]').click();
+  await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr).length === 5);
   const W = await strona.evaluate(() => window.seriodruk.edytor.wydruk.szerokosc_mm);
   const k = await kadry(strona);
   const gora = k.reduce((a, b) => (b.w > a.w ? b : a));
   assert.ok(gora.x < W - 5 && gora.x + gora.w > W + 5, 'górny kadr przechodzi przez grzbiet');
   assert.ok(gora.w > 1.9 * W, 'górny kadr na całą szerokość rozkładówki');
-  // po zapisie: kadr przez grzbiet jest na lewej stronie; dolne – po jednym na stronę, każda strona numeruje od 1
+  // po zapisie: kadr przez grzbiet jest na lewej stronie; dolne – po dwa na stronę, każda strona numeruje od 1
   await strona.evaluate(async () => { await window.seriodruk.zapiszTeraz(); });
   const numery = await strona.evaluate(() => window.seriodruk.stan.projekt.strony.slice(1, 3).map((s) => (s.obiekty || []).filter((o) => o.kadr_nr).map((o) => o.kadr_nr).sort()));
-  assert.deepEqual(numery, [[1, 2], [1]], 'kadr przez grzbiet na lewej stronie jako pierwszy; prawa strona od 1');
+  assert.deepEqual(numery, [[1, 2, 3], [1, 2]], 'kadr przez grzbiet na lewej stronie jako pierwszy; prawa strona od 1');
 });
