@@ -149,6 +149,32 @@ test('widok komiksu: tekst poprawiony w dymku na stronie wraca do scenariusza', 
   assert.deepEqual(bledy, []);
 });
 
+test('widok komiksu: wybrana wersja językowa dymków zostaje przy nowym ujęciu i przy zapisie tekstu do scenariusza', async (t) => {
+  const { strona, bledy } = await otworz(t, { widok: { width: 1440, height: 900 } });
+  await komiks(strona);
+  await strona.locator('#scenariusz-komiksu .kadr-historii').first().waitFor();
+  const w = await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const { kolumnyDialogu } = await import('./js/dialogi.js');
+    const tb = K.scenariuszProjektu();
+    const k = kolumnyDialogu(tb);
+    tb.kolumny.push('tekst_en');
+    for (const r of tb.wiersze) r.push(String(r[k.tekst] ?? '').trim() ? `EN ${r[k.tekst]}` : '');
+    await K.ustawDymki({ kolumnaTekstu: 'tekst_en' });
+    await K.dymkiUjecia(); // jak po przypisaniu ujęcia do kadru
+    const c = window.seriodruk.edytor.canvas;
+    const dymki = c.getObjects().filter((o) => o.z_dialogu);
+    const wszystkieEn = dymki.length > 0 && dymki.every((o) => String(o.text).startsWith('EN '));
+    const d = dymki.find((o) => o.z_dialogu.klucz.startsWith('1|2|')) || dymki[0];
+    d.set({ text: 'EN Run faster!' });
+    c.fire('text:editing:exited', { target: d });
+    const en = tb.kolumny.indexOf('tekst_en');
+    return { wszystkieEn, zapisEn: tb.wiersze.some((r) => r[en] === 'EN Run faster!'), bezZmianPl: !tb.wiersze.some((r) => r[k.tekst] === 'EN Run faster!') };
+  });
+  assert.deepEqual(w, { wszystkieEn: true, zapisEn: true, bezZmianPl: true });
+  assert.deepEqual(bledy, []);
+});
+
 test('widok komiksu: opis ujęcia krok po kroku w zakładce „Kadr” trafia do scenariusza', async (t) => {
   const { strona, bledy } = await otworz(t, { widok: { width: 1440, height: 900 } });
   await komiks(strona);

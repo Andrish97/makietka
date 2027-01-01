@@ -24,7 +24,10 @@ async function projekt(strona) {
   await strona.locator('[data-akcja="nowy-projekt"]:visible').first().click();
   await strona.waitForSelector('#dlg-nowy[open]');
   await strona.fill('#form-nowy [name="nazwa"]', 'Skala');
-  await strona.check('#form-nowy input[name="start"][value="szablon"]', { force: true });
+  // pole wyboru rysuje React – klik w trakcie pierwszego rysowania okna bywa zgubiony, więc powtarzamy do skutku (jak w komiks-widok)
+  for (let i = 0; i < 10 && !await strona.isChecked('#form-nowy input[name="start"][value="szablon"]'); i += 1) {
+    await strona.check('#form-nowy input[name="start"][value="szablon"]', { force: true }).catch(() => strona.waitForTimeout(200));
+  }
   await strona.click('#nowy-szablony .karta-szablonu[data-id="komiks"]');
   await strona.waitForSelector('#nowy-szablony #gotowe-szczegoly:not([hidden])');
   await strona.click('#gotowe-wstaw');

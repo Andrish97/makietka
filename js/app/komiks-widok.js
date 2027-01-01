@@ -333,8 +333,9 @@ export function tekstDoScenariusza(o) {
   const klucz = o?.z_dialogu?.klucz;
   const tb = klucz ? (stan.projekt?.tabele || []).find((x) => x.id === o.z_dialogu.tabela) || K.scenariuszProjektu() : null;
   if (!tb) return false;
-  const nr = wierszDymka(tb, klucz);
-  const k = kolumnyDialogu(tb);
+  const kolumna = K.kolumnaDymkow(stan.projekt, tb);
+  const nr = wierszDymka(tb, klucz, kolumna);
+  const k = kolumnyDialogu(tb, kolumna);
   const tekst = String(o.text ?? '').trim();
   if (nr < 0 || !tekst || String(tb.wiersze[nr][k.tekst] ?? '').trim() === tekst) return false;
   tb.wiersze[nr][k.tekst] = tekst;

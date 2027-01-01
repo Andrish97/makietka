@@ -464,6 +464,11 @@ export const stronyKomiksu = (p) => {
   return (sekcje.size ? p.strony.filter((s) => sekcje.has(s.sekcja)) : p.strony);
 };
 
+// Kolumna tekstu dymków: ostatnio wybrana wersja językowa, jeśli nadal jest w scenariuszu.
+export function kolumnaDymkow(p, tb) {
+  const k = p?.komiks_ai?.kolumna_dymkow;
+  return k && tb?.kolumny?.includes(k) ? k : null;
+}
 // Dymki kwestii ujęć, które mają miejsce na stronie (bez komunikatu) – po przypisaniu ujęcia do kadru.
 export async function dymkiUjecia() {
   if (!scenariuszProjektu()) return null;
@@ -491,6 +496,9 @@ export async function ustawDymki({ kolumnaTekstu = null } = {}) {
 function dymkiZKwestii(p, { kolumnaTekstu = null } = {}) {
   const tb = scenariuszProjektu();
   if (!tb) return { dodane: 0, zmienione: 0, usuniete: 0, pominiete: [] };
+  // wybrana wersja językowa dymków zostaje też dla dymków dodawanych z ujęciem i dla zapisu tekstu do scenariusza
+  if (kolumnaTekstu && tb.kolumny.includes(kolumnaTekstu)) p.komiks_ai = { ...(p.komiks_ai || {}), kolumna_dymkow: kolumnaTekstu };
+  kolumnaTekstu = kolumnaDymkow(p, tb);
   const sekcja = (s) => p.sekcje.find((x) => x.id === s.sekcja) || p.sekcje[0];
   const wymiaryStrony = (s) => {
     const w = sekcja(s).wydruk; const m = w.marginesy || {};
