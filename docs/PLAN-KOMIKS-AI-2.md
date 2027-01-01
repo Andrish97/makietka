@@ -184,7 +184,7 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
 ## Tańszy model i rysowanie w tle (31.12, zrobione)
 
 - Styl → „Model rysunków”: dokładniejszy (dotychczasowy, ok. 0,41 zł za kadr 2K) albo tańszy (ok. 0,22 zł). Wybór w `komiks_ai.jakosc` (`jakoscKomiksu`), używają go historia, okna kart, łącznik (`jakosc: 'oszczedny'`).
-- Przy tańszym modelu w historii jest „W tle za pół ceny” (ok. 0,11 zł za kadr): kadry bez obrazu idą jednym zleceniem wsadowym (Batch API), wynik zwykle po kilku minutach, najpóźniej w 24 h. Zlecenia czekają w `komiks_ai.w_tle`; odbiera je otwarty projekt przy otwarciu, co minutę i przyciskiem „Sprawdź teraz” (klucz Gemini jest tylko w przeglądarce). Wycinki ze scen z tła wycinają się po odebraniu sceny. Kod: `js/app/komiks-w-tle.js`, `js/ai-obrazy.js` (zlecWsad, sprawdzWsad), test `tests/komiks-w-tle.test.cjs`.
+- Przy tańszym modelu w historii jest „W tle za pół ceny” (ok. 0,11 zł za kadr): kadry bez obrazu idą jednym zleceniem wsadowym (Batch API), wynik zwykle po kilku minutach (Google: cel 24 h, zlecenie wygasa po 48 h). Zlecenia czekają w `komiks_ai.w_tle`; odbiera je otwarty projekt przy otwarciu, co minutę i przyciskiem „Sprawdź teraz” (klucz Gemini jest tylko w przeglądarce). Wycinki ze scen z tła wycinają się po odebraniu sceny. Kod: `js/app/komiks-w-tle.js`, `js/ai-obrazy.js` (zlecWsad, sprawdzWsad), test `tests/komiks-w-tle.test.cjs`.
 - Jakość tańszego modelu sprawdzimy płatną próbą, gdy Andrzej będzie miał otwartą aplikację.
 
 ## Sekcja komiksu = osobny komiks (31.12, zrobione)
@@ -193,6 +193,8 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
 - Komiks aktywny (`p.komiks_aktywny`) = sekcja bieżącej strony; przejście do niej przełącza stan (`ustawAktywnyKomiks`): stan aktywnego jest jak dotąd w `p.komiks_kadry` i `p.komiks_ai.sposoby`, pozostałych w `sekcja.komiks`.
 - Projekty sprzed zmiany: pierwszy komiks przejmuje dotychczasowy scenariusz i obrazy ujęć bez sekcji.
 - Rysowanie w tle: zlecenie pamięta komiks i odbiera się, gdy jesteśmy w nim.
+- 1.01.2027 zabezpieczenia rysowania w tle (Andrzej: „obrazek się nie straci?”): zlecenie zapisuje się trwale zaraz po wysłaniu każdej paczki – w projekcie, w kopii w przeglądarce i na liście zleceń konta na serwerze (`zlecenia_w_tle`, migracja 20270101010000, `js/app/komiks-w-tle-serwer.js`), więc „Cofnij”, konflikt zapisu ani inne urządzenie go nie gubią. Serwer trzyma tylko opis zlecenia, bez klucza Gemini (dane z kluczem odrzuca), listę widzi tylko właściciel; obrazy nadal odbiera otwarta Makietka. Pozycja znika dopiero po zapisaniu obrazu (znacznik `z_wsadu` chroni przed podwójnym zapisem), kadr, którego Google nie narysował, dostaje znaczek błędu i wraca do „Narysuj brakujące”. Google: cel 24 h, zlecenie wygasa po 48 h. Sposób 2 (serwer sam odbiera z kluczem) na później – warunki w notatkach projektu.
+- 1.01.2027 nowe komiksy domyślnie na tańszym modelu („Oszczędny”, próba: ta sama jakość, 0,26–0,34 zł za kadr); starsze projekty bez zmian, „Dokładny” w Styl → Model rysunków.
 - Test: `tests/komiks-osobne-sekcje.test.cjs`.
 
 ## „Nowa część historii” (31.12, zrobione)

@@ -36,8 +36,12 @@ export const wzorStyluProjektu = (projekt) => String(projekt?.komiks_ai?.wzor_st
 // Jakość rysunków komiksu domyślnie (#444): dokładna – szkic rysuje płasko, a różnica w cenie jest niewielka.
 export const JAKOSC_KOMIKSU = 'dokladny';
 // Jakość rysunków komiksu wybrana w projekcie (Styl → Model rysunków): dokladny (obecny model) albo oszczedny
-// (Nano Banana 3 – połowa ceny, rysowanie w tle za kolejne pół).
+// (Nano Banana 3 – ok. 1/3 taniej przy tym samym wyglądzie, rysowanie w tle za pół ceny).
 export const JAKOSCI_KOMIKSU = ['dokladny', 'oszczedny'];
+// Nowy komiks (1.01.2027, próba Andrzeja: ten sam wygląd postaci i miejsc, ok. 1/3 taniej) – domyślnie tańszy model.
+// Zapisywany w projekcie przy tworzeniu komiksu, więc istniejące projekty (bez wyboru) zostają przy dokładnym.
+export const JAKOSC_NOWEGO_KOMIKSU = 'oszczedny';
+export const jakoscNowegoKomiksu = (p) => { if (p && !p.komiks_ai?.jakosc) p.komiks_ai = { ...(p.komiks_ai || {}), jakosc: JAKOSC_NOWEGO_KOMIKSU }; };
 export const jakoscKomiksu = (p) => (JAKOSCI_KOMIKSU.includes(p?.komiks_ai?.jakosc) ? p.komiks_ai.jakosc : JAKOSC_KOMIKSU);
 
 const bez = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase();

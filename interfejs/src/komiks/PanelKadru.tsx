@@ -44,7 +44,7 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
           {k?.jakosc && <span className={`znaczek-pikseli ${k.jakosc.ocena}`} title={t('komiksSceny.dpi', { dpi: k.jakosc.dpi })}>{t(OCENY[k.jakosc.ocena])}</span>}
         </div>
         {kadrScenariusza.starszy && <p className="uwaga-wyostrzenia" data-starszy="">{t('komiksWidok.starszyWygladOpis')}</p>}
-        <Przycisk rodzaj="glowny" ikona="iskry" className="narysuj-ujecie" disabled={rysuje} data-akcja-kadru="narysuj" onClick={() => akcje.narysujUjecie(kadrScenariusza.ref)}>
+        <Przycisk rodzaj="glowny" ikona="iskry" className="narysuj-ujecie" disabled={rysuje} data-akcja-kadru="narysuj" title={t('komiksKadr.podpNarysuj')} onClick={() => akcje.narysujUjecie(kadrScenariusza.ref)}>
           {t(kadrScenariusza.obraz ? 'komiksKadr.narysujOdNowa' : 'komiksKadr.narysuj', { koszt: w.kosztKadru || '' })}
         </Przycisk>
         {rysuje && <p className="stan-sceny" role="status">{t('komiksSceny.trwa')}</p>}
@@ -87,8 +87,8 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
             {k && (
               <div className="sposob-kadru" data-sposob={k.sposob}>
                 <div className="rzad-przyciskow" role="group" aria-label={t('komiksKadr.sposob')}>
-                  <Przycisk maly rodzaj={k.sposob === 'wycinek' ? 'glowny' : undefined} aria-pressed={k.sposob === 'wycinek'} data-sposob-kadru="wycinek" disabled={rysuje} onClick={() => sceny.ustawSposob(k.ref, 'wycinek')}>{t('komiksKadr.sposobWycinek')}</Przycisk>
-                  <Przycisk maly rodzaj={k.sposob === 'rysunek' ? 'glowny' : undefined} aria-pressed={k.sposob === 'rysunek'} data-sposob-kadru="rysunek" disabled={rysuje} onClick={() => sceny.ustawSposob(k.ref, 'rysunek')}>{t('komiksKadr.sposobRysunek', { koszt: k.kosztRysunku })}</Przycisk>
+                  <Przycisk maly rodzaj={k.sposob === 'wycinek' ? 'glowny' : undefined} aria-pressed={k.sposob === 'wycinek'} data-sposob-kadru="wycinek" title={t('komiksKadr.podpWycinek')} disabled={rysuje} onClick={() => sceny.ustawSposob(k.ref, 'wycinek')}>{t('komiksKadr.sposobWycinek')}</Przycisk>
+                  <Przycisk maly rodzaj={k.sposob === 'rysunek' ? 'glowny' : undefined} aria-pressed={k.sposob === 'rysunek'} data-sposob-kadru="rysunek" title={t('komiksKadr.podpRysunek')} disabled={rysuje} onClick={() => sceny.ustawSposob(k.ref, 'rysunek')}>{t('komiksKadr.sposobRysunek', { koszt: k.kosztRysunku })}</Przycisk>
                 </div>
                 <p className="ciche">{t(`komiksKadr.powod_${k.powod || 'plan'}`)}{k.powod === 'wybor' && <> <button type="button" className="link" onClick={() => sceny.ustawSposob(k.ref, null)}>{t('komiksKadr.sposobAuto')}</button></>}</p>
                 <span className="znaczki-kadru">
@@ -101,10 +101,10 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
             {k && k.skala > 1 && <p className="uwaga-wyostrzenia">{t('komiksSceny.wyostrzOpis', { dpi: k.jakosc?.dpi ?? 0 })}</p>}
             {scena && (
               <div className="rzad-przyciskow">
-                {!scena.idSceny && <Przycisk maly ikona="iskry" disabled={rysuje} data-akcja-kadru="scena" onClick={() => sceny.rysujScene(scena.klucz)}>{t('komiksSceny.rysujScene', { koszt: scena.koszt })}</Przycisk>}
+                {!scena.idSceny && <Przycisk maly ikona="iskry" disabled={rysuje} data-akcja-kadru="scena" title={t('komiksSceny.podpScena')} onClick={() => sceny.rysujScene(scena.klucz)}>{t('komiksSceny.rysujScene', { koszt: scena.koszt })}</Przycisk>}
                 {k && k.skala > 1 && <Przycisk maly ikona="iskry" disabled={rysuje} data-akcja-kadru="wyostrz" title={t('komiksSceny.wyostrzKoszt', { zl: k.kosztWyostrzenia || '' })} onClick={() => sceny.wyostrz(k.ref)}>{t('komiksSceny.wyostrz')}</Przycisk>}
-                {k && !k.osobny && k.rysowanyOsobno && <Przycisk maly disabled={rysuje} onClick={() => sceny.wrocDoWycinka(k.ref)}>{t('komiksSceny.wrocDoWycinka')}</Przycisk>}
-                {k && <Przycisk maly ikona="iskry" disabled={rysuje} data-akcja-kadru="osobno" onClick={() => sceny.narysujOsobno(k.ref)}>{t(k.idObrazu && !k.wycinek ? 'komiksSceny.narysujJeszczeRaz' : 'komiksSceny.narysujOsobno')}</Przycisk>}
+                {k && !k.osobny && k.rysowanyOsobno && <Przycisk maly disabled={rysuje} title={t('komiksSceny.podpWrocDoWycinka')} onClick={() => sceny.wrocDoWycinka(k.ref)}>{t('komiksSceny.wrocDoWycinka')}</Przycisk>}
+                {k && <Przycisk maly ikona="iskry" disabled={rysuje} data-akcja-kadru="osobno" title={t('komiksSceny.podpOsobno')} onClick={() => sceny.narysujOsobno(k.ref)}>{t(k.idObrazu && !k.wycinek ? 'komiksSceny.narysujJeszczeRaz' : 'komiksSceny.narysujOsobno')}</Przycisk>}
               </div>
             )}
           </div>
@@ -114,9 +114,9 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
             <h4>{t('komiksUklad.naglowek')}</h4>
             <p className="ciche">{t('komiksUklad.rynnaPodpowiedz')}</p>
             <div className="rzad-przyciskow">
-              <Przycisk maly data-uklad-kadru="polacz" onClick={() => akcje.ukladKadru(kadrScenariusza.ref, 'polacz')}>{t('komiksUklad.polacz')}</Przycisk>
-              <Przycisk maly data-uklad-kadru="podziel" onClick={() => akcje.ukladKadru(kadrScenariusza.ref, 'podziel')}>{t('komiksUklad.podziel')}</Przycisk>
-              <Przycisk maly data-uklad-kadru="spad" onClick={() => akcje.ukladKadru(kadrScenariusza.ref, 'spad')}>{t('komiksUklad.spad')}</Przycisk>
+              <Przycisk maly data-uklad-kadru="polacz" title={t('komiksUklad.podpPolacz')} onClick={() => akcje.ukladKadru(kadrScenariusza.ref, 'polacz')}>{t('komiksUklad.polacz')}</Przycisk>
+              <Przycisk maly data-uklad-kadru="podziel" title={t('komiksUklad.podpPodziel')} onClick={() => akcje.ukladKadru(kadrScenariusza.ref, 'podziel')}>{t('komiksUklad.podziel')}</Przycisk>
+              <Przycisk maly data-uklad-kadru="spad" title={t('komiksUklad.podpSpad')} onClick={() => akcje.ukladKadru(kadrScenariusza.ref, 'spad')}>{t('komiksUklad.spad')}</Przycisk>
             </div>
           </div>
         )}

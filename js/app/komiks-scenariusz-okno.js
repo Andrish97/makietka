@@ -166,7 +166,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
   rysujBrak.dataset.scenariuszAkcja = 'rysuj-brakujace';
   rysujBrak.dataset.ai = '';
   const wyborJakosci = el('select', { name: 'jakosc-ujec', 'aria-label': t('aiObraz.jakosc') },
-    el('option', { value: 'szkic', tekst: t('aiObraz.jakoscSzkic') }), el('option', { value: 'dokladny', tekst: t('aiObraz.jakoscDokladny') }));
+    el('option', { value: 'szkic', tekst: t('aiObraz.jakoscSzkic') }), el('option', { value: 'dokladny', tekst: t('aiObraz.jakoscDokladny') }), el('option', { value: 'oszczedny', tekst: t('aiObraz.jakoscOszczedny') }));
   wyborJakosci.value = jakosc;
   wyborJakosci.addEventListener('change', () => { jakosc = wyborJakosci.value; });
   const dymkiWszystkie = przycisk(t('komiks.dymkiWszystkie'), 'dymek', async () => {
