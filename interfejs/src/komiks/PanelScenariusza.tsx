@@ -79,6 +79,7 @@ export function ZnaczekKarty({ k, akcje }: { k: KartaSwiata; akcje: AkcjeWidoku 
 }
 
 // Historia: na górze „Narysuj brakujące kadry” (z kosztem) i ostrzeżenie o kartach świata bez obrazu wzorcowego.
+// Rada „najpierw karty” tylko w podpowiedzi przycisku (Andrzej 31.12: bez długich objaśnień na ekranie).
 function GoraHistorii({ s, akcje }: { s: StanWidoku; akcje: AkcjeWidoku }) {
   const bez = s.swiat?.bezObrazu || 0;
   const czeka = s.wTle?.czeka || 0;
@@ -86,9 +87,8 @@ function GoraHistorii({ s, akcje }: { s: StanWidoku; akcje: AkcjeWidoku }) {
   return (
     <div className="gora-historii">
       {bez > 0 && <p className="uwaga-swiata">{t('komiksWidok.kartyBezObrazu', { n: bez })}</p>}
-      {s.brakujace.n > 0 && <p className="ciche najpierw-karty">{t('komiksWidok.najpierwKarty')}</p>}
       {s.brakujace.n > 0 && (
-        <Przycisk rodzaj="glowny" ikona="iskry" maly disabled={s.rysuje} data-akcja-widoku="brakujace" title={t('komiksWidok.podpBrakujace')} onClick={akcje.narysujBrakujace}>
+        <Przycisk rodzaj="glowny" ikona="iskry" maly disabled={s.rysuje} data-akcja-widoku="brakujace" title={`${t('komiksWidok.podpBrakujace')}\n${t('komiksWidok.najpierwKarty')}`} onClick={akcje.narysujBrakujace}>
           {s.rysuje ? t('komiksSceny.trwa') : t('komiksWidok.narysujBrakujace', { n: s.brakujace.n, koszt: s.brakujace.koszt })}
         </Przycisk>
       )}
