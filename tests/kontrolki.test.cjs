@@ -145,9 +145,15 @@ test('dymki z podpowiedzią zamiast systemowych: najechanie myszą, Tab, Esc, zm
   await strona.keyboard.press('Escape');
   // Okno dialogowe: dymek jest w oknie (inaczej leżałby pod nim).
   await strona.click('[data-akcja="wydruk"]');
-  await pokazDzial(strona, 'dzial:format'); // przycisk „Obróć” z podpowiedzią jest w dziale Format
-  // Pierwszy WIDOCZNY element z podpowiedzią; przewinięcie okna chowa dymek, więc najpierw przewijamy, potem najeżdżamy.
-  const zTytulem = strona.locator('dialog[open] button[title]:visible, dialog[open] label[title]:visible').first();
+  await pokazDzial(strona, 'dzial:format');
+  // Od kart formatu (PR 234) „Obróć” jest schowany, a Ustawienia sekcji nie mają już widocznego przycisku z podpowiedzią –
+  // test dokłada jeden do treści działu (sprawdzane jest miejsce dymka w oknie, nie konkretny przycisk).
+  await strona.evaluate(() => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', title: 'Podpowiedź w oknie', textContent: '?', id: 'test-dymek-okna' });
+    document.querySelector('dialog[open] [data-dzial="format"]:not([hidden])').append(b);
+  });
+  // Przewinięcie okna chowa dymek, więc najpierw przewijamy, potem najeżdżamy.
+  const zTytulem = strona.locator('#test-dymek-okna');
   await zTytulem.waitFor();
   await zTytulem.scrollIntoViewIfNeeded();
   await strona.waitForTimeout(250);
