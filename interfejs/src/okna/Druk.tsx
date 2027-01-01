@@ -71,19 +71,24 @@ export function OknoDruku({ akcje }: { akcje: AkcjeDruku }) {
       {o.uklad === 'broszura' && (
         <label className="przelacznik" id="druk-pole-znaki"><input name="znaki" type="checkbox" checked={o.znaki} onChange={(e) => akcje.ustaw({ znaki: e.target.checked })} /><span>{t('drukPoleZnaki.znakiCieciaIZlamu')}</span></label>
       )}
-      <p className="podpowiedz" id="druk-opis">{s.opis}</p>
-      {s.skala && <p className="podpowiedz" id="druk-skala">{s.skala}</p>}
-      <ol className="plan-arkuszy" id="druk-plan" aria-label={t('drukPlan.ukladKartek')} />
-      <div className="druk-ustawienia" id="druk-ustawienia">
-        {/* Stałe napisy ze słownika z pogrubieniem – bez danych użytkownika. */}
-        <p dangerouslySetInnerHTML={html('drukOkno.ustawieniaZapisane', 'drukUstawienia.wOknieDrukarki')} />
+      {/* Podsumowanie: miniatury kartek razem z opisem – bez podpisu wyglądały jak samotne pole z liczbą. */}
+      <div className="druk-podsumowanie">
+        <span className="druk-podsumowanie-tytul">{t('drukPlan.ukladKartek')}</span>
+        <ol className="plan-arkuszy" id="druk-plan" aria-label={t('drukPlan.ukladKartek')} />
+        <p className="podpowiedz" id="druk-opis">{s.opis}</p>
+        {s.skala && <p className="podpowiedz" id="druk-skala">{s.skala}</p>}
+      </div>
+      <p className="podpowiedz druk-najpewniej"><span dangerouslySetInnerHTML={html('drukOkno.najpewniej', 'drukUstawienia.pobierzPdfDoDruku')} /> <button type="button" className="przycisk-tekst" id="druk-probna" onClick={akcje.probna}>{t('drukProbna.stroneProbna')}</button> {t('drukOkno.przylozLinijke')}</p>
+      {/* Stałe napisy ze słownika z pogrubieniem – bez danych użytkownika. */}
+      <details className="druk-pomoc druk-ustawienia" id="druk-ustawienia">
+        <summary>{t('drukUstawienia.wOknieDrukarki')}</summary>
+        <p>{t('drukOkno.ustawieniaZapisaneOpis')}</p>
         <ul>
           <li dangerouslySetInnerHTML={html('drukOkno.skala', 'drukUstawienia.100RzeczywistyRozmiar')} />
           <li dangerouslySetInnerHTML={html('drukOkno.marginesy', 'drukUstawienia.domyslne')} />
           <li dangerouslySetInnerHTML={html('drukOkno.naglowki', 'drukUstawienia.wylaczone')} />
         </ul>
-        <p className="ciche"><span dangerouslySetInnerHTML={html('drukOkno.najpewniej', 'drukUstawienia.pobierzPdfDoDruku')} /> <button type="button" className="przycisk-tekst" id="druk-probna" onClick={akcje.probna}>{t('drukProbna.stroneProbna')}</button> {t('drukOkno.przylozLinijke')}</p>
-      </div>
+      </details>
       <details className="druk-pomoc" id="druk-pomoc">
         <summary>{t('drukPomoc.jakWydrukowac')}</summary>
         {/* Pomoc z rysunkami składa js/okno-druku.js ze stałych tekstów (bez danych użytkownika). */}
