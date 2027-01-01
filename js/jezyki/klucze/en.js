@@ -3694,7 +3694,7 @@ export default {
   "komiksUklad.podziel": "Split with a line",
   "komiksUklad.polacz": "Merge with neighbour",
   "komiksUklad.polaczono": "Panels merged.",
-  "komiksUklad.polaczonoUjecie": "Panels merged. Shot {ujecie} is no longer on this page – it comes back when pages are composed.",
+  "komiksUklad.polaczonoUjecie": "Panels merged. Shot {ujecie} is no longer on this page – you can choose it for another empty place.",
   "komiksUklad.rozkladowka": "Spread",
   "komiksUklad.rynnaPodpowiedz": "Drag the gap between panels on the page to resize them. The picture and balloons follow the panel.",
   "komiksUklad.spad": "To bleed / back to frame",

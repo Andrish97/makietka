@@ -3694,7 +3694,7 @@ export default {
   "komiksUklad.podziel": "Поділити лінією",
   "komiksUklad.polacz": "Об’єднати з сусіднім",
   "komiksUklad.polaczono": "Кадри об’єднано.",
-  "komiksUklad.polaczonoUjecie": "Кадри об’єднано. Кадр {ujecie} більше не на цій сторінці – повернеться під час складання сторінок.",
+  "komiksUklad.polaczonoUjecie": "Кадри об’єднано. Кадр {ujecie} більше не на цій сторінці – його можна вибрати для іншого порожнього місця.",
   "komiksUklad.rozkladowka": "Розворот",
   "komiksUklad.rynnaPodpowiedz": "Перетягніть проміжок між кадрами на сторінці, щоб змінити їхній розмір. Зображення і бульбашки йдуть за кадром.",
   "komiksUklad.spad": "На виліт / до рамки",

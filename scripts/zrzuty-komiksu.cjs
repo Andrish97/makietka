@@ -1,5 +1,5 @@
 // Zrzuty instrukcji do komiksu (#364, rozdział 10.13): k-komiks.png (strona komiksu z kadrami i dymkami, pasek
-// narzędzi komiksu), k-komiks-kadry.png (okno „Kadry”), k-komiks-postacie.png i k-komiks-postac.png (karty postaci, #368), k-komiks-okno.png (panel „Komiks”), k-komiks-scenariusz.png (edycja scenariusza), k-komiks-kadr.png (zakładka „Kadr”), k-komiks-ujecia.png (galeria ujęć, #451). Pełny skrypt scripts/zrzuty-instrukcji.cjs wywołuje
+// narzędzi komiksu), k-komiks-kadry.png (okno „Układ strony”), k-komiks-postacie.png i k-komiks-postac.png (karty postaci, #368), k-komiks-okno.png (panel „Komiks”), k-komiks-scenariusz.png (edycja scenariusza), k-komiks-miejsce.png (puste miejsce i lista ujęć), k-komiks-kadr.png (panel „Kadr”); k-komiks-kadr.png (zakładka „Kadr”), k-komiks-ujecia.png (galeria ujęć, #451). Pełny skrypt scripts/zrzuty-instrukcji.cjs wywołuje
 // zrobZrzutyKomiksu na końcu; tu można je zrobić osobno.
 //
 // Użycie:  node scripts/zrzuty-komiksu.cjs [adres] [ciemny] [en|uk]
@@ -37,12 +37,14 @@ async function zrobZrzutyKomiksu(kadr, { ciemny = false } = {}) {
     await d.evaluate(() => { const c = window.seriodruk.edytor.canvas; c.discardActiveObject(); c.requestRenderAll(); document.querySelector('#powiadomienie')?.setAttribute('hidden', ''); });
     await d.waitForTimeout(600);
     await kadr(d, 'k-komiks.png', { obszar: '#obszar-roboczy', zaznacz: ['[data-akcja="komiks-kadry"]', '[data-akcja="komiks-dymek"]', '[data-akcja="komiks-okno"]'], margines: 0 });
-    // Okno „Kadry”.
+    // Okno „Układ strony”: propozycje układów dla formatu sekcji (komiks układany ręcznie, 1.01.2027).
+    await naJezykZrzutu();
     await d.click('[data-akcja="komiks-kadry"]');
-    await d.waitForSelector('#dlg-kadry[open]');
+    await d.waitForSelector('#dlg-komiks-uklad[open] .uklad-strony');
+    await d.locator('#dlg-komiks-uklad .uklad-strony').nth(2).click();
     await d.waitForTimeout(300);
-    await kadr(d, 'k-komiks-kadry.png', { obszar: '#dlg-kadry .formularz', zaznacz: '#dlg-kadry .uklad-kadrow:has(input:checked)', margines: 0 });
-    await d.click('#dlg-kadry button[value="nie"]');
+    await kadr(d, 'k-komiks-kadry.png', { obszar: '#dlg-komiks-uklad .formularz', zaznacz: '#dlg-komiks-uklad .uklad-strony.wybrany', margines: 0 });
+    await d.click('#dlg-komiks-uklad .x-okna');
     // Obraz AI (#372): okno z opisem i kosztem – kadr 1 zaznaczony (bez generowania, bez kosztów).
     await d.evaluate(() => { const e = window.seriodruk.edytor; e.canvas.setActiveObject(e.canvas.getObjects().find((o) => o.kadr_nr === 1)); e.canvas.requestRenderAll(); });
     await naJezykZrzutu(); // okno składa napisy przy otwarciu (kadr() wraca do polskiego po każdym zrzucie)
@@ -78,10 +80,10 @@ async function zrobZrzutyKomiksu(kadr, { ciemny = false } = {}) {
     await d.waitForSelector('.swiat-w-panelu form input[name="imie"]');
     await d.waitForTimeout(300);
     await kadr(d, 'k-komiks-postac.png', { obszar: '#kadr-komiksu', margines: 0 });
-    // Panel „Komiks” (tryb i format, strony, dymki, gotowe) i edycja scenariusza w lewym panelu.
+    // Panel „Komiks” (dymki, gotowy komiks) i edycja scenariusza w lewym panelu.
     await naJezykZrzutu();
     await d.click('[data-akcja="komiks-okno"]');
-    await d.waitForSelector('.panel-komiksu .wstawka-tryb select');
+    await d.waitForSelector('.panel-komiksu .rodzaje-dymkow');
     await d.waitForTimeout(400);
     await kadr(d, 'k-komiks-okno.png', { obszar: '#kadr-komiksu', margines: 0 });
     await naJezykZrzutu();
@@ -90,39 +92,43 @@ async function zrobZrzutyKomiksu(kadr, { ciemny = false } = {}) {
     await d.waitForTimeout(400);
     await kadr(d, 'k-komiks-scenariusz.png', { obszar: '#scenariusz-komiksu', zaznacz: '.scenariusz-w-panelu [data-strona="1"] [data-kadr="1"]', margines: 0 });
     await zamknij();
-    // Galeria ujęć (#451): obrazy ujęć (proste rysunki SVG zamiast AI), strony złożone z ujęć.
+    // Obrazy ujęć (proste rysunki SVG zamiast AI) – jak narysowane; kadry z przypisanym ujęciem dostają je od razu.
     await d.evaluate(async () => {
       const K = await import('./js/app/komiks-narzedzia.js');
+      const { przyjmijPlik } = await import('./js/obrazy-projektu.js');
+      const p = window.seriodruk.stan.projekt;
       const kolory = ['#f4b860', '#7fb7d9', '#9bd17a', '#e98a8a', '#c2a3e0', '#f2d16b', '#8fd3c7', '#f0a3c4'];
       for (const [i, u] of K.listaUjec().entries()) {
-        const [a, b] = u.ksztalt.split(':').map(Number);
-        const w = 480; const h = Math.round((w * b) / a);
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${kolory[i % kolory.length]}"/><circle cx="${w * 0.7}" cy="${h * 0.3}" r="${Math.min(w, h) * 0.12}" fill="#fff8" /><path d="M0 ${h} L${w * 0.35} ${h * 0.55} L${w * 0.6} ${h * 0.8} L${w} ${h * 0.45} L${w} ${h} Z" fill="#0003"/></svg>`;
-        await K.wgrajUjecie(new File([svg], `ujecie-${i + 1}.svg`, { type: 'image/svg+xml' }), u.strona, u.kadr);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320"><rect width="480" height="320" fill="${kolory[i % kolory.length]}"/><circle cx="336" cy="96" r="40" fill="#fff8" /><path d="M0 320 L160 170 L270 260 L360 190 L480 320Z" fill="#0003"/></svg>`;
+        const { id } = await przyjmijPlik(p, new Blob([svg], { type: 'image/svg+xml' }), `ujecie-${i + 1}.svg`);
+        p.zasoby[id].ujecie = K.ujecieZasobu(u.strona, u.kadr);
+        for (const st of K.stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.z_ujecia?.strona === u.strona && o.z_ujecia?.kadr === u.kadr) o.zasob = id;
       }
-      await K.zlozStrony({ zPlotna: false });
+      await window.seriodruk.przeladuj();
     });
+    // Nowa strona z układu i klik w puste miejsce: panel „Kadr” pokazuje ujęcia ze scenariusza.
     await naJezykZrzutu();
-    await d.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
-    await d.waitForSelector('.panel-komiksu .galeria-ujec .obraz-ujecia img');
-    await d.waitForTimeout(500);
-    await kadr(d, 'k-komiks-ujecia.png', { obszar: '#kadr-komiksu', zaznacz: '.panel-komiksu [data-ujecia-akcja="zloz"]', margines: 0 });
+    await d.click('[data-akcja="komiks-kadry"]');
+    await d.waitForSelector('#dlg-komiks-uklad[open] .uklad-strony');
+    await d.locator('#dlg-komiks-uklad .uklad-strony').nth(2).click();
+    await d.click('#dlg-komiks-uklad [data-rola="dodaj"]');
+    await d.waitForFunction(() => !document.querySelector('#dlg-komiks-uklad')?.open);
+    await d.evaluate(() => { const e = window.seriodruk.edytor; e.canvas.setActiveObject(e.canvas.getObjects().find((o) => o.kadr_nr === 1)); e.canvas.requestRenderAll(); e.canvas.fire('selection:created', { selected: [e.canvas.getActiveObject()] }); });
+    await d.waitForSelector('.panel-kadru .ujecie-do-miejsca img');
+    await d.evaluate(() => document.querySelector('#powiadomienie')?.setAttribute('hidden', ''));
+    await d.mouse.move(2, 2);
+    await d.waitForTimeout(400);
+    await kadr(d, 'k-komiks-miejsce.png', { obszar: '.uklad-edytora', zaznacz: '.panel-kadru .ujecie-do-miejsca', margines: 0 });
     // Zakładka „Kadr”: obraz ujęcia, „Narysuj ujęcie”, kto i gdzie, przybliżenie i kąt, co się dzieje.
     await naJezykZrzutu();
     await d.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); await akcjeWidoku.wybierz('1/2'); await akcjeWidoku.pokazKadr(); });
     await d.waitForSelector('.panel-kadru .narysuj-ujecie');
     await d.waitForTimeout(400);
     await kadr(d, 'k-komiks-kadr.png', { obszar: '#kadr-komiksu', zaznacz: '.panel-kadru .narysuj-ujecie', margines: 0 });
-    // Dymki ujęcia (#455): okno z podglądem ujęcia i dymkami z kwestii.
-    const zKwestia = await d.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec().filter((u) => u.kwestii)[1] || (await import('./js/app/komiks-narzedzia.js')).listaUjec().find((u) => u.kwestii));
-    if (zKwestia) {
-      await naJezykZrzutu();
-      await d.evaluate(([s, k]) => { import('./js/app/komiks-dymki-ujecia.js').then((m) => m.oknoDymkowUjecia(s, k)); }, [zKwestia.strona, zKwestia.kadr]);
-      await d.waitForSelector('#dlg-dymki-ujecia[open] .dymek-ujecia');
-      await d.waitForTimeout(400);
-      await kadr(d, 'k-komiks-dymki-ujecia.png', { obszar: '#dlg-dymki-ujecia .formularz', zaznacz: '#dlg-dymki-ujecia .dymek-ujecia', margines: 0 });
-      await d.click('#dlg-dymki-ujecia [data-rola="anuluj"]');
-    }
+    // Lista kwestii kadru w panelu „Kadr” (dymki przychodzą z ujęciem).
+    await d.waitForSelector('.panel-kadru .kwestia-kadru');
+    await d.locator('.panel-kadru .dymki-kadru').scrollIntoViewIfNeeded();
+    await kadr(d, 'k-komiks-kwestie.png', { obszar: '.panel-kadru .dymki-kadru', zaznacz: '.panel-kadru .kwestia-kadru', margines: 0 });
     await zamknij();
   } finally {
     for (const f of sprzatanie) await f();

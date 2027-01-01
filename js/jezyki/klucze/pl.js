@@ -3694,7 +3694,7 @@ export default {
   "komiksUklad.podziel": "Podziel linią",
   "komiksUklad.polacz": "Połącz z sąsiednim",
   "komiksUklad.polaczono": "Kadry połączone.",
-  "komiksUklad.polaczonoUjecie": "Kadry połączone. Ujęcie {ujecie} nie jest już na tej stronie – wróci przy składaniu stron.",
+  "komiksUklad.polaczonoUjecie": "Kadry połączone. Ujęcie {ujecie} nie jest już na tej stronie – możesz je wybrać dla innego pustego miejsca.",
   "komiksUklad.rozkladowka": "Rozkładówka",
   "komiksUklad.rynnaPodpowiedz": "Przeciągnij odstęp między kadrami na stronie, żeby zmienić ich rozmiar. Obraz i dymki idą za kadrem.",
   "komiksUklad.spad": "Na spad / do ramki",

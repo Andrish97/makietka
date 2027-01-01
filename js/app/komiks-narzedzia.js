@@ -1308,35 +1308,15 @@ export function podsumowanieUjec(w) {
 }
 // Ochrona pojedynczego kadru: własny obraz wstawiony do kadru (nie obraz ujęcia) zostaje – nowe ujęcia go nie podmieniają.
 const podmienialny = (p, o) => !o.zasob || Boolean(p.zasoby[o.zasob]?.ujecie);
-// Nowy obraz ujęcia od razu w kadrach złożonych stron (slajdy – obraz dla slajdów, gdy jest). Kadr z innym obrazem
-// dostaje nowy obraz z kadrowaniem od nowa.
+// Nowy obraz ujęcia od razu w kadrach, którym przypisano to ujęcie (z_ujecia). Kadr z innym obrazem ujęcia dostaje
+// nowy obraz z kadrowaniem od nowa; kadr bez ujęcia to puste miejsce – nic do niego nie trafia samo.
 function odswiezObrazyUjec(p = stan.projekt) {
   let zmiana = false;
-  {
-    const zmien = () => {
-      const slajd = naSlajdach(p);
-      for (const st of stronyKomiksu(p)) for (const o of st.obiekty || []) {
-        if (!o.z_ujecia || o.kadr_nr == null) continue;
-        const id = obrazUjecia(p, o.z_ujecia.strona, o.z_ujecia.kadr, slajd);
-        if (id && o.zasob !== id && podmienialny(p, o)) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); zmiana = true; }
-      }
-      // Strona jeszcze niezłożona z ujęć (kadry z szablonu albo narysowane ręcznie): kadr nr k to kadr k strony
-      // scenariusza o tym numerze (tak jak w widoku komiksu). Narysowane ujęcie od razu w pustym kadrze – Andrzej 31.12:
-      // „jako gotowy obraz musimy widzieć już ujęcie”. Kadry strony dostają znacznik ujęcia (jak po „Złóż strony”).
-      if (slajd) return;
-      stronyKomiksu(p).forEach((st, i) => {
-        const kadry = (st.obiekty || []).filter((o) => o.kadr_nr != null);
-        if (!kadry.length || (st.obiekty || []).some((o) => o.z_ujecia)) return;
-        const obrazy = kadry.map((o) => obrazUjecia(p, i + 1, o.kadr_nr, false));
-        if (!obrazy.some((id, j) => id && !kadry[j].zasob)) return;
-        kadry.forEach((o, j) => {
-          o.z_ujecia = { strona: i + 1, kadr: o.kadr_nr };
-          if (obrazy[j] && !o.zasob) { o.zasob = obrazy[j]; o.obraz_kadr = kadrObrazu(p, obrazy[j]); }
-        });
-        zmiana = true;
-      });
-    };
-    zmien();
+  const slajd = naSlajdach(p);
+  for (const st of stronyKomiksu(p)) for (const o of st.obiekty || []) {
+    if (!o.z_ujecia || o.kadr_nr == null) continue;
+    const id = obrazUjecia(p, o.z_ujecia.strona, o.z_ujecia.kadr, slajd);
+    if (id && o.zasob !== id && podmienialny(p, o)) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); zmiana = true; }
   }
   return zmiana;
 }

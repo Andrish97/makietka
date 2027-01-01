@@ -1407,8 +1407,9 @@ at 90°, how far it reaches from the card, and whether it hides inside the card 
 
 ## 10.13 Comic
 
-A comic is an add-on to an ordinary publication: a booklet, a book, loose sheets or a file for viewing on screen.
-Everything works without AI; AI (marked with a star ✦) can help write the script and draw the panels.
+You can make a comic as a booklet, a book, loose sheets or a file for viewing on screen. You lay out the pages yourself –
+from ready panel layouts – and Makietka keeps track of the script, the characters and the speech bubbles. Everything
+works without AI; AI (marked with a star ✦) can help write the script and draw the shots.
 
 **How to start**
 
@@ -1425,27 +1426,32 @@ In the template you choose the comic's **Form**:
 | **Booklet with a cover – for print** | A booklet cover (with room for a title and a drawing) and the comic pages, saddle-stitched. |
 | **Paperback book – for print** | A cover with a spine and the comic pages. |
 | **Loose sheets – no cover** | Just the comic pages, e.g. for printing at home. |
-| **On screen – PDF or presentation (landscape)** | Landscape pages like slides, without bleed – for viewing in the preview or as an on-screen PDF. |
+| **On screen – PDF or presentation (landscape)** | 16:9 slides without bleed – for viewing in the preview or as an on-screen PDF. |
 
-![A comic page with panels and bubbles; Panels, Speech bubble and Comic on the bar](k-komiks.png)
+**Format first.** You set the format of the comic pages in the section settings (→ 10.4): cards with the page shape –
+A4, A5, B5, **US comic book** (168 × 260 mm), **European album** (216 × 285 mm), **Graphic novel** (170 × 240 mm),
+**Manga (B6)** (128 × 182 mm) or **Custom** – and next to them **Portrait / Landscape**. A section without bleed in
+a 16:9 or 4:3 proportion is slides. The suggested page layouts depend on the format.
+
+![A comic page with panels and bubbles; Layout, Speech bubble and Comic on the bar](k-komiks.png)
 
 **The comic bar.** On a comic page the insert bar has extra buttons:
 
 | Button | What it does |
 |---|---|
-| [Panels] | A ready panel layout for this page, the gap between panels, bleed; in the same window [Split panel]. |
+| [Layout] | The **Page layout** window: ready panel layouts for the section format – you add a page or a spread with empty spaces for shots, or change the layout of the current page. |
 | [Speech bubble ▾] | A menu: a **Speech**, **Thought**, **Shout**, **Whisper** or **Caption** bubble (→ 4.14), **Sound effect** (a big outlined “BOOM!” lettering) and **Bridge** (joins two selected bubbles of one character). |
-| [Comic] | The **Comic** panel on the right: mode and format, pages from shots, bubbles and the finished comic (described below). |
+| [Comic] | The **Comic** panel on the right: the look of all bubbles and the finished comic (described below). |
 
 The comic AI tools – **Script with AI**, **Reference pictures of characters and places**, **Draw panels** – are in the
 [AI ▾] menu (→ 7.11), and the chat with the AI – under [AI assistant] on the top bar (→ 25.6). When you have no Google
 Gemini key, the drawing and writing items are greyed out, and at the top of the menu there is **You have no key for
 generating pictures and texts – add a key…** (→ 7.11).
 
-**Comic in the Library.** [Library] (→ 4.8) has a **Comic** category: bubbles of every kind and the sound effect, ready
-panel layouts (a click replaces the panels on this page; pictures and bubbles stay), halftone and motion lines, and on a
-comic page also **Comic windows**: **Comic panel**, **Script**, **Characters, places and props**, **Upload ready
-pages** and **Webtoon – for reading on a phone**. It is a good way on a phone, where the bar is shorter.
+**Comic in the Library.** [Library] (→ 4.8) has a **Comic** category: bubbles of every kind and the sound effect,
+halftone and motion lines, and on a comic page also **Comic windows**: **Comic panel**, **Script**, **Characters, places
+and props**, **Upload ready pages** and **Webtoon – for reading on a phone**. It is a good way on a phone, where the bar
+is shorter.
 
 ### One comic view
 
@@ -1455,22 +1461,19 @@ On a comic page the editor itself becomes the comic view – no separate windows
   At the top [Draw missing panels] (with the cost) and [In the background at half price]. At the bottom [Edit the script] –
   in the same panel you add pages, panels, who is in a panel and the lines (described below, “Step 1”); [Done] goes back
   to the list.
-- **On the right – Panel**: everything about the selected panel. At the top the shot picture and one button
-  [Draw the shot] with its cost (Makietka itself decides whether to cut the panel from the scene drawing or draw it
-  separately). Below it three things: **Who and where** – thumbnails of the cards in the panel; a click on a character
-  shows its **emotion**, **outfit** and **what they do**, a click on a place or prop opens its card; **Distance and
-  angle** – picture tiles (wide shot, full shot, medium, close-up, detail, from above, from below, over the shoulder or
-  “Choose for me”); **What is happening** – one field. Below, the panel's **Speech bubbles** in short. The rest – the
-  scene drawing with the crop frame, the method (crop or new drawing), [Sharpen for print], [Draw separately] and the
-  layout on the page – is folded under **More**.
+- **On the right – Panel**: everything about the selected panel. At the top the shot picture, [Fit to place] and one
+  button [Draw the shot] with its cost (Makietka itself decides whether to cut the panel from the scene drawing or draw
+  it separately). Below, **Bubbles** – this panel's lines – and three things: **Who and where** – thumbnails of the
+  cards in the panel; a click on a character shows its **emotion**, **outfit** and **what they do**, a click on a place
+  or prop opens its card; **Distance and angle** – picture tiles (wide shot, full shot, medium, close-up, detail, from
+  above, from below, over the shoulder or “Choose for me”); **What happens** – one field. The rest – the scene drawing
+  with the crop frame, the method (crop or new drawing), [Sharpen for print] and **Layout on the page** – is folded
+  under **More**.
 - **On the bar**: [Characters], [Places], [Props] and [Style] open the cards in the right panel (the picture and the
   essentials at the top; the rest – distinguishing mark, face, bubble colour – under **More**). [Comic] opens the
-  **Comic** panel: **Mode and format**, **Pages from shots** (arranging shots on pages; in the manual mode also
-  [Panel layout…], [Draw this page's panels…] and [Upload ready pages…]), **Speech bubbles** ([Place bubbles] and the
-  look of all bubbles) and **Finished comic** ([Preview], [PDF…], [Webtoon]).
+  **Comic** panel: **Speech bubbles** (the look of all bubbles) and **Finished comic** ([Preview], [PDF…], [Webtoon]).
 
-A drawn shot goes straight into its panel on the page. A panel where you put your own picture is protected: new shots,
-[Draw missing panels] and [Compose pages] don't replace it.
+A panel where you put your own picture is protected: new shots and [Draw missing panels] don't replace it.
 
 On a phone the script is in the **Pages** sheet, and the panel, the cards and the **Comic** panel – in the **Panel**
 sheet of the bottom menu.
@@ -1480,42 +1483,15 @@ sheet of the bottom menu.
 ### Step 1. Script
 
 [Edit the script] in the left panel shows the comic's script page by page: panels in each page, lines in each panel (the
-panel gets wider while you edit). You don't have to type numbers or remember column names. Each panel is a card: shot and place at the top, then **What's in the panel**, characters in the panel as tiles
-with a face from the character card (a character in the panel unfolds emotion, costume and what they do), props, and lines
-like a chat – the speaker's face, bubble type and text. The panel’s shot stands below the panel fields; nothing overlaps.
-On a phone editing is in the **Pages** sheet and scrolls as a whole.
+panel gets wider while you edit). You don't have to type numbers or remember column names. Each panel is a card: shot
+and place at the top, then **What's in the panel**, characters in the panel as tiles with a face from the character card
+(a character in the panel unfolds emotion, costume and what they do), props, and lines like a chat – the speaker's face,
+bubble type and text. On a phone editing is in the **Pages** sheet and scrolls as a whole.
 
-**The shot next to the panel.** On the right of each panel is its **shot** – the image (or a frame in its shape), below
-it **Place on the page** and the [Draw] / [Again] (AI) and [Upload…] buttons. You write a panel and see its shot at once.
-- **Place on the page**: full page, 1/2, 1/3, 2/3 (a strip across the width or a column), 1/4 (quarter or strip), 1/6
-  (box or column); in slides – a full slide or half a slide. **Auto** takes the place from the shot: wide shot – 1/2,
-  full shot – 1/4, close-up and detail – 1/6, the rest – 1/3. The image shape follows from the place and the page
-  format (e.g. 1/3 of an A4 page as a strip – a wide image, about 2:1).
-- **Tip**: each page shows how much space its shots use (**Used: 5/6 of the page**, a full page in green, too much in
-  orange). Next to a panel Makietka suggests the place that completes the page (e.g. **Tip: 1/6 page – box –
-  completes the page**) – a click sets it.
-- [Draw this page's shots] next to a page draws its shots without an image (after asking about the cost).
-- In **manual** mode, instead of the place there is **Image shape** and **Size (mm)**, e.g. 120×80.
-- [Bubbles…] (when the panel has lines) – the **Shot bubbles** window: a preview of the shot with bubbles from the
-  lines. Move a bubble with the mouse or a finger (with the keyboard – arrow keys), the right handle changes the width,
-  the dot is the tail tip. You change the text in the script. The arrangement is saved in parts of the panel, so it
-  fits any page layout and version: bubbles already on the pages move there, and new ones from [Place bubbles] appear
-  there at once. [Reset] returns to the default arrangement.
-  **Bubbles belong to the shot – one arrangement.** [Compose pages] places the bubbles from the lines by itself, together
-  with the shot image. You can also move a bubble by hand in the normal editor – that changes the same arrangement, so
-  the bubble sits the same way on the print page, on the slide and in the **Shot bubbles** window. A separate
-  arrangement exists only when the slide has its own image ([Draw for slides]) – starting as in print. In **Book +
-  slides** mode the top of the editor (and the preview) has a **Print / Slides** switch.
-  Position and text size are measured against the shot image itself: on a slide (bigger image) the bubble is
-  proportionally bigger and sits at the same spot of the image as in print, and when the panel crops the image the bubble
-  stays inside the panel. The **Shot bubbles** window shows the real bubbles – shape (speech, shout, thought, whisper,
-  narration), the “Dialogue” style, the character colour and text size as on the page. After switching Print / Slides
-  the editor stays on the same page (if the other version doesn’t have it – on the first comic page). On a slide with two shots a light
-  black line separates them (locked; not in print).
+The script's pages are pages of the story – they don't have to match the comic's pages. Which shot stands on which page
+is up to you when you lay out the pages (step 3).
 
-![The Shot bubbles window: bubbles from the lines on the shot image, the width handle and the tail tip](k-komiks-dymki-ujecia.png)
-
-![The Script window: page, panels, shot, place, who is in the panel and the lines](k-komiks-scenariusz.png)
+![The script in the left panel: page, panels, shot, place, who is in the panel and the lines](k-komiks-scenariusz.png)
 
 In each panel:
 
@@ -1525,23 +1501,21 @@ In each panel:
 | **Place** | A place from the cards (step 2) – its description and image become the panel's background. |
 | **Characters in the panel** | Tick the characters visible in the panel, including those who say nothing. A character who gets a line is ticked automatically – untick them when they can’t be seen (a voice behind a door, on the phone): it is then an **off-panel voice** and the AI won’t draw them. A panel with no ticked characters is drawn with no people or faces. For each character in the panel choose an **emotion** (joy, sadness, anger, fear, surprise, curiosity, calm, tiredness) and type **what they are doing**, e.g. “running, waving”. The AI then draws the character with that expression and in that motion. |
 | **Props in the panel** | Objects from the prop cards visible in the panel (e.g. **Parcel**). Their description and reference image go to the AI. |
-| **Costume** | For a character with costumes (step 2): which costume they wear in this panel. **as on the page** – the costume set for the whole page. |
+| **Costume** | For a character with costumes (step 2): which costume they wear in this panel. Nothing chosen – the default, i.e. the first one from the card. |
 | **What the panel shows** | Briefly, e.g. “Ala runs down the lane, houses behind her”. It does not go on the page – it is a description for the artist or the AI. |
 | **Lines** | [+ Line]: **Who speaks** (a character from the cards or **Caption**), **Bubble kind** (speech, thought, shout, whisper) and **Bubble text**. The bin icon deletes the line. |
 
-**Costume** is chosen next to the character in the panel (when the character has costumes). A character always has a costume: nothing chosen – the default, i.e. the first one from the card. The former “Costumes on this page” move into the panels of that page when the script opens, so pictures don't change.
-
 [+ Panel] adds a panel on the page, [+ Page] – a new script page; the bin icon next to a panel deletes the panel.
-The script **saves itself** a moment after every change (at the top: “Saved.”) – there is no Save button. Undo changes
-after closing the studio with Ctrl+Z (Cmd+Z). You add characters and places in step 2 – then you pick them here from a list.
+The script **saves itself** a moment after every change – there is no Save button. Undo changes with Ctrl+Z (Cmd+Z).
+You add characters and places in step 2 – then you pick them here from a list.
 
 **For advanced users.** The script is an ordinary **Scenariusz** (script) data table (one row per line, columns
 **strona** (page), **kadr** (panel), **ujęcie** (shot), **miejsce** (place), **w kadrze** (in the panel), **opis sceny**
-(scene), **postać** (character), **tekst** (text), **rodzaj** (kind)). [Table] in the Script window opens it in the
-**Data** window (→ 14) – there you can paste a script from a spreadsheet (→ 14.3) or add columns with other languages.
-Page 1 is the first page of the comic (the cover does not count).
+(scene), **postać** (character), **tekst** (text), **rodzaj** (kind)). [Table] opens it in the **Data** window (→ 14) –
+there you can paste a script from a spreadsheet (→ 14.3) or add columns with other languages.
 
-**Script with AI.** [Write with AI…] in step 1 (or [AI ▾] → **Script with AI**) writes the comic out for you – including the characters' emotions and actions:
+**Script with AI.** [Write with AI…] (or [AI ▾] → **Script with AI**) writes the comic out for you – including the
+characters' emotions and actions:
 
 1. Choose **From an idea** and describe the story in 3–5 sentences, e.g. “Two friends, Ala and Ola, find a parcel at
    their door. Inside there is a kitten…”, and set **How many pages**.
@@ -1549,28 +1523,27 @@ Page 1 is the first page of the comic (the cover does not count).
    or plain text (.txt). From Google Docs: **File → Download → Microsoft Word**. Dialogue from the document is kept
    word for word.
 2. Click [Write it out]. After a few seconds you see a preview: pages, panels, who speaks, text, what the panel shows.
-3. [Save script] – the script goes into the **Script** window (with shots, places and characters in the panels),
-   character and place cards are created (existing cards are only completed), and pages without panels get panels.
-   [Back] returns to the description without saving.
+3. [Save script] – the script goes into the left panel (with shots, places and characters in the panels), and character
+   and place cards are created (existing cards are only completed). The AI doesn't lay out the comic's pages – you do
+   that in step 3. [Back] returns to the description without saving.
 
 Cost – about 0.01 PLN; you see it before writing it out.
 
 ### Step 2. Characters, places and props
 
-[Characters, places and props…] opens the **Characters and world** section: drawing style and cards on the left, the
-chosen card's form on the right (below the list on a narrow screen). Describe a character once – the description and reference image make sure
+[Characters], [Places] and [Props] on the bar open the cards in the right panel, [Style] – the drawing style. Describe a character once – the description and reference image make sure
 it looks the same in every panel (for you, an artist or the AI).
 
 ![Character and place cards](k-komiks-postacie.png)
 
 - **Character:** **Name**, **Appearance** (e.g. “8 years old, red braids, green dress”), **Distinctive feature** (e.g.
-  “yellow backpack”), **Personality**, **Reference image** and **Bubble colour** (this character's bubbles get this
+  “yellow backpack”), **Personality**, **Reference image** and **Bubble colour** (this character's line bubbles get this
   background colour; white – a normal bubble).
 - **Place:** **Place** (name), **Description**, **Time of day**, **Light** and **Reference image** – a view of the place
   itself, without characters. In panels with this place (chosen in the script) the place's image is the background,
   and the characters stand on it.
 - **Reference image:** [Choose image…] – a drawing or photo from your device; or [Draw from description (AI)] – AI draws
-  it from the card fields in the comic's style (you see the cost before drawing, about 0.14 PLN). A character – the
+  it from the card fields in the comic's style (you see the cost before drawing). A character – the
   whole figure on a white background; a place – a wide view without people.
 - **Prop:** an object that comes back in many panels (a backpack, a kite, a map) – **Prop** (name), **Description**,
   **Whose (character)** and **Reference image** (the object alone on a white background). In the script you tick it in
@@ -1580,16 +1553,14 @@ it looks the same in every panel (for you, an artist or the AI).
 - **Costumes:** in the character card (after saving) [+ Add costume] – **Costume** (name, e.g. "pyjamas"), **Costume description** and its own reference image ([Draw character sheet] in this costume or [Draw from description]). One character and their face, several outfits; the first costume is the default. In the script you choose the costume next to the character in the panel (nothing chosen – the default).
 - **Description for the AI when drawing a panel:** it's put together from the cards and the script – the shot (it decides the zoom), “What's in the panel”, the characters in the panel (costume, emotion, what they do), the place and the reference images. When a character has an image (face, full figure, costume with an image), their look comes from the image – the look description from the card isn't sent. When the place has an image, only its name goes with the instruction: the place image is the actual background, keep it and put the characters into it, set the camera according to the shot – no description of the surroundings. A prop with an image goes by its name only (its look comes from the image), without an image – with its description and owner. So it's enough to write briefly what happens; you don't need to describe the surroundings or looks when the cards have images.
 - **Zoom and background:** when the place has an image, the AI is told to first imagine the characters placed into that image exactly as it is, and then show the scene as if the camera zoomed in or out according to the shot – in a close-up the background is an enlarged part of that same place image.
-- **Scene master shot** (studio Overview → **Draw panels from the scene's master shot**): for each scene – the panels of one script page in one place – the AI first draws a wide image of all characters on the background from the place image, then every panel with that image as the first reference (the same scene, background, placement of characters and light, camera according to the shot). A new master shot is drawn when you draw at least 2 panels of a scene at once; a single panel uses the existing one. It costs one image more per scene (the cost question includes it). Master shots are in the project images – delete one and it will be drawn again.
 - **Reference image (one-off):** under the drawing buttons of every card (character, costume, place, prop) open **Reference image (one-off)**, [Choose image…] (a photo or drawing from your device) and type **What to take from this image**, e.g. "hairstyle and hair colour", "cut and pattern of the dress", "shape of the backpack". At the next [Draw…] the AI gets this image with the instruction to take only that from it and draw the rest from the card description and in the project style. It's one-off: after a successful drawing the field clears, and the reference image is not saved in the card or in the project images.
-- **Drawing style** (at the top of the window; each tile shows the same sample scene in that style): **Colourful storybook**,
+- **Drawing style** ([Style]; each tile shows the same sample scene in that style): **Colourful storybook**,
   **Watercolour**, **Simple cartoon**, **Manga (black and white)**, **Retro comic**, **Pencil sketch**, **European comic
   (clear line)**, **Superhero comic**, **Anime (colour)** or **Paper cut-out** – it applies to all AI images in this
   comic.
 - **Realistic styles:** **Cinematic semi-realism** (realistic proportions, fabric textures, film lighting, no outlines) and **Photorealism** (almost photos).
 - **Your own style:** the **Your own style** tile and a field for the style description – best in English, as for an illustrator (technique, line, colours, light).
 - **Style reference image:** one sample panel ([Choose image…] or [From the selected panel]). It goes to the AI first with every comic drawing, asking for the same technique, light and detail – the best way to continue an existing comic. [No style image] removes it.
-- The style comes first in every description for the AI – models stick more closely to what comes first.
 
 ![Character card](k-komiks-postac.png)
 
@@ -1597,156 +1568,72 @@ Clicking a card opens it for editing, [Save] saves it, [Delete] removes the card
 stay). The cards are ordinary **Postacie** (characters) and **Miejsca** (places) tables – you also see them in the
 **Data** window.
 
-### Step 3. Panels and images
+### Step 3. Pages and shots
 
-**Pages from shots.** The **Pages** section shows the shots on the comic pages: all the script panels as one list
-(**Shot 1, 2, 3…**). The images don't depend on the page layout, so the same set works for print and for slides.
+You lay out the comic's pages yourself. Makietka doesn't compose anything automatically: you choose the page layout and
+which shot stands in which space.
 
-![Pages: comic mode and version, shots on pages, ready layouts, Compose pages](k-komiks-ujecia.png)
+**1. Add a page from a layout.** [Layout] on the bar opens the **Page layout** window with suggestions for the section
+format – divisions into fractions of a page (full, halves, thirds, quarters, strips and columns), separately for portrait,
+landscape and square pages. Below the single-page layouts there are layouts for a whole **Spread** (also with panels
+across the spine); when the section has single pages, [Turn on spreads] changes that. For slides there are layouts:
+1 panel, 2 panels, 2/3 + 1/3 and 1/3 + 2/3. In the same window you set **Panel look** (**Frames** or **No margins – only
+gaps**) and **Gap between panels**, and [Split panel] divides a panel with a line.
 
-**Comic mode** is chosen in one place: the studio **Overview** (the **Comic mode** block), together with the format – **Print format** (A4, B5, US comic…) and/or **Slide format** (16:9 or 4:3), depending on the mode. The studio header always shows the mode and format, e.g. “Mode: Auto layout + slides · A4 · 16:9” – a click leads to the Overview. The **Pages** section only shows the mode name. Modes:
+- [Add page] (or [Add spread]) adds a new page with empty spaces for shots after the current page. A spread always
+  starts on a left page – when needed, an empty page is added before it.
+- **On this page** (**On this spread**) replaces the panels of the current page with the chosen layout; pictures stay
+  in the panels with the same numbers.
+- Spaces crossing the spine are blue – don't put faces or bubbles by the fold.
 
-| Mode | Shot places | Composing pages | Versions |
-|---|---|---|---|
-| **Auto layout (print)** | full, 1/2, 1/3, 2/3, 1/4, 1/6 | automatic or from ready layouts | print in formats |
-| **Slides** | full slide, half a slide | automatic or from ready layouts | screen 16:9, projector 4:3 |
-| **Auto layout + slides** | only 1/3 and 1/6 – in slides 1/3 is a full slide, 1/6 half; one print page = 3 slides | automatic or from ready layouts | both at once: the print section and the **Comic – slides** section |
-| **Manual** | shot shape or size | yourself: [Place on page] or ready panel grids (Panels) | – (make the slide version in a copy of the project) |
+![The Page layout window: layout suggestions for the section format](k-komiks-kadry.png)
 
-In **Auto layout + slides** mode the project has both versions at once: the print section and next to it the **Comic – slides** section (16:9 or 4:3). [Compose pages] composes both from the same shots, the page list and the preview show both, and in PDF export the **Comic version** field picks them in one move: **Print** (all sections without slides), **Slides** (just the slides section, without the cover, “For viewing”) or **Both versions in one file**; changing the range by hand sets “Custom choice of sections”. The **Print / Slides** switch in the editor goes to the page of the other version with the same shot (the selected one or the first on the page); in the preview it scrolls to the other version. Manual panel changes stay in their version, while bubbles are shared – a bubble moved in one version moves in the other too. Leaving the mode removes the slides section (it is composed again from the shots). A new shot image (also [Draw for slides]) goes straight into the panels of composed pages.
+**2. Choose a shot for an empty space.** Click an empty space on the page – the **Panel** panel shows the list of shots
+from the script (with a picture if there already is one, and the number of the page where the shot already stands).
+A click on a shot puts it in that space: the picture (if any) fills the panel, and the shot's lines arrive as bubbles in
+the top corner of the panel. [Own image…] puts a picture from your device in the space.
 
-**Cover and title slide.** The mode applies only to comic sections – the cover, the introduction and other sections stay unchanged (the page panel in a comic section shows “Comic – mode: …” and a **Change the mode in the studio** button). In **Slides** and **Auto layout + slides** modes the cover stays in the print format – switching to slides changes neither its size nor its layout – and it does not go into the slides. Instead, the slides start with a **title slide**: the image and title from the front cover (the biggest text on the front, in the same typeface), and without a cover – the image of the first shot and the project name. You can adjust the title and the dark band under it in the editor – they stay when pages are composed again; a title changed on the cover goes to the slide unless you typed your own on it. Turn it off in the studio Overview (**Title slide at the start of the slides**). In PDF export in **Slides** mode the **Comic version** field offers **Slides** (without the cover) and **Whole project (slides with the cover)**.
+![An empty space on the page and the list of shots from the script in the Panel panel](k-komiks-miejsce.png)
 
-Automatic places (not chosen in the script) are picked together for the whole page: shots may shrink or grow so the page is full – no empty area next to a smaller shot. Places chosen by hand stay, and the automatic ones fit around them.
+**3. Draw the shot.** Select a panel and click [Draw the shot] in the **Panel** panel (the cost is on the button). The
+shot is drawn in the shape of its space on the page and goes straight into the panel. [Draw missing panels] in the left
+panel draws all shots without a picture at once, and [In the background at half price] – cheaper, when you can wait.
+When the model leaves an empty, uniform strip on the picture, the shot gets the badge **Empty strip – draw again**. An
+error in one shot doesn't stop the rest; after 2 errors in a row the rest waits (every shot costs money).
 
-In **Slides** mode (and in the slides of **Auto layout + slides**) halves go in pairs: a shot that would be alone on half a slide automatically gets a full slide, and a hand-picked “half a slide” takes the next shot as its other half. The script shows next to each page how many slides it will take. After [Compose pages], spare empty pages from the template are removed and page thumbnails are redrawn. In **Auto layout + slides** mode the **Preview** has a **Print / Slides** switch – the same shots straight away as print pages or slides (slides come back in their last format, 16:9 or 4:3).
+![The Panel panel: shot picture, Fit to place, Draw the shot, bubbles, who and where](k-komiks-kadr.png)
 
-**Where things are.** The script is “what happens”, the **shot card** next to each script panel is “what it looks like” (image and bubbles), and the **Pages** section is “where it goes” (places, order, page layout). Drawing, uploading, the image for slides and **Shot bubbles** are only in the shot card; at the top of the script there are buttons for all shots at once: [Draw missing shots] (with a quality choice) and [Place bubbles in all shots]. In **Pages**, clicking a shot image opens its card in the script (scrolled to and highlighted). The “panels first, then images in frames” way ([Panel layout…], [Draw in panels…], [Upload ready images…]) is in **Manual** mode; in the auto layout modes step 3 leads to the shots in the script and to Pages.
+**4. Adjust the layout on the page.** In the **Panel** panel → **More** → **Layout on the page**:
 
-1. [Draw missing shots] (at the top of the script) – the AI draws the shots without an image (after asking about the cost). Each shot card also has
-   [Draw] or [Again] (AI) and [Upload…] (your own image from the device). In **book + slides** mode – also [Draw for
-   slides]: a separate image in the slide's shape (without it the book image goes onto the slide cropped; such a shot
-   has a **Cropped in slides** badge). If the model leaves an empty solid band in the image (as if space for text),
-   Makietka detects it: the shot gets an **Empty band – draw again** badge. The AI prompt asks for the scene to reach
-   the very edges – bubbles are laid over the finished picture later. A job that takes too long (e.g. the AI doesn’t
-   answer) is stopped with a message – it doesn’t hang “in progress” forever. While drawing, the bar shows which shot is
-   being made, what is happening and how long it has taken (e.g. “Shot 2/3 (3 of 8): the AI is drawing the picture… · 0:42”);
-   finished pictures show up right away. An error in one shot doesn’t stop the rest – the shot gets an **Error – draw
-   again** badge (hover to see why) and there is a summary at the end. After 2 errors in a row the rest waits (each shot costs money).
-2. [Compose pages] – Makietka lays the shots out on the pages by their places (rows in reading order; what doesn't fit
-   moves to the next page) and puts the images into the panels. Missing pages are added; bubbles and other elements
-   stay. [Compose this page] composes one page, [Another layout] – the layout mirrored horizontally. A thumbnail is shown
-   next to it. **Ready layouts** next to a page (e.g. 1/2 + 1/4 + 1/4, 3 × 1/3, 6 × 1/6) – a click sets the places of the
-   page's shots in order and recomposes it.
-   **You assign shots to pages**: at first the comic pages follow the script pages. [New page from this shot] starts a
-   new page with it, and [Join the previous page] moves it (with the next shots of its page) to the previous page.
-   Composed pages are then recomposed, and the bubbles follow their panels. Each version (print, slides) remembers its
-   own split.
-   **Dragging:** a shot dragged onto another shot goes before it (also on another page), dropped on a page – to its
-   end, and on the **Drop a shot here – new page** area below the last page – onto a new page. Without a mouse (e.g. on
-   a phone) the **‹ ›** arrows next to the shot move it one place earlier or later, at a page edge – to the next page.
-   The shot order is shared by print and slides.
-3. **Manual** mode: [Place on page] next to a shot puts a panel with the shot's image in the middle of the current page
-   (in the shot's size or 100 mm wide); then move and resize it.
-4. Finally, **speech bubbles from the lines**: [Shot bubbles] in the shot card or [Place bubbles in all shots] at the top of the script (also step 4).
+- Drag the gap between panels on the page – the neighbouring panels change size, and the picture and bubbles follow the
+  panel.
+- [Merge with neighbour] – click the neighbouring panel: one bigger panel appears (content and picture stay from the
+  selected one).
+- [Split with a line] – drag a line on the page (it can be slanted); <kbd>Esc</kbd> ends.
+- [To bleed / back to frame] – a panel at the edge reaches the edge of the sheet or goes back to the margins.
 
-**In the editor** you make the final touches on a finished page. A selected shot panel has a **Shot** part in the panel (script page and panel) with buttons [Shot card in the script] (the studio on that card), [Draw again] / [Draw] (AI), [Upload…] and [Shot bubbles] – the same as in the shot card, not a separate copy. In the auto layout modes [Panels] on the bar sets only the **panel look** (frames or gaps) and the gap – [Apply and compose pages] composes the pages again; ready panel layouts and splitting a panel are in **Manual** mode, and on slides (Slides mode and the slides of Auto layout + slides) there is no [Panels] button – the slide look comes from the mode.
+A panel is a shape with a white background and a black outline, numbered in reading order (in rows from the top, in
+a row from the left – in the layers “Panel 1”, “Panel 2”…). You move and change it like any shape; a moved or scaled
+panel takes its bubbles with it. A character can stick out of a panel – then put the picture above the panel.
 
-**Cropping a shot.** The same image goes into panels of different proportions (print, slide, places fitted to the page), so it gets cropped. That's why:
-- The AI draws **with a margin**: characters and the key action in the middle three quarters of the picture, only background near the edges. In **Auto layout + slides** mode the main image has a proportion between the print panel and the slide – both crop only a little.
-- The image in the shot card shows **print** and **slide** frames – what stays in the panel. **Drag** the image (or use the arrow keys) to move the frames: left, right, up, down. The choice is saved with the image and works in print, on slides and after every page composition; bubbles follow the image. **Double-click** – back to the centre.
-- Cropping in the editor (double-click a panel) is saved in the same place – other places with that image get the same cropping.
+**Fit to place.** When a space has a different shape than the picture (e.g. after changing the layout or the format),
+the picture is cropped in the panel. [Fit to place] centres the picture again in the panel – without distortion or empty
+edges; **All (n)** does it at once for all panels with a picture on this page. When much of the picture stays outside
+the panel, the panel tells you – you can then redraw the shot in the shape of the space (always with the cost shown,
+never by itself). You can also adjust the crop by double-clicking the panel (→ 7).
 
-**Image and bubbles together.** On the page a shot panel with its bubbles is one whole: move or scale the panel and
-the bubbles follow it (same place in the panel). You can still move a bubble on its own.
-
-**Laying out by hand.** [Shots] on the bar (in comic mode) opens a panel with shot thumbnails next to the page (each
-shows which page it is already on). A shot dragged onto a panel fills it with its image; dropped on free space on the
-page – it creates a new panel in the shot's shape (in manual mode – in the shot's size). Click – the shot goes to the
-middle of the page. **Page laid out by hand**: when you change a shot panel on the page (move, resize) or add a shot
-from the panel, the page gets a **laid out by hand** badge in the Pages section. [Compose pages] won't overwrite it –
-it asks whether to compose it anyway; [Compose this page] next to it recomposes it.
-
-**Comic version** (at the top of the gallery): **print** in one of the popular formats – **US comic book** (168 × 260
-mm), **European album** (216 × 285 mm), **Graphic novel** (170 × 240 mm), **Manga (B6)** (128 × 182 mm), A4, A5, B5 – or
-slides: **Screen 16:9 (1920 × 1080)** or **Projector 4:3 (1440 × 1080)**. The shape of the shot images and the page
-format are two different things: the images stay, and Makietka lays them out on the page of the new format (page
-elements are scaled). The same comic formats are in the section settings and in format change (the **Comic** group in the
-format list). You can switch one comic between versions: the pages are recomposed from the same images, and the script speech
-bubbles follow their panels (to the same place in the panel). In slides a shot takes a full slide or half a slide. The print format comes back when you switch back to
-**Print**. Undo with Ctrl+Z.
-
-The other way – the panel layout first, then images in the frames – is further down in the same section. Changing the
-panel layout on a page keeps the images in the panels with the same numbers.
-
-**Panel layout.** [Panels] on the bar (or [Panel layout…] in step 3) shows 9 ready layouts (1–9 panels). Click
-a preview, set **Gap between panels (mm)** and, if you like, **Bleed** – panels at the edge then run off the page,
-up to the trim line. [Lay out panels] replaces the panels on this page; images and bubbles stay.
-[Split panel] in this window: click two points on the page – the line between them splits the panel in two (it can
-be diagonal). <kbd>Esc</kbd> ends.
-
-![The Panels window – 9 ready layouts](k-komiks-kadry.png)
-
-**Panel look.** At the top of the Panels window you choose:
-
-| Look | What it looks like |
-|---|---|
-| **Frames** | Panels with a black outline inside the page margins – as before (with the **Bleed** option). |
-| **No margins – only gaps** | No outlines or margins: panels reach the page edge (into the bleed), with only gaps of the chosen width between them. Empty panels are light grey so you can see them. |
-| **Slides** | Every page is a slide: at most 2 shots (one, two side by side or one above the other), no gaps or margins, filling the page. **Slide format**: screen 16:9 (1920 × 1080), projector 4:3 (1440 × 1080) or keep the page format. The AI script then writes at most 2 panels per page; [Compose pages] splits a script page with more panels into several slides. |
-
-Makietka remembers the choice in the project. **On all comic pages** applies the same layout to every comic page without pictures (e.g. after switching to slides).
-
-**The spread as a whole.** In spread view tick **Across the whole spread** – the layout covers both pages and panels can cross the spine (e.g. one wide panel at the top across both pages). A picture in such a panel runs across the whole spread. A panel across the spine belongs to the left page – it comes first in reading order; the right page numbers its panels from 1.
-
-
-A panel is a shape with a white fill and a black outline, numbered in reading order (rows from the top, left to right
-within a row – in the layers “Panel 1”, “Panel 2”…). Move and change it like any shape; put an image into a panel
-like into any shape (→ 7.7), e.g. by dragging a file onto the panel. A character can break out of the panel – then
-place the image above the panel.
-
-**Draw panels (AI).** Open a comic page and click [Draw this page's panels…] in step 3 (or [AI ▾] →
-**Draw panels**). You don't write instructions for the AI – Makietka builds them from the script and the cards:
-
-1. The window shows each panel of the page: a thumbnail, a field with the description and a tick box. The description
-   is in plain words, e.g. “Panel 2. Shot: full shot. Scene: Ala runs down the street. In the panel: Ala – 8 years
-   old, red braids…, always with: yellow backpack, emotion: joy, doing: running. Place (background): Small town…”.
-2. Edit the description if you like. Panels with an image are unticked – tick them to draw them again.
-3. Choose the **Quality** and check the cost below the list.
-4. [Draw] – the panels fill one by one (“Drawing 2 of 3…”). The reference images of the characters and the place go
-   to the AI together with the description, so the characters and the background look the same in every panel.
-   There is no lettering in the images – the text is in the bubbles.
-
-**The whole page as one picture.** In the drawing window tick **The whole page as one picture – cheaper and more
-consistent; AI also draws the panel borders (the picture replaces the page's panels, bubbles stay)**. The AI gets the
-descriptions of all panels at once, the page's panel layout and the characters' reference pictures, and draws the whole
-page – with panel borders, one light and one line style. It costs as much as one picture (e.g. about 0.14 PLN in Draft
-instead of about 0.42 PLN for three panels). The picture covers the whole page with bleed, and the page's panels
-disappear (they are already in the picture). If you want to fix panels separately, draw panel by panel.
-
-![A whole comic page drawn as one picture (Draft) – before adding bubbles](k-komiks-cala-strona.jpg)
-
-**Drawing model.** A new comic draws with the **Economy** model: the same faces, outfits and places from the cards as
-the **Fine** model, and a panel costs about 0.28–0.34 PLN (depending on the number of cards in the panel; in the
-background at half price – about 0.15 PLN). You choose **Fine** (about 0.41 PLN per panel) in [Style] → **Drawing
-model**. Comics started before 1 January 2027 stay with **Fine** until you change it.
-
-**Quality.** In older comics the default quality is **Detailed** – light, textures and detail. **Draft** draws flat and simple but is about 3 times cheaper (about 0.14 PLN instead of about 0.41 PLN per panel) – good for trying out.
-
-**Draw again.** Don't like an image? Open [Draw this page's panels…] again and tick that panel. The description field
-shows the description **the current image was made from** – change one word or draw again unchanged. [Description
-from the script] goes back to a freshly built description (e.g. after changing the script or a card). Earlier images
-stay in **Project images** (→ 7.5). A small change in one panel (e.g. “Ala should have her eyes closed”) needs no
-redrawing: select the panel → [AI ▾] → **Fix the picture in the frame…** (→ 7.11).
-
-A panel for which the AI returned an empty (white) sheet does not count as drawn – the window and the connector report the error "Panel N came out empty".
+**Changing the format.** When you change the comic's format in the section settings and panels or bubbles would go off
+the new page, Makietka asks **Change the comic format?** and says how many panels and bubbles would be cut. [Fit panels]
+resizes them together with the page, without distorting the pictures; [Leave as they are] keeps the old format. Pictures
+are not deleted, and you undo the change in one step. The format change with scaling window (→ 10.9) shows the same
+notes.
 
 **Pictures made elsewhere.** You don't have to draw in Makietka. Pictures from the free Gemini, from Flow, from another
 generator, or your own drawings and scans go in like this:
 
 1. Open the comic page where the pictures should start.
-2. **Drag several files at once onto the page** (or a ZIP file) – or click [Upload ready pictures…] in step 3 and choose
-   the files.
+2. **Drag several files at once onto the page** (or a ZIP file) – or [Library] → **Comic** → **Upload ready pages** and
+   choose the files.
 3. The pictures go one by one into empty panels: from this page on, in reading order, files in name order.
    Panels that already have a picture are skipped. If there are not enough panels, Makietka tells you which files it did not insert.
 
@@ -1760,38 +1647,56 @@ A single picture dropped onto a panel goes into that panel (→ 7.7). A number i
 
 Pages count from the first comic page; missing pages are added at the end of the section.
 
-**Panel descriptions for free AI.** In the **Draw panels** window click [Copy panel descriptions]. Makietka copies to the clipboard
-the descriptions of all panels on this page – with the drawing style and the request “no text and no speech bubbles”. Paste them into the free Gemini
-or Flow, download the pictures and drag them onto the page (above). Without a Google Gemini key the window is available for exactly
-this: [Draw] is greyed out, but copying the descriptions works.
+**Draw panels (AI) and descriptions for free AI.** [AI ▾] → **Draw panels** shows every panel of the current page with
+a description put together from the script and the cards; you can edit it before drawing. The description field shows
+the description **the current picture was made from** – fix one word or draw again without changes. [Copy panel
+descriptions] copies the descriptions to the clipboard – with the drawing style and the request “no text and no speech
+bubbles”; paste them into the free Gemini or Flow, download the pictures and drag them onto the page. Without a Google
+Gemini key the window is available for exactly this. A small change in one panel (e.g. “Ala should have her eyes
+closed”) you make without redrawing: select the panel → [AI ▾] → **Fix the picture in the frame…** (→ 7.11).
+
+**Drawing model.** A new comic draws with the **Economy** model: the same faces, outfits and places from the cards as
+the **Fine** model, and a panel costs about 0.28–0.34 PLN (depending on the number of cards in the panel; in the
+background at half price – about 0.15 PLN). You choose **Fine** (about 0.41 PLN per panel) in [Style] → **Drawing
+model**. Comics started before 1 January 2027 stay with **Fine** until you change it.
 
 ### Step 4. Speech bubbles
 
+You place bubbles yourself, in the editor. Lines from the script arrive together with the shot: when you choose a shot
+for a space on the page, its lines appear as bubbles in the top corner of the panel – in speaking order, in the
+character's colour.
 
-**Bubble look – one place.** The **Bubbles** section in the studio has a **Bubble look** block with a preview of real bubbles. Here you set:
-- **Text in bubbles** – the “Dialogue” style (typeface, size in pt, colour, capitals) and **Sound effects** – the “Sound effect” style (typeface, size, colour, outline). These are the same styles as in the style settings (→ 5.4), not copies – a change here and there is one and the same.
-- **Bubbles by kind** (speech, thought, shout, whisper, narration) – fill, outline and outline width, plus **Bubble background in the character's colour** (the colour from the character card).
+- **A bubble belongs to the panel.** You move it and change its width like any element; the handle at the end of the
+  tail sets whom it points at. The bubble remembers its place relative to the shot picture – when you move or scale the
+  panel, it follows.
+- **Snapping.** A bubble being moved snaps to the inner margin of the panel so it doesn't touch the frame. Holding
+  <kbd>Alt</kbd> turns snapping off.
+- **Spine.** A bubble lying on the spine of a spread gets a warning – in print it would disappear in the fold.
+- **Text both ways.** Editing the text in a bubble changes the line in the script, and editing the script changes the
+  bubble's text; the bubble's place stays. A line deleted from the script deletes its bubble.
+- **Lines in the Panel panel.** The **Bubbles** section shows the selected panel's lines: next to each **on p. N** or
+  **no bubble**. A click on a line selects its bubble on the page. You put a deleted bubble back with
+  [Add missing bubbles].
 
-A change updates all bubbles in the project straight away – in print and on slides. A bubble whose fill, outline or width you change in the editor becomes an **exception**: the common look does not change it, and its panel has a [Restore the look from Bubbles] button. The block shows how many exceptions there are and has [Restore the common look in exceptions too]. Bubble position is not the look – you set it in **Shot bubbles** or in the editor.
+  ![The panel's lines in the Panel panel: on the page or no bubble, Add missing bubbles](k-komiks-kwestie.png)
 
-[Place bubbles] puts bubbles with the script texts into the right panels – alternately left and right, with the tail pointing down. Where exactly they go is up to you (the AI got the speaker’s position in the picture wrong). Then:
+- **Bubble settings.** A selected bubble has its settings in the properties panel – kind, tail, colours (→ 4.14).
+- When a character speaks twice in a row in the same panel, the second bubble joins the first with a **bridge**.
+  By hand: select two bubbles (with <kbd>Shift</kbd>) → [Speech bubble ▾] → **Bridge**; select a joined bubble and choose
+  **Bridge** again – you separate them.
+- You can also insert a bubble by hand: [Speech bubble ▾] → bubble kind (→ 4.14). **Sound effect** is a big outlined
+  “BOOM!” lettering – change the text, enlarge it, rotate it.
 
-1. Move the bubbles and tail ends to where they fit the drawing.
-2. Fixing the script? Click [Place bubbles] again – only the text changes; bubbles you moved stay where they are.
-   A line deleted from the script removes its bubble.
+**Bubble look – one place.** [Comic] → **Speech bubbles** is the **Bubble look** block with a preview of real bubbles. Here you set:
+- **Text in bubbles** – the “Dialogue” style (font, size in pt, colour, capitals) and **Sound effects** – the “Sound effect” style (font, size, colour, outline). These are the same styles as in the style settings (→ 5.4), not copies – a change here or there is one change.
+- **Bubbles by kind** (speech, thought, shout, whisper, caption) – fill, outline and outline width, and **Bubble background in the character's colour** (the colour from the character card).
 
-- When a character speaks twice in a row in the same panel, the second bubble goes below the first and is joined to
-  it with a **bridge**. By hand: select two bubbles (with <kbd>Shift</kbd>) → [Speech bubble ▾] → **Bridge**; select a joined bubble and
-  choose **Bridge** again – you unjoin them.
-- You can also insert a bubble by hand: [Speech bubble ▾] → the bubble kind (→ 4.14). **Sound effect** is a big outlined
-  “BOOM!” – change the text, enlarge, rotate.
-- **Comic styles.** Bubbles use the **Dialogue** style (Comic Neue, capitals), effects the **Sound effect** style
-  (Bangers, yellow with a black outline). Changing a style (→ 5.4) changes all bubbles or effects at once. In
-  a Ukrainian project both styles use the Pangolin font (with Cyrillic).
-- **Language versions.** Add columns `tekst_en`, `tekst_uk`… to the script table (the **Data** window). [Place bubbles]
-  then asks which column to take the texts from – the same comic gets the texts in another language. AI can also
-  translate a column: the **✦** button next to the column name (→ 14.6), e.g. “translate the tekst column into
-  English”.
+A change updates all bubbles of the project at once. A bubble whose fill, outline or width you change in the editor becomes an **exception**: the shared look doesn't change it, and its panel has the button [Restore the look from Bubbles]. The block shows how many exceptions there are and has [Restore the shared look in exceptions too].
+
+- **Comic styles.** Bubbles have the **Dialogue** style (Comic Neue, capitals), effects – the **Sound effect** style
+  (Bangers, yellow with a black outline). In a Ukrainian project both styles use the Pangolin font (with Cyrillic).
+- **Language versions.** Add columns `tekst_en`, `tekst_uk`… to the script table (the **Data** window) and translate
+  them – also with AI: the **✦** button next to the column name (→ 14.6), e.g. “translate the text column into English”.
 
 ### Step 5. Finished comic
 
@@ -1801,8 +1706,8 @@ A change updates all bubbles in the project straight away – in print and on sl
 - [Webtoon] – the comic pages one below another as images in a ZIP file, ready to upload to a platform for reading
   comics on a phone.
 
-**Preflight check** (→ 20) watches the comic: bubble text smaller than 7 pt, a bubble going off the page or lying
-across two panels, a tail pointing outside the panels, and empty panels (no image). For a bubble warning,
+**Preflight check** (→ 20) watches the comic: bubble text smaller than 7 pt, a bubble going off the page, lying across
+two panels or on the spine, a tail pointing outside the panels, and empty panels (no image). For a bubble warning,
 [Open template] selects it on the page.
 
 **Halftone and speed lines.** In [Library] (→ 4.8), **Backgrounds and patterns** has comic patterns: **Comic
@@ -1811,22 +1716,20 @@ put the same pattern on a selected shape, e.g. a panel (→ 6.5).
 
 ### Example: an AI comic from idea to PDF
 
-1. **New project** → **Start from: Template** → **Comic**, form **Booklet with a cover – for print**, 8 pages.
-2. [Comic] → step 1 [Write with AI…] → **From an idea**: “Ala and Ola find a parcel with a kitten at their door and
-   look for its owner”, **How many pages**: 3 → [Write it out] → [Save script].
-3. Step 1 [Open the script] – look through the panels; e.g. in panel 1 of page 1 set the shot **wide shot** and the
-   place **Small town**. [Save].
-4. Step 2 [Characters, places and props…] – choose the **Drawing style**, in each card [Draw from description (AI)] → [Save].
-5. Go to the first comic page. Step 3 [Draw this page's panels…] → [Draw]. Repeat on the following pages.
-6. Step 4 [Place bubbles] and move the bubbles to where they fit.
-7. Step 5 [PDF…].
+1. **New project** → **Start from: Template** → **Comic**, form **Booklet with a cover – for print**.
+2. In the left panel [Write with AI…] → **From an idea**: “Ala and Ola find a parcel with a kitten at their door and look
+   for its owner”, **How many pages**: 3 → [Write it out] → [Save script].
+3. [Characters] and [Places] – in each card [Draw from description (AI)]; [Style] – the drawing style.
+4. Go to the first comic page. [Layout] → choose a layout → **On this page**. Next pages: [Add page].
+5. Click the empty spaces and choose shots from the script; then [Draw missing panels] in the left panel.
+6. Move the bubbles and tail ends to where they fit the drawing.
+7. [Comic] → [PDF…].
 
-**What it costs.** 3 pages with 3 panels each and two characters in **Draft** quality: 2 reference images + 9 panels =
-11 images, **about 1.50 PLN** (about $0.38) and a few minutes. The script – about 0.01 PLN. For 24 pages (about
-85 images) expect about 12 PLN in draft; in **Detailed** quality roughly three times as much. Makietka shows the cost
-before every drawing.
+**What it costs.** 3 pages with 3 panels each and two characters: 3 reference images + 9 panels = 12 images, about
+3–4 PLN (in the background at half price – roughly half) and a few minutes. The script – about 0.01 PLN. Makietka shows
+the cost before every drawing.
 
-![Page 1 of the example comic drawn by AI (Draft), with bubbles from the script](k-komiks-ai-przyklad.png)
+![A page of the example comic drawn by AI, with bubbles from the script](k-komiks-ai-przyklad.png)
 
 > Tip: You can make the panel images in any program – the text always stays in Makietka's bubbles, not in the image,
 > so it is easy to fix and translate.
