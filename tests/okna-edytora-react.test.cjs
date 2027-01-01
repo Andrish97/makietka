@@ -37,7 +37,7 @@ const OKNA = [
   ['podgląd separacji', async () => { (await import('./js/app/separacje-okno.js')).otworzSeparacje(window.seriodruk.stan.projekt); }, '#dlg-separacje', '#separacje-plyty input'],
   ['kolory projektu', async () => { (await import('./js/app/kolory-druku-okno.js')).otworzKoloryDruku(); }, '#dlg-kolory-druku', '#kolory-dodaj'],
   ['czcionki', async () => { window.seriodruk.oknoCzcionek.otworz(); }, '#dlg-czcionki', '#czcionki-zestaw li'],
-  ['drukuj w domu', async () => { (await import('./js/app/edytor-start.js')).akcje.drukuj(); }, '#dlg-druk', '#druk-plan .arkusz-planu'],
+  ['drukuj w domu', async () => { (await import('./js/app/edytor-start.js')).akcje.drukuj(); }, '#dlg-eksport', '#druk-plan .arkusz-planu'],
   ['eksport do PDF', async () => { (await import('./js/app/edytor-start.js')).akcje.pdf(); }, '#dlg-eksport', '#pdf-eksportuj'],
   // Oba okna obrazów potrzebują obrazu w projekcie – wystarczy wpis w zasobach (okno usuwania tła pokaże wtedy błąd wczytania).
   ['skąd wziąć obraz', async () => { const z = window.seriodruk.stan.projekt.zasoby ||= {}; z.uklad = { nazwa: 'a.png', typ: 'image/png' }; (await import('./js/app/zrodlo-obrazu.js')).wybierzZrodloObrazu({ tytul: 'Wstaw obraz', zUrzadzenia() {}, zProjektu() {} }); delete z.uklad; }, '#dlg-zrodlo-obrazu', '#zrodlo-projekt'],

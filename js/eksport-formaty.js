@@ -21,7 +21,7 @@ export const GRUPY_EKSPORTU = [
 
 export const FORMATY_EKSPORTU = [
   { id: 'pdf', grupa: 'druk', ikona: 'pdf', nazwa: 'eksport.pdf', opis: 'eksport.pdfOpis', zakres: 'wybor', wbudowane: true, rozszerzenie: 'PDF' },
-  { id: 'drukuj', grupa: 'druk', ikona: 'drukarka', nazwa: 'eksport.drukuj', opis: 'eksport.drukujOpis', zakres: 'wybor', dalej: true, rozszerzenie: '' },
+  { id: 'drukuj', grupa: 'druk', ikona: 'drukarka', nazwa: 'eksport.drukuj', opis: 'eksport.drukujOpis', zakres: 'wybor', wbudowane: true, rozszerzenie: '' },
   { id: 'specyfikacja', grupa: 'druk', ikona: 'format', nazwa: 'eksport.specyfikacja', opis: 'eksport.specyfikacjaOpis', zakres: 'projekt', rozszerzenie: 'TXT + JSON' },
   { id: 'ploter-svg', grupa: 'druk', ikona: 'nozyczki', nazwa: 'eksport.ploter', opis: 'eksport.ploterOpis', zakres: 'strona', rozszerzenie: 'SVG' },
   { id: 'png', grupa: 'obrazy', ikona: 'obraz', nazwa: 'eksport.png', opis: 'eksport.pngOpis', zakres: 'strona', rozszerzenie: 'PNG' },

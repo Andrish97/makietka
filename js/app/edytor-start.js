@@ -325,11 +325,11 @@ export async function pdfWEksporcie({ kontener, okno }) {
   return oknoPdf;
 }
 
-// Druk w domu (#145): okno wczytuje się przy pierwszym otwarciu (razem z zapisem PDF). Ctrl+P w edytorze
-// i w podglądzie otwiera to okno zamiast drukowania strony aplikacji (#150); druk z menu przeglądarki
-// dostaje zamiast zrzutu aplikacji kartkę z podpowiedzią (css: @media print).
+// Druk w domu (#145): ustawienia w oknie „Eksport” (od 1.01.2027, bez osobnego okna) wczytują się przy pierwszym
+// wyborze (razem z zapisem PDF). Ctrl+P w edytorze i w podglądzie otwiera okno „Eksport” na „Drukuj w domu” zamiast
+// drukowania strony aplikacji (#150); druk z menu przeglądarki dostaje kartkę z podpowiedzią (css: @media print).
 let oknoDruku = null;
-async function otworzOknoDruku() {
+export async function drukWEksporcie({ kontener, okno }) {
   if (!oknoDruku) {
     try {
       const { OknoDruku } = await import('../okno-druku.js');
@@ -338,14 +338,17 @@ async function otworzOknoDruku() {
         biezacaStrona: () => (stan.tryb === 'strona' ? biezacyCel()?.id : null),
         przedDrukiem: zapiszBiezacyCel,
         zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie
+        kontener, okno,
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac2', { message: e.message }), true);
-      return;
+      return null;
     }
   }
-  oknoDruku.otworz();
+  oknoDruku.przygotuj();
+  return oknoDruku;
 }
+const otworzOknoDruku = async () => (await import('./eksport-okno.js')).otworzEksport('drukuj');
 window.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'p') return;
   if (!['edytor', 'podglad'].includes(document.body.dataset.ekran) || !stan.projekt || document.body.dataset.blokada) return;

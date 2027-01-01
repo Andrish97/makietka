@@ -2,7 +2,8 @@
 // 2 albo 4 strony na kartce; papier A4/A3/Letter; bez spadu. „Drukuj” składa gotowy, ułożony PDF i otwiera
 // systemowe okno drukowania (ukryta ramka z plikiem); na telefonie, gdzie to nie działa, plik otwiera się
 // w nowej karcie (Udostępnij → Drukuj). Pomoc krok po kroku: druk dwustronny, test na jednej kartce, 100%.
-// Ustawienia zapamiętuje się dla projektu (localStorage). Treść okna rysuje React (interfejs/src/okna/Druk.tsx).
+// Ustawienia zapamiętuje się dla projektu (localStorage). Od 1.01.2027 ustawienia są w szczegółach okna „Eksport”
+// (pojemnik #eksport-druk, rysuje je React – interfejs/src/okna/Druk.tsx); przyciski są w stopce tamtego okna.
 
 import { $, pobierz, powiadom, bezpiecznaNazwa } from './ui.js';
 import { rozwin } from './serie.js';
@@ -14,7 +15,6 @@ import { postep } from './postep.js';
 import { wypelnijSekcje, wybraneSekcje, uwagaZakresu, zakresProjektu, zapamietajEksport } from './zakres-eksportu.js';
 import { t as tt } from './jezyk.js';
 import { zamontuj, flushSync } from './react/wyspy.js';
-import { dodajUchwyt } from './zaslonki.js';
 
 const KLUCZ = (id) => `makietka:druk:${id}`;
 const POLA = ['uklad', 'papier', 'dopasowanie', 'zakres', 'szarosc', 'znaki'];
@@ -126,12 +126,13 @@ function opisSkali(egz, plan, o) {
 const POCZATEK = { uklad: 'jedna', papier: 'A4', dopasowanie: 'rzeczywisty', zakres: 'wszystko', szarosc: false, znaki: false, strony: '' };
 
 export class OknoDruku {
-  constructor({ projekt, biezacaStrona, przedDrukiem, zapiszProjekt = () => {} }) {
+  // kontener – pojemnik ustawień w oknie „Eksport”; okno – to okno (zamyka się po „Drukuj”).
+  constructor({ projekt, biezacaStrona, przedDrukiem, zapiszProjekt = () => {}, kontener, okno }) {
     this.zrodlo = { projekt, biezacaStrona, przedDrukiem, zapiszProjekt };
-    this.okno = $('#dlg-druk');
+    this.okno = okno;
     this.widok = { opcje: { ...POCZATEK }, opis: '', skala: '', komunikat: '', pomoc: '', trwa: false };
     this.sluchacze = new Set();
-    flushSync(() => zamontuj('druk', this.okno, {
+    flushSync(() => zamontuj('druk', kontener, {
       akcje: {
         sluchaj: (f) => { this.sluchacze.add(f); return () => this.sluchacze.delete(f); },
         stan: () => this.widok,
@@ -148,7 +149,6 @@ export class OknoDruku {
         zamknij: () => this.okno.close(),
       },
     }));
-    dodajUchwyt(this.okno); // React wyczyścił okno przy pierwszym rysowaniu
     this.sekcje = $('#druk-lista-sekcji'); // pola sekcji rysuje js/zakres-eksportu.js – poza Reactem
     this.sekcje.addEventListener('change', () => this.odswiez());
   }
@@ -158,7 +158,9 @@ export class OknoDruku {
     for (const f of this.sluchacze) f();
   }
 
-  otworz() {
+  // Przy każdym wyborze „Drukuj w domu” w oknie Eksport: zakres, zapamiętane ustawienia, plan kartek.
+  przygotuj() {
+    if (this.trwa) return;
     this.zrodlo.przedDrukiem?.();
     const p = this.zrodlo.projekt();
     this.ciag = rozwin(p);
@@ -180,7 +182,6 @@ export class OknoDruku {
     if (zap.zapisany && opcje.zakres !== 'biezaca') opcje.zakres = zap.zakres;
     flushSync(() => this.ustaw({ opcje, komunikat: '' }));
     this.odswiez();
-    if (!this.okno.open) this.okno.showModal();
   }
 
   opcje() {

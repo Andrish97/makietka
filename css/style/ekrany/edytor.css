@@ -1549,7 +1549,6 @@ body.malarz-aktywny .upper-canvas { cursor: copy !important; }
 }
 
 /* ---------- Drukuj w domu (#145) ---------- */
-#dlg-druk { width: min(560px, calc(100vw - 24px)); }
 .druk-ustawienia { border: 1px solid var(--linia); border-radius: var(--r-m); padding: 8px 12px; font-size: 13px; line-height: 1.45; }
 .druk-ustawienia p { margin: 0; }
 .druk-ustawienia ul { margin: 6px 0; padding-left: 18px; }

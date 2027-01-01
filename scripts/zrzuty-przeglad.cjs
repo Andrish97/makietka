@@ -492,6 +492,7 @@ const WIDOKI = [
   ['13-seria', async (s) => { await doEdytora(s); await s.evaluate(() => window.seriodruk.dane?.otworzSerie?.('se_dni')); await s.waitForSelector('#dlg-seria[open]', { timeout: 3000 }); }, E],
   ['14-sekcja', async (s) => { await doEdytora(s); await s.evaluate(() => window.seriodruk.otworzUstawieniaSekcji(window.seriodruk.stan.projekt.sekcje[1].id)); await s.waitForSelector('#dlg-sekcja[open]'); }, E],
   ['15-pdf', async (s) => { await doEdytora(s); await akcja(s, 'eksport'); await s.click('#dlg-eksport [data-format="pdf"]'); await s.waitForSelector('#dlg-eksport[open] #form-pdf'); await czekaj(s, 800); }, E],
+  ['15b-druk', async (s) => { await doEdytora(s); await akcja(s, 'eksport'); await s.click('#dlg-eksport [data-format="drukuj"]'); await s.waitForSelector('#dlg-eksport[open] #form-druk #druk-plan .arkusz-planu'); await czekaj(s, 600); }, E],
   ['16-kontrola', async (s) => { await doEdytora(s); await akcja(s, 'kontrola'); await s.waitForSelector('#dlg-kontrola[open]'); await czekaj(s, 1500); }, E],
   ['17-dostep-ai', async (s) => { await doEdytora(s); await s.evaluate(async () => (await import('./js/app/dostep-ai.js')).otworzDostepAi({ projektId: window.seriodruk.stan.projekt?.id, zakladka: 'lacznik' })); await s.waitForSelector('#dlg-dostep-ai[open]'); }, E],
   ['17b-dostep-ai-klucz', async (s) => {
