@@ -21,8 +21,8 @@ test('język: przełączenie na angielski i ukraiński, zapamiętanie, powrót d
   await strona.click('#ekran-logowania [data-akcja="ustawienia"]');
   await strona.waitForFunction(() => document.body.dataset.ekran === 'konto');
   assert.deepEqual(await strona.$$eval('#wybor-jezyka label', (l) => l.map((x) => [x.querySelector('input').value, x.textContent])), [['pl', 'Polski'], ['en', 'English'], ['uk', 'Українська']]);
-  // Bez konta widać tylko „Wygląd i język”.
-  assert.deepEqual(await strona.$$eval('#ekran-konta .konto-lista a', (a) => a.filter((x) => x.offsetParent).map((x) => x.dataset.sekcja)), ['wyglad']);
+  // Bez konta widać tylko „Wygląd i język” i link „Postaw kawę”.
+  assert.deepEqual(await strona.$$eval('#ekran-konta .konto-lista a', (a) => a.filter((x) => x.offsetParent).map((x) => x.dataset.sekcja || ('kawa' in x.dataset ? 'kawa' : ''))), ['wyglad', 'kawa']);
   await strona.click('[data-akcja="ustawienia-wroc"]');
   await wybierz('en');
   assert.equal(await napis(), 'Email or username');

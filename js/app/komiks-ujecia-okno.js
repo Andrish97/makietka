@@ -146,12 +146,11 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
     const wczesniej = przyciskIkona('wstecz', t('komiks.ujecieWczesniej', { nr: u.nr }), () => przenies(() => przesunUjecie(u.ref, -1)), u.nr === 1);
     const pozniej = przyciskIkona('dalej', t('komiks.ujeciePozniej', { nr: u.nr }), () => przenies(() => przesunUjecie(u.ref, 1)), u.nr === ujecia.length);
     const wstaw = swobodny ? przycisk(t('komiks.ujecieWstawNaStrone'), 'strony', async () => { await przenies(() => wstawUjecieNaStrone(u.ref)); zamknijStudio?.(); }, { 'data-ujecia-akcja': 'wstaw' }) : null;
-    const trybMiejsca = slajdy && tryb === 'ksiazka-slajdy' ? 'slajdy' : tryb;
+    const trybMiejsca = tryb;
     const opisMiejsca = `${u.miejsce ? nazwaMiejsca(u.miejsce, trybMiejsca) : nazwaKsztaltu(u.ksztalt)}${u.auto ? ` · ${t('komiks.ujecieAuto')}` : ''}`;
     const fig = el('figure', { class: 'ujecie', draggable: 'true', 'data-ref': u.ref, 'data-ujecie': String(u.nr), 'data-strona': String(u.strona), 'data-kadr': String(u.kadr), title: t('komiks.ujeciePrzeciagnij') }, obraz,
       el('figcaption', {}, el('b', { tekst: t('komiks.ujecieNr', { nr: u.nr }) }),
         el('span', { class: 'ciche', tekst: `${opisMiejsca} · ${t('komiks.ujecieZeScenariusza', { strona: u.strona, kadr: u.kadr })}` }),
-        u.przyciete && slajdy ? el('span', { class: 'znacznik-uwagi', tekst: t('komiks.ujeciePrzycieteSlajd') }) : null,
         u.pustyPas ? el('span', { class: 'znacznik-uwagi', 'data-pusty-pas': '', tekst: t('komiks.ujeciePustyPas') }) : null,
         u.blad ? el('span', { class: 'znacznik-uwagi', 'data-blad-ujecia': '', title: u.blad, tekst: t('komiks.ujecieBlad') }) : null,
         u.opis ? el('span', { class: 'ciche opis-ujecia', tekst: u.opis }) : null),
@@ -188,7 +187,7 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
       const inny = przycisk(t('komiks.ujeciaInnyUklad', { nr: biezacy + 1, ile: uklady.length }), 'kadry', () => zloz([nr], { [nr]: (biezacy + 1) % uklady.length }), { 'data-ujecia-akcja': 'inny-uklad' });
       inny.disabled = uklady.length < 2 || !zlozona;
       // gotowe układy (#454): miniatury do kliknięcia – miejsca ujęć strony po kolei
-      const trybMiejsc = slajdy && tryb === 'ksiazka-slajdy' ? 'slajdy' : tryb;
+      const trybMiejsc = tryb;
       const gotowe = el('div', { class: 'gotowe-uklady', role: 'group', 'aria-label': t('komiks.gotoweUklady') });
       for (const g of gotoweUkladyStrony(nr)) {
         const opis = g.map((m) => nazwaMiejsca(m, trybMiejsc)).join(' + ');

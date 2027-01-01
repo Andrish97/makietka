@@ -62,7 +62,7 @@ test('przesuń: rozmiary zostają, elementy przy krawędzi trzymają się jej, t
 });
 
 test('okno „Zmień format projektu”: podgląd przed i po, zastosowanie, cofnięcie jednym krokiem', async (t) => {
-  const { otworz, nowyProjekt } = require('./pomoc.cjs');
+  const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Format');
   await strona.evaluate(() => document.querySelector('.pasek-narzedzi [data-akcja="dodaj-prostokat"]').click());
@@ -88,6 +88,7 @@ test('okno „Zmień format projektu”: podgląd przed i po, zastosowanie, cofn
   // Z okna sekcji – ten sam przycisk dla jednej sekcji.
   await strona.evaluate(async () => (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(window.seriodruk.stan.projekt.sekcje[0].id));
   await strona.waitForSelector('#dlg-sekcja[open]');
+  await pokazDzial(strona, '#dlg-sekcja [data-akcja="format-sekcji"]');
   await strona.click('#dlg-sekcja [data-akcja="format-sekcji"]');
   await strona.waitForSelector('#dlg-format[open]');
   assert.match(await strona.textContent('#format-zakres'), /Sekcja/);

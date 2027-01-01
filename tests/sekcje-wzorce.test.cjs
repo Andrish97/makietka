@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 const naPlotnie = (strona) => strona.evaluate(() => window.seriodruk.edytor.canvas.getObjects().map((o) => ({
   typ: o.type, tekst: o.text || null, zWzorca: Boolean(o.zWzorca), lewo: Math.round(o.left * 10) / 10, wyrownanie: o.textAlign || null,
@@ -81,9 +81,13 @@ test('sekcje: własny format, numeracja od zadanej liczby i bez numerów', async
 
   // Nowa sekcja „Okładka”: szeroka, bez numerów, bez wzorców, przesunięta na początek.
   await strona.click('[data-akcja="sekcja-dodaj"]');
+  await pokazDzial(strona, '#dlg-sekcja input[name=nazwa]');
   await strona.fill('#dlg-sekcja input[name=nazwa]', 'Okładka');
+  await pokazDzial(strona, '#dlg-sekcja input[name=szerokosc_mm]');
   await strona.fill('#dlg-sekcja input[name=szerokosc_mm]', '302');
+  await pokazDzial(strona, '#dlg-sekcja input[name=margines_gora]');
   await strona.fill('#dlg-sekcja input[name=margines_gora]', '15');
+  await pokazDzial(strona, '#dlg-sekcja select[name=numeracja]');
   await strona.selectOption('#dlg-sekcja select[name=numeracja]', 'brak');
   await strona.click('#zapisz-sekcje');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.length === 2);
@@ -110,7 +114,9 @@ test('sekcje: własny format, numeracja od zadanej liczby i bez numerów', async
   // Numeracja od 5.
   await strona.click('#lista-stron .sekcja-listy:has-text("Główna") button');
   await strona.click('#menu-sekcji [data-akcja="sekcja-ustawienia"]');
+  await pokazDzial(strona, '#dlg-sekcja select[name=numeracja]');
   await strona.selectOption('#dlg-sekcja select[name=numeracja]', 'od');
+  await pokazDzial(strona, '#dlg-sekcja input[name=numeracja_od]');
   await strona.fill('#dlg-sekcja input[name=numeracja_od]', '5');
   await strona.click('#zapisz-sekcje');
   await strona.waitForFunction(() => window.seriodruk.edytor?.canvas.getObjects()[0]?.text === '5');
@@ -139,8 +145,11 @@ test('rozkładówki: marginesy lustrzane, obie strony na jednym płótnie, wzorz
   // Margines wewnętrzny 20, zewnętrzny 8.
   await strona.click('#lista-stron .sekcja-listy button');
   await strona.click('#menu-sekcji [data-akcja="sekcja-ustawienia"]');
+  await pokazDzial(strona, '#etykieta-wewnetrzny');
   assert.equal(await strona.textContent('#etykieta-wewnetrzny'), 'Wewnętrzny');
+  await pokazDzial(strona, '#dlg-sekcja input[name=margines_wewnetrzny]');
   await strona.fill('#dlg-sekcja input[name=margines_wewnetrzny]', '20');
+  await pokazDzial(strona, '#dlg-sekcja input[name=margines_zewnetrzny]');
   await strona.fill('#dlg-sekcja input[name=margines_zewnetrzny]', '8');
   await strona.click('#zapisz-sekcje');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje[0].wydruk.marginesy.wewnetrzny === 20);
@@ -281,11 +290,14 @@ test('okno „Wzorce”: wzorce standardowe, dodanie do strony i do sekcji, wars
   assert.match(await strona.textContent('#lista-wzorcow'), /Brak wzorców/);
   const ileGotowych = await strona.evaluate(async () => (await import('./js/wzorce-standardowe.js')).WZORCE_STANDARDOWE.length);
   assert.ok(ileGotowych >= 30, `co najmniej 30 gotowych wzorców (${ileGotowych})`);
-  assert.equal(await strona.locator('#wzorce-standardowe li.wzorzec').count(), ileGotowych);
-  assert.equal(await strona.locator('#wzorce-standardowe li.wzorzec .podglad-wzorca svg').count(), ileGotowych, 'każdy ma podgląd');
+  await pokazDzial(strona, '#dlg-wzorce .standardowe li.wzorzec');
+  assert.equal(await strona.locator('#dlg-wzorce .standardowe li.wzorzec').count(), ileGotowych);
+  await pokazDzial(strona, '#dlg-wzorce .standardowe li.wzorzec .podglad-wzorca svg');
+  assert.equal(await strona.locator('#dlg-wzorce .standardowe li.wzorzec .podglad-wzorca svg').count(), ileGotowych, 'każdy ma podgląd');
 
   // Gotowy wzorzec jednym kliknięciem trafia do projektu i od razu na strony bieżącej sekcji (#164); okno się zamyka.
-  await strona.click('#wzorce-standardowe button[data-standard="stopka"]');
+  await pokazDzial(strona, '#dlg-wzorce .standardowe button[data-standard="stopka"]');
+  await strona.click('#dlg-wzorce .standardowe button[data-standard="stopka"]');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.wzorce.length === 1 && window.seriodruk.edytor?.canvas.getObjects().some((o) => o.zWzorca));
   let stan = await strona.evaluate(() => { const p = window.seriodruk.stan.projekt; return { nazwa: p.wzorce[0].nazwa, teksty: p.wzorce[0].obiekty.map((o) => o.text || o.type), sekcja: p.sekcje[0].wzorce.length, strony: p.strony.map((s) => s.wzorce) }; });
   assert.deepEqual(stan, { nazwa: 'Stopka: nazwa projektu i numer', teksty: ['rect', '{projekt}', 'str. {nr} z {liczba_stron}'], sekcja: 1, strony: ['z_sekcji', 'z_sekcji'] });
@@ -314,11 +326,13 @@ test('okno „Wzorce”: wzorce standardowe, dodanie do strony i do sekcji, wars
   assert.equal(await strona.textContent('#lista-wzorcow li small'), '2 str.');
 
   // Drugi raz ten sam gotowy dostaje kolejny numer w nazwie; zakładka ma regułę „z danych” i odbicie.
-  await strona.click('#wzorce-standardowe button[data-standard="stopka"]');
+  await pokazDzial(strona, '#dlg-wzorce .standardowe button[data-standard="stopka"]');
+  await strona.click('#dlg-wzorce .standardowe button[data-standard="stopka"]');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.wzorce.length === 2);
   await strona.click('[data-akcja="wzorce"]');
   await strona.waitForSelector('#dlg-wzorce[open]');
-  await strona.click('#wzorce-standardowe button[data-standard="zakladka"]');
+  await pokazDzial(strona, '#dlg-wzorce .standardowe button[data-standard="zakladka"]');
+  await strona.click('#dlg-wzorce .standardowe button[data-standard="zakladka"]');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.wzorce.length === 3);
   await strona.click('[data-akcja="wzorce"]');
   await strona.waitForSelector('#dlg-wzorce[open]');

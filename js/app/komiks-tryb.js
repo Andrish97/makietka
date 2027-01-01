@@ -2,7 +2,7 @@
 // rozkładany (druk – strony składają się same) i slajdy. Format należy do trybu: druk – format strony (A4, B5, zeszyt…),
 // slajdy – 16:9 albo 4:3. Trybu „rozkładany + slajdy” nie ma od 31.12 (Andrzej): druga wersja = osobna kopia projektu.
 
-import { trybKomiksu, ustawTrybKomiksu, maSlajdTytulowy, ustawSlajdTytulowy, przelaczWersje, wersjaKomiksu, wersjaSlajdow, dwieWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu } from './komiks-narzedzia.js';
+import { trybKomiksu, ustawTrybKomiksu, maSlajdTytulowy, ustawSlajdTytulowy, przelaczWersje, wersjaKomiksu, wersjaSlajdow, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu } from './komiks-narzedzia.js';
 import { TRYBY_KOMIKSU } from '../komiks-ujecia.js';
 import { wymiaryFormatu } from '../projekt.js';
 import { etykietaFormatu } from './formaty-opcje.js';
@@ -19,17 +19,17 @@ const el = (tag, wl = {}, ...dzieci) => {
 };
 const kluczTrybu = (x) => x.replace('-', '_');
 export const nazwaTrybu = (tryb = trybKomiksu()) => t(`komiks.tryb_${kluczTrybu(tryb)}`);
-const maDruk = (tryb) => tryb === 'ksiazka' || tryb === 'ksiazka-slajdy';
-const maSlajdy = (tryb) => tryb === 'slajdy' || tryb === 'ksiazka-slajdy';
-const formatSlajdowTeraz = (p = stan.projekt) => (dwieWersje(p) ? wersjaSlajdow(p) : wersjaKomiksu(p) !== 'druk' ? wersjaKomiksu(p) : wersjaSlajdow(p));
+const maDruk = (tryb) => tryb === 'ksiazka';
+const maSlajdy = (tryb) => tryb === 'slajdy';
+const formatSlajdowTeraz = (p = stan.projekt) => (wersjaKomiksu(p) !== 'druk' ? wersjaKomiksu(p) : wersjaSlajdow(p));
 
-// Krótki opis do nagłówka studia: „Rozkładany + slajdy · A4 · 16:9”.
+// Krótki opis trybu: „Rozkładany (druk) · A4” albo „Slajdy · 16:9”.
 export function opisTrybu(p = stan.projekt) {
   const tryb = trybKomiksu(p);
   const czesci = [nazwaTrybu(tryb)];
   const f = formatDrukuKomiksu(p);
   // format spoza listy (np. własny) – wymiary strony druku
-  const wd = p.sekcje.find((x) => x.typ === 'komiks' && x.komiks_wersja !== 'slajdy')?.wydruk;
+  const wd = p.sekcje.find((x) => x.typ === 'komiks')?.wydruk;
   if (maDruk(tryb)) czesci.push(FORMATY_DRUKU_KOMIKSU.includes(f) ? etykietaFormatu(f) : wd ? `${Math.round(wd.szerokosc_mm)} × ${Math.round(wd.wysokosc_mm)} mm` : t('komiks.wersjaDrukObecny'));
   if (maSlajdy(tryb)) czesci.push(formatSlajdowTeraz(p));
   return czesci.join(' · ');

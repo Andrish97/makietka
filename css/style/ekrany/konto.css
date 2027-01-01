@@ -71,7 +71,7 @@
 #ekran-konta .konto-lista a.niebezpieczny .tytul { color: var(--blad); }
 #ekran-konta .grupa-ustawien:not(.wybrana) { display: none; }
 /* Bez konta (ekran logowania, podgląd z linku): tylko „Wygląd i język” – motyw i język zmienia każdy. */
-#ekran-konta[data-gosc] .konto-lista a:not([data-sekcja="wyglad"]), #ekran-konta[data-gosc] .grupa-ustawien:not(#ust-wyglad) { display: none; }
+#ekran-konta[data-gosc] .konto-lista a:not([data-sekcja="wyglad"]):not([data-kawa]), #ekran-konta[data-gosc] .grupa-ustawien:not(#ust-wyglad) { display: none; }
 #ekran-konta[data-gosc] .do-listy-ustawien { display: none !important; }
 .wybor-jezyka .flaga-jezyka { display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
 #ekran-konta .do-listy-ustawien { display: none; margin: 0 0 8px -8px; }
@@ -221,4 +221,8 @@
 /* Numer wersji aplikacji pod listą działów (#328). */
 .konto-lista .wersja-aplikacji { margin: 0; padding: var(--odstep-2, 8px) 12px; font-size: 12px; }
 .konto-lista .wersja-aplikacji:empty { display: none; }
+/* „Postaw kawę”: link zewnętrzny na liście Ustawień (widoczny też bez konta) i dopisek w oknie Kontakt. */
+#ekran-konta[data-gosc] .konto-lista a[data-kawa] { border-bottom: 0; }
+.dopisek-kawy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0 0; }
+.dopisek-kawy a.przycisk[href] { gap: 6px; color: var(--tusz); text-decoration: none; }
 .wyspa-ustawien { display: contents; }

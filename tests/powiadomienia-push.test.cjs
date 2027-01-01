@@ -167,3 +167,54 @@ test('funkcja powiadomienia: klucze tworzą się same przy pierwszym użyciu, pr
   const wynik = JSON.parse(wywolania.find((w) => w.adres.endsWith('push_kolejka_wynik')).init.body);
   assert.deepEqual(wynik, { p_id: 7, p_urzadzenia: [{ id: 'u1', ok: true, zniklo: false }, { id: 'u2', ok: false, zniklo: true }], p_blad: 'HTTP 410' });
 });
+
+test('panel administratora: treści bez danych na ekranie blokady (chyba że szczegóły), kolejka panelu w tym samym przebiegu', async () => {
+  const { trescPowiadomieniaAdmina, przetworzKolejke, zapomnijKlucze, nowaParaVapid } = await modul('supabase/functions/_shared/powiadomienia.mjs');
+  const poczta = { zdarzenie: 'poczta', dane: { od: 'Ala Kowalska', temat: 'Pytanie  o\nwydruk', zgloszenie: false } };
+  assert.deepEqual(trescPowiadomieniaAdmina(poczta), { title: 'Nowa wiadomość w skrzynce', body: 'Otwórz panel, żeby przeczytać.', url: './#/admin/skrzynka', tag: 'skrzynka' });
+  assert.deepEqual(trescPowiadomieniaAdmina(poczta, true), { title: 'Nowa wiadomość: Ala Kowalska', body: 'Pytanie o wydruk', url: './#/admin/skrzynka', tag: 'skrzynka' });
+  assert.equal(trescPowiadomieniaAdmina({ zdarzenie: 'poczta', dane: { zgloszenie: true } }).title, 'Nowe zgłoszenie w skrzynce');
+  assert.equal(trescPowiadomieniaAdmina({ zdarzenie: 'kopia_nieudana', dane: {} }).url, './#/admin/zapisy');
+  assert.equal(trescPowiadomieniaAdmina({ zdarzenie: 'cos', dane: {} }), null);
+
+  zapomnijKlucze();
+  const para = await nowaParaVapid();
+  const env = { SUPABASE_URL: 'https://baza.test', SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test' };
+  const u1 = urzadzenie();
+  const u2 = urzadzenie();
+  const partia = [{
+    id: 3, zdarzenie: 'poczta', rodzaj: 'skrzynka', utworzono: '2027-01-01T10:00:00Z', dane: poczta.dane,
+    urzadzenia: [
+      { id: 'a1', endpoint: 'https://fcm.googleapis.com/fcm/send/a1', p256dh: b64url(u1.pub), auth: b64url(u1.auth), szczegoly: false },
+      { id: 'a2', endpoint: 'https://web.push.apple.com/a2', p256dh: b64url(u2.pub), auth: b64url(u2.auth), szczegoly: true },
+    ],
+  }];
+  const wywolania = [];
+  let pobrania = 0;
+  const siec = async (adres, init) => {
+    wywolania.push({ adres, init });
+    if (adres.endsWith('/rpc/push_klucze_zapewnij')) return new Response(JSON.stringify([para]), { status: 200 });
+    if (adres.endsWith('/rpc/push_kolejka_pobierz')) return new Response('[]', { status: 200 });
+    if (adres.endsWith('/rpc/admin_push_kolejka_pobierz')) { pobrania += 1; return new Response(JSON.stringify(pobrania === 1 ? partia : []), { status: 200 }); }
+    if (adres.endsWith('/rpc/admin_push_kolejka_wynik')) return new Response('null', { status: 200 });
+    if (adres.endsWith('/a1') || adres.endsWith('/a2')) return new Response('', { status: 201 });
+    throw new Error(`nieoczekiwany adres ${adres}`);
+  };
+  assert.deepEqual(await przetworzKolejke(env, siec), { zdarzenia: 1, dostarczone: 2, nieudane: 0, powod: null });
+  const doA1 = JSON.parse(odszyfruj(Buffer.from(wywolania.find((w) => w.adres.endsWith('/a1')).init.body), u1.priv, u1.pub, u1.auth));
+  const doA2 = JSON.parse(odszyfruj(Buffer.from(wywolania.find((w) => w.adres.endsWith('/a2')).init.body), u2.priv, u2.pub, u2.auth));
+  assert.equal(doA1.title, 'Nowa wiadomość w skrzynce');
+  assert.ok(!JSON.stringify(doA1).includes('Ala'), 'bez nadawcy na urządzeniu bez szczegółów');
+  assert.equal(doA2.title, 'Nowa wiadomość: Ala Kowalska');
+  const wynik = JSON.parse(wywolania.find((w) => w.adres.endsWith('admin_push_kolejka_wynik')).init.body);
+  assert.deepEqual(wynik, { p_id: 3, p_urzadzenia: [{ id: 'a1', ok: true, zniklo: false }, { id: 'a2', ok: true, zniklo: false }], p_blad: null });
+
+  // Baza bez migracji panelu: błąd kolejki panelu nie psuje przebiegu kont.
+  zapomnijKlucze();
+  const bezPanelu = async (adres) => {
+    if (adres.endsWith('/rpc/push_klucze_zapewnij')) return new Response(JSON.stringify([para]), { status: 200 });
+    if (adres.endsWith('/rpc/push_kolejka_pobierz')) return new Response('[]', { status: 200 });
+    return new Response(JSON.stringify({ message: 'Could not find the function' }), { status: 404 });
+  };
+  assert.deepEqual(await przetworzKolejke(env, bezPanelu), { zdarzenia: 0, dostarczone: 0, nieudane: 0, powod: null });
+});

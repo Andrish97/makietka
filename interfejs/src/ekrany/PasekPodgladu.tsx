@@ -18,7 +18,6 @@ interface StanPaskaPodgladu {
   tytul: string;
   opis: string;
   zoom: string;
-  wersja: { widoczna: boolean; slajdy: boolean; zajeta: boolean };
 }
 
 // Przycisk z ikoną i napisem (na wąskim ekranie sam napis znika – zostaje ikona z dymkiem).
@@ -48,10 +47,6 @@ export function PasekPodgladu() {
       <div className="separator" />
       <h1 className="tytul-ekranu" id="podglad-tytul" title={s.tytul}>{s.tytul}</h1>
       <span className="ciche podglad-opis" id="podglad-opis">{s.opis}</span>
-      <div className="przelacznik-wersji tylko-wlasciciel" id="podglad-wersja" role="group" aria-label={t('ekranPodgladu.wersjaKomiksu')} title={t('ekranPodgladu.wersjaKomiksuOpis')} hidden={!s.wersja.widoczna}>
-        <button type="button" className="przycisk" data-akcja="podglad-druk" aria-pressed={!s.wersja.slajdy} disabled={s.wersja.zajeta}><span>{t('ekranPodgladu.wersjaDruk')}</span></button>
-        <button type="button" className="przycisk" data-akcja="podglad-slajdy" aria-pressed={s.wersja.slajdy} disabled={s.wersja.zajeta}><span>{t('ekranPodgladu.wersjaSlajdy')}</span></button>
-      </div>
       <div className="odstep" />
       {/* Osoby w projekcie wpisuje js/app/obecnosc.js (do wszystkich .obecnosc) – React rysuje tylko pojemnik. */}
       <div className="obecnosc" role="group" aria-label={t('ekranPodgladu.ktoJeszczeJestW')} hidden />

@@ -1105,6 +1105,9 @@ Gdy nic nie jest zaznaczone, panel właściwości pokazuje ustawienia otwartej s
 
 Sekcja to część publikacji z własnymi ustawieniami, np. „Okładka” i „Środek”. Okno otworzysz
 przyciskiem formatu na górnym pasku albo [⋯] przy nagłówku sekcji → [Ustawienia sekcji].
+Ustawienia są w działach: **Nazwa i typ**, **Format**, **Marginesy i spad**, **Strony** i **Siatka bazowa** – na
+komputerze po lewej stronie okna, na telefonie jako zakładki u góry. Przy okładce i typach specjalnych (np. kalendarz,
+ulotka) dochodzi dział z ich ustawieniami. Pole z błędem przy zapisie samo pokazuje swój dział.
 
 | Ustawienie | Znaczenie |
 |---|---|

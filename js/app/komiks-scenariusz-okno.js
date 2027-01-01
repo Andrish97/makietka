@@ -14,7 +14,7 @@ import { stan } from './kontekst.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis } from './zapis.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import * as K from './komiks-narzedzia.js';
-import { KSZTALTY, MIEJSCA_KSIAZKI, MIEJSCA_SLAJDU, MIEJSCA_KSIAZKA_SLAJDY, wymiarUjecia } from '../komiks-ujecia.js';
+import { KSZTALTY, MIEJSCA_KSIAZKI, MIEJSCA_SLAJDU, wymiarUjecia } from '../komiks-ujecia.js';
 import { nazwaKsztaltu, nazwaMiejsca, rysujZPotwierdzeniem } from './komiks-ujecia-okno.js';
 import { powiadom } from '../ui.js';
 import { jakoscKomiksu } from '../komiks-ai.js';
@@ -92,11 +92,10 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
     s.stroje = [];
     przeniesioneStroje = true;
   }
-  // tryb komiksu (#454): miejsca na stronie (książka, slajdy, książka + slajdy) albo kształt i wymiar (swobodny)
+  // tryb komiksu (#454): miejsca na stronie (książka, slajdy) albo kształt i wymiar (swobodny)
   const wyglad = wygladKadrow(stan.projekt);
   const tryb = K.trybKomiksu();
-  const miejscaListy = tryb === 'slajdy' ? MIEJSCA_SLAJDU : tryb === 'ksiazka-slajdy' ? MIEJSCA_KSIAZKA_SLAJDY : MIEJSCA_KSIAZKI; // #467
-  const naSlajdzie = wyglad === 'slajdy' && tryb === 'ksiazka-slajdy';
+  const miejscaListy = tryb === 'slajdy' ? MIEJSCA_SLAJDU : MIEJSCA_KSIAZKI;
 
   // Zapis na bieżąco: po chwili od ostatniej zmiany do tabeli; emocje i działania tylko postaci, które są w kadrze.
   let timer = null;
@@ -185,7 +184,6 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
   };
   const akcje = el('div', { class: 'akcje-ujec akcje-scenariusza' }, rysujBrak, wyborJakosci, dymkiWszystkie);
   import('./sejf-ai.js').then(({ maKluczGemini }) => maKluczGemini()).then((ma) => { bezKlucza = !ma; odswiezAkcje(); }).catch(() => {});
-  let ujeciaLista = [];
   // Kadrowanie ujęcia (#474): na obrazie ramki – co widać w druku i na slajdzie; przeciągnięcie (albo strzałki) przesuwa
   // je, puszczenie zapisuje ognisko obrazu – od razu na stronach obu wersji. Dwuklik – środek.
   const kadrowanie = (s, k, id, adres) => {
@@ -249,12 +247,10 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
       wym.addEventListener('change', () => { k.wymiar = wymiarUjecia(wym.value) ? wym.value.trim() : ''; wym.value = k.wymiar; zmiana(); rysuj(); });
       pola.append(ks, el('label', { class: 'pole wymiar-ujecia' }, el('span', { class: 'etykieta-kadru', tekst: t('scenariusz.wymiar') }), wym));
     } else {
-      const miejsce = info?.kadry.find((x) => x.nr === k.nr)?.miejsce;
-      const trybNazw = naSlajdzie ? 'slajdy' : tryb;
       const autoM = K.miejsceKadru({ ...k, naStronie: '' }, stan.projekt, tryb === 'slajdy');
       const m = wybor('na-stronie', [['', t('scenariusz.miejsceAuto', { miejsce: nazwaMiejsca(autoM, tryb) })], ...miejscaListy.map((x) => [x, nazwaMiejsca(x, tryb)])], k.naStronie, t('scenariusz.miejsceNaStronie'));
       m.addEventListener('change', () => { k.naStronie = m.value; zmiana(); rysuj(); });
-      pola.append(m, el('span', { class: 'ciche ksztalt-z-miejsca', tekst: `${naSlajdzie ? `${nazwaMiejsca(miejsce, trybNazw)} · ` : ''}${nazwaKsztaltu(ksz)}` }));
+      pola.append(m, el('span', { class: 'ciche ksztalt-z-miejsca', tekst: nazwaKsztaltu(ksz) }));
       // podpowiedź: miejsce, które dopełni stronę (albo zmieści się na niej)
       const pp = info?.podpowiedzi.get(k.nr);
       if (pp && pp.miejsce !== (K.miejsceKadru(k, stan.projekt, tryb === 'slajdy'))) {
@@ -281,16 +277,11 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
       await oknoDymkowUjecia(s.nr, k.nr);
     }) : null;
     if (dymki) dymki.dataset.ujecieAkcja = 'dymki';
-    // Rozkładany + slajdy: osobny obraz w kształcie slajdu (gdy obraz z druku byłby na slajdzie mocno przycięty)
-    const u = ujeciaLista.find((x) => x.strona === s.nr && x.kadr === k.nr);
-    const dlaSlajdow = tryb === 'ksiazka-slajdy' && id ? przycisk(u?.obrazSlajdu ? t('komiks.ujecieSlajdJeszczeRaz') : t('komiks.ujecieDlaSlajdow'), 'iskry', () => rysujUjecia([{ strona: s.nr, kadr: k.nr }], true)) : null;
-    if (dlaSlajdow) { dlaSlajdow.dataset.ujecieAkcja = 'rysuj-slajd'; dlaSlajdow.dataset.ai = ''; }
-    const przyciete = u?.przyciete ? el('span', { class: 'znacznik-uwagi', tekst: t('komiks.ujeciePrzycieteSlajd') }) : null;
     const pas = id && stan.projekt.zasoby[id]?.ai?.pustyPas ? el('span', { class: 'znacznik-uwagi', 'data-pusty-pas': '', tekst: t('komiks.ujeciePustyPas') }) : null; // #456
     const bladUj = K.bledyUjec.get(`${s.nr}/${k.nr}`); // #459 – ostatnie rysowanie tego ujęcia się nie udało
     const znakBledu = bladUj ? el('span', { class: 'znacznik-uwagi', 'data-blad-ujecia': '', title: bladUj, tekst: t('komiks.ujecieBlad') }) : null;
-    return el('figure', { class: `ujecie-kadru${adres ? '' : ' pusty'}`, 'data-ujecie-kadru': `${s.nr}/${k.nr}` }, obraz, pas, znakBledu, przyciete, pola,
-      el('div', { class: 'przyciski-ujecia' }, narysuj, przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click()), plik, dymki, dlaSlajdow));
+    return el('figure', { class: `ujecie-kadru${adres ? '' : ' pusty'}`, 'data-ujecie-kadru': `${s.nr}/${k.nr}` }, obraz, pas, znakBledu, pola,
+      el('div', { class: 'przyciski-ujecia' }, narysuj, przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click()), plik, dymki));
   };
   // Ułamek strony do napisu: 0,8333 → „5/6”.
   const ulamek = (x) => {
@@ -398,7 +389,6 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
     // przewija się lista (komputer) albo cała sekcja studia (telefon, #477) – oba miejsca zostają
     const sekcjaStudia = lista.closest('.tresc-studia');
     const przewiniecie = lista.scrollTop; const przewiniecieSekcji = sekcjaStudia?.scrollTop || 0;
-    try { ujeciaLista = K.listaUjec(); } catch { ujeciaLista = []; }
     lista.replaceChildren();
     const miejscaStron = K.miejscaScenariusza(strony);
     for (const s of strony) {

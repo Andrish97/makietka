@@ -11,7 +11,6 @@ let stan = {
   /** Powiększenie podglądu, np. „100%”. */
   zoom: '100%',
   /** Przełącznik Druk / Slajdy komiksu (#460). */
-  wersja: { widoczna: false, slajdy: false, zajeta: false },
 };
 const sluchacze = new Set();
 

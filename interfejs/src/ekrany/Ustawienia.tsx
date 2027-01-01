@@ -6,6 +6,7 @@ import { t as tJs, JEZYKI, ustawJezyk } from '../../../js/jezyk.js';
 import { wybranyMotyw, ustawMotyw } from '../../../js/motyw.js';
 import { Ikona } from '../komponenty/Ikona';
 import { useJezyk } from '../komponenty/jezyk';
+import { WierszKawy } from '../komponenty/PostawKawe';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 const JEZYKI_ = JEZYKI as Record<string, { nazwa: string; flaga: string }>;
@@ -39,10 +40,12 @@ export function ListaUstawien({ akcje }: { akcje: AkcjeUstawien }) {
   const stan = useUstawienia(akcje);
   return (
     <nav className="konto-nawigacja konto-lista" aria-label={t('ekranKonta.ustawieniaKonta')}>
-      {WIERSZE.map((w) => {
+      {WIERSZE.flatMap((w) => {
         const wartosc = w.podsumowanie ? stan.podsumowania[w.podsumowanie] || '' : '';
         const aktywna = !w.cel && stan.wybrana === w.sekcja;
-        return (
+        // „Postaw kawę” (link zewnętrzny, nie sekcja) stoi tuż nad „Usuwaniem konta”, które zostaje ostatnie.
+        const przed = w.sekcja === 'usun' ? [<WierszKawy key="kawa" />] : [];
+        return [...przed, (
           <a key={`${w.sekcja}-${w.tytul}`} href={`#/konto/${w.sekcja}`} data-do={`ust-${w.sekcja}`} data-sekcja={w.sekcja} data-cel={w.cel}
             className={[w.niebezpieczny && 'niebezpieczny', aktywna && 'aktywna'].filter(Boolean).join(' ') || undefined}
             aria-current={aktywna ? 'true' : undefined}
@@ -52,7 +55,7 @@ export function ListaUstawien({ akcje }: { akcje: AkcjeUstawien }) {
             {w.podsumowanie && <span className="wartosc" data-podsumowanie={w.podsumowanie} hidden={!wartosc}>{wartosc}</span>}
             <Ikona nazwa="dalej" rozmiar={16} klasa="strzalka" />
           </a>
-        );
+        )];
       })}
       {/* Numer wdrożenia wpisuje js/aplikacja.js (pokazWersje) – React nie wstawia tu nic. */}
       <p className="ciche maly wersja-aplikacji" id="wersja-aplikacji" title={t('Numer wdrożenia – nowa wersja włącza się sama, gdy jest internet')} />

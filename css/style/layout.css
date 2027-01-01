@@ -43,13 +43,14 @@ body.startuje #ekran-start { display: flex; position: fixed; inset: 0; z-index: 
   box-shadow: var(--cien-3);
   display: flex; flex-direction: column;
 }
-.menu button {
+.menu button, .menu a[role="menuitem"] {
   display: flex; align-items: center; gap: 10px;
   min-height: 38px; padding: 0 10px;
   border: 0; border-radius: var(--r-s); background: none; text-align: left; cursor: pointer;
 }
-.menu button .ikona { color: var(--cichy); }
-@media (hover: hover) { .menu button:hover { background: var(--wypelnienie); } }
+.menu a[role="menuitem"] { color: inherit; text-decoration: none; }
+.menu button .ikona, .menu a[role="menuitem"] .ikona { color: var(--cichy); }
+@media (hover: hover) { .menu button:hover, .menu a[role="menuitem"]:hover { background: var(--wypelnienie); } }
 .menu hr { border: 0; border-top: 1px solid var(--linia); margin: 6px 0; width: 100%; }
 /* Menu w nazwanych grupach (menu „⋯” edytora): tytuł grupy mały, nad pozycjami; między grupami kreska. */
 .menu-grupa { display: flex; flex-direction: column; }

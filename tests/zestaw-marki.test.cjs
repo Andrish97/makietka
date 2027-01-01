@@ -39,7 +39,7 @@ test('mapowanie marki: najbliższe kolory, czerń i biel zostają, czcionki teks
 });
 
 test('zestaw marki w aplikacji: zapis na koncie, „Marka” w wyborze koloru i na liście czcionek, Biblioteka, zastosowanie do projektu z cofaniem', async (t) => {
-  const { otworz, nowyProjekt } = require('./pomoc.cjs');
+  const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
   const { strona, bledy } = await otworz(t);
   // Ustawienia konta → Zestaw marki.
   await strona.evaluate(() => { location.hash = '#/konto/marka'; });
@@ -47,10 +47,14 @@ test('zestaw marki w aplikacji: zapis na koncie, „Marka” w wyborze koloru i 
   await strona.waitForFunction(() => /pusty/.test(document.querySelector('#podsumowanie-marki').textContent));
   await strona.click('#ust-marka [data-akcja="marka-edytuj"]');
   await strona.waitForSelector('#dlg-marka[open]');
+  await pokazDzial(strona, '#marka-dodaj-kolor');
   await strona.click('#marka-dodaj-kolor');
+  await pokazDzial(strona, '#marka-kolory li:last-child input.nazwa');
   await strona.fill('#marka-kolory li:last-child input.nazwa', 'Granat marki');
+  await pokazDzial(strona, '#marka-kolory li:last-child input.kod');
   await strona.fill('#marka-kolory li:last-child input.kod', '#1c2541');
   await strona.dispatchEvent('#marka-kolory li:last-child input.kod', 'change');
+  await pokazDzial(strona, '#marka-pole-tekst .wybor-przycisk');
   await strona.click('#marka-pole-tekst .wybor-przycisk');
   await strona.click('.wybor-lista [data-wartosc="Lora"]');
   await strona.click('#marka-zapisz');
@@ -87,7 +91,7 @@ test('kilka zestawów marki (#211): dawny plik = jeden zestaw; nowy zestaw, wyb�
   assert.equal(stary.zestawy[0].kolory[0].kolor, '#1c2541');
   assert.equal(stary.aktywny, stary.zestawy[0].id);
 
-  const { otworz, nowyProjekt } = require('./pomoc.cjs');
+  const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
   const { strona, bledy } = await otworz(t);
   const nazwij = async (nazwa) => {
     await strona.waitForSelector('#dlg-nazwa[open]');
@@ -95,7 +99,9 @@ test('kilka zestawów marki (#211): dawny plik = jeden zestaw; nowy zestaw, wyb�
     await strona.click('#dlg-nazwa button[value="tak"]');
   };
   const dodajKolor = async (kod) => {
+    await pokazDzial(strona, '#marka-dodaj-kolor');
     await strona.click('#marka-dodaj-kolor');
+    await pokazDzial(strona, '#marka-kolory li:last-child input.kod');
     await strona.fill('#marka-kolory li:last-child input.kod', kod);
     await strona.dispatchEvent('#marka-kolory li:last-child input.kod', 'change');
   };
@@ -108,6 +114,7 @@ test('kilka zestawów marki (#211): dawny plik = jeden zestaw; nowy zestaw, wyb�
   await strona.click('#marka-zestaw-nowy');
   await nazwij('Klient B');
   await strona.waitForFunction(() => document.querySelectorAll('#marka-zestawy [data-zestaw]').length === 2);
+  await pokazDzial(strona, '#marka-kolory li');
   assert.equal(await strona.locator('#marka-kolory li').count(), 0, 'nowy zestaw jest pusty');
   await dodajKolor('#c0392b');
   await strona.click('#marka-zapisz');

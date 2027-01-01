@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 const modul = (p) => import(pathToFileURL(path.join(__dirname, '..', p)).href);
 
@@ -140,11 +140,17 @@ test('okładka w aplikacji: kreator z twardą okładką, schemat i wynik w oknie
   // Okno ustawień okładki: schemat stref i wynik; zmiana papieru na grubość kartki 0,2 mm → szerszy grzbiet.
   await strona.evaluate(async () => (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(window.seriodruk.stan.projekt.sekcje[0].id));
   await strona.waitForSelector('#dlg-sekcja[open]');
+  await pokazDzial(strona, '#sekcja-okladka');
   assert.equal(await strona.isVisible('#sekcja-okladka'), true);
+  await pokazDzial(strona, '#sekcja-format');
   assert.equal(await strona.isVisible('#sekcja-format'), false, 'format okładki liczy się sam');
+  await pokazDzial(strona, '#schemat-okladki .strefa-okladki');
   assert.equal(await strona.locator('#schemat-okladki .strefa-okladki').count(), 7);
+  await pokazDzial(strona, '#wynik-okladki');
   assert.match(await strona.textContent('#wynik-okladki'), /Grzbiet .* mm · Okładka .* × .* mm/);
+  await pokazDzial(strona, '#dlg-sekcja label:has-text("Grubość kartki")');
   await strona.click('#dlg-sekcja label:has-text("Grubość kartki")');
+  await pokazDzial(strona, '#dlg-sekcja input[name=ok_grubosc]');
   await strona.fill('#dlg-sekcja input[name=ok_grubosc]', '0.2');
   await strona.waitForFunction(() => /Grzbiet 14 mm/.test(document.querySelector('#wynik-okladki').textContent));
   await strona.click('#zapisz-sekcje');
@@ -154,7 +160,9 @@ test('okładka w aplikacji: kreator z twardą okładką, schemat i wynik w oknie
   // „Zamień na okładkę” na zwykłej sekcji: okno od razu z rodzajem okładki.
   await strona.evaluate(async () => (await import('./js/app/sekcje.js')).zamienNaOkladke(window.seriodruk.stan.projekt.sekcje[1].id));
   await strona.waitForSelector('#dlg-sekcja[open]');
+  await pokazDzial(strona, '#sekcja-okladka');
   assert.equal(await strona.isVisible('#sekcja-okladka'), true);
+  await pokazDzial(strona, '#dlg-sekcja .naglowek-dialogu [value=anuluj]');
   await strona.click('#dlg-sekcja .naglowek-dialogu [value=anuluj]');
   assert.deepEqual(bledy, []);
 });
@@ -165,6 +173,7 @@ test('składki w aplikacji: licznik na liście stron, „Dopełnij pustymi” i 
   await strona.evaluate(async () => (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(window.seriodruk.stan.projekt.sekcje[0].id));
   await strona.waitForSelector('#dlg-sekcja[open]');
   await strona.evaluate(() => { const s = document.querySelector('#dlg-sekcja select[name=skladka]'); s.value = '4'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await pokazDzial(strona, '#opis-skladki');
   assert.match(await strona.textContent('#opis-skladki'), /1 z 4 – brakuje 3/);
   await strona.click('#zapisz-sekcje');
   await strona.waitForSelector('.skladka-sekcji.brak');
@@ -227,7 +236,7 @@ test('ostrzeżenia: linia od spadu do spadu nie „wychodzi poza spad”; na ok�
 });
 
 test('okładka zapisana spoza aplikacji (strefy jako obiekt, np. przez AI): projekt się otwiera, wymiary i elementy zostają (#141)', async (t) => {
-  const { otworz, nowyProjekt } = require('./pomoc.cjs');
+  const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Okładka od AI');
   const w = await strona.evaluate(async () => {
@@ -258,7 +267,7 @@ test('okładka zapisana spoza aplikacji (strefy jako obiekt, np. przez AI): proj
 });
 
 test('przejście na okładkę zaraz po dodaniu stron w środku pokazuje okładkę już przeliczoną (#144)', async (t) => {
-  const { otworz, nowyProjekt } = require('./pomoc.cjs');
+  const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
   const { strona, bledy } = await otworz(t);
   await nowyProjekt(strona, 'Okładka na bieżąco');
   await strona.evaluate(async () => {

@@ -69,14 +69,6 @@ export function odswiezPasekEdytora() {
   }
   // slajdy w trybie rozkładanym (#472): bez [Kadry] – wygląd slajdów wynika z trybu, układ – ze składania
   import('./komiks-narzedzia.js').then((K) => document.body.classList.toggle('komiks-bez-kadrow', K.bezOknaKadrow())).catch(() => {});
-  // komiks książka + slajdy (#462): przełącznik Druk / Slajdy także w edytorze
-  {
-    const kk = stan.projekt?.komiks_kadry;
-    // dwie sekcje (#467): wersja z sekcji bieżącej strony; jedna sekcja – z wyglądu kadrów
-    const sek = biezacaSekcja();
-    const slajdy = sek?.komiks_wersja === 'slajdy' || (!(stan.projekt?.sekcje || []).some((x) => x.komiks_wersja === 'slajdy') && kk?.wyglad === 'slajdy');
-    ustawPasekEdytora({ wersja: { widoczna: !wz && typSekcji(biezacaSekcja()) === 'komiks' && kk?.tryb === 'ksiazka-slajdy', slajdy } });
-  }
   $('#pasek-wzorca').hidden = !wz;
   if (wz) {
     const w = biezacyWzorzec();

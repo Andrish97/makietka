@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 const modul = (p) => import(pathToFileURL(path.join(__dirname, '..', p)).href);
 
@@ -41,9 +41,13 @@ test('ustawienia okładki: pole Grzbiet zapisuje kształt', async (t) => {
     const p = window.seriodruk.stan.projekt;
     (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(p.sekcje.find((s) => s.okladka).id);
   });
+  await pokazDzial(strona, '#dlg-sekcja[open], dialog[open] select[name="ok_ksztalt_grzbietu"]');
   await strona.waitForSelector('#dlg-sekcja[open], dialog[open] select[name="ok_ksztalt_grzbietu"]');
+  await pokazDzial(strona, 'select[name="ok_ksztalt_grzbietu"]');
   assert.equal(await strona.inputValue('select[name="ok_ksztalt_grzbietu"]'), 'okragly');
+  await pokazDzial(strona, 'select[name="ok_ksztalt_grzbietu"]');
   await strona.selectOption('select[name="ok_ksztalt_grzbietu"]', 'prosty');
+  await pokazDzial(strona, '#dlg-sekcja button[value="ok"]');
   await strona.click('#dlg-sekcja button[value="ok"]');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.find((s) => s.okladka).okladka.grzbiet === 'prosty');
   assert.deepEqual(bledy, []);

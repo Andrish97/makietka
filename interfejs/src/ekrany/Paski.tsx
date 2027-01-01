@@ -4,10 +4,11 @@
 // moduły), czynności przez data-akcja (rejestr akcji). Klasy i identyfikatory jak w dawnym HTML – style i testy.
 import { useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
-import { przelaczMenu } from '../../../js/ui.js';
+import { przelaczMenu, zamknijMenu } from '../../../js/ui.js';
 import { sluchajPaska, stanPaska } from '../../../js/pasek.js';
 import { Ikona } from '../komponenty/Ikona';
 import { useJezyk } from '../komponenty/jezyk';
+import { ADRES_KAWY } from '../komponenty/PostawKawe';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
@@ -101,6 +102,11 @@ export function PasekProjektow() {
       <button type="button" className="przycisk przezroczysty" data-akcja="zainstaluj" title={t('ekranProjektow.zainstalujAplikacjeNaTym')} hidden={!s.zainstaluj}>
         <Ikona nazwa="pobierz" /><span className="etyk">{t('ekranProjektow.zainstaluj')}</span>
       </button>
+      {/* „Postaw kawę”: stale widoczny, ale spokojny (przezroczysty, bez koloru) – drugorzędny wobec „Nowy projekt”.
+          Na telefonie pasek jest ciasny, więc link przechodzi do menu konta (.tylko-waski-pasek niżej). */}
+      <a className="przycisk przezroczysty przycisk-kawy" href={ADRES_KAWY} target="_blank" rel="noopener" data-kawa="" title={t('kawa.podpowiedz')}>
+        <Ikona nazwa="kawa" /><span className="etyk">{t('kawa.postawKawe')}</span>
+      </a>
       <PrzyciskPelnegoEkranu klucz="ekranProjektow" />
       <div className="menu-uzytkownika">
         <button type="button" className="awatar" id="awatar" aria-haspopup="menu" aria-expanded="false"
@@ -118,6 +124,10 @@ export function PasekProjektow() {
             <button type="button" role="menuitem" data-akcja="ustawienia-konta" id="pozycja-konto"><Ikona nazwa="suwaki" />{t('pozycjaKonto.ustawienia')}</button>
           )}
           <button type="button" role="menuitem" data-akcja="kontakt"><Ikona nazwa="koperta" />{t('menuUzytkownika.kontakt')}</button>
+          <a role="menuitem" className="tylko-waski-pasek" href={ADRES_KAWY} target="_blank" rel="noopener" data-kawa="" title={t('kawa.podpowiedz')}
+            onClick={() => zamknijMenu()}>
+            <Ikona nazwa="kawa" />{t('kawa.postawKawe')}
+          </a>
           {s.zainstaluj && (
             <button type="button" role="menuitem" data-akcja="zainstaluj"><Ikona nazwa="pobierz" />{t('menuUzytkownika.zainstalujAplikacje')}</button>
           )}
