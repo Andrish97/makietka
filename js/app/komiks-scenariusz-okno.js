@@ -1,12 +1,11 @@
-// Scenariusz w studiu komiksu (#378, uwagi D6 i D10; nowy wygląd i zapis na bieżąco – #450): z lewej spis stron,
-// obok strony z kadrami jako karty – ujęcie i miejsce, co widać, postacie w kadrze (kafelki z buzią z karty; obecna
-// postać ma emocję, strój i to, co robi), rekwizyty, kwestie jak w rozmowie (buzia mówiącego, rodzaj dymka, tekst)
-// i podgląd narysowanego kadru. Każda zmiana zapisuje się sama (po chwili) do tej samej tabeli
+// Edycja scenariusza w lewym panelu komiksu (#378, #450): z lewej spis stron, obok strony z kadrami jako karty –
+// ujęcie i miejsce, co widać, postacie w kadrze (kafelki z buzią z karty; obecna postać ma emocję, strój i to, co
+// robi), rekwizyty i kwestie jak w rozmowie (buzia mówiącego, rodzaj dymka, tekst). Obraz ujęcia rysuje się
+// w zakładce „Kadr” (komiks układany ręcznie – Andrzej 1.01). Każda zmiana zapisuje się sama (po chwili) do tej samej tabeli
 // (js/komiks-scenariusz.js) – dymki, rysowanie kadrów, AI i okno Dane widzą to samo.
 
 import { scenariuszZTabeli, scenariuszDoTabeli, nazwyUjec, nazwyEmocji } from '../komiks-scenariusz.js';
 import { karty, strojePostaci } from '../postacie.js';
-import { wygladKadrow, NAJWIECEJ_NA_SLAJDZIE } from '../kadry.js';
 import { poNazwie } from '../obrazy-projektu.js';
 import { adresZasobu } from '../zasoby.js';
 import { ikona } from '../ikony.js';
@@ -14,10 +13,6 @@ import { stan } from './kontekst.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis } from './zapis.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import * as K from './komiks-narzedzia.js';
-import { KSZTALTY, MIEJSCA_KSIAZKI, MIEJSCA_SLAJDU, wymiarUjecia } from '../komiks-ujecia.js';
-import { nazwaKsztaltu, nazwaMiejsca, rysujZPotwierdzeniem } from './komiks-ujecia-okno.js';
-import { powiadom } from '../ui.js';
-import { jakoscKomiksu } from '../komiks-ai.js';
 
 const RODZAJE = ['mowa', 'mysl', 'krzyk', 'szept', 'narracja'];
 const ZAPIS_PO_MS = 600;
@@ -92,10 +87,6 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
     s.stroje = [];
     przeniesioneStroje = true;
   }
-  // tryb komiksu (#454): miejsca na stronie (książka, slajdy) albo kształt i wymiar (swobodny)
-  const wyglad = wygladKadrow(stan.projekt);
-  const tryb = K.trybKomiksu();
-  const miejscaListy = tryb === 'slajdy' ? MIEJSCA_SLAJDU : MIEJSCA_KSIAZKI;
 
   // Zapis na bieżąco: po chwili od ostatniej zmiany do tabeli; emocje i działania tylko postaci, które są w kadrze.
   let timer = null;
@@ -143,155 +134,8 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
     lista.querySelector(`[data-strona="${nr}"]`)?.scrollIntoView({ block: 'start' });
   };
 
-  // Ujęcie kadru obok scenariusza (#454): obraz (albo ramka w kształcie ujęcia), miejsce na stronie z podpowiedzią
-  // (tryb swobodny – kształt i wymiar), [Narysuj] / [Jeszcze raz] i [Wgraj…].
-  let trwa = false;
-  let jakosc = jakoscKomiksu(stan.projekt);
-  const stanUjec = el('p', { class: 'stan-ujec', 'aria-live': 'polite' });
-  const rysujUjecia = async (wybrane, slajd = null) => {
-    if (trwa) return;
-    zapiszOdRazu();
-    trwa = true;
-    odswiezAkcje();
-    // po każdym ujęciu obraz od razu przy kadrze (#459) – chyba że ktoś właśnie pisze w scenariuszu
-    const piszeTu = () => lista.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    try {
-      await rysujZPotwierdzeniem(wybrane, { jakosc, slajd, postep: (tekst) => { stanUjec.textContent = tekst; }, poKazdym: () => { if (!piszeTu()) rysuj(); } });
-    } catch (e) { powiadom(e.message, true); } finally { trwa = false; stanUjec.textContent = ''; rysuj(); poZmianie(); }
-  };
-  // Akcje dla wszystkich ujęć (#471) – u góry scenariusza: brakujące obrazy (AI) i dymki z kwestii we wszystkich ujęciach.
-  const brakujace = () => strony.flatMap((s) => s.kadry.filter((k) => !K.obrazUjecia(stan.projekt, s.nr, k.nr)).map((k) => ({ strona: s.nr, kadr: k.nr })));
-  const rysujBrak = przycisk('', 'iskry', () => rysujUjecia(brakujace()), 'przycisk');
-  rysujBrak.dataset.scenariuszAkcja = 'rysuj-brakujace';
-  rysujBrak.dataset.ai = '';
-  const wyborJakosci = el('select', { name: 'jakosc-ujec', 'aria-label': t('aiObraz.jakosc') },
-    el('option', { value: 'szkic', tekst: t('aiObraz.jakoscSzkic') }), el('option', { value: 'dokladny', tekst: t('aiObraz.jakoscDokladny') }), el('option', { value: 'oszczedny', tekst: t('aiObraz.jakoscOszczedny') }));
-  wyborJakosci.value = jakosc;
-  wyborJakosci.addEventListener('change', () => { jakosc = wyborJakosci.value; });
-  const dymkiWszystkie = przycisk(t('komiks.dymkiWszystkie'), 'dymek', async () => {
-    zapiszOdRazu();
-    try { await K.ustawDymkiZWyborem(); } catch (e) { powiadom(e.message, true); }
-    poZmianie();
-  }, 'przycisk');
-  dymkiWszystkie.dataset.scenariuszAkcja = 'dymki-wszystkie';
-  let bezKlucza = false;
-  const odswiezAkcje = () => {
-    const ile = brakujace().length;
-    rysujBrak.querySelector('span').textContent = ile ? t('komiks.ujeciaRysujBrakujace', { ile }) : t('komiks.ujeciaWszystkie');
-    rysujBrak.disabled = trwa || !ile || bezKlucza;
-    if (bezKlucza) rysujBrak.title = t('aiMenu.brakKluczaOpis');
-    dymkiWszystkie.disabled = trwa || !strony.some((s) => s.kadry.some((k) => k.kwestie.some((q) => q.tekst)));
-  };
-  const akcje = el('div', { class: 'akcje-ujec akcje-scenariusza' }, rysujBrak, wyborJakosci, dymkiWszystkie);
-  import('./sejf-ai.js').then(({ maKluczGemini }) => maKluczGemini()).then((ma) => { bezKlucza = !ma; odswiezAkcje(); }).catch(() => {});
-  // Kadrowanie ujęcia (#474): na obrazie ramki – co widać w druku i na slajdzie; przeciągnięcie (albo strzałki) przesuwa
-  // je, puszczenie zapisuje ognisko obrazu – od razu na stronach obu wersji. Dwuklik – środek.
-  const kadrowanie = (s, k, id, adres) => {
-    const ramka = el('span', { class: 'kadrowanie', tabindex: '0', role: 'group', 'data-kadrowanie': `${s.nr}/${k.nr}`, title: t('komiks.kadrowanieOpis'), 'aria-label': t('komiks.kadrowanieOpis') },
-      el('img', { src: adres, alt: t('scenariusz.podgladKadru', { nr: k.nr }), draggable: 'false' }));
-    let og = null;
-    const pokaz = (o) => {
-      for (const x of ramka.querySelectorAll('.ramka-wersji')) x.remove();
-      const w = K.widokUjecia(s.nr, k.nr, o);
-      og = w.ognisko || null;
-      for (const r of w.ramki) {
-        ramka.append(el('span', { class: `ramka-wersji ${r.wersja}`, 'data-wersja': r.wersja, style: `left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%` },
-          el('span', { class: 'etykieta-ramki', tekst: t(r.wersja === 'slajdy' ? 'komiks.kadrowanieSlajd' : 'komiks.kadrowanieDruk') })));
-      }
-      ramka.classList.toggle('bez-ramek', !w.ramki.length);
-    };
-    const zapisz = async (o) => { await K.ustawOgnisko(id, o); pokaz(o === null ? null : undefined); poZmianie(); };
-    let start = null;
-    ramka.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      start = { x: e.clientX, y: e.clientY, og: og || { x: 0.5, y: 0.5 }, ruch: false };
-      ramka.setPointerCapture?.(e.pointerId);
-    });
-    ramka.addEventListener('pointermove', (e) => {
-      if (!start) return;
-      const r = ramka.getBoundingClientRect();
-      const dx = (e.clientX - start.x) / r.width; const dy = (e.clientY - start.y) / r.height;
-      if (Math.abs(dx) + Math.abs(dy) > 0.005) start.ruch = true;
-      pokaz({ ...start.og, x: Math.min(1, Math.max(0, start.og.x + dx)), y: Math.min(1, Math.max(0, start.og.y + dy)) });
-    });
-    const koniec = () => { if (start?.ruch && og) zapisz(og); start = null; };
-    ramka.addEventListener('pointerup', koniec);
-    ramka.addEventListener('pointercancel', () => { start = null; pokaz(undefined); });
-    ramka.addEventListener('dblclick', () => zapisz(null));
-    let czas = 0;
-    ramka.addEventListener('keydown', (e) => {
-      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-      if (!d) return;
-      e.preventDefault();
-      const o = og || { x: 0.5, y: 0.5 };
-      pokaz({ ...o, x: Math.min(1, Math.max(0, o.x + d[0] * 0.03)), y: Math.min(1, Math.max(0, o.y + d[1] * 0.03)) });
-      clearTimeout(czas); czas = setTimeout(() => { if (og) zapisz(og); }, 500);
-    });
-    requestAnimationFrame(() => pokaz(undefined));
-    return ramka;
-  };
-  const ujecieKadru = (s, k, info) => {
-    const id = K.obrazUjecia(stan.projekt, s.nr, k.nr, wyglad === 'slajdy');
-    const adres = id ? adresZasobu(stan.projekt.zasoby[id]) : null;
-    const ksz = K.ksztaltUjecia(k);
-    const [a, b] = ksz.split(':');
-    const obraz = el('div', { class: 'obraz-ujecia-kadru' }, adres ? kadrowanie(s, k, id, adres)
-      : el('span', { class: 'ciche ksztalt-ujecia', style: `aspect-ratio: ${a} / ${b}`, tekst: t('scenariusz.kadrNieNarysowany') }));
-    const pola = el('div', { class: 'pola-ujecia' });
-    if (tryb === 'swobodny') {
-      const autoK = K.ksztaltUjecia({ ...k, ksztalt: '' });
-      const ks = wybor('ksztalt', [['', t('scenariusz.ksztaltAuto', { ksztalt: nazwaKsztaltu(autoK) })], ...KSZTALTY.map((x) => [x, nazwaKsztaltu(x)])], k.ksztalt, t('scenariusz.ksztalt'));
-      ks.addEventListener('change', () => { k.ksztalt = ks.value; zmiana(); rysuj(); });
-      const wym = el('input', { type: 'text', name: 'wymiar', placeholder: t('scenariusz.wymiarPrzyklad'), 'aria-label': t('scenariusz.wymiar'), inputmode: 'decimal' });
-      wym.value = k.wymiar || '';
-      wym.addEventListener('change', () => { k.wymiar = wymiarUjecia(wym.value) ? wym.value.trim() : ''; wym.value = k.wymiar; zmiana(); rysuj(); });
-      pola.append(ks, el('label', { class: 'pole wymiar-ujecia' }, el('span', { class: 'etykieta-kadru', tekst: t('scenariusz.wymiar') }), wym));
-    } else {
-      const autoM = K.miejsceKadru({ ...k, naStronie: '' }, stan.projekt, tryb === 'slajdy');
-      const m = wybor('na-stronie', [['', t('scenariusz.miejsceAuto', { miejsce: nazwaMiejsca(autoM, tryb) })], ...miejscaListy.map((x) => [x, nazwaMiejsca(x, tryb)])], k.naStronie, t('scenariusz.miejsceNaStronie'));
-      m.addEventListener('change', () => { k.naStronie = m.value; zmiana(); rysuj(); });
-      pola.append(m, el('span', { class: 'ciche ksztalt-z-miejsca', tekst: nazwaKsztaltu(ksz) }));
-      // podpowiedź: miejsce, które dopełni stronę (albo zmieści się na niej)
-      const pp = info?.podpowiedzi.get(k.nr);
-      if (pp && pp.miejsce !== (K.miejsceKadru(k, stan.projekt, tryb === 'slajdy'))) {
-        const b2 = el('button', { type: 'button', class: 'podpowiedz-miejsca', 'data-podpowiedz': pp.miejsce }, t(pp.dopelnia ? 'scenariusz.podpowiedzDopelni' : 'scenariusz.podpowiedzZmiesci', { miejsce: nazwaMiejsca(pp.miejsce, tryb) }));
-        b2.addEventListener('click', () => { k.naStronie = pp.miejsce; zmiana(); rysuj(); });
-        pola.append(b2);
-      }
-    }
-    const plik = el('input', { type: 'file', accept: 'image/*', hidden: '', name: 'plik-ujecia' });
-    plik.addEventListener('change', async () => {
-      const f = plik.files?.[0];
-      if (!f) return;
-      if (!f.type.startsWith('image/')) { powiadom(t('edytorStart.toNieJestPlik'), true); return; }
-      zapiszOdRazu();
-      await K.wgrajUjecie(f, s.nr, k.nr); rysuj(); poZmianie();
-    });
-    const narysuj = przycisk(id ? t('komiks.ujecieJeszczeRaz') : t('komiks.ujecieNarysuj'), 'iskry', () => rysujUjecia([{ strona: s.nr, kadr: k.nr }]));
-    narysuj.dataset.ai = '';
-    narysuj.dataset.ujecieAkcja = 'rysuj';
-    // dymki z kwestii przy ujęciu (#455): ułożenie w podglądzie ujęcia
-    const dymki = k.kwestie.some((q) => q.tekst) ? przycisk(t('komiks.dymkiUjecia'), 'dymek', async () => {
-      zapiszOdRazu();
-      const { oknoDymkowUjecia } = await import('./komiks-dymki-ujecia.js');
-      await oknoDymkowUjecia(s.nr, k.nr);
-    }) : null;
-    if (dymki) dymki.dataset.ujecieAkcja = 'dymki';
-    const pas = id && stan.projekt.zasoby[id]?.ai?.pustyPas ? el('span', { class: 'znacznik-uwagi', 'data-pusty-pas': '', tekst: t('komiks.ujeciePustyPas') }) : null; // #456
-    const bladUj = K.bledyUjec.get(`${s.nr}/${k.nr}`); // #459 – ostatnie rysowanie tego ujęcia się nie udało
-    const znakBledu = bladUj ? el('span', { class: 'znacznik-uwagi', 'data-blad-ujecia': '', title: bladUj, tekst: t('komiks.ujecieBlad') }) : null;
-    return el('figure', { class: `ujecie-kadru${adres ? '' : ' pusty'}`, 'data-ujecie-kadru': `${s.nr}/${k.nr}` }, obraz, pas, znakBledu, pola,
-      el('div', { class: 'przyciski-ujecia' }, narysuj, przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click()), plik, dymki));
-  };
-  // Ułamek strony do napisu: 0,8333 → „5/6”.
-  const ulamek = (x) => {
-    if (Math.abs(x - Math.round(x)) < 1e-3) return String(Math.round(x));
-    for (const d of [2, 3, 4, 6, 12]) { const n = x * d; if (Math.abs(n - Math.round(n)) < 1e-3) return `${Math.round(n)}/${d}`; }
-    return x.toFixed(2);
-  };
-
-  const kadrKarta = (s, k, info) => {
-    const kadr = el('article', { class: 'kadr-scenariusza', 'data-kadr': String(k.nr) });
+  const kadrKarta = (s, k) => {
+    const kadr = el('article', { class: 'kadr-scenariusza', 'data-kadr': String(k.nr), 'data-ref': `${s.nr}/${k.nr}` });
     const usunKadr = przycisk('', 'kosz', () => { s.kadry = s.kadry.filter((x) => x !== k); s.kadry.forEach((x, i) => { x.nr = i + 1; }); if (!s.kadry.length) { strony = strony.filter((x) => x !== s); strony.forEach((x, i) => { x.nr = i + 1; }); } zmiana(); rysuj(); }, 'przycisk-ikona maly');
     usunKadr.setAttribute('aria-label', t('scenariusz.usunKadr', { nr: k.nr }));
     usunKadr.title = t('scenariusz.usunKadr', { nr: k.nr });
@@ -380,8 +224,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
           postacie.length ? wKadrze : null,
           rekwizyty.length ? rzeczy : null,
           el('div', { class: 'rozmowa' }, el('span', { class: 'etykieta-kadru', tekst: t('scenariusz.kwestie') }), kwestie,
-            przycisk(t('scenariusz.dodajKwestie'), 'plus', () => { k.kwestie.push({ postac: postacie[0] || '', tekst: '', rodzaj: postacie.length ? 'mowa' : 'narracja' }); dopiszMowiacych(k); zmiana(); rysuj(); lista.querySelector(`[data-strona="${s.nr}"] [data-kadr="${k.nr}"] .kwestia:last-child input[name="tekst"]`)?.focus(); }))),
-        ujecieKadru(s, k, info)));
+            przycisk(t('scenariusz.dodajKwestie'), 'plus', () => { k.kwestie.push({ postac: postacie[0] || '', tekst: '', rodzaj: postacie.length ? 'mowa' : 'narracja' }); dopiszMowiacych(k); zmiana(); rysuj(); lista.querySelector(`[data-strona="${s.nr}"] [data-kadr="${k.nr}"] .kwestia:last-child input[name="tekst"]`)?.focus(); })))));
     return kadr;
   };
 
@@ -390,30 +233,10 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
     const sekcjaStudia = lista.closest('.tresc-studia');
     const przewiniecie = lista.scrollTop; const przewiniecieSekcji = sekcjaStudia?.scrollTop || 0;
     lista.replaceChildren();
-    const miejscaStron = K.miejscaScenariusza(strony);
     for (const s of strony) {
-      const info = miejscaStron.find((x) => x.nr === s.nr);
       const naglowek = el('header', { class: 'naglowek-strony' }, el('h3', { tekst: t('scenariusz.strona', { nr: s.nr }) }));
-      // zajętość strony (#454) – ile miejsca zajmują ujęcia; więcej niż strona – reszta przejdzie na następną
-      // slajdy (#460): strona scenariusza zajmuje tyle slajdów, ile trzeba – liczba slajdów zamiast „nie zmieści się”
-      if (tryb === 'slajdy' && info) {
-        naglowek.append(el('span', { class: 'zajetosc-strony slajdy', 'data-slajdow': String(Math.max(1, Math.ceil(info.zajete - 1e-6))) }, t('scenariusz.zajeteSlajdy', { ile: Math.max(1, Math.ceil(info.zajete - 1e-6)) })));
-      } else if (tryb !== 'swobodny' && info) {
-        const z = info.zajete;
-        naglowek.append(el('span', { class: `zajetosc-strony${z > 1 + 1e-6 ? ' ponad' : Math.abs(z - 1) < 1e-6 ? ' pelna' : ''}`, 'data-zajete': ulamek(z) },
-          el('span', { class: 'pasek-zajetosci', style: `--zajete: ${Math.min(1, z) * 100}%` }),
-          t(z > 1 + 1e-6 ? 'scenariusz.zajetePonad' : Math.abs(z - 1) < 1e-6 ? 'scenariusz.zajetePelna' : 'scenariusz.zajete', { zajete: ulamek(z) })));
-      }
-      const brakObrazow = s.kadry.filter((k) => !K.obrazUjecia(stan.projekt, s.nr, k.nr));
-      if (brakObrazow.length) {
-        const b = przycisk(t('scenariusz.rysujUjeciaStrony', { ile: brakObrazow.length }), 'iskry', () => rysujUjecia(brakObrazow.map((k) => ({ strona: s.nr, kadr: k.nr }))), 'przycisk maly rysuj-strone');
-        b.dataset.ai = '';
-        naglowek.append(b);
-      }
       const sekcja = el('section', { class: 'strona-scenariusza', 'data-strona': String(s.nr) }, naglowek);
-      for (const k of s.kadry) sekcja.append(kadrKarta(s, k, info));
-      // slajdy (#445, #451): najwyżej 2 ujęcia na slajd – strona scenariusza z większą liczbą kadrów to kilka slajdów
-      if (wyglad === 'slajdy' && s.kadry.length > NAJWIECEJ_NA_SLAJDZIE) sekcja.append(el('p', { class: 'ciche', tekst: t('scenariusz.kilkaSlajdow', { ile: Math.ceil(s.kadry.length / NAJWIECEJ_NA_SLAJDZIE) }) }));
+      for (const k of s.kadry) sekcja.append(kadrKarta(s, k));
       sekcja.append(przycisk(t('scenariusz.dodajKadr'), 'kadry', () => { s.kadry.push(nowyKadr(s.kadry.length + 1)); zmiana(); rysuj(); }, 'przycisk maly dodaj-kadr'));
       lista.append(sekcja);
     }
@@ -421,20 +244,17 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
     lista.scrollTop = przewiniecie;
     if (sekcjaStudia) sekcjaStudia.scrollTop = przewiniecieSekcji;
     rysujSpis();
-    odswiezAkcje();
-    for (const b of lista.querySelectorAll('[data-ai]')) if (trwa || bezKlucza) b.disabled = true;
   };
 
   kontener.replaceChildren(
     el('p', { class: 'ciche opis-scenariusza' }, postacie.length ? t('scenariusz.opis') : t('scenariusz.opisBezPostaci'), ' ', stanZapisu),
-    akcje, stanUjec,
     el('div', { class: 'uklad-scenariusza' }, spis, lista));
   rysuj();
   if (przeniesioneStroje) zapiszOdRazu(); // stroje strony przeniesione do kadrów (#479) – od razu w tabeli
   // z miniatury w Stronach (#471): karta tego ujęcia – przewinięta i wyróżniona
   if (doKadru) {
-    const f = lista.querySelector(`[data-ujecie-kadru="${doKadru}"]`);
-    if (f) { f.closest('.kadr-scenariusza')?.classList.add('wskazany'); f.scrollIntoView({ block: 'center' }); f.querySelector('button')?.focus({ preventScroll: true }); }
+    const f = lista.querySelector(`.kadr-scenariusza[data-ref="${doKadru}"]`);
+    if (f) { f.classList.add('wskazany'); f.scrollIntoView({ block: 'center' }); }
   }
   return { zapisz };
 }

@@ -44,9 +44,8 @@ test('ujęcie bazowe: najpierw szeroki obraz sceny, potem kadry z nim jako wzorc
   strona.on('request', (r) => { if (r.url().includes('generativelanguage')) { try { zapytania.push(JSON.parse(r.postData() || '{}')); } catch { /* */ } } });
   await projekt(strona);
   const K = (fn, arg) => strona.evaluate(fn, arg);
-  // opcja w Przeglądzie
-  await K(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('przeglad'));
-  await strona.locator('.panel-komiksu input[name="ujecie-bazowe"]').check({ force: true }); // panel „Komiks” → Tryb i format
+  // rysowanie scen włączone (zakładka „Kadr” → Więcej → Włącz)
+  await K(async () => (await import('./js/app/komiks-sceny.js')).akcjeScen.wlacz());
   await strona.evaluate(async () => { const { akcjeWidoku } = await import('./js/app/komiks-widok.js'); akcjeWidoku.edytuj(false); akcjeWidoku.wrocDoKadru(); });
   const w = await K(async () => {
     const M = await import('./js/app/komiks-narzedzia.js');

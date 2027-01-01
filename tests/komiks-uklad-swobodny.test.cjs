@@ -21,7 +21,6 @@ async function projekt(strona) {
   await strona.evaluate(async () => {
     const x = window.seriodruk.stan.projekt;
     await window.seriodruk.przejdzDoStrony(x.strony.findIndex((q) => q.sekcja === x.sekcje.find((s2) => s2.typ === 'komiks').id));
-    await (await import('./js/app/czat-narzedzia-lokalne.js')).wykonajLokalne('zloz_strony', {}, {});
   });
   await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
 }
@@ -35,7 +34,7 @@ const kadry = (strona) => strona.evaluate(async () => {
     const m = o.calcTransformMatrix();
     const pts = o.points.map((p) => new window.fabric.Point(p.x - o.pathOffset.x, p.y - o.pathOffset.y).transform(m));
     const xs = pts.map((p) => p.x); const ys = pts.map((p) => p.y);
-    return { id: o.id, nr: o.kadr_nr, ref: o.z_ujecia ? `${o.z_ujecia.strona}/${o.z_ujecia.kadr}` : null, reczny: Boolean(o.z_ujecia?.reczny), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), b };
+    return { id: o.id, nr: o.kadr_nr, ref: o.z_ujecia ? `${o.z_ujecia.strona}/${o.z_ujecia.kadr}` : null, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), b };
   });
 });
 const naEkran = (strona, p) => strona.evaluate(async (q) => {
@@ -73,7 +72,6 @@ test('swobodny układ: przeciągnięcie rynny, połączenie kadrów, kadr na spa
   assert.ok(Math.abs((a2.x1 - a2.x0) - (a.x1 - a.x0) - 15) < 1.5, `lewy szerszy o 15 mm: ${a.x1 - a.x0} → ${a2.x1 - a2.x0}`);
   assert.ok(Math.abs((b.x1 - b.x0) - (b2.x1 - b2.x0) - 15) < 1.5, 'prawy węższy o 15 mm');
   assert.ok(Math.abs((b2.x0 - a2.x1) - (b.x0 - a.x1)) < 0.2, 'rynna tej samej szerokości');
-  if (a2.ref) assert.ok(a2.reczny, 'kadr ujęcia oznaczony jako ręczny');
   if (ZRZUTY) await strona.screenshot({ path: path.join(ZRZUTY, 'uklad-rynna.png') });
   // „Na spad / do ramki” z panelu Kadr
   await strona.evaluate(async (ref) => (await import('./js/app/komiks-widok.js')).akcjeWidoku.ukladKadru(ref, 'spad'), a2.ref);

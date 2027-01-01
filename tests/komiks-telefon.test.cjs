@@ -55,7 +55,7 @@ test('telefon: edycja scenariusza w arkuszu „Strony” przewija się cała, pr
   assert.equal(w.wBok, false, 'bez przewijania w bok');
   // przewinięcie i przerysowanie (zmiana w polu) – miejsce zostaje
   await strona.evaluate(() => { document.querySelector('.scenariusz-w-panelu').scrollTop = 900; });
-  await strona.locator('.scenariusz-w-panelu [data-strona="1"] [data-kadr="1"] select[name="na-stronie"]').selectOption('1/2');
+  await strona.locator('.scenariusz-w-panelu [data-strona="1"] [data-kadr="1"] select[name="ujecie"]').selectOption({ index: 1 });
   assert.ok(await strona.evaluate(() => document.querySelector('.scenariusz-w-panelu').scrollTop > 600), 'po przerysowaniu przewinięcie zostaje');
   assert.deepEqual(bledy, []);
 });

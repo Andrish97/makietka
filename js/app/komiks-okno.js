@@ -1,10 +1,10 @@
 // Dawne studio „Komiks krok po kroku” (#377) usunięte 31.12 – Andrzej: ma zostać jeden widok komiksu w edytorze.
 // oknoKomiksu zostaje jako jedno wejście dla wszystkich miejsc, które otwierały studio, i prowadzi do właściwej części
-// widoku: scenariusz w lewym panelu, karty i panel „Komiks” (tryb, strony, dymki, gotowe) w prawym, „Kadr” po prawej.
+// widoku: scenariusz w lewym panelu, karty i panel „Komiks” (dymki, gotowe) w prawym, „Kadr” po prawej.
 
 import * as K from './komiks-narzedzia.js';
 
-const CZESCI = { przeglad: 'tryb', obrazy: 'strony', dymki: 'dymki', gotowe: 'gotowe' };
+const CZESCI = { dymki: 'dymki', gotowe: 'gotowe' };
 
 export async function oknoKomiksu(sekcja = null, opcje = {}) {
   if (!K.wKomiksie()) return;

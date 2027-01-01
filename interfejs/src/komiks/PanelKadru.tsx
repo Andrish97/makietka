@@ -24,7 +24,7 @@ export function PanelKadru({ akcje, sceny, obsada }: { akcje: AkcjeWidoku; sceny
   const k = scena?.kadry.find((x) => x.ref === ref) || null;
   const zajety = Boolean(s.rysuje);
 
-  if (w.prawy === 'komiks') return <PanelKomiksu key={w.nrPanelu} tryb={w.tryb || ''} akcje={akcje.panel} otwarta={typeof w.kartaStart === 'string' ? w.kartaStart as CzescKomiksu : null} onWroc={akcje.wrocDoKadru} />;
+  if (w.prawy === 'komiks') return <PanelKomiksu key={w.nrPanelu} akcje={akcje.panel} otwarta={typeof w.kartaStart === 'string' ? w.kartaStart as CzescKomiksu : null} onWroc={akcje.wrocDoKadru} />;
   if (w.prawy) return <SwiatWPanelu key={w.nrPanelu} akcje={obsada} rodzaj={w.prawy} poczatek={typeof w.kartaStart === 'string' ? null : w.kartaStart} onWroc={akcje.wrocDoKadru} />;
   if (!w.jest || !w.strony.length) {
     return (

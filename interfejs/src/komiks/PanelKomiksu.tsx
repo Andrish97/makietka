@@ -1,21 +1,21 @@
 // Panel „Komiks” w prawej kolumnie (zamiast dawnego studia „Komiks krok po kroku” – Andrzej 31.12: ma zostać jeden
-// widok): tryb i format, strony z ujęć, dymki, gotowy komiks. Bloki trybu, stron i wyglądu dymków rysuje stary kod
-// (js/app/komiks-tryb.js, komiks-ujecia-okno.js, komiks-dymki-wyglad.js) – tu tylko miejsce na nie.
+// widok): wygląd dymków i gotowy komiks. Strony układa się ręcznie (okno „Układ”). Blok wyglądu dymków rysuje stary
+// kod (js/app/komiks-dymki-wyglad.js) – tu tylko miejsce na niego.
 import { useEffect, useRef } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Przycisk } from '../komponenty/Przycisk';
 import { useJezyk } from '../komponenty/jezyk';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
-export type CzescKomiksu = 'tryb' | 'strony' | 'dymki' | 'gotowe';
+export type CzescKomiksu = 'dymki' | 'gotowe';
 export interface AkcjePaneluKomiksu {
-  buduj: (co: 'tryb' | 'strony' | 'dymki', el: HTMLElement) => (() => void) | void;
+  buduj: (co: 'dymki', el: HTMLElement) => (() => void) | void;
   podglad: () => void;
   pdf: () => void;
   webtoon: () => void;
 }
 
-function Wstawka({ co, akcje }: { co: 'tryb' | 'strony' | 'dymki'; akcje: AkcjePaneluKomiksu }) {
+function Wstawka({ co, akcje }: { co: 'dymki'; akcje: AkcjePaneluKomiksu }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -26,10 +26,10 @@ function Wstawka({ co, akcje }: { co: 'tryb' | 'strony' | 'dymki'; akcje: AkcjeP
   return <div ref={ref} className={`wstawka-komiksu wstawka-${co}`} />;
 }
 
-export function PanelKomiksu({ akcje, otwarta, onWroc, tryb = '' }: { akcje: AkcjePaneluKomiksu; otwarta: CzescKomiksu | null; onWroc: () => void; tryb?: string }) {
+export function PanelKomiksu({ akcje, otwarta, onWroc }: { akcje: AkcjePaneluKomiksu; otwarta: CzescKomiksu | null; onWroc: () => void }) {
   useJezyk();
   const czesc = (id: CzescKomiksu, tytul: string, tresc: React.ReactNode) => (
-    <details className="czesc-komiksu" data-czesc={id} open={otwarta ? otwarta === id : id === 'tryb'}>
+    <details className="czesc-komiksu" data-czesc={id} open={otwarta ? otwarta === id : id === 'dymki'}>
       <summary>{tytul}</summary>
       {tresc}
     </details>
@@ -40,8 +40,6 @@ export function PanelKomiksu({ akcje, otwarta, onWroc, tryb = '' }: { akcje: Akc
         <h3>{t('komiksPanel.tytul')}</h3>
         <button type="button" className="link-wroc" data-akcja-swiata="wroc" onClick={onWroc}>{t('komiksWidok.wrocDoKadru')}</button>
       </header>
-      {czesc('tryb', t('komiksPanel.tryb'), <Wstawka co="tryb" akcje={akcje} />)}
-      {czesc('strony', t('komiksPanel.strony'), <Wstawka key={tryb} co="strony" akcje={akcje} />)}
       {czesc('dymki', t('komiksPanel.dymki'), <>
         <p className="ciche">{t('komiksOkno.dymkiOpis')}</p>
         <Wstawka co="dymki" akcje={akcje} />

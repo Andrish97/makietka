@@ -85,7 +85,7 @@ function kartyKadru(p, s, kd, sw) {
 function policz() {
   const p = stan.projekt;
   const tb = p ? K.scenariuszProjektu() : null;
-  const panel = { prawy, kartaStart, nrPanelu, edycja, wersjaEdytora, tryb: K.trybKomiksu() };
+  const panel = { prawy, kartaStart, nrPanelu, edycja, wersjaEdytora };
   if (!tb) return { jest: false, strony: [], wybrany, zakladka, swiat: null, brakujace: { n: 0, koszt: '' }, rysuje, ...panel };
   const naStronie = new Set();
   const gdzieNaStronie = new Map(); // ref → numer strony edytora (1…) z tym ujęciem
@@ -232,7 +232,7 @@ export const akcjeWidoku = {
   // Karta kliknięta w kadrze: od razu jej formularz (nowa karta, gdy kadr wymienia nazwę bez karty).
   karta: ({ rodzaj, wiersz, nazwa, postac }) => akcjeWidoku.swiat(rodzaj === 'stroje' ? 'postacie' : rodzaj, { rodzaj, wiersz, nazwa, postac }),
   wrocDoKadru: () => { prawy = null; kartaStart = null; zaznaczPasek(); powiadom(); },
-  // Panel „Komiks” po prawej (zamiast studia): tryb i format, strony z ujęć, dymki, gotowe.
+  // Panel „Komiks” po prawej: wygląd dymków i gotowe (podgląd, PDF, webtoon).
   panelKomiksu: async (czesc = null) => {
     if (prawy === 'komiks' && !czesc) { akcjeWidoku.wrocDoKadru(); return; }
     prawy = 'komiks'; kartaStart = czesc; nrPanelu += 1;
@@ -243,25 +243,7 @@ export const akcjeWidoku = {
   panel: {
     buduj: (co, el) => {
       const odswiez = () => { powiadom(); akcjeScen.odswiez(); };
-      if (co === 'tryb') { import('./komiks-tryb.js').then(({ blokTrybu }) => el.replaceChildren(blokTrybu({ poZmianie: odswiez }))); return undefined; }
-      if (co === 'dymki') { import('./komiks-dymki-wyglad.js').then(({ blokWygladuDymkow }) => el.replaceChildren(blokWygladuDymkow({ poZmianie: odswiez }))); return undefined; }
-      import('./komiks-ujecia-okno.js').then(({ galeriaUjec }) => {
-        const galeria = document.createElement('div');
-        el.replaceChildren(galeria);
-        galeriaUjec(galeria, { poZmianie: odswiez, otworzKarte: (st, kadr) => akcjeWidoku.wybierz(`${st}/${kadr}`).then(() => akcjeWidoku.pokazKadr()) });
-        // tryb ręczny (swobodny): druga droga – najpierw układ kadrów, potem obrazy w ramkach albo wgrane strony
-        if (K.trybKomiksu() !== 'swobodny') return;
-        const rzad = document.createElement('div');
-        rzad.className = 'rzad-przyciskow reczne-strony';
-        for (const [akcja, klucz, fn] of [['kadry', 'komiksOkno.uklad', () => K.oknoKadrow()], ['rysuj', 'komiksOkno.rysuj', () => K.oknoRysujKadry()], ['wgraj', 'komiksOkno.wgraj', () => K.wybierzStrony()]]) {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'przycisk maly'; b.dataset.krokAkcja = akcja; b.textContent = t(klucz);
-          b.addEventListener('click', fn);
-          rzad.append(b);
-        }
-        const h = document.createElement('h4'); h.className = 'inna-droga'; h.textContent = t('komiksOkno.innaDroga');
-        el.append(h, rzad);
-      });
+      if (co === 'dymki') { import('./komiks-dymki-wyglad.js').then(({ blokWygladuDymkow }) => el.replaceChildren(blokWygladuDymkow({ poZmianie: odswiez }))); }
       return undefined;
     },
     podglad: () => document.querySelector('[data-akcja="podglad"]')?.click(),
@@ -274,7 +256,10 @@ export const akcjeWidoku = {
     const brak = st.strony.flatMap((x) => x.kadry.filter((k) => !k.obraz).map((k) => ({ strona: x.nr, kadr: k.nr })));
     if (!brak.length || rysuje) return;
     rysuje = true; powiadom();
-    try { await K.rysujUjecia(K.pozycjeUjec(brak)); } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
+    try {
+      const w = await K.rysujUjecia(K.pozycjeUjec(brak));
+      if (w && !w.wsad?.kadry?.length) import('../ui.js').then(({ powiadom: p }) => p(K.podsumowanieUjec(w), Boolean(w.bledy?.length)));
+    } finally { rysuje = false; powiadom(); akcjeScen.odswiez(); }
   },
   // „Narysuj ujęcie” w zakładce „Kadr”: ta sama droga co dla wszystkich brakujących (wycinek sceny albo nowy rysunek –
   // wybiera Makietka); kadr z obrazem – rysowany od nowa.

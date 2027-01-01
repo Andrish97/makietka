@@ -928,6 +928,11 @@ async function przypiszUjecia(strona) {
     const p = s.stan.projekt;
     const tb = K.scenariuszProjektu();
     const sc = tb ? (await import('./js/komiks-scenariusz.js')).scenariuszZTabeli(tb) : [];
+    // brakujące strony komiksu (tyle, ile stron scenariusza) – jak użytkownik dodający strony z układu
+    const { nowaStrona, uporzadkujStrony } = await import('./js/projekt.js');
+    const sek = K.stronyKomiksu(p)[0]?.sekcja || K.sekcjeKomiksu(p)[0]?.id;
+    for (let n = K.stronyKomiksu(p).length; n < sc.length; n += 1) p.strony.push(nowaStrona(`Strona ${n + 1}`, sek));
+    uporzadkujStrony(p);
     K.stronyKomiksu(p).forEach((st, i) => {
       st.obiekty = st.obiekty || [];
       // strona bez kadrów: kadry jeden pod drugim, tyle, ile ujęć ma strona scenariusza
@@ -943,6 +948,7 @@ async function przypiszUjecia(strona) {
       for (const o of st.obiekty) if (o.kadr_nr != null && !o.z_ujecia) o.z_ujecia = { strona: i + 1, kadr: Number(o.kadr_nr) };
     });
     await s.przeladuj();
+    await K.poWycieciu(); // narysowane obrazy ujęć od razu w kadrach
   });
 }
 // Pozycja menu [AI ▾] / [Dymek ▾]: na komputerze te narzędzia są rozwinięte na pasku (uwaga E1) – klik w przycisk;
@@ -1000,4 +1006,4 @@ async function pokazDzial(strona, cel) {
 
 module.exports = {
   pokazDzial, zPlikow,
-  krotkieLinkiGoscia, oknoAi, zamknijAi, otworz, drugieUrzadzenie, nowyProjekt, ekran, wAplikacji, PNG_2X2, podlaczAtrape, zaloguj, zamknijOkno, krokKomiksu, zMenu };
+  krotkieLinkiGoscia, oknoAi, zamknijAi, otworz, drugieUrzadzenie, nowyProjekt, ekran, wAplikacji, PNG_2X2, podlaczAtrape, zaloguj, zamknijOkno, krokKomiksu, przypiszUjecia, zMenu };

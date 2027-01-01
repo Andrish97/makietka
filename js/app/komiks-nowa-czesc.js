@@ -72,7 +72,7 @@ export function projektNowejCzesci(p, { nazwa, zostaw = {} } = {}) {
   }
   kopia.tabele = (kopia.tabele || []).filter((tb) => !jestScenariuszem(tb));
   const kk = kopia.komiks_kadry || {};
-  kopia.komiks_kadry = Object.fromEntries(['wyglad', 'rynna', 'tryb', 'slajd', 'slajd_tytulowy'].filter((k) => kk[k] !== undefined).map((k) => [k, kk[k]]));
+  kopia.komiks_kadry = Object.fromEntries(['wyglad', 'rynna'].filter((k) => kk[k] !== undefined).map((k) => [k, kk[k]]));
   const ai = { ...(kopia.komiks_ai || {}) };
   delete ai.sposoby; delete ai.w_tle;
   kopia.komiks_ai = ai;

@@ -357,14 +357,6 @@
 body.w-skladance .pasek-narzedzi .tylko-skladanka { display: inline-flex; }
 .pasek-narzedzi .tylko-komiks { display: none; }
 body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
-body.w-komiksie.komiks-bez-kadrow .pasek-narzedzi [data-akcja="komiks-kadry"] { display: none; }
-/* Okno „Kadry” (#364): podglądy układów do kliknięcia */
-.uklady-kadrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin: 8px 0 12px; }
-.uklad-kadrow { display: flex; justify-content: center; padding: 6px; border: 2px solid var(--linia); border-radius: var(--r-s); cursor: pointer; color: var(--tusz); position: relative; }
-.uklad-kadrow svg { width: 44px; height: 60px; }
-.uklad-kadrow input { position: absolute; opacity: 0; pointer-events: none; }
-.uklad-kadrow:has(input:checked) { border-color: var(--akcent); background: var(--akcent-tlo); }
-.uklad-kadrow:has(input:focus-visible) { outline: 2px solid var(--akcent); outline-offset: 2px; }
 /* Szersze okna komiksu i AI (#377–#378): domyślne okno ma 480 px */
 #dlg-rysuj-kadry, #dlg-scenariusz-ai { width: min(840px, calc(100vw - 24px)); }
 /* na telefonie arkusz od dołu na całą szerokość (urzadzenia.css) */
@@ -376,12 +368,6 @@ body.w-komiksie.komiks-bez-kadrow .pasek-narzedzi [data-akcja="komiks-kadry"] { 
 .gora-studia h2 { margin: 0; font-size: 18px; }
 .gora-studia .nazwa-komiksu { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gora-studia .tryb-studia { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Tryb i format komiksu w Przeglądzie (#468) */
-.blok-trybu { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--linia); border-radius: 10px; background: var(--powierzchnia); }
-.blok-trybu h4 { margin: 0 0 8px; }
-.blok-trybu .opis-trybu { margin: 6px 0 0; }
-.blok-trybu .formaty-komiksu { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
-.blok-trybu .formaty-komiksu .pole { flex: 1 1 220px; margin: 0; }
 .cialo-studia { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px 1fr; }
 .menu-studia { display: flex; flex-direction: column; gap: 2px; padding: 12px 10px; background: var(--powierzchnia); border-right: 1px solid var(--linia); overflow: auto; }
 .pozycja-studia { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: var(--r-m); background: none; color: var(--tusz-2); font: inherit; font-weight: 600; text-align: left; cursor: pointer; min-height: var(--dotyk); }
@@ -416,8 +402,7 @@ body.w-komiksie.komiks-bez-kadrow .pasek-narzedzi [data-akcja="komiks-kadry"] { 
   .tresc-studia[data-sekcja-tresc="historia"] .uklad-scenariusza { display: block; min-height: auto; }
   .tresc-studia[data-sekcja-tresc="historia"] .strony-scenariusza { overflow: visible; padding-right: 0; }
   .tresc-studia[data-sekcja-tresc="historia"] .spis-stron { position: sticky; top: -14px; z-index: 2; margin: 0 -14px 8px; padding: 6px 14px; background: var(--papier); border-bottom: 1px solid var(--linia); }
-  .akcje-scenariusza { gap: 6px; }
-  .akcje-scenariusza > * { flex: 1 1 auto; }
+
 }
 /* Okno „Komiks” krok po kroku (#377) – przegląd w studiu */
 .kroki-komiksu { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 10px; }
@@ -502,9 +487,7 @@ body.w-komiksie.komiks-bez-kadrow .pasek-narzedzi [data-akcja="komiks-kadry"] { 
 }
 @container (max-width: 720px) {
   .cialo-kadru { grid-template-columns: minmax(0, 1fr); }
-  .ujecie-kadru { grid-template-columns: 180px minmax(0, 1fr); align-items: start; }
-  .ujecie-kadru > .obraz-ujecia-kadru { grid-row: 1 / span 4; height: 130px; }
-  .ujecie-kadru > :not(.obraz-ujecia-kadru) { grid-column: 2; }
+
 }
 @container (max-width: 620px) {
   .postac-w-kadrze.obecna, .gra-postaci, .gra-postaci:has(select[name="stroj"]) { grid-template-columns: 1fr 1fr; }
@@ -513,94 +496,10 @@ body.w-komiksie.komiks-bez-kadrow .pasek-narzedzi [data-akcja="komiks-kadry"] { 
   .kwestia { grid-template-columns: 30px 1fr 1fr auto; }
   .kwestia input[name="tekst"], .kwestia.rodzaj-narracja input[name="tekst"] { grid-column: 1 / -1; grid-row: 2; }
 }
-@container (max-width: 420px) {
-  .ujecie-kadru { grid-template-columns: minmax(0, 1fr); }
-  .ujecie-kadru > .obraz-ujecia-kadru { grid-row: auto; }
-  .ujecie-kadru > :not(.obraz-ujecia-kadru) { grid-column: auto; }
-}
-/* Ujęcie obok kadru scenariusza (#454) */
-.ujecie-kadru { margin: 0; display: grid; gap: 8px; padding: 8px; border-radius: var(--r-s); background: var(--powierzchnia-2); }
-.obraz-ujecia-kadru { height: 150px; display: flex; align-items: center; justify-content: center; min-width: 0; }
-.obraz-ujecia-kadru img { width: 100%; height: 100%; object-fit: contain; border-radius: var(--r-s); }
-.obraz-ujecia-kadru .ksztalt-ujecia { width: 100%; max-height: 100%; display: grid; place-items: center; padding: 6px; text-align: center; border: 1px dashed var(--linia-mocna); border-radius: var(--r-s); background: var(--powierzchnia); font-size: 12px; }
-.pola-ujecia { display: grid; gap: 6px; }
-.pola-ujecia select, .pola-ujecia input { width: 100%; }
-.ksztalt-z-miejsca { font-size: 12px; }
-.podpowiedz-miejsca { justify-self: start; padding: 4px 10px; border: 1px dashed var(--akcent); border-radius: 999px; background: var(--akcent-tlo); color: var(--na-akcencie-tle); font: inherit; font-size: 12px; cursor: pointer; text-align: left; }
-.zajetosc-strony { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--cichy); }
-.pasek-zajetosci { width: 80px; height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--akcent) var(--zajete), var(--wypelnienie) var(--zajete)); }
-.zajetosc-strony.pelna { color: var(--sukces); }
-.zajetosc-strony.pelna .pasek-zajetosci { background: var(--sukces); }
-.zajetosc-strony.ponad { color: var(--uwaga); }
-.zajetosc-strony.ponad .pasek-zajetosci { background: var(--uwaga); }
-/* Tryb komiksu, gotowe układy (#454) */
-.tryb-komiksu { max-width: 860px; }
-.tryb-komiksu select { width: auto; max-width: 100%; }
-.wiersz-gotowych { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.gotowe-uklady { display: flex; flex-wrap: wrap; gap: 6px; }
-.gotowy-uklad { padding: 3px; border: 1px solid var(--linia); border-radius: var(--r-s); background: var(--powierzchnia); color: var(--akcent); cursor: pointer; display: inline-flex; }
-.gotowy-uklad:hover { border-color: var(--akcent); background: var(--akcent-tlo); }
-.znacznik-uwagi { align-self: start; padding: 1px 8px; border-radius: 999px; background: var(--uwaga-tlo); color: var(--uwaga); font-size: 12px; }
-/* Dymki ujęcia (#455): podgląd z dymkami do przesuwania */
-#dlg-dymki-ujecia { width: min(820px, calc(100vw - 24px)); }
-.scena-dymkow { position: relative; margin: 0 auto; background: var(--wypelnienie); border-radius: var(--r-s); overflow: hidden; touch-action: none; user-select: none; }
-.scena-dymkow > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.ogonki-dymkow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ogonek-dymka { fill: var(--kartka); stroke: var(--czern); stroke-width: .3; vector-effect: non-scaling-stroke; }
-/* prawdziwe dymki rysuje płótno pod spodem (#464); element HTML to przezroczysty uchwyt w tym samym miejscu */
-.dymki-prawdziwe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.dymek-ujecia { position: absolute; min-height: 16px; border-radius: 6px; color: transparent; cursor: grab; }
-.dymek-ujecia:hover { outline: 1px dashed var(--akcent); outline-offset: 2px; }
-.dymek-ujecia .tekst-dymka { display: none; } /* tekst w aria-label */
-.dymek-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
-.uchwyt-szerokosci { position: absolute; right: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 3px; background: var(--akcent); cursor: ew-resize; }
-.czubek-ogonka { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--akcent); border: 2px solid var(--kartka); cursor: move; }
-/* Panel „Ujęcia” obok strony (#455) */
-.panel-ujec { width: min(300px, calc(100vw - 24px)); padding: 12px; }
-.panel-ujec.obok-strony { position: fixed; inset: 72px 12px auto auto; margin: 0; max-height: calc(100dvh - 96px); overflow: auto; z-index: 60; box-shadow: var(--cien-3); }
+
 .naglowek-panelu { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .naglowek-panelu h2 { margin: 0; font-size: 16px; }
-.lista-panelu-ujec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.pozycja-panelu-ujec { display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--linia); border-radius: var(--r-s); background: var(--powierzchnia); color: var(--tusz); font: inherit; font-size: 12px; text-align: left; cursor: grab; }
-.pozycja-panelu-ujec:hover { border-color: var(--akcent); }
-.pozycja-panelu-ujec img, .pozycja-panelu-ujec .bez-obrazu { width: 100%; height: 80px; object-fit: contain; background: var(--wypelnienie); border-radius: 4px; display: grid; place-items: center; color: var(--cichy); }
-.pozycja-panelu-ujec .nazwa { font-weight: 600; }
-.pozycja-panelu-ujec.uzyte { opacity: .7; }
-/* Galeria ujęć (#451): najpierw ujęcia, potem strony */
-.ujecia-studio { max-width: 1100px; display: grid; gap: 12px; }
-.ujecia-studio > .ciche { margin: 0; max-width: 860px; }
-.wersja-komiksu { max-width: 860px; }
-.wersja-komiksu select { width: auto; max-width: 100%; }
-.akcje-ujec { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.akcje-ujec .przycisk { display: inline-flex; align-items: center; gap: 6px; }
-.akcje-ujec select { width: auto; }
-.stan-ujec { margin: 0; font-weight: 600; }
-.stan-ujec:empty { display: none; }
-.galeria-ujec { display: grid; gap: 18px; }
-.strona-ujec { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia); }
-.naglowek-strony-ujec { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.naglowek-strony-ujec h3 { margin: 0; font-size: 16px; }
-.naglowek-strony-ujec .przycisk { display: inline-flex; align-items: center; gap: 6px; }
-.miniatura-ukladu { color: var(--akcent); display: inline-flex; }
-.siatka-ujec { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; align-items: start; }
-.ujecie { margin: 0; display: grid; gap: 6px; min-width: 0; }
-.obraz-ujecia { height: 170px; display: flex; align-items: center; justify-content: center; min-width: 0; }
-/* #471: obraz ujęcia w Stronach to przycisk – otwiera kartę ujęcia w scenariuszu */
-button.obraz-ujecia { width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r-s); color: inherit; font: inherit; }
-button.obraz-ujecia:hover img, button.obraz-ujecia:focus-visible img { box-shadow: 0 0 0 3px var(--akcent-tlo); }
-button.obraz-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
-.obraz-ujecia img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r-s); }
-.obraz-ujecia .ksztalt-ujecia { width: 100%; max-height: 100%; display: grid; place-items: center; padding: 8px; text-align: center; border: 1px dashed var(--linia-mocna); border-radius: var(--r-s); background: var(--powierzchnia-2); font-size: 12px; }
-.ujecie figcaption { display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
-.ujecie .opis-ujecia { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.przyciski-ujecia { display: flex; flex-wrap: wrap; gap: 6px; }
-.przyciski-ujecia .przycisk { display: inline-flex; align-items: center; gap: 6px; }
-.ujecie[draggable="true"] { cursor: grab; border-radius: var(--r-s); }
-.ujecie.przeciagane { opacity: .45; }
-.ujecie.cel-upuszczenia { box-shadow: -4px 0 0 0 var(--akcent); }
-.strona-ujec.cel-upuszczenia, .nowa-strona-ujec.cel-upuszczenia { border-color: var(--akcent); background: var(--akcent-tlo); }
-.nowa-strona-ujec { padding: 18px; border: 2px dashed var(--linia-mocna); border-radius: var(--r-m); text-align: center; color: var(--cichy); font-size: 13px; }
-.inna-droga { margin: 22px 0 8px; font-size: 15px; color: var(--tusz-2); }
+
 /* Sceny i kadry (docs/PLAN-KOMIKS-AI-2.md): rysunek sceny z ramkami wycinków, lista kadrów sceny */
 .sceny-komiksu { max-width: 1100px; }
 .sceny-komiksu.wylaczone { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia); }
@@ -669,7 +568,7 @@ body.w-komiksie.lewy-scenariusz .panel-strony > :is(.naglowek-panelu, .postep-mi
 .stopka-scenariusza { padding: 8px; border-top: 1px solid var(--linia); }
 /* Pasek w sekcji komiksu (Andrzej 31.12: zbędne przyciski precz): bez Ujęć (są w scenariuszu i w zakładce Kadr), bez Tabeli;
    w górnym pasku bez „Dane” – zostają w menu „⋯”. Postacie, Miejsca, Rekwizyty i Styl otwierają się w prawym panelu. */
-body.w-komiksie .pasek-narzedzi :is(.poza-komiksem-widok, [data-akcja="dodaj-tabele"]) { display: none; }
+body.w-komiksie .pasek-narzedzi [data-akcja="dodaj-tabele"] { display: none; }
 body.w-komiksie .pasek-edytora .poza-waskim-paskiem[data-akcja="dane"] { display: none; }
 body.w-komiksie .menu .tylko-waski-telefon[data-akcja="dane"] { display: flex; }
 /* Karty świata (postacie, miejsca, stroje, rekwizyty) – te same obrazy wzorcowe w każdym kadrze */
@@ -724,9 +623,7 @@ body.w-komiksie .menu .tylko-waski-telefon[data-akcja="dane"] { display: flex; }
 .panel-kadru[aria-busy] .rysunek-sceny { opacity: .7; pointer-events: none; }
 .sekcja-kadru .znaczki-kadru { display: flex; flex-wrap: wrap; gap: 6px; }
 .sekcja-kadru .rzad-przyciskow { display: flex; flex-wrap: wrap; gap: 6px; }
-/* Opis ujęcia krok po kroku i sposób obrazu kadru (wycinek sceny albo nowy rysunek) */
-.opis-ujecia .pole { margin: 0; }
-.opis-ujecia textarea { resize: vertical; min-height: 64px; }
+/* Sposób obrazu kadru (wycinek sceny albo nowy rysunek) */
 .gra-postaci { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .gra-postaci legend { grid-column: 1 / -1; padding: 0; font-size: 12.5px; font-weight: 600; color: var(--tusz-2); }
 .gra-postaci input { min-width: 0; }
@@ -953,7 +850,6 @@ body.tryb-wzorca .kontener-plotna { background: var(--obszar-wzorca); }
 }
 
 .przyciski-naglowka { display: flex; gap: 8px; flex-wrap: wrap; }
-
 
 /* ---------- Rozkładówki ---------- */
 
@@ -1972,9 +1868,7 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 
 /* Przycisk „rozkładówka / jedna strona” na stronie bez pary w rozkładówce – przygaszony, ale klikalny (podpowiedź mówi dlaczego). */
 #przycisk-rozkladowka.bez-pary { opacity: .45; }
-.blok-trybu .slajd-tytulowy { margin-top: 10px; }
-.blok-trybu .slajd-tytulowy p { margin: 2px 0 0; }
-.akcje-scenariusza { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+
 .kadr-scenariusza.wskazany { box-shadow: 0 0 0 3px var(--akcent-tlo), var(--cien-1); border-color: var(--akcent); }
 /* Wygląd dymków w studiu (#473) */
 .blok-wygladu-dymkow { margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--linia); border-radius: 10px; background: var(--powierzchnia); max-width: 860px; }
@@ -1989,15 +1883,6 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .rodzaje-dymkow .wiersz { display: grid; grid-template-columns: minmax(90px, 1.4fr) 1fr 1fr 1fr; gap: 8px; align-items: center; }
 .rodzaje-dymkow .naglowek { font-size: 12px; color: var(--cichy); }
 .rodzaje-dymkow input[type="number"] { width: 80px; }
-/* Kadrowanie ujęcia w karcie (#474): ramki druku i slajdu na obrazie, przeciąganie przesuwa ognisko */
-.obraz-ujecia-kadru .kadrowanie { position: relative; display: inline-block; height: 100%; max-width: 100%; cursor: grab; touch-action: none; user-select: none; border-radius: var(--r-s); overflow: hidden; }
-.obraz-ujecia-kadru .kadrowanie:active { cursor: grabbing; }
-.obraz-ujecia-kadru .kadrowanie:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
-.obraz-ujecia-kadru .kadrowanie img { display: block; width: auto; height: 100%; max-width: 100%; object-fit: contain; pointer-events: none; }
-.kadrowanie .ramka-wersji { position: absolute; box-sizing: border-box; border: 2px solid var(--akcent); box-shadow: 0 0 0 999px var(--zaslona); pointer-events: none; }
-.kadrowanie .ramka-wersji.slajdy { border-style: dashed; border-color: var(--uwaga); box-shadow: none; }
-.kadrowanie .etykieta-ramki { position: absolute; left: 2px; top: 2px; padding: 0 4px; font-size: 10px; line-height: 14px; border-radius: 3px; background: var(--akcent); color: var(--na-akcencie-tle); }
-.kadrowanie .ramka-wersji.slajdy .etykieta-ramki { left: auto; right: 2px; top: auto; bottom: 2px; background: var(--uwaga); color: var(--na-ostrzezeniu); }
 /* Obraz referencyjny jednorazowo przy rysowaniu karty (#478) */
 .referencja-karty { margin-top: 6px; padding: 6px 10px; border: 1px dashed var(--linia-mocna); border-radius: var(--r-s); }
 .referencja-karty summary { cursor: pointer; font-size: 13px; }
@@ -2039,12 +1924,11 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .czesc-komiksu > p { font-size: 12.5px; }
 .czesc-komiksu .rzad-przyciskow { display: flex; flex-wrap: wrap; gap: 6px; }
 .wstawka-komiksu { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.wstawka-komiksu .galeria-ujec { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+
 .wiecej-karty { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--linia); padding-top: 8px; }
 .wiecej-karty > summary { font-size: 13px; font-weight: 600; color: var(--tusz-2); cursor: pointer; }
 .wiecej-karty[open] > summary { margin-bottom: 4px; }
-.panel-komiksu .blok-trybu { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
-.panel-komiksu .blok-trybu > h4, .panel-komiksu .blok-trybu .slajd-tytulowy > .ciche { display: none; }
+
 /* Edycja scenariusza w lewym panelu (dawna sekcja „Historia” studia) */
 .edycja-scenariusza { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 .naglowek-edycji { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--linia); }

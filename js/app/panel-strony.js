@@ -16,7 +16,6 @@ import { panel, dane } from './skladniki.js';
 import { renderujListe, przeniesStroneDoSekcji } from './lista-stron.js';
 import { otworzUstawieniaSekcji } from './sekcje.js';
 import { OPRAWY } from '../okladka.js';
-import { opisTrybu } from './komiks-tryb.js';
 import { t as tt } from '../jezyk.js';
 import { ustawPasekEdytora } from '../pasek-edytora.js';
 
@@ -61,14 +60,11 @@ export function odswiezPasekEdytora() {
   document.body.classList.toggle('tryb-wzorca', wz);
   document.body.classList.toggle('w-skladance', !wz && typSekcji(biezacaSekcja()) === 'skladanka'); // narzędzia składanki (#233)
   document.body.classList.toggle('w-komiksie', !wz && typSekcji(biezacaSekcja()) === 'komiks'); // narzędzia komiksu (#364)
-  if (stan.projekt?.komiks_kadry?.tryb === 'ksiazka-slajdy') import('./komiks-narzedzia.js').then((m) => m.porzucDwieWersje()).catch(() => {}); // dawny tryb – na same slajdy
   // jeden widok komiksu; sekcja komiksu = osobny komiks – narzędzia przechodzą do komiksu bieżącej sekcji
   if (document.body.classList.contains('w-komiksie')) {
     const sek = biezacaSekcja();
     import('./komiks-narzedzia.js').then((K) => { K.ustawAktywnyKomiks(sek?.id); return import('./komiks-widok.js'); }).then((m) => m.pokazWidokKomiksu()).catch(() => {});
   }
-  // slajdy w trybie rozkładanym (#472): bez [Kadry] – wygląd slajdów wynika z trybu, układ – ze składania
-  import('./komiks-narzedzia.js').then((K) => document.body.classList.toggle('komiks-bez-kadrow', K.bezOknaKadrow())).catch(() => {});
   $('#pasek-wzorca').hidden = !wz;
   if (wz) {
     const w = biezacyWzorzec();
@@ -240,12 +236,6 @@ export function panelStrony(p) {
       p.zbuduj();
       zaplanujZapis();
     }));
-  }
-  // Komiks (#470): tryb należy do sekcji komiksu – tu widać, jaki jest; zmienia się w studiu (Przegląd)
-  if (typSekcji(sekcja) === 'komiks') {
-    const w = p.wskazowka(tt('panelStrony.komiksTryb', { tryb: opisTrybu(projekt) }));
-    w.dataset.trybSekcji = '';
-    f.append(w, p.akcje([['komiks', tt('panelStrony.komiksTrybZmien'), async () => (await import('./komiks-okno.js')).oknoKomiksu('przeglad')]]));
   }
   f.append(p.akcje([['format', okl ? 'Ustawienia okładki' : 'Ustawienia sekcji', () => otworzUstawieniaSekcji(sekcja.id)]]));
 

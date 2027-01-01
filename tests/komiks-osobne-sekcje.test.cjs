@@ -31,7 +31,7 @@ test('dwie sekcje komiksu: osobne scenariusze, ujęcia i stan, wspólne karty', 
   const stanKomiksu = () => strona.evaluate(async () => {
     const K = await import('./js/app/komiks-narzedzia.js');
     const p = window.seriodruk.stan.projekt;
-    return { aktywny: K.aktywnyKomiks(p)?.id, scenariusz: K.scenariuszProjektu(p)?.id || null, ujec: K.listaUjec(p).length, obrazow: K.listaUjec(p).filter((u) => K.obrazUjecia(p, u.strona, u.kadr)).length, kolejnosc: p.komiks_kadry?.kolejnosc || null, stron: K.stronyKomiksu(p).length };
+    return { aktywny: K.aktywnyKomiks(p)?.id, scenariusz: K.scenariuszProjektu(p)?.id || null, ujec: K.listaUjec(p).length, obrazow: K.listaUjec(p).filter((u) => K.obrazUjecia(p, u.strona, u.kadr)).length, stron: K.stronyKomiksu(p).length };
   });
   const pierwsza = await strona.evaluate(() => window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').id);
   await przejdz(pierwsza);
@@ -44,12 +44,11 @@ test('dwie sekcje komiksu: osobne scenariusze, ujęcia i stan, wspólne karty', 
     const blob = await (await fetch('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==')).blob();
     const { przyjmijPlik } = await import('./js/obrazy-projektu.js').catch(() => ({}));
     if (przyjmijPlik) { const r = await przyjmijPlik(p, blob, 'kadr.png'); p.zasoby[r.id].ujecie = K.ujecieZasobu(u[0].strona, u[0].kadr); }
-    K.ustawKolejnosc(u.map((x) => x.ref).reverse());
     return { ujec: u.length };
   });
   const s1 = await stanKomiksu();
   assert.equal(s1.aktywny, pierwsza);
-  assert.ok(s1.scenariusz && s1.ujec === a.ujec && s1.ujec > 0 && s1.obrazow === 1 && s1.kolejnosc, JSON.stringify(s1));
+  assert.ok(s1.scenariusz && s1.ujec === a.ujec && s1.ujec > 0 && s1.obrazow === 1, JSON.stringify(s1));
   // druga sekcja komiksu z jedną stroną
   const druga = await strona.evaluate(async () => {
     const { nowaStrona } = await import('./js/projekt.js');
@@ -66,7 +65,6 @@ test('dwie sekcje komiksu: osobne scenariusze, ujęcia i stan, wspólne karty', 
   assert.equal(s2.aktywny, druga);
   assert.equal(s2.scenariusz, null, 'nowy komiks bez scenariusza');
   assert.equal(s2.ujec, 0);
-  assert.equal(s2.kolejnosc, null, 'kolejność ujęć pierwszego komiksu nie przechodzi');
   assert.equal(s2.stron, 1, 'strony tylko tej sekcji');
   // własny scenariusz drugiego komiksu
   const tb2 = await strona.evaluate(async () => (await (await import('./js/app/komiks-narzedzia.js')).otworzScenariusz({ bezOkna: true })).id);
@@ -83,7 +81,6 @@ test('dwie sekcje komiksu: osobne scenariusze, ujęcia i stan, wspólne karty', 
   assert.equal(s3.scenariusz, s1.scenariusz);
   assert.equal(s3.ujec, s1.ujec);
   assert.equal(s3.obrazow, s1.obrazow);
-  assert.deepEqual(s3.kolejnosc, s1.kolejnosc);
   assert.deepEqual(bledy, []);
 });
 

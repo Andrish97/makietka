@@ -145,7 +145,7 @@ function pustaSekcja(projekt, typ, nazwa, wzor) {
 const U = (id) => UJECIA[id][biezacyJezyk()] || UJECIA[id].pl; // nazwa ujęcia w języku interfejsu (#378)
 
 // Komiks (#364): sekcja typu „Komiks” z kadrami na każdej stronie (pierwsza – duży kadr u góry, dalej siatka 2 × 2)
-// i scenariuszem z przykładem – od razu widać, jak działa „Ustaw dymki”.
+// i scenariuszem z przykładem – od razu widać, jak działają dymki ze scenariusza.
 export function komiksWBloku(p, blok, { przyklad = true } = {}) {
   blok.typ = 'komiks';
   blok.nazwa = 'Komiks';

@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
-const { otworz } = require('./pomoc.cjs');
+const { otworz, przypiszUjecia } = require('./pomoc.cjs');
 
 // PNG jednego koloru – kadry rysowane osobno (każdy inny, bo te same pliki łączą się w jeden obraz projektu).
 function png(w, h, [r, g, b]) {
@@ -133,7 +133,8 @@ test('sceny: „Wyostrz do druku” – wycinek z za małą liczbą pikseli ryso
   await panel.locator('.rysunek-sceny img').waitFor();
   await strona.waitForFunction(() => !document.querySelector('.panel-kadru[aria-busy]'));
   // strony złożone z ujęć – kadry mają szerokość w mm, więc widać ocenę pikseli do druku
-  await strona.evaluate(async () => { await (await import('./js/app/czat-narzedzia-lokalne.js')).wykonajLokalne('zloz_strony', {}, {}); (await import('./js/app/komiks-sceny.js')).akcjeScen.odswiez(); });
+  await przypiszUjecia(strona);
+  await strona.evaluate(async () => (await import('./js/app/komiks-sceny.js')).akcjeScen.odswiez());
   const w = await kadrSceny(strona, 'wyostrz');
   panel = w.panel;
   const { ref } = w;

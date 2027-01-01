@@ -44,16 +44,12 @@ test('dymki zostają użytkownikowi (#459), limity czasu zadania i synchronizacj
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => { zapytania.push(r.request().url()); await r.fulfill({ status: 500, body: '{}' }); });
   const wynik = await strona.evaluate(async () => {
     const n = await import('./js/app/komiks-narzedzia.js');
-    // bez położenia twarzy: dymek bez zapisanego ułożenia stoi w stałym miejscu kadru, nawet gdy obraz ma stare ai.postacie
-    const p = { komiks_kadry: {}, zasoby: { z1: { ujecie: { strona: 1, kadr: 1 }, ai: { postacie: [{ imie: 'Ala', x: 0.8, y: 0.6 }] } } }, tabele: [] };
-    const u = n.ukladDymka('1|1|ala|0', 0, 'mowa', p);
     const z = await import('./js/app/zadania-ai.js');
     const limit = await z.zLimitem(new Promise(() => {}), 30, 'obraz').then(() => 'bez błędu', (e) => e.message);
     const wCzas = await z.zLimitem(Promise.resolve('ok'), 1000, 'obraz');
-    return { u, polozenie: typeof n.polozeniePostaci, limit, wCzas, limity: z.LIMIT_ZADANIA_MS, limitKonta: z.LIMIT_KONTA_MS };
+    return { polozenie: typeof n.polozeniePostaci, limit, wCzas, limity: z.LIMIT_ZADANIA_MS, limitKonta: z.LIMIT_KONTA_MS };
   });
   assert.equal(wynik.polozenie, 'undefined', 'bez pytania AI o położenie twarzy');
-  assert.deepEqual([wynik.u.x, wynik.u.y], [0.03, 0.03], 'dymek w stałym miejscu – ułożenie należy do użytkownika');
   assert.equal(zapytania.length, 0);
   assert.match(wynik.limit, /przekroczono czas/);
   assert.equal(wynik.wCzas, 'ok');
