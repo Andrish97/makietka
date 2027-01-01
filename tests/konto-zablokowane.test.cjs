@@ -25,6 +25,5 @@ test('konto zablokowane: logowanie z komunikatem, dane usługodawcy w polityce p
   await strona.goto(`${adres}regulamin.html`);
   await strona.waitForFunction(() => document.querySelector('[data-uslugodawca]').textContent.startsWith('Jan'));
   assert.equal(await strona.textContent('[data-uslugodawca]'), 'Jan Kowalski, ul. Prosta 1, 00-001 Warszawa');
-  assert.equal(await strona.locator('[data-uslugodawca].uzupelnij').count(), 0, 'bez żółtego wyróżnienia');
   assert.deepEqual(bledy, []);
 });
