@@ -1952,7 +1952,7 @@ export async function przelaczWersje(celWersji, { zloz = true } = {}) {
   return zlozStrony({ zPlotna: false, sila: true, zapamietaj: false }); // nowa wersja – wszystkie strony od nowa
 }
 // Bez trybu „Rozkładany + slajdy” (Andrzej 31.12: „Daj im tryb tylko slajdów”): projekt w tym trybie przechodzi na same
-// slajdy – sekcja druku znika, sekcja slajdów zostaje zwykłą sekcją komiksu (dymki slajdów były już zsynchronizowane przy każdej zmianie). Raz na projekt.
+// slajdy – sekcja druku znika, sekcja slajdów zostaje zwykłą sekcją komiksu (dymki przesunięte w wersji roboczej przechodzą na slajdy). Raz na projekt.
 let porzucanie = null;
 export function porzucDwieWersje(p = stan.projekt) {
   if (p?.komiks_kadry?.tryb !== 'ksiazka-slajdy') return null;
@@ -1963,11 +1963,15 @@ export function porzucDwieWersje(p = stan.projekt) {
       const dr = sekcjeKomiksu(p).find((x) => x.komiks_wersja !== 'slajdy') || null;
       if (sl && dr && sl !== dr) {
         const biezaca = p.strony[stan.indeks];
+        // dymki przesunięte w wersji, w której pracowano – ułożenie ujęcia, potem według niego slajdy
+        const robocza = biezaca?.sekcja === sl.id ? sl : dr;
+        zapamietajUkladyDymkow(p, robocza === sl, p.strony.filter((st) => st.sekcja === robocza.id && !st.slajd_tytulowy));
         p.strony = p.strony.filter((st) => st.sekcja !== dr.id);
         p.sekcje = p.sekcje.filter((x) => x !== dr);
         delete sl.komiks_wersja;
         p.komiks_kadry = { ...p.komiks_kadry, tryb: 'slajdy' };
         uporzadkujStrony(p);
+        ulozDymkiWedlugUjec(p);
         const i = p.strony.indexOf(biezaca);
         stan.indeks = i >= 0 ? i : Math.max(0, p.strony.indexOf(stronyKomiksu(p)[0]));
         stan.miniatury?.clear?.();
@@ -2159,10 +2163,11 @@ function ukladZeStrony(d, r) {
     ...(d.fontSize ? { f: Math.round(((d.fontSize * Math.abs(d.scaleY ?? 1)) / r.w) * 1e5) / 1e5 } : {}) };
 }
 // Ułożenia dymków ze stron do ujęć (przed składaniem i zmianą wersji): dymek obok swojego kadru na tej samej stronie.
-export function zapamietajUkladyDymkow(p = stan.projekt, slajd = naSlajdach(p)) {
+// strony – tylko te strony (przejście dawnego trybu: strony wersji, w której pracowano).
+export function zapamietajUkladyDymkow(p = stan.projekt, slajd = naSlajdach(p), strony = null) {
   zapamietajKadrowanie(p); // kadrowanie z edytora – ognisko obrazu (#474)
   const kk = { ...(p.komiks_kadry || {}) };
-  for (const st of stronyKomiksu(p)) {
+  for (const st of strony || stronyKomiksu(p)) {
     for (const d of st.obiekty || []) {
       if (!d.z_dialogu?.klucz) continue;
       const [a, b] = d.z_dialogu.klucz.split('|').map(Number);
