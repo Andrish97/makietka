@@ -222,7 +222,7 @@ export function NowyKluczAi() {
         <p className="podpowiedz"><a id="ai-nowy-gdzie" target="_blank" rel="noopener" href="#">{t('aiNowyGdzie.gdzieWziacKlucz')}</a> {t('nowyKluczAi.szyfrowanie')}</p>
       </fieldset>
       <p className="podpowiedz polacz-oauth" data-dla="lacznik"><b>{t('nowyKluczAi.oauthTytul')}</b> {t('nowyKluczAi.oauthOpis', { adres: ADRES_LACZNIKA })}</p>
-      <p className="podpowiedz uwaga-planu" data-dla="lacznik"><b>{t('nowyKluczAi.planTytul')}</b> {t('nowyKluczAi.planOpis')}</p>
+      <details className="podpowiedz uwaga-planu" data-dla="lacznik"><summary>{t('nowyKluczAi.planTytul')}</summary><p>{t('nowyKluczAi.planOpis')}</p></details>
       <p className="podpowiedz" data-dla="zwykly">{t('nowyKluczAi.zwyklyOpis')}</p>
       <fieldset className="grupa-pol" id="dostep-ai-nowy" data-dla="lacznik zwykly">
         <label className="pole"><span>{t('dostepAiNowy.opisDlaCiebie')}</span>
