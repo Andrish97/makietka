@@ -289,6 +289,3 @@
 #ekran-konta .grupa-ustawien > .ciche { max-width: 72ch; }
 /* Zestaw marki: stan zestawu zwykłym pismem (bez powtórzonego tytułu działu). */
 #ekran-konta .podsumowanie-marki > span { color: var(--tusz-2); font-size: 14px; }
-/* Sztuczna inteligencja: w szczegółach wyjaśnienie bez drugiej ramki (ramka w ramce), „Pokaż klucz” na swoją szerokość. */
-.sekcja-kluczy-ai .ls-szczegoly .wyjasnienie-ai { padding: 0; background: none; border: 0; }
-.sekcja-kluczy-ai .klucz-pokazany > .przycisk { align-self: flex-start; }

@@ -2034,3 +2034,22 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .scenariusz-w-panelu .uklad-scenariusza { display: block; }
 .scenariusz-w-panelu .spis-stron { display: none; }
 .scenariusz-w-panelu .przycisk { max-width: 100%; box-sizing: border-box; }
+
+/* Drukuj w domu (1.01.2027): miniatury kartek i opis w jednym polu z podpisem; ustawienia okna drukarki i pomoc
+   zwinięte tak samo, jedno pod drugim. */
+.druk-podsumowanie { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia-2); }
+.druk-podsumowanie-tytul { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--cichy); }
+.druk-podsumowanie .plan-arkuszy { margin: 0; }
+.druk-podsumowanie .podpowiedz { margin: 0; }
+.druk-najpewniej { margin: 0; }
+.druk-najpewniej .przycisk-tekst { padding: 0; min-height: 0; border: 0; background: none; color: var(--akcent); font: inherit; text-decoration: underline; cursor: pointer; }
+.druk-ustawienia.druk-pomoc { font-size: 13px; line-height: 1.45; }
+.druk-ustawienia.druk-pomoc > p { margin: 8px 0 0; }
+
+/* Sztuczna inteligencja w oknie edytora: panel i formularz nowego klucza to zagnieżdżone .formularz – bez drugiego
+   wcięcia okna (robiło dziurę pod tytułem) i ze stopką na szerokość szczegółów (wystawała za ich ramkę). */
+dialog .formularz .formularz.panel-ai, dialog .formularz .formularz.nowy-klucz-ai { padding: 0; }
+dialog .ls-szczegoly .formularz > .przyciski-dialogu:last-child { margin: 4px 0 0; padding: 12px 0 0; }
+.sekcja-kluczy-ai .ls-szczegoly .wyjasnienie-ai { padding: 0; background: none; border: 0; }
+.sekcja-kluczy-ai .klucz-pokazany > .przycisk { align-self: flex-start; }
+.druk-podsumowanie .arkusz-planu:not(.reszta):has(> span:only-child) { grid-template-columns: 1fr; width: 44px; height: 60px; box-shadow: var(--cien-1); }

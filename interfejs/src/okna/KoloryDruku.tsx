@@ -1,9 +1,10 @@
 // Okno „Kolory projektu” (#dlg-kolory-druku, plan przejścia na React – etap okien edytora): treść w React, okno
 // <dialog> zostaje w index.html. Zakres (projekt albo sekcja), tryb druku, kolory dodatkowe i zmiany projektu są
 // w js/app/kolory-druku-okno.js (stan i akcje), reguły kolorów w js/kolory-druku.js.
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { t as tJs } from '../../../js/jezyk.js';
 import { Ikona } from '../komponenty/Ikona';
+import { Dzialy } from '../komponenty/Dzialy';
 import { Lista, type OpcjaListy } from '../komponenty/Lista';
 import { PoleKoloru } from '../komponenty/PoleKoloru';
 import { Przycisk } from '../komponenty/Przycisk';
@@ -39,8 +40,15 @@ export interface AkcjeKolorow {
 const TRYBY: [string, string][] = [['pelny', 'koloryTryb.pelnyKolor'], ['szarosc', 'koloryTryb.skalaSzarosci'], ['czb1', 'koloryTryb.czB1Kolor']];
 
 export function OknoKolorowDruku({ akcje }: { akcje: AkcjeKolorow }) {
-  useJezyk();
+  const jezyk = useJezyk();
   const s = useSyncExternalStore(akcje.sluchaj, akcje.stan);
+  // Działy okna (komponenty/Dzialy.tsx, jak Ustawienia sekcji): nazwa pierwszego zależy od zakresu (projekt / sekcja).
+  const dzialy = useMemo(() => [
+    { id: 'uzyte', nazwa: s.uzyteTytul, ikona: 'malarz', licznik: s.uzyte.length },
+    { id: 'druk', nazwa: t('dlgKoloryDruku.drukKolorow'), ikona: 'drukarka' },
+    { id: 'dodatkowe', nazwa: t('koloryDodatkowe.dzial'), ikona: 'separacje', licznik: s.spoty.length },
+    { id: 'wykonczenia', nazwa: t('dlgKoloryDruku.wykonczeniaDruku'), ikona: 'iskry' },
+  ], [s.uzyteTytul, s.uzyte.length, s.spoty.length, jezyk]); // eslint-disable-line react-hooks/exhaustive-deps
   const tryb = (wartosc: string, napis: string, id?: string) => (
     <label key={wartosc} id={id}><input type="radio" name="tryb-kolorow" value={wartosc} checked={s.tryb === wartosc} onChange={() => akcje.ustawTryb(wartosc)} /><span>{t(napis)}</span></label>
   );
@@ -54,55 +62,57 @@ export function OknoKolorowDruku({ akcje }: { akcje: AkcjeKolorow }) {
       {s.pokazZakres && (
         <div className="pole" id="kolory-zakres-pole"><span>{t('koloryZakresPole.dotyczy')}</span><Lista opcje={s.zakresy} wartosc={s.zakres} onZmiana={akcje.ustawZakres} etykieta={t('koloryZakresPole.dotyczy')} /></div>
       )}
-      <fieldset className="grupa-pol">
-        <legend id="kolory-uzyte-tytul">{s.uzyteTytul}</legend>
-        <p className="podpowiedz" id="kolory-uzyte-opis">{s.uzyteOpis}</p>
-        <ul className="lista-uzytych-kolorow" id="kolory-uzyte">
-          {s.uzyte.map((u) => (
-            <li key={u.kolor}>
-              <label className="uzyty-kolor">
-                <PoleKoloru wartosc={u.kolor} onZmiana={(nowy) => akcje.zamienKolor(u.kolor, nowy)} etykieta={t('koloryDrukuOkno.zamienKolor', { nazwa: u.nazwa })} />
-                <span className="uzyty-opis"><b data-bez-tlumaczenia="">{u.nazwa}</b><small>{u.ile}</small></span>
-              </label>
-            </li>
-          ))}
-        </ul>
-      </fieldset>
-      <fieldset className="grupa-pol">
-        <legend>{t('dlgKoloryDruku.drukKolorow')}</legend>
-        <div className="przelacznik-segmentowy" id="kolory-tryb" role="radiogroup" aria-label={t('koloryTryb.trybKolorowWDruku')}>
-          {s.wSekcji && tryb('dziedzicz', 'koloryTrybDziedzicz.jakWProjekcie', 'kolory-tryb-dziedzicz')}
-          {TRYBY.map(([w, n]) => tryb(w, n))}
-        </div>
-        {s.pokazSpotTrybu && (
-          <div className="pole" id="kolory-tryb-spot-pole"><span>{t('koloryTrybSpotPole.kolorDodatkowyTrybu')}</span><Lista opcje={s.spotyTrybu} wartosc={s.spotTrybu} onZmiana={akcje.ustawSpotTrybu} wylaczona={s.spotTrybuWylaczony} etykieta={t('koloryTrybSpotPole.kolorDodatkowyTrybu')} /></div>
-        )}
-        <p className="podpowiedz" id="kolory-tryb-opis">{s.trybOpis}</p>
-        {s.zle && (
-          <div className="rzad-przyciskow" id="kolory-tryb-zle">
-            <span className="ciche" id="kolory-tryb-zle-opis">{s.zle}</span>
-            <Przycisk id="kolory-tryb-zamien" onClick={akcje.zamienNaDozwolone}>{t('koloryTrybZamien.zamienNaNajblizszeDozwolone')}</Przycisk>
+      <Dzialy etykieta={t('koloryDrukuTytul.koloryProjektu')} dzialy={dzialy}>
+        <fieldset className="grupa-pol" data-dzial="uzyte">
+          <legend id="kolory-uzyte-tytul">{s.uzyteTytul}</legend>
+          <p className="podpowiedz" id="kolory-uzyte-opis">{s.uzyteOpis}</p>
+          <ul className="lista-uzytych-kolorow" id="kolory-uzyte">
+            {s.uzyte.map((u) => (
+              <li key={u.kolor}>
+                <label className="uzyty-kolor">
+                  <PoleKoloru wartosc={u.kolor} onZmiana={(nowy) => akcje.zamienKolor(u.kolor, nowy)} etykieta={t('koloryDrukuOkno.zamienKolor', { nazwa: u.nazwa })} />
+                  <span className="uzyty-opis"><b data-bez-tlumaczenia="">{u.nazwa}</b><small>{u.ile}</small></span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+        <fieldset className="grupa-pol" data-dzial="druk">
+          <legend>{t('dlgKoloryDruku.drukKolorow')}</legend>
+          <div className="przelacznik-segmentowy" id="kolory-tryb" role="radiogroup" aria-label={t('koloryTryb.trybKolorowWDruku')}>
+            {s.wSekcji && tryb('dziedzicz', 'koloryTrybDziedzicz.jakWProjekcie', 'kolory-tryb-dziedzicz')}
+            {TRYBY.map(([w, n]) => tryb(w, n))}
           </div>
-        )}
-      </fieldset>
-      <fieldset className="grupa-pol">
-        <legend>{t('dlgKoloryDruku.koloryDodatkoweNpPantone')}</legend>
-        <p className="podpowiedz">{t('dlgKoloryDruku.farbaMieszanaOsobnoNp')}</p>
-        <KoloryDodatkowe spoty={s.spoty} akcje={akcje} />
-      </fieldset>
-      <fieldset className="grupa-pol">
-        <legend>{t('dlgKoloryDruku.wykonczeniaDruku')}</legend>
-        <p className="podpowiedz">{t('dlgKoloryDruku.lakierZlocenieTloczenieI')}</p>
-        <ul className="lista-wykonczen" id="kolory-wykonczenia">
-          {s.wykonczenia.length
-            ? s.wykonczenia.map((w) => <li key={w.etykieta}><b>{w.etykieta}</b> <span className="ciche">{w.opis}</span></li>)
-            : <li className="ciche">{t('koloryDrukuOkno.naRazieBezWykonczen')}</li>}
-        </ul>
-      </fieldset>
-      <details className="opis-zwiniety">
-        <summary>{t('dlgKoloryDruku.rozszerzonyCmykIInne')}</summary>
-        <p className="podpowiedz">{t('dlgKoloryDruku.rozszerzonyCmykNpCmyk')}</p>
-      </details>
+          {s.pokazSpotTrybu && (
+            <div className="pole" id="kolory-tryb-spot-pole"><span>{t('koloryTrybSpotPole.kolorDodatkowyTrybu')}</span><Lista opcje={s.spotyTrybu} wartosc={s.spotTrybu} onZmiana={akcje.ustawSpotTrybu} wylaczona={s.spotTrybuWylaczony} etykieta={t('koloryTrybSpotPole.kolorDodatkowyTrybu')} /></div>
+          )}
+          <p className="podpowiedz" id="kolory-tryb-opis">{s.trybOpis}</p>
+          {s.zle && (
+            <div className="rzad-przyciskow" id="kolory-tryb-zle">
+              <span className="ciche" id="kolory-tryb-zle-opis">{s.zle}</span>
+              <Przycisk id="kolory-tryb-zamien" onClick={akcje.zamienNaDozwolone}>{t('koloryTrybZamien.zamienNaNajblizszeDozwolone')}</Przycisk>
+            </div>
+          )}
+        </fieldset>
+        <fieldset className="grupa-pol" data-dzial="dodatkowe">
+          <legend>{t('dlgKoloryDruku.koloryDodatkoweNpPantone')}</legend>
+          <p className="podpowiedz">{t('dlgKoloryDruku.farbaMieszanaOsobnoNp')}</p>
+          <KoloryDodatkowe spoty={s.spoty} akcje={akcje} />
+        </fieldset>
+        <fieldset className="grupa-pol" data-dzial="wykonczenia">
+          <legend>{t('dlgKoloryDruku.wykonczeniaDruku')}</legend>
+          <p className="podpowiedz">{t('dlgKoloryDruku.lakierZlocenieTloczenieI')}</p>
+          <ul className="lista-wykonczen" id="kolory-wykonczenia">
+            {s.wykonczenia.length
+              ? s.wykonczenia.map((w) => <li key={w.etykieta}><b>{w.etykieta}</b> <span className="ciche">{w.opis}</span></li>)
+              : <li className="ciche">{t('koloryDrukuOkno.naRazieBezWykonczen')}</li>}
+          </ul>
+        </fieldset>
+        <details className="opis-zwiniety" data-dzial="wykonczenia">
+          <summary>{t('dlgKoloryDruku.rozszerzonyCmykIInne')}</summary>
+          <p className="podpowiedz">{t('dlgKoloryDruku.rozszerzonyCmykNpCmyk')}</p>
+        </details>
+      </Dzialy>
       <div className="przyciski-dialogu"><Przycisk rodzaj="glowny" data-akcja="kolory-druku-zamknij">{t('dlgKoloryDruku.gotowe')}</Przycisk></div>
     </div>
   );
