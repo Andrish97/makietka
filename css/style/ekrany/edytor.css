@@ -652,6 +652,8 @@ body.w-komiksie.lewy-scenariusz .panel-strony > :is(.naglowek-panelu, .postep-mi
 @media (min-width: 861px) and (max-width: 1180px) { body.w-komiksie.lewy-scenariusz.edycja-scenariusza .uklad-edytora { grid-template-columns: 340px minmax(0, 1fr) 260px; } }
 .panel-scenariusza { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .panel-scenariusza.pusty { gap: 10px; padding: 16px; }
+.panel-scenariusza.pusty > p { margin: 0; }
+.panel-scenariusza.pusty .nowa-czesc { align-self: flex-start; margin-top: 6px; }
 .lista-historii { flex: 1; min-height: 0; overflow: auto; padding: 10px 8px; }
 .strona-historii h3 { margin: 6px 4px 6px; font-size: 13px; }
 .strona-historii ol { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -708,6 +710,9 @@ body.w-komiksie .menu .tylko-waski-telefon[data-akcja="dane"] { display: flex; }
   body.w-komiksie[data-prawy="kadr"] .kadr-komiksu { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: auto; }
 }
 .pusty-kadr { margin: 0; padding: 16px; }
+.pusta-historia { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.pusta-historia p { margin: 0; }
+.opis-pustych-kart { grid-column: 1 / -1; margin: 0; font-size: 12.5px; }
 .panel-kadru { display: flex; flex-direction: column; }
 .naglowek-kadru { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 4px; padding: 12px 14px; border-bottom: 1px solid var(--linia); }
 .naglowek-kadru h3 { margin: 0; font-size: 15px; }
@@ -2043,3 +2048,23 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .scenariusz-w-panelu .uklad-scenariusza { display: block; }
 .scenariusz-w-panelu .spis-stron { display: none; }
 .scenariusz-w-panelu .przycisk { max-width: 100%; box-sizing: border-box; }
+/* Przyciski komiksu na pasku wstawiania mają podpis pod ikoną (przegląd 1.01.2027: same ikony Postacie/Miejsca/Rekwizyty/Styl
+   były nieczytelne, a na telefonie nie ma podpowiedzi po najechaniu). Zwykłe narzędzia zostają samymi ikonami. */
+body.w-komiksie #ekran-edytora .pasek-narzedzi button.tylko-komiks { flex-direction: column; justify-content: center; gap: 2px; height: 50px; min-width: 50px; padding: 3px 6px; }
+body.w-komiksie #ekran-edytora .pasek-narzedzi button.tylko-komiks > span { display: block; font-size: 10.5px; line-height: 1.1; white-space: nowrap; }
+/* Okno „Układ” komiksu (js/app/komiks-uklad-okno.js): miniatury układów dla formatu sekcji. */
+.okno-ukladu { width: min(760px, calc(100vw - 24px)); }
+.okno-ukladu .naglowek-ukladow { margin: 10px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--cichy); }
+.uklady-stron { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.uklady-stron.rozkladowki { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.uklad-strony { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; padding: 6px 4px; border: 1px solid transparent; border-radius: var(--r-s); background: none; font: inherit; color: var(--tusz-2); cursor: pointer; }
+@media (hover: hover) { .uklad-strony:hover { background: var(--wypelnienie); } }
+.uklad-strony.wybrany { border-color: var(--akcent); background: var(--akcent-tlo); color: var(--akcent); }
+.uklad-strony .nazwa-ukladu { font-size: 11px; line-height: 1.2; min-height: 2.4em; text-align: center; }
+.okno-ukladu [data-rola="bez-rozkladowek"] { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.podglad-ukladu svg { display: block; }
+.podglad-ukladu .kartka-ukladu { fill: var(--powierzchnia); stroke: var(--linia-mocna); stroke-width: 1.2; }
+.podglad-ukladu .miejsce { fill: var(--wypelnienie); stroke: var(--tusz-2); stroke-width: 1; }
+.podglad-ukladu .miejsce.grzbiet { fill: var(--akcent-tlo); stroke: var(--akcent); }
+.podglad-ukladu .linia-grzbietu { stroke: var(--akcent); stroke-dasharray: 3 2; stroke-width: 1; }
+.okno-ukladu .ustawienia-ukladu { margin-top: 12px; align-items: end; }

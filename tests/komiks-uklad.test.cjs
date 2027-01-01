@@ -1,0 +1,79 @@
+// Komiks układany ręcznie (Andrzej 1.01.2027): okno „Układ” pokazuje układy dla formatu sekcji i dodaje stronę
+// (albo rozkładówkę) z pustymi miejscami na ujęcia. Bez automatycznego składania.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { otworz } = require('./pomoc.cjs');
+
+async function nowyKomiks(strona) {
+  await strona.locator('[data-akcja="nowy-projekt"]:visible').first().click();
+  await strona.waitForSelector('#dlg-nowy[open]');
+  await strona.fill('#form-nowy [name="nazwa"]', 'Układy');
+  await strona.locator('#form-nowy [name*="komiks"]').first().evaluate((el) => { if (!el.checked) el.click(); });
+  await strona.locator('#dlg-nowy [type="submit"], #dlg-nowy button.glowny').last().click();
+  await strona.waitForFunction(() => !document.querySelector('#dlg-nowy').open && document.body.classList.contains('w-komiksie'), null, { timeout: 15000 });
+}
+const kadryStron = (strona) => strona.evaluate(() => {
+  const p = window.seriodruk.stan.projekt;
+  return p.strony.map((st) => (st.obiekty || []).filter((o) => o.kadr_nr != null).length);
+});
+
+test('okno Układ: układy dla strony pionowej, dodanie strony z miejscami i układ na tej stronie', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyKomiks(strona);
+  await strona.locator('.pasek-narzedzi [data-akcja="komiks-kadry"]').click();
+  const dlg = strona.locator('#dlg-komiks-uklad[open]');
+  await dlg.waitFor();
+  assert.ok(await dlg.locator('.uklad-strony:not([data-rozkladowka])').count() >= 15, 'układy strony pionowej');
+  await strona.screenshot({ path: process.env.ZRZUT || '/tmp/uklad-okno.png' });
+  await dlg.locator('.uklad-strony[data-uklad="1-3"]:not([data-rozkladowka])').click();
+  await dlg.locator('[data-rola="dodaj"]').click();
+  await strona.waitForFunction(() => window.seriodruk.stan.projekt.strony.length === 2);
+  await strona.waitForTimeout(300);
+  let kadry = await kadryStron(strona);
+  assert.deepEqual(kadry, [3, 4], 'nowa strona za bieżącą z 4 miejscami (2/3 + 3)');
+  assert.equal(await strona.evaluate(() => window.seriodruk.stan.indeks), 1, 'edytor na nowej stronie');
+  // na tej stronie: 9 zamiast 4
+  await strona.locator('.pasek-narzedzi [data-akcja="komiks-kadry"]').click();
+  await dlg.waitFor();
+  await dlg.locator('.uklad-strony[data-uklad="9"]:not([data-rozkladowka])').click();
+  await dlg.locator('[data-rola="na-tej-stronie"]').click();
+  await strona.waitForTimeout(500);
+  kadry = await kadryStron(strona);
+  assert.deepEqual(kadry, [3, 9]);
+  // miejsca w marginesach strony, bez nachodzenia
+  const zle = await strona.evaluate(() => {
+    const p = window.seriodruk.stan.projekt; const st = p.strony[1]; const w = p.sekcje.find((s) => s.id === st.sekcja).wydruk;
+    const k = st.obiekty.filter((o) => o.kadr_nr != null).map((o) => ({ x: o.left, y: o.top, w: o.width, h: o.height }));
+    const nach = k.some((a, i) => k.some((b, j) => j > i && a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5));
+    const poza = k.some((a) => a.x < 0 || a.y < 0 || a.x + a.w > w.szerokosc_mm + 0.5 || a.y + a.h > w.wysokosc_mm + 0.5);
+    return { nach, poza };
+  });
+  assert.deepEqual(zle, { nach: false, poza: false });
+  assert.deepEqual(bledy, []);
+});
+
+test('okno Układ: rozkładówka dodaje dwie strony obok siebie, miejsce przez grzbiet należy do lewej', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyKomiks(strona);
+  await strona.evaluate(async () => {
+    const s = window.seriodruk;
+    const sek = s.stan.projekt.sekcje.find((x) => x.typ === 'komiks');
+    sek.uklad = 'rozkladowki';
+  });
+  await strona.locator('.pasek-narzedzi [data-akcja="komiks-kadry"]').click();
+  const dlg = strona.locator('#dlg-komiks-uklad[open]');
+  await dlg.waitFor();
+  if (process.env.ZRZUT2) await strona.screenshot({ path: process.env.ZRZUT2 });
+  await dlg.locator('.uklad-strony[data-uklad="przez-gora"][data-rozkladowka]').click();
+  await dlg.locator('[data-rola="dodaj"]').click();
+  await strona.waitForFunction(() => window.seriodruk.stan.projekt.strony.length >= 3);
+  await strona.waitForTimeout(500);
+  const wynik = await strona.evaluate(() => {
+    const s = window.seriodruk; const p = s.stan.projekt;
+    const nowe = p.strony.slice(-2);
+    return { ile: p.strony.length, kadry: nowe.map((st) => st.obiekty.filter((o) => o.kadr_nr != null).length), rozkladowka: s.edytor.rozkladowka };
+  });
+  assert.equal(wynik.rozkladowka, true, 'na płótnie rozkładówka');
+  assert.deepEqual(wynik.kadry, [3, 2], 'lewa: pas przez grzbiet + 2, prawa: 2');
+  assert.deepEqual(bledy, []);
+});

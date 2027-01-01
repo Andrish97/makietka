@@ -19,6 +19,7 @@ import { pozycjaAkcji, skrotAkcji } from './akcje.js';
 import { skrotDlaCzlowieka } from './skroty.js';
 import { zamknijMenu, powiadom } from './ui.js';
 import { t } from './jezyk.js';
+import { przytrzymaniePokazujeDymek } from './dymki.js';
 
 const PRZYTRZYMANIE_MS = 550;
 const dostawcy = [];
@@ -325,10 +326,13 @@ export function wlaczMenuKontekstowe() {
   document.addEventListener('pointerdown', (e) => {
     przerwij();
     if (e.pointerType !== 'touch' || e.target.closest?.('.menu-kontekstowe, input, textarea, select, [contenteditable], [data-wlasne-przytrzymanie]')) return;
+    if (przytrzymaniePokazujeDymek(e.target)) return; // przycisk paska: przytrzymanie pokazuje jego podpowiedź (dymki.js)
     start = { x: e.clientX, y: e.clientY, cel: e.target, e, czas: Date.now() };
     zegar = setTimeout(() => {
       const s = start;
       przerwij();
+      // Miniatura mogła się w tym czasie przerysować (zaślepka → obraz): wtedy element spod palca.
+      if (s && !s.cel?.isConnected) s.cel = document.elementFromPoint(s.x, s.y);
       // Android sam wysyła zdarzenie menu po przytrzymaniu – gdy już coś otworzyło, nic nie robimy.
       if (!s?.cel?.isConnected || ostatnieOtwarcie >= s.czas) return;
       const otwartoPrzed = ostatnieOtwarcie;

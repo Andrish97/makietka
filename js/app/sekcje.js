@@ -108,6 +108,7 @@ export function otworzUstawieniaSekcji(id) {
   wypelnijOkladke(f, istniejaca, otworzUstawieniaSekcji.jakoOkladka);
   otworzUstawieniaSekcji.jakoOkladka = false;
   otworzUstawieniaSekcji.jakoTyp = null;
+  f.dispatchEvent(new Event('sekcja-wypelniona')); // karty formatu (interfejs/src/okna/Sekcja.tsx)
   wypelnijSpecjalna(f, istniejaca, TYPY_SEKCJI[jako]?.rodzaj);
   ustawTyp(f, TYPY_SEKCJI[jako] ? jako : istniejaca ? typSekcji(istniejaca) : 'zwykla');
   // Wkładka: własny papier.

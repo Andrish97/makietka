@@ -31,15 +31,14 @@ test('komiks: pasek tylko w komiksie, kadry z układu, podział kadru, scenarius
     assert.equal(await strona.locator(`[data-akcja="${a}"]`).isVisible(), true, `w sekcji komiksu widać ${a}`);
   }
 
-  // Kadry: okno z 9 układami, siatka 2 × 2 z odstępem 4 mm (A4, marginesy 10 mm).
+  // Układ (komiks układany ręcznie): okno z układami dla formatu sekcji, siatka 2 × 2 z odstępem 4 mm (marginesy 10 mm).
   await strona.click('[data-akcja="komiks-kadry"]');
-  const dlg = strona.locator('#dlg-kadry');
-  await dlg.waitFor();
-  assert.equal(await dlg.locator('.uklad-kadrow').count(), 9);
-  await dlg.locator('.uklad-kadrow').nth(5).click();
-  await dlg.locator('button[value="tak"]').click();
+  const dlg = strona.locator('#dlg-komiks-uklad');
+  await dlg.locator('.uklad-strony').first().waitFor();
+  assert.ok(await dlg.locator('.uklad-strony:not([data-rozkladowka])').count() >= 15);
+  await dlg.locator('.uklad-strony[data-uklad="4"]:not([data-rozkladowka])').click();
+  await dlg.locator('[data-rola="na-tej-stronie"]').click();
   await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr).length === 4);
-  assert.equal(await strona.textContent('#powiadomienie'), 'Ułożono 4 kadry.', 'komunikat z liczbą');
   const wydruk = await strona.evaluate(() => { const w = window.seriodruk.edytor.wydruk; return [w.szerokosc_mm, w.wysokosc_mm]; });
   let kadry = await kadryStrony(strona);
   assert.equal(kadry.length, 4, 'cztery kadry');
@@ -51,11 +50,12 @@ test('komiks: pasek tylko w komiksie, kadry z układu, podział kadru, scenarius
   const ostrzezeniaKadrow = () => strona.evaluate(() => { const e = window.seriodruk.edytor; e.przeliczOstrzezenia(); const k = new Set(e.canvas.getObjects().filter((o) => o.kadr_nr).map((o) => o.id)); return e.ostrzezenia.filter((x) => k.has(x.id)).map((x) => x.typ); });
   assert.deepEqual(await ostrzezeniaKadrow(), [], 'kadry przy marginesie bez ostrzeżeń (obrys się nie liczy)');
 
-  // Na spad: kadry przy krawędzi wychodzą poza stronę (spad 3 mm).
+  // Bez marginesów: kadry przy krawędzi wychodzą poza stronę (spad 3 mm).
   await strona.click('[data-akcja="komiks-kadry"]');
-  await dlg.locator('.uklad-kadrow').nth(1).click();
-  await dlg.locator('input[name="spad"]').check({ force: true });
-  await dlg.locator('button[value="tak"]').click();
+  await dlg.locator('.uklad-strony').first().waitFor();
+  await dlg.locator('.uklad-strony[data-uklad="2-rzedy"]:not([data-rozkladowka])').click();
+  await dlg.locator('label:has(input[name="wyglad-ukladu"][value="bez-ramek"])').click();
+  await dlg.locator('[data-rola="na-tej-stronie"]').click();
   await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr).length === 2);
   kadry = await kadryStrony(strona);
   assert.equal(kadry.length, 2, 'nowy układ zastępuje stary');
@@ -73,7 +73,7 @@ test('komiks: pasek tylko w komiksie, kadry z układu, podział kadru, scenarius
     await strona.mouse.click(p.x, p.y);
   };
   await strona.click('[data-akcja="komiks-kadry"]');
-  await dlg.locator('button[value="podziel"]').click();
+  await dlg.locator('button:has-text("Podziel kadr")').click();
   await strona.waitForFunction(() => document.querySelector('[data-akcja="komiks-kadry"]').getAttribute('aria-pressed') === 'true');
   await kliknij(20, 40);
   await kliknij(120, 60);
