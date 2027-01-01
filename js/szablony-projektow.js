@@ -12,6 +12,7 @@ import { siatkaKadrow, elementKadru, UKLADY_KADROW } from './kadry.js';
 import { zapiszKarte } from './postacie.js';
 import { KOLUMNY_SCENARIUSZA, UJECIA } from './komiks-scenariusz.js';
 import { t, biezacyJezyk } from './jezyk.js';
+import { jakoscNowegoKomiksu } from './komiks-ai.js';
 
 export const FORMATY_KSIAZKI = [
   ['148x210', 'A5 – 148 × 210 mm'],
@@ -148,6 +149,7 @@ const U = (id) => UJECIA[id][biezacyJezyk()] || UJECIA[id].pl; // nazwa ujęcia 
 export function komiksWBloku(p, blok, { przyklad = true } = {}) {
   blok.typ = 'komiks';
   blok.nazwa = 'Komiks';
+  jakoscNowegoKomiksu(p);
   stylKomiksu(p, 'dialog');
   stylKomiksu(p, 'efekt');
   const w = blok.wydruk; const m = 10;

@@ -367,6 +367,10 @@ test('egzekwowanie regulaminu: blokada konta w przekaźniku plików, pliki dowol
   assert.equal(r.status, 403);
   assert.equal((await r.json()).kod, 'konto_zablokowane');
   assert.equal((await zapytaj(`/pliki/${A}/${P1}/obraz1`, { token: 'tA' })).status, 200, 'odczyt własnych plików zostaje');
+  r = await zapytaj(`/podglady/${A}/${P1}/0123456789abcdef/strona-1.webp`, { metoda: 'PUT', token: 'tA', tresc: Buffer.from('x') });
+  assert.equal(r.status, 403, 'zablokowane konto nie wgrywa obrazów linku');
+  assert.equal((await r.json()).kod, 'konto_zablokowane');
+  assert.equal((await zapytaj(`/podglady/${A}/${P1}/0123456789abcdef/manifest.json`, { metoda: 'DELETE', token: 'tA' })).status, 403, 'ani ich nie usuwa');
 
   // Panel: bez dobrego klucza – 403; lista, podgląd, usunięcie pliku i całego folderu projektu.
   assert.equal((await zapytaj(`/pliki/_admin/lista?prefiks=${A}/`, { naglowki: { 'x-service-key': 'zgadywany' } })).status, 403);
