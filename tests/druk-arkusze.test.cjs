@@ -139,6 +139,12 @@ test('PDF do czytania: zakładki z sekcji i nagłówków, link elementu, klikaln
   assert.equal(await strona.locator('#pdf-plan-arkuszy .arkusz-planu').count(), 2, '4 strony → 1 arkusz, przód i tył');
   assert.match(await strona.textContent('#pdf-opis-arkuszy'), /1 arkusz do druku dwustronnego/);
   assert.equal(await strona.isDisabled('#form-pdf [name=nawigacja]'), true, 'arkusze – bez linków');
+  // Złe pole (pełzanie ponad 5 mm) zatrzymuje „Eksportuj” ze stopki okna Eksport – komunikat przy polu, okno zostaje.
+  await strona.fill('#form-pdf [name=pelzanie]', '40');
+  await strona.click('#pdf-eksportuj');
+  await strona.waitForSelector('#form-pdf [name=pelzanie][aria-invalid=true]');
+  assert.equal(await strona.isVisible('#dlg-eksport'), true, 'okno zostaje otwarte');
+  await strona.fill('#form-pdf [name=pelzanie]', '0');
   await Promise.all([strona.waitForEvent('download'), strona.click('#pdf-eksportuj')]);
   await strona.waitForSelector('#dlg-eksport', { state: 'hidden' });
   const arkusze = await strona.evaluate(async () => {

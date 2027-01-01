@@ -81,7 +81,9 @@ function wykonaj(akcja) {
 async function eksportuj() {
   const f = formatEksportu(widok.wybrany);
   if (!f) return;
-  if (f.id === 'pdf') { oknoPdf?.eksportuj(); return; } // okno zamyka się samo po zrobieniu pliku
+  // PDF: zatwierdzenie formularza przechodzi przez sprawdzanie pól (js/kontrolki.js – np. pełzanie ponad 5 mm
+  // zatrzymuje eksport z komunikatem przy polu); jego onSubmit woła eksport. Okno zamyka się samo po zrobieniu pliku.
+  if (f.id === 'pdf') { const form = $('#form-pdf'); if (form) form.requestSubmit(); else oknoPdf?.eksportuj(); return; }
   const z = widok.zakres;
   if (f.wyborZakresu && !z.ile) return; // pusty zakres – przycisk i tak wyłączony
   const opcje = f.wyborZakresu ? { zakres: z.tryb, sekcje: z.wybrane, strony: z.strony } : {};
