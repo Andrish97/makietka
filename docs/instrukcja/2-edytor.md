@@ -1426,8 +1426,8 @@ W szablonie wybierasz **Formę** komiksu:
 **Format najpierw.** Format stron komiksu ustawiasz w ustawieniach sekcji (→ 10.4): karty z kształtem strony – A4, A5,
 B5, **Zeszyt amerykański** (168 × 260 mm), **Album europejski** (216 × 285 mm), **Powieść graficzna** (170 × 240 mm),
 **Manga (B6)** (128 × 182 mm), **Ekran 16:9** (320 × 180 mm), **Ekran 4:3** (240 × 180 mm) albo **Własny** – i obok
-**Pionowo / Poziomo**. Format ekranu to slajdy: bez spadu, a ich układy zajmują cały ekran, bez marginesów i przerw
-(tak samo każda sekcja bez spadu w proporcji 16:9 albo 4:3). Od formatu zależą propozycje układów stron.
+**Pionowo / Poziomo**. Format ekranu to slajdy: bez spadu, a kadry w ich układach idą bez marginesów – zostają tylko przerwy
+(tak samo w każdej sekcji bez spadu w proporcji 16:9 albo 4:3). Od formatu zależą propozycje układów stron.
 
 ![Strona komiksu z kadrami i dymkami; na pasku Układ, Dymek i Komiks](k-komiks.png)
 
@@ -1563,8 +1563,8 @@ stoi w którym miejscu.
 **1. Dodaj stronę z układu.** [Układ] na pasku otwiera okno **Układ strony** z propozycjami dla formatu sekcji – podziały
 na ułamki strony (cała, połówki, trzecie, ćwiartki, pasy i kolumny), osobno dla strony pionowej, poziomej i kwadratowej.
 Pod układami pojedynczej strony są układy całej **Rozkładówki** (także z kadrami przez grzbiet); gdy sekcja ma strony
-pojedyncze, [Włącz rozkładówki] to zmienia. Dla slajdów są układy: 1 kadr, 2 kadry, 2/3 + 1/3 i 1/3 + 2/3. Poza slajdami w tym samym
-oknie ustawiasz **Wygląd kadrów** (**Ramki** albo **Bez marginesów – tylko przerwy**) i **Odstęp między kadrami**, a [Podziel kadr] dzieli kadr
+pojedyncze, [Włącz rozkładówki] to zmienia. Dla slajdów są układy: 1 kadr, 2 kadry, 2/3 + 1/3 i 1/3 + 2/3. W tym samym
+oknie ustawiasz **Wygląd kadrów** (**Ramki** albo **Bez marginesów – tylko przerwy**) (poza slajdami) i **Odstęp między kadrami**, a [Podziel kadr] dzieli kadr
 linią.
 
 - [Dodaj stronę] (albo [Dodaj rozkładówkę]) dodaje za bieżącą stroną nową stronę z pustymi miejscami na ujęcia.

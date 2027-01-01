@@ -140,7 +140,7 @@ export function ulozUklad(uklad, { rozkladowka = false, rynna = 4, wyglad = 'ram
   const w = slajd || wyglad === 'slajdy' ? 'bez-ramek' : wyglad;
   const obszarNa = (i, bok) => {
     const a = obszarStrony(i);
-    if (slajd) return { x: a.x0, y: 0, w: a.strona.w, h: a.strona.h }; // slajd: cały ekran, bez marginesów i przerw
+    if (slajd) return { x: a.x0, y: 0, w: a.strona.w, h: a.strona.h }; // slajd: bez marginesów (ekran nie ma spadu), przerwy zostają
     if (w === 'ramki') return a.obszar;
     let x = a.x0 - a.spad; let x1 = a.x0 + a.strona.w + a.spad;
     if (bok === 'lewa') x1 = a.x0 + a.strona.w; // na grzbiecie bez spadu
@@ -148,7 +148,7 @@ export function ulozUklad(uklad, { rozkladowka = false, rynna = 4, wyglad = 'ram
     return { x, y: -a.spad, w: x1 - x, h: a.strona.h + 2 * a.spad };
   };
   const obszary = dwie ? [obszarNa(0, 'lewa'), obszarNa(1, 'prawa')] : obszarNa(strony[0]);
-  const r = slajd ? 0 : rynna;
+  const r = rynna;
   const nowe = prostokatyUkladu(uklad, obszary, r).map((q, i) => nowyKadr(punktyProstokata(q), i + 1, w));
   nowe.forEach((k, i) => edytor.canvas.insertAt(i, k));
   for (const i of strony) przenumeruj(i);

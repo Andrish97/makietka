@@ -246,7 +246,7 @@ test('zmiana formatu komiksu w ustawieniach sekcji: ostrzeżenie o uciętych kad
   assert.deepEqual(bledy, []);
 });
 
-test('format ekranu w ustawieniach sekcji: slajdy bez spadu, układ na cały ekran bez marginesów i przerw', async (t) => {
+test('format ekranu w ustawieniach sekcji: slajdy bez spadu, układ bez marginesów, z przerwą', async (t) => {
   const { strona, bledy } = await otworz(t);
   await nowyKomiks(strona);
   await strona.locator('[data-akcja="wydruk"]').first().evaluate((b) => b.click());
@@ -262,7 +262,9 @@ test('format ekranu w ustawieniach sekcji: slajdy bez spadu, układ na cały ekr
   await strona.locator('.pasek-narzedzi [data-akcja="komiks-kadry"]').click();
   const dlg = strona.locator('#dlg-komiks-uklad[open]');
   await dlg.waitFor();
-  assert.equal(await dlg.locator('.ustawienia-ukladu').count(), 0, 'bez wyboru ramek i przerwy');
+  assert.equal(await dlg.locator('.uklad-strony:not([data-rozkladowka])').count(), 4, 'cztery układy slajdu');
+  assert.equal(await dlg.locator('[name="wyglad-ukladu"]').count(), 0, 'bez wyboru ramek');
+  assert.equal(await dlg.locator('[name="rynna-ukladu"]').count(), 1, 'przerwa do ustawienia');
   if (process.env.ZRZUT9) await strona.screenshot({ path: process.env.ZRZUT9 });
   await dlg.locator('.uklad-strony[data-uklad="23-13"]:not([data-rozkladowka])').click();
   await dlg.locator('[data-rola="na-tej-stronie"]').click();
@@ -271,6 +273,6 @@ test('format ekranu w ustawieniach sekcji: slajdy bez spadu, układ na cały ekr
     .map((o) => { const r = o.getBoundingRect(); const z = window.seriodruk.edytor.canvas.getZoom?.() || 1; return o.aCoords ? [o.aCoords.tl.x, o.aCoords.tl.y, o.aCoords.br.x, o.aCoords.br.y].map((v) => Math.round(v)) : [r.left / z, r.top / z]; })
     .sort((a, b) => a[0] - b[0]));
   const x0 = k[0][0];
-  assert.deepEqual(k.map((q) => q.map((v, i) => (i % 2 === 0 ? v - x0 : v))), [[0, 0, 213, 180], [213, 0, 320, 180]]);
+  assert.deepEqual(k.map((q) => q.map((v, i) => (i % 2 === 0 ? v - x0 : v))), [[0, 0, 211, 180], [215, 0, 320, 180]]);
   assert.deepEqual(bledy, []);
 });
