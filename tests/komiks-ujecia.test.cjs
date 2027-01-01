@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { pathToFileURL } = require('node:url');
-const { otworz } = require('./pomoc.cjs');
+const { pokazDzial, otworz } = require('./pomoc.cjs');
 
 const modul = (p) => import(pathToFileURL(path.join(__dirname, '..', 'js', p)).href);
 
@@ -293,6 +293,7 @@ test('formaty druku komiksu: przełącznik wersji, ze slajdów wprost na mangę,
   const nazwa = await strona.evaluate(async () => (await import('./js/app/panel-strony.js')).nazwaFormatu(window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk));
   assert.equal(nazwa, 'Manga (B6)');
   await strona.evaluate(async () => { const x = window.seriodruk.stan.projekt; (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(x.sekcje.find((s) => s.typ === 'komiks').id); });
+  await pokazDzial(strona, '#dlg-sekcja select[name="format"]');
   const sel = strona.locator('#dlg-sekcja select[name="format"]');
   await sel.waitFor();
   assert.equal(await sel.inputValue(), 'komiks-manga');

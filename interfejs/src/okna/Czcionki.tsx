@@ -6,6 +6,7 @@ import { t as tJs } from '../../../js/jezyk.js';
 import { Ikona } from '../komponenty/Ikona';
 import { Przycisk } from '../komponenty/Przycisk';
 import { useJezyk } from '../komponenty/jezyk';
+import { Dzialy } from '../komponenty/Dzialy';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
@@ -35,9 +36,15 @@ export function OknoCzcionek({ akcje }: { akcje: AkcjeCzcionek }) {
         <h2 id="czcionki-tytul">{t('dlgCzcionki.czcionki')}</h2>
         <button type="button" className="przycisk-ikona x-okna" id="czcionki-zamknij" data-ikona="zamknij" aria-label={t('czcionkiZamknij.zamknij')} onClick={akcje.zamknij}><Ikona nazwa="zamknij" /></button>
       </div>
+      {/* Działy (komponenty/Dzialy.tsx): czcionki projektu, moje czcionki z innych projektów, zestaw Makietki. */}
+      <Dzialy etykieta={t('dlgCzcionki.dzialy')} dzialy={[
+        { id: 'projekt', nazwa: t('dlgCzcionki.dzialProjekt'), ikona: 'tekst', licznik: new Set(s.wlasne.map((c) => c.rodzina)).size },
+        { id: 'moje', nazwa: t('dlgCzcionki.dzialMoje'), ikona: 'chmura', licznik: s.moje.length },
+        { id: 'zestaw', nazwa: t('dlgCzcionki.dzialZestaw'), ikona: 'pobierz', licznik: s.zestaw.length },
+      ]}>
       {/* Stały napis ze słownika (z <code>) – bez danych użytkownika. */}
-      <p className="ciche" dangerouslySetInnerHTML={{ __html: t('czcionkiOkno.wstep') }} />
-      <fieldset className="grupa-pol">
+      <p data-dzial="projekt" className="ciche" dangerouslySetInnerHTML={{ __html: t('czcionkiOkno.wstep') }} />
+      <fieldset data-dzial="projekt" className="grupa-pol">
         <legend>{t('dlgCzcionki.wlasneCzcionkiProjektu')}</legend>
         {s.wlasne.length > 0 && <ul className="lista-czcionek" id="czcionki-wlasne">
           {s.wlasne.map((c) => (
@@ -55,7 +62,7 @@ export function OknoCzcionek({ akcje }: { akcje: AkcjeCzcionek }) {
         {!s.wlasne.length && <p className="podpowiedz" id="czcionki-pusto">{t('czcionkiPusto.nieWgranoJeszczeZadnej')}</p>}
         <div className="rzad-przyciskow"><Przycisk id="czcionki-wgraj" rodzaj="glowny" ikona="wyslij" onClick={akcje.wgraj}>{t('czcionkiWgraj.wgrajPlikiCzcionek')}</Przycisk></div>
       </fieldset>
-      <fieldset className="grupa-pol">
+      <fieldset data-dzial="moje" className="grupa-pol">
         <legend>{t('dlgCzcionki.mojeCzcionkiZInnych')}</legend>
         {s.moje.length > 0 && <ul className="lista-czcionek moje" id="czcionki-moje">
           {s.moje.map((c) => (
@@ -69,7 +76,7 @@ export function OknoCzcionek({ akcje }: { akcje: AkcjeCzcionek }) {
         </ul>}
         {!s.moje.length && <p className="podpowiedz" id="czcionki-moje-pusto">{t('czcionkiMojePusto.tuPojawiaSieCzcionki')}</p>}
       </fieldset>
-      <fieldset className="grupa-pol">
+      <fieldset data-dzial="zestaw" className="grupa-pol">
         <legend>{t('dlgCzcionki.zestawCzcionekMakietki')}</legend>
         <p className="podpowiedz">{t('dlgCzcionki.oficjalnyZestawAplikacjiTen')}</p>
         <ul className="lista-czcionek zestaw" id="czcionki-zestaw">
@@ -84,6 +91,7 @@ export function OknoCzcionek({ akcje }: { akcje: AkcjeCzcionek }) {
         </ul>
         <div className="rzad-przyciskow"><Przycisk id="czcionki-pobierz-zestaw" ikona="pobierz" onClick={() => akcje.pobierzZestaw()}>{t('czcionkiPobierzZestaw.pobierzCalyZestawZip')}</Przycisk></div>
       </fieldset>
+      </Dzialy>
     </div>
   );
 }

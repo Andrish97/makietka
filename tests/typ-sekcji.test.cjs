@@ -6,7 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 const modul = (p) => import(pathToFileURL(path.join(__dirname, '..', p)).href);
 
@@ -115,10 +115,15 @@ test('aplikacja: karty typów w oknie sekcji, wyklejka z typu, pliki PDF według
   await nowyProjekt(strona, 'Typy');
   await strona.evaluate(async () => (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(null));
   await strona.waitForSelector('#dlg-sekcja[open]');
+  await pokazDzial(strona, '#dlg-sekcja .karta-typu');
   assert.ok(await strona.locator('#dlg-sekcja .karta-typu').count() >= 12);
+  await pokazDzial(strona, '#dlg-sekcja input[name="typ"]:checked');
   assert.equal(await strona.inputValue('#dlg-sekcja input[name="typ"]:checked'), 'zwykla');
+  await pokazDzial(strona, '#dlg-sekcja .karta-typu[data-typ="wyklejka_tylna"]');
   await strona.click('#dlg-sekcja .karta-typu[data-typ="wyklejka_tylna"]');
+  await pokazDzial(strona, '#sekcja-specjalna:not([hidden])');
   await strona.waitForSelector('#sekcja-specjalna:not([hidden])');
+  await pokazDzial(strona, '#sekcja-format');
   assert.equal(await strona.isVisible('#sekcja-format'), false);
   await strona.click('#zapisz-sekcje');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.some((s) => s.typ === 'wyklejka_tylna' && s.specjalna?.wynik));
@@ -132,9 +137,13 @@ test('aplikacja: karty typów w oknie sekcji, wyklejka z typu, pliki PDF według
   // Wkładka: pola papieru tylko dla tego typu.
   await strona.evaluate(async () => (await import('./js/app/sekcje.js')).otworzUstawieniaSekcji(null));
   await strona.waitForSelector('#dlg-sekcja[open]');
+  await pokazDzial(strona, '#pole-papier-wkladki');
   assert.equal(await strona.isVisible('#pole-papier-wkladki'), false);
+  await pokazDzial(strona, '#dlg-sekcja .karta-typu[data-typ="wkladka"]');
   await strona.click('#dlg-sekcja .karta-typu[data-typ="wkladka"]');
+  await pokazDzial(strona, '#pole-papier-wkladki');
   assert.equal(await strona.isVisible('#pole-papier-wkladki'), true);
+  await pokazDzial(strona, '#dlg-sekcja input[name="rola_gramatura"]');
   await strona.fill('#dlg-sekcja input[name="rola_gramatura"]', '170');
   await strona.click('#zapisz-sekcje');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.some((s) => s.typ === 'wkladka'));

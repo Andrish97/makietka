@@ -142,6 +142,76 @@ dialog .formularz > :where(*) { flex-shrink: 0; }
 dialog h2 { font-size: 19px; }
 .dialog-szeroki { width: min(620px, calc(100vw - 24px)); }
 
+/* ---------- Działy długiego okna (interfejs/src/komponenty/Dzialy.tsx) ----------
+   Długi formularz podzielony na działy: na komputerze lista działów po lewej i treść jednego działu po prawej, okno ma
+   stałą wysokość (przełączanie nie zmienia jego rozmiaru), przewija się tylko treść działu. Na wąskim ekranie i w
+   zasłonce działy to przewijany w poziomie rząd przyklejony u góry. Nieaktywne działy chowa atrybut (DOM zostaje). */
+.dz-tresc { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* Działy wypełniają okno – stopka zostaje na samym dole także przy krótkim dziale. */
+.formularz > .dzialy { flex: 1 0 auto; }
+.dz-tresc > [data-dzial]:not([data-dzial-aktywny]) { display: none !important; } /* także podpowiedzi z własnym display (zwijane) */
+.dz-tresc > fieldset.grupa-pol[data-dzial] { border-top: 0; padding-top: 0; }
+.dz-tresc > fieldset.grupa-pol[data-dzial] > legend { display: none; }
+.dz-lista { display: flex; gap: 4px; min-width: 0; }
+.dz-pozycja {
+  display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 7px 10px; border: 0; border-radius: var(--r-s);
+  background: none; color: var(--tusz-2); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+  transition: background var(--czas), color var(--czas);
+}
+.dz-pozycja svg { flex: none; width: 17px; height: 17px; color: var(--cichy); }
+.dz-pozycja > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .dz-pozycja:not([aria-selected="true"]):hover { background: var(--powierzchnia); color: var(--tusz); } }
+.dz-pozycja[aria-selected="true"] { background: var(--akcent-tlo); color: var(--akcent); font-weight: 600; box-shadow: inset 3px 0 0 var(--akcent); }
+.dz-pozycja[aria-selected="true"] svg { color: var(--akcent); }
+.dz-naglowek { margin: 14px 10px 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--cichy); }
+@media (max-width: 819.98px) { .dz-naglowek { display: none; } }
+:root[data-zaslonka] .dz-naglowek { display: none; }
+.dz-pozycja > .dz-licznik { flex: none; margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--powierzchnia); color: var(--cichy); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; }
+.dz-pozycja[aria-selected="true"] > .dz-licznik { background: var(--powierzchnia); color: var(--akcent); }
+/* Czcionki zestawu w dziale: na szerokim oknie dwie kolumny kart. */
+@media (min-width: 820px) { :root:not([data-zaslonka]) .dz-tresc .lista-czcionek.zestaw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dz-pozycja:focus-visible { outline: 2px solid var(--akcent); outline-offset: -2px; }
+@media (min-width: 820px) {
+  :root:not([data-zaslonka]) dialog:has(.formularz > .dzialy:not(.dz-poziomo)) { width: min(940px, calc(100vw - 24px)); height: min(760px, calc(100dvh - 24px)); overflow: hidden; }
+  :root:not([data-zaslonka]) dialog[open]:has(.formularz > .dzialy:not(.dz-poziomo)) { display: flex; flex-direction: column; }
+  :root:not([data-zaslonka]) dialog:has(.formularz > .dzialy:not(.dz-poziomo)) > .formularz { flex: 1 1 auto; min-height: 0; }
+  :root:not([data-zaslonka]) .formularz > .dzialy:not(.dz-poziomo) {
+    flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 232px minmax(0, 1fr); margin: 0 -24px -4px; border-top: 1px solid var(--linia);
+  }
+  :root:not([data-zaslonka]) .dzialy:not(.dz-poziomo) > .dz-lista { flex-direction: column; padding: 12px 10px; overflow-y: auto; border-right: 1px solid var(--linia); background: var(--powierzchnia-2); }
+  :root:not([data-zaslonka]) .dzialy:not(.dz-poziomo) > .dz-tresc { overflow-y: auto; overscroll-behavior: contain; padding: 18px 24px 20px; }
+}
+/* Wąski ekran i zasłonka: rząd działów u góry przewijanej treści. */
+@media (max-width: 819.98px) {
+  .dzialy > .dz-lista { position: sticky; top: 0; z-index: 2; overflow-x: auto; scrollbar-width: none; margin: 0 -24px; padding: 2px 24px 10px; background: var(--powierzchnia); border-bottom: 1px solid var(--linia); }
+  .dzialy > .dz-tresc { padding-top: 14px; }
+}
+:root[data-zaslonka] .dzialy > .dz-lista { position: sticky; top: 0; z-index: 2; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 10px; background: var(--powierzchnia); border-bottom: 1px solid var(--linia); }
+:root[data-zaslonka] .dzialy > .dz-tresc { padding-top: 14px; }
+/* Zasłonka z działami ma stałą wysokość – przełączanie działów nie podnosi jej i nie opuszcza. */
+:root[data-zaslonka] dialog:has(.formularz > .dzialy) { height: calc(var(--widok-h, 100dvh) - 10px - var(--bezp-gora)); }
+@media (min-width: 601px) { :root[data-zaslonka] dialog:has(.formularz > .dzialy) { height: min(88dvh, 920px); } }
+@media (min-width: 601px) { :root[data-zaslonka] .dzialy > .dz-lista { margin: 0 -24px; padding-inline: 24px; } }
+.dzialy > .dz-lista::-webkit-scrollbar { display: none; }
+@media (max-width: 819.98px) {
+  .dzialy > .dz-lista .dz-pozycja { flex: none; min-height: 36px; padding: 6px 12px; border: 1px solid var(--linia); border-radius: 999px; box-shadow: none; }
+  .dzialy > .dz-lista .dz-pozycja[aria-selected="true"] { border-color: var(--akcent); }
+}
+:root[data-zaslonka] .dzialy > .dz-lista .dz-pozycja { flex: none; min-height: 36px; padding: 6px 12px; border: 1px solid var(--linia); border-radius: 999px; box-shadow: none; }
+:root[data-zaslonka] .dzialy > .dz-lista .dz-pozycja[aria-selected="true"] { border-color: var(--akcent); }
+/* Działy w części okna (poziomo): zawsze rząd zakładek nad treścią, bez przyklejania i wychodzenia na brzegi. */
+.dzialy.dz-poziomo > .dz-lista, :root[data-zaslonka] .dzialy.dz-poziomo > .dz-lista { position: static; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 0 0 12px; border-bottom: 1px solid var(--linia); background: none; }
+.dzialy.dz-poziomo > .dz-lista .dz-pozycja, :root[data-zaslonka] .dzialy.dz-poziomo > .dz-lista .dz-pozycja { flex: none; min-height: 34px; padding: 5px 12px; border: 1px solid var(--linia); border-radius: 999px; box-shadow: none; }
+.dzialy.dz-poziomo > .dz-lista .dz-pozycja[aria-selected="true"], :root[data-zaslonka] .dzialy.dz-poziomo > .dz-lista .dz-pozycja[aria-selected="true"] { border-color: var(--akcent); }
+.dzialy.dz-poziomo > .dz-tresc, :root[data-zaslonka] .dzialy.dz-poziomo > .dz-tresc { padding-top: 14px; }
+.formularz > .dzialy.dz-poziomo, .ls-szczegoly > .dzialy { flex: 0 0 auto; }
+/* Okno z działami w części (np. Zestaw marki): stała wysokość na komputerze, stopka na dole, przewija się całe okno. */
+@media (min-width: 820px) {
+  :root:not([data-zaslonka]) dialog:has(.dz-poziomo) { height: min(760px, calc(100dvh - 24px)); }
+  :root:not([data-zaslonka]) dialog:has(.dz-poziomo) > .formularz { min-height: 100%; }
+  :root:not([data-zaslonka]) dialog:has(.dz-poziomo) > .formularz > .lista-szczegoly { flex: 1 0 auto; }
+}
+
 /* ---------- Lista i szczegóły ----------
    Okna, w których wybiera się jedną pozycję z listy, edytuje ją albo dodaje nową (linki podglądu, klucze, osoby…).
    Lista (.ls-kolumna-listy) i szczegóły wybranej pozycji (.ls-szczegoly) są wyraźnie oddzielone; nagłówek szczegółów

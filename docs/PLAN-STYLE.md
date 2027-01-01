@@ -40,4 +40,10 @@ komponentów (katalog-komponentow.html).
   link, element listy z przyciskiem ⋯ (to samo menu w miejscu wskaźnika), reszta okna.
 - Podpowiedzi (`js/dymki.js`) w trzech odmianach w jednym wyglądzie: sama nazwa, nazwa ze skrótem, nazwa
   z opisem (albo z powodem, dla którego czynność teraz nie działa). Przykłady w katalogu komponentów.
+- Długie okna w działach (zasada Andrzeja z 1.01.2027, `interfejs/src/komponenty/Dzialy.tsx`, style `.dzialy`, `.dz-*`):
+  na komputerze lista działów po lewej i treść jednego działu po prawej, okno ma stałą wysokość; na telefonie
+  działy to rząd zakładek pod tytułem, główne przyciski zostają w stopce. W części okna (szczegóły „Lista
+  i szczegóły”, np. Zestaw marki) zakładki w rzędzie także na komputerze (`poziomo`). Elementy działu mają
+  `data-dzial`, DOM zostaje (stary kod sięga do pól), pole z błędem pokazuje swój dział (`pokaz-pole` z
+  `js/kontrolki.js`). Dziś: Ustawienia sekcji, Czcionki, Wzorce stron, Zestaw marki. Test: `tests/dzialy-okien.test.cjs`.
 - Mapa ekranów, adresów i przekierowań: `docs/MAPA-EKRANOW.md` (pilnuje jej `tests/mapa-ekranow.test.cjs`).

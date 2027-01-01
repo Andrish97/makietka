@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt } = require('./pomoc.cjs');
+const { pokazDzial, otworz, nowyProjekt } = require('./pomoc.cjs');
 
 test('własne kontrolki: lista rozwijana (mysz, klawiatura, grupy) i wybór koloru zamiast systemowych', async (t) => {
   const { strona, bledy } = await otworz(t);
@@ -145,6 +145,7 @@ test('dymki z podpowiedzią zamiast systemowych: najechanie myszą, Tab, Esc, zm
   await strona.keyboard.press('Escape');
   // Okno dialogowe: dymek jest w oknie (inaczej leżałby pod nim).
   await strona.click('[data-akcja="wydruk"]');
+  await pokazDzial(strona, 'dzial:format'); // przycisk „Obróć” z podpowiedzią jest w dziale Format
   // Pierwszy WIDOCZNY element z podpowiedzią; przewinięcie okna chowa dymek, więc najpierw przewijamy, potem najeżdżamy.
   const zTytulem = strona.locator('dialog[open] button[title]:visible, dialog[open] label[title]:visible').first();
   await zTytulem.waitFor();
@@ -242,11 +243,15 @@ test('formularze: komunikat błędu pod polem po polsku zamiast systemowego dymk
   await nowyProjekt(strona, 'Formularze');
   await strona.click('[data-akcja="wydruk"]');
   await strona.waitForSelector('#dlg-sekcja[open]');
+  await pokazDzial(strona, '#dlg-sekcja input[name=szerokosc_mm]');
   await strona.fill('#dlg-sekcja input[name=szerokosc_mm]', '5');
   await strona.click('#zapisz-sekcje');
   assert.equal(await strona.locator('#dlg-sekcja[open]').count(), 1);
+  await pokazDzial(strona, '#dlg-sekcja .blad-pola');
   assert.equal(await strona.textContent('#dlg-sekcja .blad-pola'), 'Szerokość: od 20 do 1000 mm.');
+  await pokazDzial(strona, '#dlg-sekcja input[name=szerokosc_mm]');
   await strona.fill('#dlg-sekcja input[name=szerokosc_mm]', '150');
+  await pokazDzial(strona, '#dlg-sekcja .blad-pola');
   assert.equal(await strona.locator('#dlg-sekcja .blad-pola').count(), 0);
   // Formularze z własną obsługą błędów (np. logowanie) nie są ruszane.
   assert.equal(await strona.evaluate(() => document.querySelector('#form-logowania')?.dataset.sprawdzanie), undefined);
