@@ -14,7 +14,6 @@ import { przejdzDoStrony } from './lista-stron.js';
 import { zapiszGdziekolwiek, pokazProjekty, wpisyProjektow, wczytajProjektZWpisu } from './projekty.js';
 import { t, jezykDat } from '../jezyk.js';
 import { zDzierzawa, mozeSam, potwierdzAktualne, SPOKOJ_PO_ZMIANIE_MS } from './prace-w-tle.js';
-import { ustawPasekPodgladu, stanPaskaPodgladu } from '../pasek-podgladu.js';
 import { zamontuj, flushSync } from '../react/wyspy.js';
 import { dodajUchwyt } from '../zaslonki.js';
 
@@ -34,7 +33,6 @@ export async function doEdycji(idStrony) {
 // opcje.nrStrony: numer strony w wydruku, na której podgląd ma się otworzyć (z listy uwag przed drukiem).
 export async function pokazPodglad(opcje = null) {
   if (!stan.projekt) return;
-  if (stan.projekt.sekcje?.some((x) => x.komiks_wersja === 'slajdy')) (await import('./komiks-narzedzia.js')).synchronizujWersje(); // dymki w obu wersjach (#467)
   const nrStrony = Number.isInteger(opcje?.nrStrony) ? opcje.nrStrony : null;
   await zapiszTeraz();
   const biezaca = stan.tryb === 'strona' ? biezacaStrona().id : null;
@@ -43,43 +41,6 @@ export async function pokazPodglad(opcje = null) {
   document.title = t('podgladEkran.podglad', { nazwa: stan.projekt.nazwa, NAZWA });
   podglad.pokazProjekt(stan.projekt, biezaca, nrStrony, odciskPodgladu);
   $('#podglad-tresc').focus({ preventScroll: true });
-  odswiezWersjePodgladu();
-}
-
-// Komiks w trybie „książka + slajdy” (#460): w podglądzie przełącznik Druk / Slajdy – te same ujęcia składają się
-// w strony albo w slajdy, podgląd pokazuje wynik od razu.
-async function odswiezWersjePodgladu() {
-  const p = stan.projekt;
-  const komiks = p?.sekcje?.some((s) => s.typ === 'komiks');
-  const wersja = stanPaskaPodgladu().wersja;
-  if (!komiks) { ustawPasekPodgladu({ wersja: { ...wersja, widoczna: false } }); return; }
-  const K = await import('./komiks-narzedzia.js');
-  const slajdy = K.dwieWersje(p) ? wersjaWPodgladzie === 'slajdy' : K.wersjaKomiksu(p) !== 'druk';
-  ustawPasekPodgladu({ wersja: { ...stanPaskaPodgladu().wersja, widoczna: K.trybKomiksu(p) === 'ksiazka-slajdy', slajdy } });
-}
-let wersjaWPodgladzie = 'druk';
-export async function przelaczWersjePodgladu(naSlajdy) {
-  const K = await import('./komiks-narzedzia.js');
-  const p = stan.projekt;
-  if (!p || K.trybKomiksu(p) !== 'ksiazka-slajdy') return;
-  // dwie sekcje (#467): w podglądzie są obie – przełącznik przewija do pierwszej strony wybranej wersji
-  if (K.dwieWersje(p)) {
-    wersjaWPodgladzie = naSlajdy ? 'slajdy' : 'druk';
-    const sek = naSlajdy ? K.sekcjaSlajdow(p) : p.sekcje.find((x) => x.typ === 'komiks' && x.komiks_wersja !== 'slajdy');
-    const pierwsza = p.strony.find((st) => st.sekcja === sek?.id);
-    if (pierwsza) document.querySelector(`#podglad-tresc .podglad-strona[data-id="${pierwsza.id}"]`)?.scrollIntoView({ block: 'start' });
-    odswiezWersjePodgladu();
-    return;
-  }
-  if ((K.wersjaKomiksu(p) !== 'druk') === naSlajdy) return;
-  const zajeta = (z) => ustawPasekPodgladu({ wersja: { ...stanPaskaPodgladu().wersja, zajeta: z } });
-  zajeta(true);
-  try {
-    await K.przelaczWersje(naSlajdy ? K.wersjaSlajdow(p) : 'druk');
-    await pokazPodglad();
-  } finally {
-    zajeta(false);
-  }
 }
 
 // Otwarty podgląd po zmianie projektu z innego urządzenia albo od AI (js/app/zapis.js: polaczZKontem).

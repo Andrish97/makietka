@@ -36,7 +36,6 @@ test('miejsca (moduł): domyślne z ujęcia, pakowanie na strony, podpowiedź, k
   assert.deepEqual(u.pakujUjecia([{ ref: 'a', miejsce: '1/3k' }, { ref: 'b', miejsce: '2/3k' }, { ref: 'c', miejsce: '1/3', nowaStrona: true }]).map((s) => s.map((c) => c.ref)), [['a', 'b'], ['c']]);
   // podpowiedź: zostało 1/6 – 1/6 dopełnia; zostało 1/2 w trybie książka + slajdy – 1/3 (zmieści się)
   assert.deepEqual(u.podpowiedzMiejsca(1 / 6, u.MIEJSCA_KSIAZKI), { miejsce: '1/6', dopelnia: true });
-  assert.deepEqual(u.podpowiedzMiejsca(1 / 2, u.MIEJSCA_KSIAZKA_SLAJDY), { miejsce: '1/3', dopelnia: false });
   assert.equal(u.podpowiedzMiejsca(0, u.MIEJSCA_KSIAZKI), null);
   // kształt z miejsca na A4 w marginesach (190 × 277): 1/3 pas ≈ 2:1 → 21:9 albo 16:9; 1/6 – prawie kwadrat
   const a4 = { x: 0, y: 0, w: 190, h: 277 };

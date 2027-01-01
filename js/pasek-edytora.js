@@ -12,7 +12,6 @@ let stan = {
   /** Przycisk formatu: „Główna · A5 · lewa”, wyłączony w trybie wzorca. */
   format: { opis: '', wylaczony: false },
   /** Przełącznik Druk / Slajdy komiksu (#462). */
-  wersja: { widoczna: false, slajdy: false },
 };
 const sluchacze = new Set();
 

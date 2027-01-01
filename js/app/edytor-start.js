@@ -24,7 +24,7 @@ import './ostrzezenia-danych.js';
 import { zasadyPl } from '../zasady-skladu.js'; // ostrzeżenia przy stronie po przeliczeniu danych (#418)
 import { otworzKomentarze, narzedzieKomentarz } from './komentarze.js'; // komentarze na stronach (#131D)
 import { obsluzAkcje, podlaczSkladanke } from './skladanka-narzedzia.js'; // narzędzia składanki (#233)
-import { obsluzAkcjeKomiksu, podlaczKomiks, synchronizujWersje, wersjeEksportu } from './komiks-narzedzia.js'; // narzędzia komiksu (#364)
+import { obsluzAkcjeKomiksu, podlaczKomiks, wersjeEksportu } from './komiks-narzedzia.js'; // narzędzia komiksu (#364)
 import { oknoGenerowania, menuAi, akcjaAi } from './generuj-obraz.js';
 import { menuPrzy } from './menu-przycisku.js'; // obraz z AI (#372), menu AI (#377)
 import { oknoKomiksu } from './komiks-okno.js'; // panel „Komiks” w prawej kolumnie (dawniej studio #377)
@@ -308,7 +308,7 @@ async function otworzOknoPdf() {
         projekt: () => stan.projekt,
         sekcja: () => (stan.tryb === 'strona' ? biezacaSekcja() : stan.projekt.sekcje[0]),
         // komiks w dwóch wersjach (#467): dymki przesunięte w jednej – także w drugiej, zanim powstanie plik
-        przedEksportem: () => { zapiszBiezacyCel(); synchronizujWersje(); },
+        przedEksportem: () => { zapiszBiezacyCel(); },
         // skrót „Wersja komiksu” (#468, #470): sekcja slajdów i czy jest druk
         wersjeKomiksu: () => wersjeEksportu(stan.projekt),
         zapiszProjekt: () => zaplanujZapis({ historia: false }), // zakres ostatniego eksportu w projekcie, bez kroku cofania
@@ -392,11 +392,7 @@ export const akcje = {
   'podglad-dopasuj': () => podglad.dopasuj(),
   'podglad-prezentacja': () => podglad.prezentuj(),
   // komiks książka + slajdy (#460): wersja w podglądzie
-  'podglad-druk': async () => (await import('./podglad-ekran.js')).przelaczWersjePodgladu(false),
-  'podglad-slajdy': async () => (await import('./podglad-ekran.js')).przelaczWersjePodgladu(true),
   // to samo w edytorze (#462)
-  'edytor-druk': async () => (await import('./komiks-narzedzia.js')).przelaczWersjeEdytora(false),
-  'edytor-slajdy': async () => (await import('./komiks-narzedzia.js')).przelaczWersjeEdytora(true),
   // Podgląd separacji (#131C) – strona widoczna w środku podglądu.
   'podglad-separacje': async () => {
     const tresc = $('#podglad-tresc');
