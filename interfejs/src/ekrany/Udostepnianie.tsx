@@ -106,7 +106,7 @@ export function OknoUdostepniania({ akcje }: { akcje: AkcjeUdostepniania }) {
             <p className="podpowiedz" id="udostepnij-stan">{o?.stanLinku && t(o.stanLinku)}</p>
           </div>
 
-          <fieldset className="ochrona-linku" id="udostepnij-ochrona" hidden={!mozna}>
+          <fieldset className="grupa-pol ochrona-linku" id="udostepnij-ochrona" hidden={!mozna}>
             <legend>{t('udostepnijOchrona.ochronaLinku')}</legend>
             <Przelacznik id="udostepnij-haslo-wl" wl={p.hasloWl} onZmiana={(w) => ustaw('hasloWl', w)}>{t('udostepnijOchrona.hasloBezNiegoPodgladu')}</Przelacznik>
             <label className="pole" id="udostepnij-haslo-pole" hidden={!p.hasloWl}><span>{t('udostepnijHasloPole.hasloDoLinku')}</span>
@@ -121,7 +121,7 @@ export function OknoUdostepniania({ akcje }: { akcje: AkcjeUdostepniania }) {
           </fieldset>
 
           {/* Znak wodny (#191): napis wtopiony w obrazy stron linku – oglądający nie usunie go z obrazu. */}
-          <fieldset className="ochrona-linku" id="udostepnij-znak" hidden={!mozna}>
+          <fieldset className="grupa-pol ochrona-linku" id="udostepnij-znak" hidden={!mozna}>
             <legend>{t('udostepnijZnak.znakWodny')}</legend>
             <Przelacznik id="udostepnij-znak-wl" wl={p.znakWl} onZmiana={(w) => ustaw('znakWl', w)}>{t('udostepnijZnak.napisUkosnieNaKazdej')}</Przelacznik>
             <label className="pole" id="udostepnij-znak-pole" hidden={!p.znakWl}><span>{t('udostepnijZnakPole.tekstZnakuWodnego')}</span>
@@ -138,7 +138,7 @@ export function OknoUdostepniania({ akcje }: { akcje: AkcjeUdostepniania }) {
           </fieldset>
 
           {/* Makieta 3D w linku (#325): czy oglądający ją widzi, w jakim rodzaju i ujęciu. */}
-          <fieldset className="ochrona-linku" id="udostepnij-makieta" hidden={!mozna}>
+          <fieldset className="grupa-pol ochrona-linku" id="udostepnij-makieta" hidden={!mozna}>
             <legend>{t('Makieta 3D w linku')}</legend>
             <Przelacznik id="udostepnij-makieta-wl" wl={p.makietaWl} onZmiana={(w) => ustaw('makietaWl', w)}>{t('Oglądający może obejrzeć makietę 3D')}</Przelacznik>
             <div id="udostepnij-makieta-pola" hidden={!p.makietaWl}>

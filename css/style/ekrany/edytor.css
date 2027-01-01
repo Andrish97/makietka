@@ -350,6 +350,8 @@
 .lista-uwag li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--linia); border-left: 3px solid var(--ostrzezenie); border-radius: var(--r-s); font-size: 14px; }
 .lista-uwag li:empty { display: none; }
 .lista-uwag .przyciski-uwagi { display: flex; gap: 6px; flex: none; }
+/* Wąskie okno: przyciski pod treścią uwagi, żeby tekst nie ściskał się do wąskiej kolumny. */
+@media (max-width: 600px) { .lista-uwag li { flex-direction: column; align-items: stretch; gap: 8px; } .lista-uwag .przyciski-uwagi { justify-content: flex-end; } }
 /* Składanka (#233): narzędzia tylko w jej sekcji; w trybie narzędzia kursor celownika. */
 .pasek-narzedzi .tylko-skladanka { display: none; }
 body.w-skladance .pasek-narzedzi .tylko-skladanka { display: inline-flex; }
@@ -429,8 +431,11 @@ body.w-komiksie.komiks-bez-kadrow .pasek-narzedzi [data-akcja="komiks-kadry"] { 
 .miniatury-komiksu { display: flex; gap: 6px; margin: 2px 0 8px; }
 .miniatury-komiksu img, .miniatury-komiksu .bez-obrazu { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--akcent-tlo); display: grid; place-items: center; font-weight: 700; color: var(--akcent); border: 2px solid var(--powierzchnia); box-shadow: 0 0 0 1px var(--linia); }
 @media (max-width: 560px) { .krok-komiksu { grid-template-columns: 1fr; } .nr-kroku { display: none; } }
-.menu-przycisku { min-width: 260px; z-index: 70; }
-.menu-przycisku button > span { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.menu-przycisku { min-width: 260px; max-width: min(360px, calc(100vw - 16px)); z-index: 70; }
+.menu-przycisku button > span { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; line-height: 1.3; min-width: 0; }
+/* Pozycja z opisem w dwóch liniach: oddech nad i pod, ikona przy tytule (menu [AI ▾] było ściśnięte). */
+.menu-przycisku button:has(small) { align-items: flex-start; padding-block: 7px; }
+.menu-przycisku button:has(small) > .ikona { margin-top: 1px; }
 .menu-przycisku small { font-size: 12px; }
 /* Scenariusz w studiu (#378, #450): spis stron → strony → kadry jako karty → kwestie jak rozmowa */
 .scenariusz-studio { flex: 1; min-height: 0; display: flex; flex-direction: column; }
