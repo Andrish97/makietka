@@ -379,10 +379,40 @@ button.zalacznik:hover { border-color: var(--akcent); color: var(--akcent); }
   #ekran-admin .admin-tresc .konto-uklad { grid-template-columns: minmax(0, 1fr); }
 }
 /* Jedna rama dla wszystkich zakładek (1.01.2027): pasek zakładek stoi zawsze w tym samym miejscu – wcześniej
-   skrzynka miała inny margines i szerokość niż reszta, więc boczne przyciski skakały przy przełączaniu. */
+   skrzynka miała inny margines i szerokość niż reszta, więc boczne przyciski skakały przy przełączaniu.
+   Na komputerze układ jak „działy” w długich oknach Makietki (Ustawienia sekcji, components.css .dz-*): boczna lista
+   na całą wysokość, ikona i nazwa w jednym wierszu, obok treść wybranej zakładki. */
 #ekran-admin .admin-tresc .konto-uklad { max-width: none; margin: 0; padding: 12px 16px 12px 12px; gap: 12px; }
 #ekran-admin .admin-nawigacja { top: 0; }
 #ekran-admin:not([data-zakladka="skrzynka"]) .admin-sekcje { width: 100%; max-width: 1100px; padding-top: 8px; }
+@media (min-width: 901px) {
+  #ekran-admin .admin-tresc { overflow: hidden; }
+  #ekran-admin .admin-tresc .konto-uklad,
+  #ekran-admin[data-zakladka="skrzynka"] .admin-tresc .konto-uklad {
+    height: 100%; padding: 0; gap: 0; grid-template-columns: 212px minmax(0, 1fr); align-items: stretch;
+  }
+  #ekran-admin .admin-nawigacja {
+    position: static; height: 100%; min-height: 0; overflow-y: auto; flex-direction: column; gap: 4px;
+    padding: 12px 10px; border-right: 1px solid var(--linia); background: var(--powierzchnia-2);
+  }
+  #ekran-admin .admin-nawigacja a {
+    flex-direction: row; justify-content: flex-start; align-items: center; gap: 9px; min-height: 38px; padding: 7px 10px;
+    border-radius: var(--r-s); color: var(--tusz-2); font-size: 14px; font-weight: 400;
+  }
+  #ekran-admin .admin-nawigacja a .ikona, #ekran-admin .admin-nawigacja a svg { flex: none; width: 17px; height: 17px; color: var(--cichy); }
+  #ekran-admin .admin-nawigacja .etykieta-admin { font-size: 14px; font-weight: inherit; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+  @media (hover: hover) { #ekran-admin .admin-nawigacja a:not([aria-selected="true"]):hover { background: var(--powierzchnia); color: var(--tusz); } }
+  #ekran-admin .admin-nawigacja a[aria-selected="true"] { background: var(--akcent-tlo); color: var(--akcent); font-weight: 600; box-shadow: inset 3px 0 0 var(--akcent); }
+  #ekran-admin .admin-nawigacja a[aria-selected="true"] .ikona, #ekran-admin .admin-nawigacja a[aria-selected="true"] svg { color: var(--akcent); }
+  #ekran-admin .admin-nawigacja .licznik-admin { position: static; margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; font-size: 12px; }
+  #ekran-admin .admin-sekcje { min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  #ekran-admin:not([data-zakladka="skrzynka"]) .admin-sekcje { max-width: none; padding: 18px 24px 32px; }
+  #ekran-admin:not([data-zakladka="skrzynka"]) .admin-sekcje > * { max-width: 1060px; }
+  #ekran-admin[data-zakladka="skrzynka"] .admin-sekcje { overflow: hidden; padding: 12px 16px; }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  #ekran-admin .admin-tresc .konto-uklad, #ekran-admin[data-zakladka="skrzynka"] .admin-tresc .konto-uklad { grid-template-columns: 180px minmax(0, 1fr); }
+}
 @media (max-width: 900px) {
   #ekran-admin .admin-tresc .konto-uklad { padding: 0; gap: 0; }
   #ekran-admin:not([data-zakladka="skrzynka"]) .admin-sekcje { padding: 16px 16px 24px; max-width: none; }
