@@ -2,7 +2,8 @@
 // najmniejszym kosztem”). Zlecenie idzie od razu, wynik przychodzi zwykle po kilku minutach (Google: cel 24 h, zlecenie
 // bez wyniku wygasa po 48 h). Klucz Gemini jest tylko w przeglądarce, więc wyniki odbiera otwarty projekt: przy otwarciu
 // i co minutę, dopóki coś czeka. Zlecenia czekające są w projekcie (komiks_ai.w_tle) i – na wypadek „Cofnij” albo
-// konfliktu zapisu – w pamięci przeglądarki, więc odbiór działa też po zamknięciu i ponownym otwarciu.
+// konfliktu zapisu – w pamięci przeglądarki i na liście zleceń konta na serwerze (komiks-w-tle-serwer.js, bez klucza),
+// więc odbiór działa też po zamknięciu, ponownym otwarciu i na innym urządzeniu.
 // Odebrany obraz zapisuje się jak zwykły rysunek (zapiszWynik), dostaje ujęcie albo rysunek sceny; kadry wycinane ze
 // sceny z tła wycinają się po jej odebraniu (bez kosztu).
 // Zabezpieczenia (Andrzej 1.01: „obrazek się nie straci?”): pozycja znika ze zlecenia dopiero po zapisaniu obrazu, a
@@ -20,6 +21,7 @@ import { podzielNaWsady, zlecWsad, sprawdzWsad, obrazZOdpowiedzi } from '../ai-o
 import { zapiszWynik } from './generuj-obraz.js';
 import { opisKosztu } from '../ai-koszty.js';
 import * as K from './komiks-narzedzia.js';
+import { dodajNaSerwer, zmienNaSerwerze, usunZSerwera, listaZSerwera } from './komiks-w-tle-serwer.js';
 
 const sluchacze = new Set();
 const powiadomSluchaczy = () => sluchacze.forEach((f) => f());
@@ -37,13 +39,32 @@ function zapamietaj(p, lista) {
   try { globalThis.localStorage?.setItem(PAMIEC, JSON.stringify(m)); } catch { /* bez pamięci – zostaje projekt */ }
 }
 const ustaw = (lista, p = stan.projekt) => { p.komiks_ai = { ...(p.komiks_ai || {}), w_tle: lista }; zapamietaj(p, lista); zaplanujZapis(); powiadomSluchaczy(); };
-// Zlecenia z kopii, których projekt nie ma (cofnięte, nadpisane), i których obrazów jeszcze nie ma – wracają.
-function przywroc(p = stan.projekt) {
-  const kopia = pamiec()[p?.id] || [];
+// Zlecenia z kopii (przeglądarka, serwer), których projekt nie ma (cofnięte, nadpisane, inne urządzenie), i których
+// obrazów jeszcze nie ma – wracają. Zlecenia projektu, których serwer nie ma (np. projekt nie był jeszcze na koncie
+// przy zleceniu), dopisują się na serwer. Serwer pytany przy otwarciu i najwyżej co 5 minut.
+const pytanoSerwer = new Map(); // projekt → czas
+async function przywroc(p = stan.projekt, { wymus = false } = {}) {
+  let serwer = null;
+  if (p?.id && (wymus || Date.now() - (pytanoSerwer.get(p.id) || 0) > 300_000)) {
+    pytanoSerwer.set(p.id, Date.now());
+    serwer = await listaZSerwera(p);
+  }
+  const kopia = [...(pamiec()[p?.id] || []), ...(serwer || [])];
   const sa = new Set(czekajace(p).map((z) => z.nazwa));
   const odebrane = new Set(Object.values(p?.zasoby || {}).map((z) => z?.z_wsadu).filter(Boolean));
-  const brak = kopia.filter((z) => !sa.has(z.nazwa)).map((z) => ({ ...z, pozycje: z.pozycje.filter((x) => !odebrane.has(`${z.nazwa}|${x.klucz}`)) })).filter((z) => z.pozycje.length || z.doWyciecia?.length);
+  const brak = [];
+  for (const z of kopia) {
+    if (sa.has(z.nazwa)) continue;
+    sa.add(z.nazwa);
+    const zz = { ...z, pozycje: z.pozycje.filter((x) => !odebrane.has(`${z.nazwa}|${x.klucz}`)) };
+    if (zz.pozycje.length || zz.doWyciecia?.length) brak.push(zz);
+    else if (serwer?.some((s) => s.nazwa === z.nazwa)) usunZSerwera(p, z.nazwa); // wszystko już odebrane
+  }
   if (brak.length) ustaw([...czekajace(p), ...brak], p);
+  if (serwer) {
+    const naSerwerze = new Set(serwer.map((z) => z.nazwa));
+    for (const z of czekajace(p)) if (!naSerwerze.has(z.nazwa)) await dodajNaSerwer(p, z);
+  }
 }
 // Blokada odbioru między kartami tej samej przeglądarki (2 minuty – odbiór trwa krócej).
 const BLOKADA = 'makietka-komiks-w-tle-odbior';
@@ -93,6 +114,7 @@ export async function zlecWTle(pozycje, opcje = {}) {
         doWyciecia: [],
       });
       await dopisz();
+      await dodajNaSerwer(p, nowe.at(-1)); // lista konta – niezależna od projektu i „Cofnij”
     }
   } catch (e) {
     // część zleceń poszła – zostają i się odbiorą; błąd mówi, że nie wszystko
@@ -109,7 +131,7 @@ const opisPozycji = (poz) => (poz.rodzaj === 'scena' ? String(poz.strona) : `${p
 export async function odbierzWTle({ cicho = false } = {}) {
   const p = stan.projekt;
   if (trwa || !p) return null;
-  przywroc(p);
+  await przywroc(p, { wymus: !cicho }); // „Sprawdź teraz” pyta też serwer
   if (!czekajace(p).length) return null;
   const klucz = (await otwartySejf())?.klucz('gemini');
   if (!klucz) return null;
@@ -164,8 +186,11 @@ export async function odbierzWTle({ cicho = false } = {}) {
         try { const w = await K.rysujUjecia(K.pozycjeUjec(doWyciecia.map(({ strona, kadr }) => ({ strona, kadr }))), { wTle: true }); wynik.kadrow += w.wyciete || 0; doWyciecia = []; } catch (e) { wynik.bledy.push(e?.message || String(e)); }
       }
       const reszta = czekajace(stan.projekt).filter((x) => x.nazwa !== z.nazwa);
-      ustaw(zostaja.length || doWyciecia.length ? [...reszta, { ...z, pozycje: zostaja, doWyciecia }] : reszta);
+      const dalej = zostaja.length || doWyciecia.length ? { ...z, pozycje: zostaja, doWyciecia } : null;
+      ustaw(dalej ? [...reszta, dalej] : reszta);
       await zapiszTeraz();
+      // serwer na końcu: obrazy są już zapisane w projekcie
+      if (dalej) await zmienNaSerwerze(stan.projekt, dalej); else await usunZSerwera(stan.projekt, z.nazwa);
     }
     if (wynik.kadrow || wynik.scen) {
       await K.poWycieciu();
@@ -183,7 +208,13 @@ export async function odbierzWTle({ cicho = false } = {}) {
 let zegar = null;
 export function pilnujWTle() {
   if (zegar) return;
-  const krok = () => { if (czekajace().length) odbierzWTle({ cicho: true }).catch(() => {}); };
+  // zlecenia mogą być tylko na serwerze (inne urządzenie, „Cofnij”) – projekt z komiksem pyta go najwyżej co 5 minut
+  const krok = async () => {
+    const p = stan.projekt;
+    if (!p) return;
+    if (!czekajace(p).length && p.komiks_ai) await przywroc(p).catch(() => {});
+    if (czekajace(p).length) await odbierzWTle({ cicho: true }).catch(() => {});
+  };
   zegar = setInterval(krok, 60_000);
   setTimeout(krok, 3000);
 }

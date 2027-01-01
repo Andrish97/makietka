@@ -521,6 +521,36 @@ function atrapaSupabase(kontekst, poczatkowe = {}) {
       stan.wyslane.push({ typ: 'zaproszenie', email: z.email, kod: z.kod });
       return json(r, 200, { wyslano: true });
     }
+    // Lista zleceń rysowania w tle (migracja 20270101010000_zlecenia_w_tle.sql): tylko własne, bez klucza Gemini.
+    if (sc.startsWith('/rest/v1/rpc/w_tle_')) {
+      const k = zTokenu(req);
+      if (!k) return blad(r, 401, 'invalid JWT', 'bad_jwt');
+      if (stan.bezListyWTle) return blad(r, 404, 'Could not find the function', 'PGRST202');
+      stan.zleceniaWTle = stan.zleceniaWTle || [];
+      const f = sc.slice('/rest/v1/rpc/'.length);
+      const zle = (d) => !d || typeof d !== 'object' || /AIza[0-9A-Za-z_-]{20,}/.test(JSON.stringify(d));
+      const moje = (n) => stan.zleceniaWTle.find((x) => x.wlasciciel === k.id && x.nazwa === n);
+      if (f === 'w_tle_dodaj') {
+        const p = stan.projekty.find((x) => x.id === tresc.p_projekt);
+        if (!p || p.owner_id !== k.id) return blad(r, 400, 'Brak dostępu do projektu.', 'P0001');
+        if (zle(tresc.p_dane)) return blad(r, 400, 'Nieprawidłowe dane zlecenia.', 'P0001');
+        const z = moje(tresc.p_nazwa);
+        if (z) z.dane = tresc.p_dane; else stan.zleceniaWTle.push({ wlasciciel: k.id, projekt_id: tresc.p_projekt, nazwa: tresc.p_nazwa, model: tresc.p_model, dane: tresc.p_dane });
+        return json(r, 200, true);
+      }
+      if (f === 'w_tle_lista') return json(r, 200, stan.zleceniaWTle.filter((x) => x.wlasciciel === k.id && x.projekt_id === tresc.p_projekt).map((x) => ({ nazwa: x.nazwa, model: x.model, dane: x.dane })));
+      if (f === 'w_tle_zmien') {
+        if (zle(tresc.p_dane)) return blad(r, 400, 'Nieprawidłowe dane zlecenia.', 'P0001');
+        const z = moje(tresc.p_nazwa);
+        if (z) z.dane = tresc.p_dane;
+        return json(r, 200, Boolean(z));
+      }
+      if (f === 'w_tle_usun') {
+        const przed = stan.zleceniaWTle.length;
+        stan.zleceniaWTle = stan.zleceniaWTle.filter((x) => !(x.wlasciciel === k.id && x.nazwa === tresc.p_nazwa));
+        return json(r, 200, przed !== stan.zleceniaWTle.length);
+      }
+    }
     if (sc === '/rest/v1/rpc/usun_konto') {
       const k = zTokenu(req);
       stan.konta = stan.konta.filter((x) => x !== k);

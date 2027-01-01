@@ -16,7 +16,7 @@ function png(w, h, [r, g, b]) {
 }
 
 test('komiks w tle: zlecenie wsadowe, stan oczekiwania, odbiór obrazów do kadrów', async (t) => {
-  const { strona, bledy } = await otworz(t);
+  const { strona, bledy, baza } = await otworz(t);
   const atrapa = { zlecenia: [], zwykle: 0, gotowe: false, zepsute: null, odrzucone: null };
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
     const u = r.request().url();
@@ -75,6 +75,12 @@ test('komiks w tle: zlecenie wsadowe, stan oczekiwania, odbiór obrazów do kadr
   assert.equal(atrapa.zlecenia[0].model, 'gemini-nano-banana-3');
   assert.equal(atrapa.zlecenia[0].klucze.length, kadrow, 'każdy kadr bez obrazu w zleceniu');
   assert.match(await strona.locator('.stan-w-tle').textContent(), new RegExp(`W tle rysuje się ${kadrow} kadrów`));
+  // lista zleceń konta na serwerze: zapisana od razu, bez klucza Gemini
+  for (let i = 0; i < 50 && !(baza.zleceniaWTle || []).length; i += 1) await strona.waitForTimeout(100);
+  assert.equal((baza.zleceniaWTle || []).length, 1, 'zlecenie na liście konta na serwerze');
+  assert.equal(baza.zleceniaWTle[0].nazwa, 'batches/proba-1');
+  assert.equal(baza.zleceniaWTle[0].dane.pozycje.length, kadrow);
+  assert.ok(!JSON.stringify(baza.zleceniaWTle).includes('klucz-testowy'), 'klucz Gemini nie trafia na serwer');
   // jeszcze się rysuje – „Sprawdź teraz” nic nie zmienia
   await strona.locator('.stan-w-tle button').click();
   await strona.waitForTimeout(300);
@@ -95,8 +101,9 @@ test('komiks w tle: zlecenie wsadowe, stan oczekiwania, odbiór obrazów do kadr
   assert.deepEqual(stan1.czeka, [kZepsuty], 'niezapisany obraz zostaje w zleceniu do ponowienia');
   assert.equal(stan1.blad, true, 'kadr, którego Google nie narysował, ma znaczek błędu');
   assert.match(stan1.komunikat, /Google nie narysował w tle/);
-  // „Cofnij” (albo konflikt zapisu) zabiera zlecenie z projektu – wraca z kopii w przeglądarce
-  await strona.evaluate(() => { window.seriodruk.stan.projekt.komiks_ai.w_tle = []; });
+  assert.deepEqual(baza.zleceniaWTle.map((z) => z.dane.pozycje.map((x) => x.klucz)), [[kZepsuty]], 'serwer ma tylko to, co czeka');
+  // „Cofnij” (albo konflikt zapisu, inne urządzenie) zabiera zlecenie z projektu i przeglądarki – wraca z serwera
+  await strona.evaluate(() => { window.seriodruk.stan.projekt.komiks_ai.w_tle = []; localStorage.removeItem('makietka-komiks-w-tle'); });
   atrapa.zepsute = null;
   await strona.evaluate(async () => (await import('./js/app/komiks-w-tle.js')).odbierzWTle());
   // ten sam wynik odebrany jeszcze raz (druga karta, stara kopia) – bez drugiego obrazu
@@ -116,5 +123,6 @@ test('komiks w tle: zlecenie wsadowe, stan oczekiwania, odbiór obrazów do kadr
   assert.equal(po.brak, 1, 'został jeden kadr do narysowania');
   assert.ok(po.zl > 0 && po.zl < 0.15, `koszt połowa: ${po.zl}`);
   assert.ok(!po.kopia || !po.kopia.includes('proba-1'), 'kopia w przeglądarce wyczyszczona');
+  assert.equal(baza.zleceniaWTle.length, 0, 'lista na serwerze wyczyszczona po odbiorze');
   assert.deepEqual(bledy, []);
 });
