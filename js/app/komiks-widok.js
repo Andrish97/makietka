@@ -155,7 +155,9 @@ export const akcjeWidoku = {
   przypiszUjecie: async (ref) => {
     const o = pusty && edytor.canvas?.getObjects().includes(pusty) ? pusty : null;
     if (!o || !(await K.przypiszUjecie(o, ref))) return;
-    pusty = null; wybrany = ref; powiadom(); akcjeScen.odswiez();
+    pusty = null; wybrany = ref;
+    await K.dymkiUjecia(); // kwestie ujęcia przychodzą jako dymki w rogu kadru (Andrzej 1.01: dymki ustawia się w edytorze)
+    powiadom(); akcjeScen.odswiez();
   },
   // Puste miejsce: własny obraz z urządzenia w kształcie kadru (bez ujęcia scenariusza).
   wgrajDoMiejsca: async (plik) => {

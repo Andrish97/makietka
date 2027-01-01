@@ -106,5 +106,13 @@ test('puste miejsce: zaznaczony kadr bez ujęcia pokazuje ujęcia scenariusza, w
   // panel przechodzi na kadr ujęcia, scenariusz pokazuje „na str. 1”
   await strona.waitForFunction(() => /Kadr 2\b/.test(document.querySelector('.panel-kadru .naglowek-kadru h3')?.textContent || ''));
   assert.equal(await strona.locator('.kadr-historii[data-ref="1/2"] .znaczek-miejsca').textContent(), 'na str. 1');
+  // dymki przychodzą z ujęciem: kwestia Oli w lewym górnym rogu kadru; ujęcia bez miejsca – bez dymków
+  const dymki = await strona.evaluate(() => {
+    const c = window.seriodruk.edytor.canvas;
+    const k = c.getObjects().find((o) => o.kadr_nr === 1).getBoundingRect();
+    return c.getObjects().filter((o) => o.dymek).map((o) => { const r = o.getBoundingRect(); return { tekst: o.text, klucz: o.z_dialogu?.klucz, wRogu: r.left >= k.left - 1 && r.left < k.left + k.width * 0.3 && r.top >= k.top - 1 && r.top < k.top + k.height * 0.4 }; });
+  });
+  assert.deepEqual(dymki.map((d) => [d.tekst, d.klucz.split('|').slice(0, 2).join('/'), d.wRogu]), [['Hej!', '1/2', true]]);
+  if (process.env.ZRZUT4) await strona.screenshot({ path: process.env.ZRZUT4 });
   assert.deepEqual(bledy, []);
 });

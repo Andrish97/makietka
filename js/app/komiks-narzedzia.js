@@ -658,6 +658,17 @@ function slajdTytulowyW(p) {
   stan.miniatury?.delete?.(st.id);
   return st;
 }
+// Dymki kwestii ujęć, które mają miejsce na stronie (bez komunikatu) – po przypisaniu ujęcia do kadru.
+export async function dymkiUjecia() {
+  if (!scenariuszProjektu()) return null;
+  zapiszBiezacyCel();
+  const p = stan.projekt;
+  zapamietajUkladyDymkow(p);
+  const wynik = dymkiZKwestii(p);
+  await zaladujCel();
+  zaplanujZapis();
+  return wynik;
+}
 export async function ustawDymki({ kolumnaTekstu = null } = {}) {
   const tb = scenariuszProjektu();
   if (!tb) { powiadom(t('komiks.brakScenariusza'), true); return null; }
@@ -684,7 +695,7 @@ function dymkiZKwestii(p, { kolumnaTekstu = null } = {}) {
   const dialog = stylKomiksu(p, 'dialog');
   // wspólny wygląd dymków (#473): kolory nadaje zastosujWygladDymkow (z wyjątkami), nie kolor postaci w dialogach
   const wspolny = maWygladDymkow(p);
-  const wynik = dymkiZTabeli({ strony: stronyKomiksu(p) }, tb, { kolorPostaci: (imie) => (wspolny ? null : kolorPostaci(p, imie)), styl: { id: dialog.id, wartosci: wartosciStylu(dialog) }, kolumnaTekstu, wymiaryStrony, noweId: () => `dym_${Date.now().toString(36)}_${(n += 1)}`, uklad: (klucz) => zapisanyUklad(p, klucz) });
+  const wynik = dymkiZTabeli({ strony: stronyKomiksu(p) }, tb, { kolorPostaci: (imie) => (wspolny ? null : kolorPostaci(p, imie)), styl: { id: dialog.id, wartosci: wartosciStylu(dialog) }, kolumnaTekstu, wymiaryStrony, noweId: () => `dym_${Date.now().toString(36)}_${(n += 1)}`, uklad: (klucz) => zapisanyUklad(p, klucz), tylkoUjecia: true });
   ulozDymkiWedlugUjec(p); // każdy dymek z ułożeniem – według obrazu ujęcia w swoim kadrze (#464), także nowy
   if (wspolny) zastosujWygladDymkow(p, stronyKomiksu(p).map((s) => s.obiekty || []));
   return wynik;
