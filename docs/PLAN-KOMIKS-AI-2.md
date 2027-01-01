@@ -208,3 +208,26 @@ Desktopu nie ruszamy (wstrzymany); wszystko działa w przeglądarce i trafi do d
 - `js/app/komiks-okno.js` jest już tylko przekierowaniem: każde stare wejście (pasek, Biblioteka, panel strony, czat AI) otwiera właściwe miejsce widoku – karty w prawym panelu, edycję scenariusza w lewym panelu albo panel „Komiks” (`interfejs/src/komiks/PanelKomiksu.tsx`: tryb i format, strony z ujęć, dymki, gotowy komiks).
 - „Kadr”: na górze obraz i jeden przycisk „Narysuj ujęcie” z kosztem (sposób wybiera Makietka), potem kto i gdzie (klik w postać → emocja, strój wg wieku, co robi), przybliżenie i kąt kafelkami, co się dzieje, krótko dymki; scena, sposób, wyostrzanie i układ na stronie w „Więcej”. Karty: obraz i najważniejsze pola, reszta w „Więcej”.
 - Telefon: zakładka „Kadr” w dolnym menu (arkusz z kadrem, kartami i panelem „Komiks”). Test: `tests/komiks-jeden-widok.test.cjs`.
+
+## Komiks układany ręcznie (1.01.2027, gałąź PR 240)
+
+- Andrzej 1.01 04:10–05:28: automatyczne składanie stron „bardzo zawodne i trochę się nie klei z edytorem” – komiks układa
+  się ręcznie; „0 fallbacków, 0 tłumaczenia starych układów” (swoje komiksy poprawi sam), nic nie kasować z projektów.
+- Format najpierw: z sekcji (Ustawienia sekcji – karty formatu, Pionowo/Poziomo); sekcja bez spadu 16:9 albo 4:3 = slajdy.
+- Układy w ułamkach dla pionu, poziomu i kwadratu, każdy też jako rozkładówka; slajdy: 1, 2, 2/3+1/3, 1/3+2/3
+  (`js/komiks-uklady.js`, okno „Układ strony”: `js/app/komiks-uklad-okno.js` + `interfejs/src/komiks/OknoUkladu.tsx`).
+  Strona albo rozkładówka dochodzi z pustymi miejscami; „Na tej stronie” zmienia układ bieżącej.
+- Puste miejsce → lista ujęć ze scenariusza w „Kadr” → ujęcie trafia do miejsca (`z_ujecia`), rysuje się w jego kształcie.
+  Bez przypisania nic nie trafia do kadru samo (usunięte zgadywanie „kadr k strony n = ujęcie n/k”).
+- „Dopasuj do miejsca” (jeden kadr albo wszystkie na stronie); ponowne rysowanie tylko z podanym kosztem.
+- Zmiana formatu komiksu: pytanie „Zmienić format komiksu?” z liczbą uciętych kadrów i dymków
+  (`js/komiks-format.js`, `js/sekcje.js`, uwagi w oknie zmiany formatu).
+- Dymki (Andrzej 05:42–05:47, „Tak spoko”): przychodzą z ujęciem w górnym rogu kadru, należą do kadru i pamiętają miejsce
+  względem obrazu, ogonek uchwytem, przyciąganie do marginesu kadru (Alt wyłącza), ostrzeżenie na grzbiecie, tekst
+  w obie strony ze scenariuszem, lista kwestii w „Kadr” („Wstaw brakujące dymki”); „Ustaw dymki” zniknęło z panelu.
+- Usunięte: składanie stron (`zloz_strony` / MCP `compose_comic_pages`), tryby komiksu (druk/slajdy/swobodny), miejsca
+  na stronie, slajd tytułowy, panel i okno „Ujęcia”, okno „Dymki ujęcia”, „Wersja komiksu” w PDF, znacznik „ułożona
+  ręcznie”, skrót „Wersja komiksu”, 146 napisów i ok. 100 reguł CSS. Wgrywanie stron z plików zostaje
+  (Biblioteka › Komiks). Instrukcja 10.13 (pl/en/uk) napisana od nowa, zrzuty `scripts/zrzuty-komiksu.cjs`.
+- Do zrobienia: łączenie dymków „jak bliźnięta syjamskie” (próbka `/mnt/project-files/komiks-ai/dymki-zrosniete.png`
+  czeka na ocenę Andrzeja).
