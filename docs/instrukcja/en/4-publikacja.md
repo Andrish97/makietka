@@ -214,7 +214,7 @@ A file for the print shop, for viewing on screen or for printing at home. The AI
 
 ## 21.1 Export window
 
-Choose [⋯] → [Export…] → [PDF] → [Next…].
+Choose [⋯] → [Export…] → [PDF]. The PDF settings appear right away on the right, and [Export] is at the bottom of the window.
 
 ![Export to PDF in the ⋯ menu](k-menu-pdf.png)
 

@@ -4,7 +4,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { otworz, nowyProjekt, zPlikow } = require('./pomoc.cjs');
+const { otworz, nowyProjekt } = require('./pomoc.cjs');
 
 test('seria dla innych programów: IDML, SLA, DOCX z polami i dane z obrazami; MERGEFIELD z powrotem', async (t) => {
   const { strona, bledy } = await otworz(t);
@@ -73,13 +73,15 @@ test('seria dla innych programów: IDML, SLA, DOCX z polami i dane z obrazami; M
   assert.deepEqual(w.zPowrotem.filter((x) => x.trim()), ['Dyplom dla {imie}', 'strona 1'], 'MERGEFIELD wraca jako pole (numer strony szablonu policzony)');
   assert.deepEqual(w.xlsx, [['imie', '@foto'], ['Anna Żak', 'obrazy/anna.png'], ['Bartek', ''], ['Celina', '']]);
 
-  // Z menu ⋯: okno wyboru programu → ZIP.
-  await zPlikow(strona, 'seria-programy');
-  await strona.waitForSelector('#dlg-seria-programy[open]');
-  await strona.click('#dlg-seria-programy label:has(input[value="scribus"])');
-  await strona.screenshot({ path: '/tmp/claude-0/-home-user-book/c7489e9c-f7c8-52f9-8669-f2a79a7c09c7/scratchpad/seria-okno.png' });
-  assert.ok(await strona.isChecked('#dlg-seria-programy input[value="scribus"]'));
-  const [plik] = await Promise.all([strona.waitForEvent('download'), strona.click('#seria-programy-ok')]);
+  // Z menu ⋯ → Eksport…: program wybierany w szczegółach okna „Eksport” (bez osobnego okna) → ZIP.
+  await strona.click('#przycisk-wiecej');
+  await strona.click('#menu-wiecej [data-akcja="eksport"]');
+  await strona.click('#dlg-eksport[open] [data-format="seria-programy"]');
+  assert.equal(await strona.locator('#dlg-seria-programy').count(), 0, 'bez osobnego okna');
+  assert.ok(await strona.isChecked('#dlg-eksport input[name="program"][value="indesign"]'), 'na start InDesign');
+  await strona.click('#dlg-eksport label:has(input[value="scribus"])');
+  assert.ok(await strona.isChecked('#dlg-eksport input[value="scribus"]'));
+  const [plik] = await Promise.all([strona.waitForEvent('download'), strona.click('#dlg-eksport #eksport-wykonaj')]);
   assert.equal(plik.suggestedFilename(), 'Dyplomy - szablon i dane - scribus.zip');
   assert.deepEqual(bledy, []);
 });

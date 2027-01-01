@@ -214,7 +214,7 @@ Plik dla drukarni, do oglądania na ekranie albo do wydruku w domu. Plik może t
 
 ## 21.1 Okno eksportu
 
-Wybierz [⋯] → [Eksport…] → [PDF] → [Dalej…].
+Wybierz [⋯] → [Eksport…] → [PDF]. Ustawienia PDF są od razu po prawej, a [Eksportuj] jest w stopce okna.
 
 ![Eksportuj do PDF w menu ⋯](k-menu-pdf.png)
 

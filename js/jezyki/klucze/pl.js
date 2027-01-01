@@ -2372,6 +2372,7 @@ export default {
   "eksport.sekcje": "Sekcje",
   "eksport.seria": "Seria dla innego programu",
   "eksport.seriaOpis": "Szablon z polami i dane z tabeli – do korespondencji seryjnej w InDesignie, Affinity, Scribusie albo Wordzie.",
+  "eksport.seriaProgram": "Program",
   "eksport.specyfikacja": "Specyfikacja dla drukarni",
   "eksport.specyfikacjaOpis": "Format, oprawa, papier, kolory i uszlachetnienia – tekst do maila i JSON do systemu drukarni.",
   "eksport.strony": "Strony",

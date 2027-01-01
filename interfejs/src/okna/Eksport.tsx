@@ -15,7 +15,7 @@ import { useJezyk } from '../komponenty/jezyk';
 
 const t = tJs as (tekst: string, zmienne?: Record<string, unknown> | null) => string;
 
-export interface FormatEksportu { id: string; grupa: string; ikona: string; nazwa: string; opis: string; zakres: 'projekt' | 'strona' | 'wybor'; dalej?: boolean; wyborZakresu?: boolean; ustawienia?: 'obrazy'; wbudowane?: boolean; rozszerzenie: string }
+export interface FormatEksportu { id: string; grupa: string; ikona: string; nazwa: string; opis: string; zakres: 'projekt' | 'strona' | 'wybor'; dalej?: boolean; wyborZakresu?: boolean; ustawienia?: 'obrazy' | 'program'; wbudowane?: boolean; rozszerzenie: string }
 export interface UstawieniaObrazow { format: string; dpi: string; spad: boolean }
 // Zakres formatów stron (krok 2): tryb, sekcje w wydruku, zaznaczone, wpisane strony, kłopot i podsumowanie.
 export interface ZakresEksportu { tryb: string; sekcje: { id: string; nazwa: string; ile: number }[]; wybrane: string[]; strony: string; ileStron: number; ile: number }
@@ -28,6 +28,7 @@ export interface StanEksportu {
   obrazy: UstawieniaObrazow;
   pdf: { gotowy: boolean; wylaczony: boolean; trwa: boolean }; // ustawienia PDF wczytane, eksport niemożliwy, plik w trakcie
   druk: { gotowy: boolean; trwa: boolean }; // ustawienia druku w domu wczytane, plik do druku w trakcie
+  program: string; // „Seria dla innego programu”: indesign | scribus | word
 }
 export interface AkcjeEksportu {
   sluchaj: (f: () => void) => () => void;
@@ -38,11 +39,19 @@ export interface AkcjeEksportu {
   przelaczSekcje: (id: string, wlaczona: boolean) => void;
   ustawStrony: (strony: string) => void;
   ustawObrazy: (zmiany: Partial<UstawieniaObrazow>) => void;
+  ustawProgram: (program: string) => void;
   uwagaStron: (strony: string, ile: number) => string | null; // js/zakres-eksportu.js – poza paczką startową
   eksportuj: () => void;
   pobierzDruk: () => void; // „Pobierz PDF do druku” przy „Drukuj w domu”
   zamknij: () => void;
 }
+
+// „Seria dla innego programu” (dawniej osobne okno #dlg-seria-programy): program wybierany tu, w szczegółach.
+const PROGRAMY = [
+  { wartosc: 'indesign', nazwa: 'InDesign / Affinity Publisher', opis: 'seriaProgramyOkno.opisIndesign' },
+  { wartosc: 'scribus', nazwa: 'Scribus (ScribusGenerator)', opis: 'seriaProgramyOkno.opisScribus' },
+  { wartosc: 'word', nazwa: 'Word / Publisher', opis: 'seriaProgramyOkno.opisWord' },
+];
 
 const ZAKRES = { projekt: 'eksport.zakresProjekt', strona: 'eksport.zakresStrona', wybor: 'eksport.zakresWybor' } as const;
 
@@ -103,6 +112,16 @@ export function OknoEksportu({ akcje }: { akcje: AkcjeEksportu }) {
               </div>
               <label className="przelacznik"><input type="checkbox" name="spad" checked={s.obrazy.spad} onChange={(e) => akcje.ustawObrazy({ spad: e.target.checked })} /><span>{t('obrazyStron.spad')}</span></label>
             </div>
+          )}
+          {f.ustawienia === 'program' && (
+            <fieldset className="grupa-pol" id="seria-programy-lista"><legend>{t('eksport.seriaProgram')}</legend>
+              {PROGRAMY.map((p) => (
+                <label key={p.wartosc} className="karta-typu">
+                  <input type="radio" name="program" value={p.wartosc} checked={s.program === p.wartosc} onChange={() => akcje.ustawProgram(p.wartosc)} />
+                  <span><strong>{p.nazwa}</strong><small>{t(p.opis)}</small></span>
+                </label>
+              ))}
+            </fieldset>
           )}
           {f.wyborZakresu && (
             <div className="zakres-eksportu" id="eksport-zakres">
